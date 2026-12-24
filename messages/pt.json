@@ -1,235 +1,78 @@
 {
   "meta": {
-    "titleDefault": "Natã Santos - Desenvolvedor Full Stack",
-    "titleTemplate": "%s - Natã Santos",
-    "description": "Desenvolvedor Full Stack com 3+ anos construindo aplicações web com React, Node.js e TypeScript - da interface às regras de negócio e integrações.",
-    "keywords": "Natã Santos, Desenvolvedor Full Stack, React, Node.js, TypeScript, Desenvolvedor Brasília, Portfólio",
-    "siteName": "Natã Santos - Portfólio",
-    "role": "Desenvolvedor Full Stack",
-    "location": "Brasília, DF - Brasil",
-    "ogBadge": "PORTFÓLIO",
-    "ogStack": "React · Node.js · TypeScript"
+    "titleDefault": "Natã Santos, desenvolvedor full stack",
+    "titleTemplate": "%s | Natã Santos",
+    "description": "Desenvolvedor full stack em Brasília. Construo interfaces, APIs e sistemas inteiros, como o react-menu, que cuida dos pedidos e da cozinha da JJ Pastéis.",
+    "role": "Desenvolvedor full stack",
+    "ogBody": "Interfaces, APIs, produtos e sistemas."
   },
-  "nav": {
-    "about": "Sobre",
-    "stack": "Stack",
-    "experience": "Experiência",
-    "projects": "Projetos",
-    "contact": "Contato",
-    "cta": "Fale comigo",
-    "brand": "NATÃ",
-    "mobileEmail": "Enviar e-mail",
-    "locale": "Idioma",
-    "localePt": "Português",
-    "localeEn": "Inglês",
-    "colophon": "Colophon"
-  },
-  "rail": {
-    "top": "Início",
-    "sobre": "Sobre",
-    "stack": "Stack",
-    "experiencia": "Experiência",
-    "projetos": "Projetos",
-    "principios": "Princípios",
-    "formacao": "Formação",
-    "contato": "Contato",
-    "goto": "Ir para a seção {label}"
-  },
-  "intro": {
-    "name": "NATÃ SANTOS",
-    "role": "Full Stack Developer",
-    "loading": "Carregando"
-  },
-  "hero": {
-    "availability": "Disponível para novos desafios",
-    "greeting": "Olá, me chamo",
-    "name": "Natã.",
-    "verb": "Eu construo",
-    "rotate": ["interfaces.", "APIs.", "produtos.", "sistemas."],
-    "role": "Desenvolvedor Full Stack",
-    "stack": "React · Node.js · TypeScript",
-    "bio": "Construo aplicações web completas - da interface às regras de negócio e integrações. Gosto de código que continua fazendo sentido meses depois e de produtos que aguentam o mundo real, não só o happy path.",
-    "ctaProjects": "Ver projetos",
-    "ctaGithub": "GitHub",
-    "location": "Brasília, DF - Brasil",
-    "years": "3+ anos desenvolvendo para web",
-    "scroll": "Role"
-  },
-  "about": {
-    "label": "Sobre mim",
-    "eyebrow": "Sobre",
-    "titleLead": "Desenvolvedor full stack,",
-    "titleAccent": "curioso pelos dois lados da aplicação.",
-    "lead": "Eu gosto de entender como as coisas funcionam dos dois lados da aplicação. Posso estar ajustando uma interface em React e, pouco depois, modelando uma regra de negócio ou uma integração no backend.",
-    "p1Before": "São mais de três anos construindo para a web. Nesse tempo trabalhei com",
-    "p1Highlight": "React, Node.js, TypeScript e SQL",
-    "p1After": "em aplicações que precisavam funcionar de verdade: autenticação, integrações com serviços externos, APIs REST e interfaces responsivas que aguentam uso real.",
-    "p2": "Já toquei sistemas de gestão de eventos, gateways de pagamento, fluxos de reserva, inscrição e check-in. Aprendi que a parte difícil quase nunca é escrever o código - é entender o problema bem o suficiente para não escrever código demais.",
-    "p3": "Comecei em suporte e infraestrutura, e acho que isso deixou marca: gosto de saber o que acontece embaixo da abstração. Hoje estou cursando Engenharia de Software e puxando esse fio em direção a arquitetura, backend e sistemas mais próximos do hardware.",
-    "studying": "Estudando agora",
-    "curious": [
-      "Arquitetura de software",
-      "Backend e modelagem de dados",
-      "Visão computacional",
-      "Sistemas embarcados"
-    ],
-    "summary": "Resumo",
-    "facts": {
-      "experience": { "key": "Experiência", "value": "3+ anos" },
-      "base": { "key": "Base", "value": "Brasília, DF" },
-      "role": { "key": "Atuação", "value": "Full Stack" },
-      "education": { "key": "Formação", "value": "Eng. de Software" },
-      "languages": { "key": "Idiomas", "value": "PT · EN" }
-    }
-  },
-  "stack": {
-    "label": "Tecnologias",
-    "eyebrow": "Stack",
-    "titleLead": "As ferramentas que eu uso",
-    "titleAccent": "quase todo dia.",
-    "description": "Nenhuma lista de logos por vaidade - só o que eu realmente escrevo, mantenho ou estudo neste momento.",
-    "secondary": "Também trabalho com",
-    "topics": "E os assuntos por trás delas",
-    "categories": {
-      "Frontend": "Frontend",
-      "Backend": "Backend",
-      "Ferramentas": "Ferramentas"
-    }
-  },
-  "experience": {
-    "label": "Experiência profissional",
-    "eyebrow": "Experiência",
-    "titleLead": "Do rack de servidores",
-    "titleAccent": "ao deploy em produção.",
-    "description": "Uma linha razoavelmente direta: comecei consertando o que já existia, passei a construir para a web e hoje trabalho nas duas pontas da aplicação.",
-    "expandLess": "Ver menos",
-    "expandMore": "Ver mais {count} {count, plural, one {item} other {itens}}"
-  },
-  "projects": {
-    "label": "Projetos",
-    "eyebrow": "Projetos",
-    "titleLead": "Coisas que eu construí",
-    "titleAccent": "para entender melhor.",
-    "descriptionBefore": "Todos são",
-    "descriptionEmphasis": "projetos pessoais",
-    "descriptionAfter": "- o destaque é um produto de verdade e open source; os demais são conceitos que uso para estudar arquitetura e testar decisões técnicas. Trabalhos profissionais estão na seção de experiência.",
-    "more": "Mais projetos no GitHub",
-    "featured": "Em destaque",
-    "code": "Código",
-    "demo": "Live demo",
-    "soon": "Demo em breve",
-    "soonCompact": "Em breve",
-    "soonTitle": "Demo ainda não publicada",
-    "recibo": {
-      "badge": "100% no navegador",
-      "stats": {
-        "uploads": "uploads para servidor",
-        "steps": "passos do PDF ao recibo",
-        "format": "PDF e PNG, pronto para assinar"
+  "case": {
+    "title": "react-menu",
+    "metaDescription": "Como fiz o sistema que toca o carrinho de pastel dos meus pais: decisões, alternativas descartadas e o que cada uma custou.",
+    "headline": "Siga um pedido no react-menu",
+    "lead": "Na praia tem fila, sol e sinal ruim. O sistema da JJ Pastéis leva o pedido do celular do cliente até a cozinha e não duplica nada quando a internet cai.",
+    "photo": "O carrinho da JJ Pastéis na areia: toldo vermelho, tenda e guarda-sóis pretos com o logo, cadeiras de praia e o mar ao fundo.",
+    "decisionsTitle": "Cinco decisões e o que elas custaram",
+    "decisionsBody": "Escolhi as que mais mudaram o dia a dia. As outras estão nos registros de decisão do repositório.",
+    "problem": "Problema",
+    "decision": "Decisão",
+    "discarded": "Descartei",
+    "cost": "Custo",
+    "adr": "Registro {number}",
+    "tryIt": "Experimente",
+    "builtTitle": "Do que é feito",
+    "built": [
+      {
+        "term": "API",
+        "detail": "AdonisJS 7, PostgreSQL e Redis"
       },
-      "screens": "Telas",
-      "screensHint": "passe o mouse para ver",
-      "screenLanding": "Início",
-      "screenGenerator": "Gerador",
-      "screenReceipt": "Recibo A4",
-      "open": "Abrir app",
-      "previewOn": "Ver no GitHub",
-      "live": {
-        "trigger": "Testar aqui",
-        "title": "Recibo Livre ao vivo",
-        "description": "O app real rodando dentro do portfolio. Gere um recibo sem sair da página.",
-        "routes": "Páginas do app",
-        "home": "Início",
-        "generator": "Gerador",
-        "reload": "Recarregar",
-        "newTab": "Nova aba",
-        "close": "Fechar",
-        "loading": "Carregando app",
-        "footer": "ao vivo no GitHub Pages · tudo roda no seu navegador",
-        "tip": "Dica: arraste um comprovante em PDF ou preencha à mão"
+      {
+        "term": "Web",
+        "detail": "Next.js 16, React 19, RTK Query, Base UI e Tailwind 4"
       },
-      "online": "No ar",
-      "stage": {
-        "label": "Demonstração animada do fluxo do Recibo Livre",
-        "localShort": "local",
-        "local": "processado localmente",
-        "browser": "Seu navegador",
-        "browserHint": "pdf.js · 0 uploads",
-        "reading": "lendo PDF",
-        "dropzone": "Solte o comprovante",
-        "slip": "Comprovante Pix",
-        "slipAmount": "Valor",
-        "slipDate": "Data",
-        "slipPayer": "Pagador",
-        "slipAuth": "Autenticação",
-        "fieldAmount": "valor",
-        "fieldDate": "data",
-        "fieldPayer": "pagador",
-        "fieldAuth": "autenticação",
-        "receiptTitle": "Recibo de pagamento",
-        "receiptConfirmed": "Pagamento confirmado",
-        "receiptAmount": "Valor recebido",
-        "receiptPaidBy": "Pago por",
-        "receiptReceivedBy": "Recebido por",
-        "receiptItems": "Serviços / produtos",
-        "item1": "Landing page",
-        "item2": "Manutenção mensal",
-        "paid": "Quitado",
-        "signature": "Assinatura Gov.br",
-        "downloaded": "baixado",
-        "pause": "Pausar demonstração",
-        "play": "Retomar demonstração",
-        "steps": {
-          "upload": "Envie",
-          "read": "Leia",
-          "fill": "Confira",
-          "download": "Baixe"
-        }
+      {
+        "term": "Tempo real",
+        "detail": "Server-Sent Events"
+      },
+      {
+        "term": "Pagamento",
+        "detail": "Mercado Pago, na maquininha integrada"
+      },
+      {
+        "term": "Operação",
+        "detail": "Docker em uma VPS, com traces, logs e métricas no Grafana"
+      },
+      {
+        "term": "Testes",
+        "detail": "Mais de 740 na API e 179 de ponta a ponta, que falham com qualquer aviso no console"
       }
-    }
+    ],
+    "code": "Ver o código",
+    "steps": "Etapas do pedido",
+    "project": "Falar sobre um projeto",
+    "proof": "Código aberto, com mais de 740 testes de API, 179 de ponta a ponta e 31 decisões de arquitetura documentadas.",
+    "placeTitle": "Onde ele roda",
+    "placeBody": "A JJ Pastéis é o carrinho dos meus pais. Lá tem sol na tela, mão engordurada e um sinal de celular que some. Até novembro de 2026, tinham passado mais de 900 pedidos de verdade pelo sistema.",
+    "allDecisions": "Ler as 31 decisões"
   },
-  "principles": {
-    "eyebrow": "Princípios",
-    "titleLead": "Como eu penso",
-    "titleAccent": "software.",
-    "sectionLabel": "Como eu penso software"
+  "colophon": {
+    "title": "Como este site foi feito",
+    "metaDescription": "As escolhas por trás do portfólio: poucas dependências, 3D em código, acessibilidade e testes.",
+    "lead": "As escolhas que fiz aqui, e o porquê de cada uma.",
+    "source": "O código está no GitHub"
   },
-  "education": {
-    "label": "Formação e idiomas",
-    "eyebrow": "Formação",
-    "titleLead": "Base formal",
-    "titleAccent": "e estudo contínuo.",
-    "subtitleSchool": "Educação",
-    "subtitleLanguages": "Idiomas",
-    "note": "Leio documentação, artigos e código em inglês todo dia - é onde a informação chega primeiro."
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "O endereço não existe ou mudou de lugar.",
+    "home": "Voltar para o início"
   },
   "contact": {
-    "eyebrow": "Contato",
-    "title": "Tem alguma ideia em mente?",
-    "body": "Estou sempre interessado em bons projetos, desafios técnicos e oportunidades de construir produtos que resolvam algo de verdade. Se for o seu caso, me escreve.",
-    "ctaEmail": "Enviar e-mail",
-    "ctaGithub": "GitHub",
-    "ctaLinkedin": "LinkedIn",
-    "mailtoSubject": "Vamos conversar",
-    "sectionLabel": "Contato",
-    "intentLabel": "Sobre o que é",
-    "intents": {
-      "project": "Projeto",
-      "role": "Vaga",
-      "collab": "Parceria",
-      "other": "Outro"
-    },
     "name": "Nome",
-    "namePlaceholder": "Como você se chama",
     "email": "E-mail",
-    "emailPlaceholder": "voce@empresa.com",
     "company": "Empresa",
-    "companyPlaceholder": "Opcional",
     "optional": "opcional",
-    "required": "obrigatório",
     "honeypot": "Deixe este campo em branco",
     "message": "Mensagem",
-    "messagePlaceholder": "Contexto, prazo, o que você precisa - o suficiente para eu responder com algo útil.",
     "submit": "Enviar mensagem",
     "sending": "Enviando",
     "successTitle": "Chegou.",
@@ -252,115 +95,285 @@
       "mail": "Não consegui entregar o e-mail agora. Tenta de novo em instantes.",
       "rate": "Muitas tentativas. Espera alguns minutos.",
       "generic": "Não deu para enviar agora. Tenta de novo em instantes."
-    }
+    },
+    "intentLabel": "Sobre o que é",
+    "intents": {
+      "project": "Projeto",
+      "role": "Vaga",
+      "collab": "Parceria",
+      "other": "Outro"
+    },
+    "title": "Vamos conversar",
+    "metaDescription": "Mande uma mensagem para Natã Santos: projeto, vaga ou parceria.",
+    "body": "Conte o que você precisa. Eu respondo no e-mail que você deixar.",
+    "direct": "Se preferir, escreva direto para"
   },
-  "footer": {
-    "role": "Software Developer",
-    "blurb": "Feito com Next.js, TypeScript e uma quantidade de café que não cabe neste rodapé.",
-    "copyright": "© {year} - Brasília, DF",
-    "colophon": "Colophon"
-  },
-  "command": {
-    "title": "Paleta de comandos",
-    "placeholder": "Ir para, trocar tema, copiar e-mail…",
-    "empty": "Nada encontrado.",
-    "open": "Abrir paleta de comandos",
-    "close": "Fechar paleta de comandos",
-    "navigate": "Navegar",
-    "actions": "Ações",
-    "theme": "Aparência",
-    "locale": "Idioma",
-    "colophon": "Colophon",
-    "copyEmail": "Copiar e-mail",
-    "copied": "E-mail copiado",
-    "openGithub": "Abrir GitHub",
-    "openLinkedin": "Abrir LinkedIn",
-    "sendEmail": "Enviar e-mail",
-    "themeLight": "Modo claro",
-    "themeDark": "Modo escuro",
-    "themeSystem": "Seguir o sistema",
-    "localePt": "Português",
-    "localeEn": "English",
-    "current": "atual",
-    "perfLite": "Ativar modo leve",
-    "perfFull": "Ativar efeitos completos",
-    "perfOn": "modo leve ativo"
-  },
-  "colophon": {
-    "metaTitle": "Colophon",
-    "metaDescription": "Como este portfólio foi feito - stack, intro, i18n, tema e as decisões por trás do site.",
-    "eyebrow": "Bastidores",
-    "titleLead": "Como este site",
-    "titleAccent": "foi feito.",
-    "lead": "Não é um changelog. É o mapa das decisões que importam - as que você vê e as que tentam ficar invisíveis.",
-    "back": "Voltar ao início",
-    "source": "O código deste site está em {repo} no",
-    "snippetCaption": "A intro espera o globo. O draw só começa quando o WebGL avisa - ou quando o teto de dez segundos estoura.",
-    "index": "Índice",
-    "stackLabel": "O que segura o site",
-    "stack": {
-      "title": "Stack",
-      "body": "Next.js 16 (App Router), React 19, TypeScript e Tailwind v4. Motion nas transições, Three.js no globo, next-intl no pt/en. Tema com @wrksz/themes para não brigar com o React 19."
-    },
-    "intro": {
-      "title": "A intro",
-      "body": "A logo desenha, voa para o header e só então o resto entra. O globo 3D esquenta atrás do palco - se ele travasse no meio da animação, você ia notar. Por isso a espera acontece antes do draw, não durante."
-    },
-    "i18n": {
-      "title": "Dois idiomas, um endereço",
-      "body": "Português é o padrão em /. Inglês mora em /en. As âncoras (#sobre, #projetos) ficam estáveis para o link compartilhado não quebrar. Na primeira visita, o idioma segue o do browser."
-    },
-    "theme": {
-      "title": "Claro e escuro",
-      "body": "Tokens semânticos, sem flash. O script de tema entra no HTML antes da pintura; o React não precisa injetar JavaScript inline no cliente só para isso."
-    },
-    "command": {
-      "title": "A paleta",
-      "body": "⌘K (ou Ctrl K) abre atalhos: seções, tema, idioma, e-mail, GitHub. É o tipo de detalhe que eu gostaria de encontrar no site de outra pessoa."
-    },
-    "type": {
-      "title": "Tipo e cor",
-      "body": "Geist Sans e Geist Mono. Azul elétrico no dark, azul mais profundo no light - o mesmo sistema, dois humores."
-    }
-  },
-  "a11y": {
+  "nav": {
     "skip": "Pular para o conteúdo",
-    "navMain": "Navegação principal",
-    "navMobile": "Navegação mobile",
-    "navHome": "Natã Santos - início",
-    "navGithub": "Perfil no GitHub (abre em nova aba)",
-    "navLinkedin": "Perfil no LinkedIn (abre em nova aba)",
-    "menuOpen": "Abrir menu",
-    "menuClose": "Fechar menu",
-    "themeLight": "Ativar modo claro",
-    "themeDark": "Ativar modo escuro",
-    "heroSection": "Apresentação",
-    "heroScroll": "Ir para a seção Sobre",
-    "projectRepo": "Repositório de {name} no GitHub (abre em nova aba)",
-    "footerGithub": "GitHub (abre em nova aba)",
-    "footerLinkedin": "LinkedIn (abre em nova aba)",
-    "footerEmail": "Enviar e-mail para {email}",
-    "footerTop": "Voltar ao topo",
-    "railNav": "Índice das seções",
-    "copyEmail": "Copiar endereço de e-mail {email}",
-    "copyDone": "E-mail copiado para a área de transferência",
-    "copyToast": "E-mail copiado"
+    "main": "Principal",
+    "home": "início",
+    "about": "Sobre mim",
+    "otherLocale": "English",
+    "toDark": "Usar tema escuro",
+    "toLight": "Usar tema claro",
+    "close": "Fechar e voltar para o início"
   },
-  "perf": {
-    "title": "Modo leve ativado",
-    "titleFull": "Sem aceleração de hardware",
-    "bodyGpu": "Seu navegador está desenhando sem aceleração de hardware. Desliguei o globo 3D e os efeitos de desfoque para a navegação continuar fluida.",
-    "bodyFps": "A página não estava segurando os quadros por aqui. Desliguei o globo 3D e os efeitos de desfoque para a navegação continuar fluida.",
-    "bodyFull": "Você está vendo a versão completa, com globo 3D e desfoques. Se a navegação travar, o modo leve desliga esses efeitos.",
-    "bodyLite": "Modo leve ligado por você: globo 3D e efeitos de desfoque desligados. A versão completa fica a um clique.",
-    "renderer": "renderizador",
-    "hint": "Reativar a aceleração de hardware nas configurações do navegador traz a versão completa de volta.",
-    "full": "Usar versão completa",
-    "lite": "Ativar modo leve",
-    "dismiss": "Entendi",
-    "close": "Fechar aviso",
-    "badgeLite": "modo leve",
-    "badgeFull": "sem aceleração",
-    "details": "Ver detalhes de desempenho"
+  "home": {
+    "greeting": "Oi, eu sou",
+    "build": "Eu construo",
+    "words": [
+      "interfaces.",
+      "APIs.",
+      "produtos.",
+      "sistemas."
+    ],
+    "wordsSpoken": "interfaces, APIs, produtos e sistemas.",
+    "latest": "Meu projeto mais recente é o",
+    "contact": "Falar comigo",
+    "pause": "Pausar animações",
+    "play": "Ligar animações",
+    "console": "abrir console",
+    "reactMenu": {
+      "body": "Pedidos, cozinha e pagamento da JJ Pastéis, o carrinho de praia da minha família.",
+      "tabs": "Telas do react-menu"
+    },
+    "experience": {
+      "title": "Experiência",
+      "body": "Do suporte de TI ao full stack."
+    },
+    "recibo": {
+      "title": "Recibo Livre",
+      "body": "Do comprovante em PDF ao recibo, sem enviar nada."
+    },
+    "aim": {
+      "title": "Treino de mira"
+    },
+    "github": {
+      "title": "{count, number} contribuições no GitHub",
+      "year": "No último ano.",
+      "map": "Mapa das contribuições do último ano, dia a dia.",
+      "count": "{count, plural, =0 {nenhuma contribuição} one {# contribuição} other {# contribuições}}"
+    },
+    "tech": {
+      "title": "Tecnologias"
+    }
+  },
+  "about": {
+    "title": "Sobre mim",
+    "metaDescription": "Quem é Natã Santos: desenvolvedor full stack em Brasília, na web desde 2022.",
+    "hi": "Oi!",
+    "headline": "Sou o Natã, desenvolvedor full stack.",
+    "photo": "Foto de perfil do Natã",
+    "body": {
+      "start": "Comecei na TI em 2021, no suporte e nos servidores. No ano seguinte fui para a web e, desde 2023, trabalho como full stack na Quaestum.",
+      "project": "Também fiz o <case>react-menu</case>, o sistema que cuida dos pedidos e da cozinha do carrinho de pastel dos meus pais, na praia.",
+      "games": "Fora do código, jogo muito FPS. Daí o <aim>treino de mira</aim> deste site."
+    },
+    "facts": [
+      {
+        "term": "Moro em",
+        "detail": "Brasília, DF"
+      },
+      {
+        "term": "Trabalho com",
+        "detail": "React, Node.js, TypeScript e SQL"
+      },
+      {
+        "term": "Estudo",
+        "detail": "Engenharia de Software, até 2029"
+      }
+    ],
+    "contact": "Falar comigo",
+    "colophon": "Como este site foi feito",
+    "worked": "Passei por",
+    "workedAt": "Quaestum, Fale Alto e CERO Imagem",
+    "seeExperience": "Ver experiência",
+    "seeTech": "Ver tecnologias"
+  },
+  "aim": {
+    "title": "Treino de mira",
+    "metaDescription": "Um treino de mira em 3D no navegador: 20 alvos, skins para liberar e nenhuma imagem baixada.",
+    "stage": "Sala de treino em 3D",
+    "headline": "20 alvos. Quão rápido você é?",
+    "body": "Acerte cada alvo assim que ele aparecer. Tiro errado conta contra a sua precisão.",
+    "escape": "Esc pausa.",
+    "start": "Começar",
+    "again": "Jogar de novo",
+    "status": "{hits} de 20, {misses, plural, =0 {nenhum erro} one {# erro} other {# erros}}",
+    "loading": "Carregando a sala",
+    "failed": "Este navegador não conseguiu abrir o 3D.",
+    "done": "Treino concluído",
+    "won": "{count, plural, one {Você liberou a skin {skins}} other {Você liberou # skins: {skins}}}",
+    "avg": "em média por alvo",
+    "best": "no mais rápido",
+    "accuracy": "de precisão",
+    "record": "Seu recorde: {time} ms por alvo.",
+    "ms": "{time} ms",
+    "sound": "Som",
+    "sensitivity": "Sensibilidade",
+    "weapons": "Armas",
+    "skins": "Skins da pistola",
+    "inUse": "Em uso",
+    "unlocked": "Liberada",
+    "locked": "bloqueada",
+    "guns": {
+      "pistol": {
+        "name": "Pistola",
+        "note": "Precisão, alvo a alvo"
+      },
+      "smg": {
+        "name": "Submetralhadora",
+        "note": "Faça 90% de precisão",
+        "soon": "Liberada, chega em breve"
+      },
+      "rifle": {
+        "name": "Rifle",
+        "note": "Em breve"
+      },
+      "sniper": {
+        "name": "Sniper",
+        "note": "Em breve"
+      }
+    },
+    "skin": {
+      "grafite": {
+        "name": "Grafite",
+        "how": "Vem com a pistola"
+      },
+      "eletrico": {
+        "name": "Azul elétrico",
+        "how": "Termine um treino"
+      },
+      "precisao": {
+        "name": "Precisão",
+        "how": "20 alvos sem errar"
+      },
+      "mar": {
+        "name": "Fundo do mar",
+        "how": "Média abaixo de 700 ms"
+      },
+      "terminal": {
+        "name": "Terminal",
+        "how": "Tem um comando para ela"
+      },
+      "pastel": {
+        "name": "Pastel de Queijo",
+        "how": "Sem errar, abaixo de 550 ms"
+      }
+    },
+    "paused": "Pausado",
+    "resume": "Continuar",
+    "restart": "Recomeçar"
+  },
+  "console": {
+    "title": "Console",
+    "close": "Fechar console",
+    "prompt": "Comando",
+    "welcome": "Digite ajuda para ver os comandos.",
+    "unknown": "Comando desconhecido: {input}. Digite ajuda.",
+    "help": {
+      "about": "quem eu sou",
+      "reactMenu": "o sistema do carrinho dos meus pais",
+      "aim": "treino de mira",
+      "contact": "falar comigo",
+      "stack": "com o que eu trabalho",
+      "theme": "troca claro e escuro",
+      "language": "switch to English",
+      "key": "liga e desliga a tecla que abre o console",
+      "clear": "limpa a tela",
+      "quit": "fecha o console",
+      "experience": "por onde eu passei",
+      "recibo": "do comprovante em PDF ao recibo"
+    },
+    "secret": "E um que começa com give.",
+    "shortcut": "Atalhos: Ctrl K, ou a tecla à esquerda do 1.",
+    "keyOn": "Tecla ligada: a da esquerda do 1 abre o console.",
+    "keyOff": "Tecla desligada. Ctrl K continua abrindo.",
+    "give": "Uso: give skin_terminal",
+    "giveSkin": "Skin Terminal liberada no treino de mira.",
+    "cheats": "Boa tentativa. Este servidor é protegido por testes.",
+    "noclip": "noclip ligado. Cuidado com a parede.",
+    "god": "Só em localhost.",
+    "sudo": "Você não está no arquivo sudoers. Este incidente será reportado."
+  },
+  "demos": {
+    "queue": {
+      "lookahead": "Olhar até",
+      "orders": "{count, plural, =0 {nenhum pedido à frente} one {# pedido à frente} other {# pedidos à frente}}",
+      "incoming": "Pedidos",
+      "batches": "Fritadas",
+      "summary": "{count, plural, one {# fritada} other {# fritadas}} para {units} pastéis",
+      "shuffle": "Sortear pedidos",
+      "order": "Pedido {number}",
+      "flavors": {
+        "carne": "Carne",
+        "queijo": "Queijo",
+        "frango": "Frango",
+        "calabresa": "Calabresa"
+      }
+    },
+    "network": {
+      "signal": "Sinal ruim (a resposta se perde)",
+      "key": "Usar chave de idempotência",
+      "send": "Enviar pedido",
+      "retry": "Enviar de novo",
+      "reset": "Recomeçar",
+      "customer": "Celular do cliente",
+      "server": "Servidor",
+      "waiting": "Nenhum pedido enviado.",
+      "lost": "Sem resposta. Será que foi?",
+      "confirmed": "Pedido #{order} confirmado.",
+      "saved": "{count, plural, =0 {Nenhum pedido gravado} one {# pedido gravado} other {# pedidos gravados}}",
+      "log": {
+        "created": "Gravou o pedido #{order}",
+        "replayed": "Chave repetida: devolveu o pedido #{order} sem gravar outro",
+        "lost": "A resposta se perdeu no caminho",
+        "received": "A resposta chegou ao celular"
+      },
+      "duplicated": "O cliente queria um pedido e a cozinha recebeu {count}.",
+      "safe": "Pode reenviar quantas vezes quiser: é um pedido só."
+    }
+  },
+  "tech": {
+    "title": "Tecnologias",
+    "metaDescription": "As tecnologias que Natã Santos usa, e onde usou cada uma.",
+    "lead": "O que eu uso e onde usei.",
+    "groups": {
+      "interface": "Interface",
+      "server": "Servidor e dados",
+      "tools": "Ferramentas"
+    },
+    "where": {
+      "react": "No trabalho, no react-menu e neste site",
+      "next": "No react-menu, no Recibo Livre e neste site",
+      "typescript": "Em tudo que é novo",
+      "javascript": "Desde o começo na web",
+      "tailwind": "No react-menu e neste site",
+      "three": "Neste site, no treino de mira",
+      "html": "Semântico, para funcionar em leitor de tela",
+      "css": "Animações deste site, sem biblioteca",
+      "node": "APIs, no trabalho e no react-menu",
+      "adonis": "A API inteira do react-menu",
+      "postgres": "Banco do react-menu",
+      "redis": "Evita pedido repetido no react-menu",
+      "docker": "Publica o react-menu e este site",
+      "git": "Todo dia",
+      "grafana": "Logs e métricas do react-menu",
+      "wordpress": "Temas para clientes, na Fale Alto",
+      "python": "Scripts e estudos"
+    }
+  },
+  "experience": {
+    "title": "Experiência",
+    "metaDescription": "Por onde Natã Santos passou: do suporte de TI ao desenvolvimento full stack.",
+    "lead": "Do suporte de TI ao full stack.",
+    "education": "Formação"
+  },
+  "recibo": {
+    "title": "Recibo Livre",
+    "metaDescription": "Transforma o comprovante em PDF em um recibo pronto para assinar, sem enviar nada para um servidor.",
+    "lead": "O app de verdade, rodando aqui.",
+    "code": "Ver o código",
+    "open": "Abrir em outra aba"
   }
 }

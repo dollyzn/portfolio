@@ -1,57 +1,9 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { routing, type AppPath } from "@/i18n/routing";
+import { languagesOf, urlOf } from "@/lib/metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
-
-  return [
-    {
-      url: site.url,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 1,
-      alternates: {
-        languages: {
-          pt: site.url,
-          en: `${site.url}/en`,
-        },
-      },
-    },
-    {
-      url: `${site.url}/en`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-      alternates: {
-        languages: {
-          pt: site.url,
-          en: `${site.url}/en`,
-        },
-      },
-    },
-    {
-      url: `${site.url}/colophon`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.4,
-      alternates: {
-        languages: {
-          pt: `${site.url}/colophon`,
-          en: `${site.url}/en/colophon`,
-        },
-      },
-    },
-    {
-      url: `${site.url}/en/colophon`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.35,
-      alternates: {
-        languages: {
-          pt: `${site.url}/colophon`,
-          en: `${site.url}/en/colophon`,
-        },
-      },
-    },
-  ];
+  return (Object.keys(routing.pathnames) as AppPath[]).flatMap((path) =>
+    routing.locales.map((locale) => ({ url: urlOf(locale, path), alternates: { languages: languagesOf(path) } })),
+  );
 }

@@ -1,0 +1,61 @@
+import type { AppPath } from "../../i18n/routing.ts";
+
+/** Nome em português, nome em inglês e atalhos. O primeiro de cada idioma é o que aparece na ajuda. */
+const COMMANDS = {
+  help: { pt: "ajuda", en: "help", also: ["?"] },
+  about: { pt: "sobre", en: "about", also: ["whoami", "quemsou"] },
+  reactMenu: { pt: "react-menu", en: "react-menu", also: ["reactmenu"] },
+  recibo: { pt: "recibo-livre", en: "recibo-livre", also: ["recibo", "receipt"] },
+  experience: { pt: "experiencia", en: "experience", also: ["cv"] },
+  aim: { pt: "mira", en: "aim", also: ["map aim_range"] },
+  contact: { pt: "contato", en: "contact", also: ["email"] },
+  stack: { pt: "stack", en: "stack", also: ["tecnologias", "technologies", "tech"] },
+  theme: { pt: "tema", en: "theme", also: [] },
+  language: { pt: "english", en: "portugues", also: ["idioma", "lang"] },
+  key: { pt: "tecla", en: "key", also: ["unbind", "bind"] },
+  clear: { pt: "limpar", en: "clear", also: ["cls"] },
+  quit: { pt: "sair", en: "quit", also: ["exit"] },
+  // Fora da ajuda: para quem procura.
+  home: { pt: "inicio", en: "home", also: ["disconnect", "cd"] },
+  colophon: { pt: "colofao", en: "colophon", also: ["version"] },
+  give: { pt: "give", en: "give", also: [] },
+  giveSkin: { pt: "give skin_terminal", en: "give skin_terminal", also: [] },
+  cheats: { pt: "sv_cheats 1", en: "sv_cheats 1", also: ["sv_cheats"] },
+  noclip: { pt: "noclip", en: "noclip", also: [] },
+  god: { pt: "god", en: "god", also: [] },
+  sudo: { pt: "sudo", en: "sudo", also: [] },
+} as const;
+
+export type CommandId = keyof typeof COMMANDS;
+
+export const LISTED = [
+  "about", "reactMenu", "recibo", "experience", "aim", "contact", "stack", "theme", "language", "key", "clear", "quit",
+] as const satisfies readonly CommandId[];
+
+export const GO_TO: Partial<Record<CommandId, AppPath>> = {
+  home: "/",
+  about: "/sobre",
+  reactMenu: "/react-menu",
+  recibo: "/recibo-livre",
+  experience: "/experiencia",
+  stack: "/tecnologias",
+  aim: "/mira",
+  contact: "/contato",
+  colophon: "/colofao",
+};
+
+export const nameOf = (id: CommandId, locale: "pt" | "en") => COMMANDS[id][locale];
+
+const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+
+/** Entende os dois idiomas, com ou sem acento. Comando com argumento vale antes do comando sozinho. */
+export function findCommand(input: string): CommandId | null {
+  const text = plain(input);
+  const names = (Object.keys(COMMANDS) as CommandId[]).flatMap((id) => {
+    const { pt, en, also } = COMMANDS[id];
+    return [pt, en, ...also].map((name) => ({ id, name: plain(name) }));
+  });
+  return (
+    names.find(({ name }) => name === text)?.id ?? names.find(({ name }) => name === text.split(" ")[0])?.id ?? null
+  );
+}
