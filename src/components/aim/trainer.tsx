@@ -2,25 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Lock } from "lucide-react";
-import type { Engine, Snapshot } from "@/aim/engine";
-import { finishRound, SKIN_IDS, type RoundResult, type SkinId } from "@/aim/progress";
-import { saveFrame, updateProgress, useProgress } from "@/aim/store";
+import type { Engine, GameEvent, Snapshot } from "@/aim/engine";
+import { finishRound, grant, SECRETS, timed, wasted, type RoundResult, type SecretId, type Won } from "@/aim/progress";
+import { readProgress, saveFrame, updateProgress, useProgress } from "@/aim/store";
+import { Loadout } from "@/components/aim/loadout";
 import { AimFrame } from "@/components/home/aim-frame";
 import { whenSettled } from "@/lib/morph";
 import { cn } from "@/lib/utils";
 
-const SWATCH: Record<SkinId, string> = {
-  grafite: "linear-gradient(135deg, #6d7480, #2b2f36)",
-  eletrico: "repeating-linear-gradient(45deg, #1f5fd0 0 6px, #6fb0ff 6px 10px)",
-  precisao: "repeating-radial-gradient(circle, #eef1f5 0 4px, #2f6fd6 4px 6px)",
-  mar: "linear-gradient(135deg, #031a3a, #0a7f93 60%, #5ff2dc)",
-  terminal: "repeating-linear-gradient(0deg, #0b110c 0 4px, #7dff9a 4px 6px)",
-  pastel: "linear-gradient(180deg, #ffdc5e 0 30%, #d98d2e 30%)",
-};
-const GUNS = ["pistol", "smg", "rifle", "sniper"] as const;
-
-type Finish = { result: RoundResult; won: SkinId[] };
+type Finish = { result: RoundResult; won: Won; record: boolean };
+const IDLE: Snapshot = { phase: "idle", hits: 0, misses: 0, left: 0, scoped: false };
 
 export function AimTrainer() {
   const t = useTranslations("aim");
@@ -30,9 +21,11 @@ export function AimTrainer() {
   const engine = useRef<Engine>(null);
   const verdict = useRef<HTMLHeadingElement>(null);
   const resumeButton = useRef<HTMLButtonElement>(null);
+  const hitMark = useRef<SVGSVGElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  const [now, setNow] = useState<Snapshot>({ phase: "idle", hits: 0, misses: 0 });
+  const [now, setNow] = useState<Snapshot>(IDLE);
   const [finish, setFinish] = useState<Finish | null>(null);
+  const [notice, setNotice] = useState<{ id: number; event: GameEvent } | null>(null);
 
   useEffect(() => {
     const element = canvas.current;
@@ -42,17 +35,22 @@ export function AimTrainer() {
     Promise.all([import("@/aim/engine"), whenSettled()])
       .then(([{ mountEngine }]) => {
         if (gone) return;
-        engine.current = mountEngine(element, {
+        engine.current = mountEngine(element, readProgress(), {
           onChange: setNow,
           onFrame: saveFrame,
+          onHit: () => hitMark.current?.animate([{ opacity: 1, scale: 0.7 }, { opacity: 0, scale: 1.15 }], { duration: 220, easing: "ease-out" }),
+          onEvent(event) {
+            if (event in SECRETS) updateProgress((before) => grant(before, SECRETS[event as SecretId]).progress);
+            setNotice((before) => ({ id: (before?.id ?? 0) + 1, event }));
+          },
           onEnd(result) {
-            let won: SkinId[] = [];
+            let outcome: Finish | undefined;
             updateProgress((before) => {
-              const after = finishRound(before, result);
-              won = after.won;
-              return after.progress;
+              const { progress: after, won, record } = finishRound(before, result);
+              outcome = { result, won, record };
+              return after;
             });
-            setFinish({ result, won });
+            if (outcome) setFinish(outcome);
           },
         });
         Object.assign(element, { engine: engine.current });
@@ -68,13 +66,15 @@ export function AimTrainer() {
     };
   }, []);
 
-  const { skin, sound, sensitivity } = progress;
+  const { gun, world, skin, sound, sensitivity } = progress;
   useEffect(() => {
     if (state !== "ready") return;
+    engine.current?.setGun(gun);
+    engine.current?.setWorld(world);
     engine.current?.setSkin(skin);
     engine.current?.setSound(sound);
     engine.current?.setSensitivity(sensitivity);
-  }, [state, skin, sound, sensitivity]);
+  }, [state, gun, world, skin, sound, sensitivity]);
 
   useEffect(() => {
     if (now.phase === "end") verdict.current?.focus();
@@ -82,7 +82,14 @@ export function AimTrainer() {
     if (now.phase === "paused" && [canvas.current, document.body].includes(document.activeElement as HTMLCanvasElement)) resumeButton.current?.focus();
   }, [now.phase]);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 4500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const start = () => {
+    setNotice(null);
     canvas.current?.focus();
     engine.current?.start();
   };
@@ -94,18 +101,35 @@ export function AimTrainer() {
   const playing = now.phase === "play";
   const paused = now.phase === "paused";
   const ended = now.phase === "end" && finish;
-  const ms = (time: number) => t("ms", { time: Math.round(time) });
+  const lost = ended && wasted(finish.result);
+  const percent = (value: number) => format.number(value, { style: "percent" });
   const startButton = (label: string) => (
     <button type="button" onClick={start} className="button button-primary pointer-events-auto min-h-14 px-7.5">
       {label}
     </button>
   );
 
+  const title = ({ won, record }: Finish) => {
+    const items = [
+      ...won.guns.map((id) => t(`guns.${id}.name`)),
+      ...won.worlds.map((id) => t(`world.${id}.name`)),
+      ...won.skins.map((id) => t(`skin.${id}.name`)),
+    ];
+    if (lost) return t("wasted");
+    if (items.length) return t("won", { items: format.list(items) });
+    return t(record ? "record" : "done");
+  };
+  const numbers = ({ gun, accuracy, avg, best }: RoundResult): [string, string][] => {
+    const ms = (time: number | null) => (time === null ? "–" : t("ms", { time: Math.round(time) }));
+    if (timed(gun)) return [[ms(avg), t("avg")], [ms(best), t("best")], [percent(accuracy), t("accuracy")]];
+    if (gun === "smg") return [[percent(accuracy), t("onTarget")], [t("seconds", { time: format.number(best ?? 0, { maximumFractionDigits: 1 }) }), t("streak")]];
+    return [[percent(accuracy), t("bullets")], [t("of20", { count: best ?? 0 }), t("mag")]];
+  };
+
   return (
     <div className="flex flex-1 flex-col gap-4.5">
       <div className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2 pr-14">
-        <h1 className="text-2xl sm:text-[1.75rem]">{t("title")}</h1>
-        <p className="mr-auto tabular-nums text-soft">{(playing || paused) && t("status", { hits: now.hits, misses: now.misses })}</p>
+        <h1 className="mr-auto text-2xl sm:text-[1.75rem]">{t("title")}</h1>
         <label className="hidden items-center gap-3 text-[0.9375rem] pointer-fine:flex">
           {t("sensitivity")}
           <input
@@ -119,7 +143,7 @@ export function AimTrainer() {
               const value = Number(event.target.value);
               updateProgress((before) => ({ ...before, sensitivity: value }));
             }}
-            className="h-11 w-28 accent-accent"
+            className="h-11 w-28 accent-accent max-sm:w-20"
           />
           <output className="w-7 tabular-nums text-soft">{format.number(sensitivity, { minimumFractionDigits: 1 })}</output>
         </label>
@@ -137,7 +161,7 @@ export function AimTrainer() {
         </label>
       </div>
 
-      {/* A sala é escura nos dois temas. */}
+      {/* O palco é escuro nos dois temas. */}
       <div className="dark relative min-h-[30rem] flex-1 overflow-hidden rounded-[1.25rem] bg-[#101318] text-ink">
         <AimFrame sizes="100vw" />
         <canvas
@@ -145,13 +169,39 @@ export function AimTrainer() {
           tabIndex={-1}
           role="img"
           aria-label={t("stage")}
-          className={cn("absolute inset-0 size-full outline-none transition-opacity duration-500", state !== "ready" && "opacity-0", playing && "cursor-none touch-none")}
+          className={cn(
+            "absolute inset-0 size-full outline-none transition-[opacity,filter] duration-500",
+            state !== "ready" && "opacity-0",
+            playing && "cursor-none touch-none",
+            lost && "grayscale duration-1500",
+          )}
         />
-        {playing ? (
-          <svg aria-hidden viewBox="0 0 30 30" className="pointer-events-none absolute left-1/2 top-1/2 size-7.5 -translate-1/2 stroke-white stroke-2 pointer-coarse:hidden">
-            <path d="M15 3v7M15 20v7M3 15h7M20 15h7" />
-          </svg>
-        ) : (
+        {playing && (
+          <>
+            {now.scoped ? (
+              // Luneta: um furo redondo no preto, com a cruz fina.
+              <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full overflow-visible stroke-black">
+                <path fillRule="evenodd" fill="#050608" stroke="none" d="M-900-900h1900v1900h-1900zM4 50a46 46 0 1 0 92 0a46 46 0 1 0-92 0" />
+                <circle cx="50" cy="50" r="46" fill="none" strokeOpacity="0.45" strokeWidth="1.6" />
+                <path strokeWidth="0.18" d="M4 50h92M50 4v92" />
+                <path strokeWidth="0.7" d="M4 50h30M66 50h30M50 66v30" />
+              </svg>
+            ) : (
+              <svg aria-hidden viewBox="0 0 30 30" className="pointer-events-none absolute left-1/2 top-1/2 size-7.5 -translate-1/2 stroke-white stroke-2 mix-blend-difference pointer-coarse:hidden">
+                <path d="M15 3v7M15 20v7M3 15h7M20 15h7" />
+              </svg>
+            )}
+            <svg ref={hitMark} aria-hidden viewBox="0 0 30 30" className="pointer-events-none absolute left-1/2 top-1/2 size-9 -translate-1/2 stroke-white stroke-[2.5] opacity-0 pointer-coarse:hidden">
+              <path d="M5 5l6 6M25 5l-6 6M5 25l6-6M25 25l-6-6" />
+            </svg>
+          </>
+        )}
+        {(playing || paused) && (
+          <p className="pointer-events-none absolute left-4 top-4 rounded-full bg-[#0c0e12cc] px-4 py-2 text-[0.9375rem] tabular-nums sm:left-6 sm:top-6">
+            {t(`status.${gun}`, { hits: now.hits, misses: now.misses, left: now.left })}
+          </p>
+        )}
+        {!playing && (
           <>
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#0c0e12f2] via-[#0c0e12b0] to-transparent sm:bg-linear-to-r sm:via-40% sm:to-65%" />
             <div className="pointer-events-none absolute inset-x-5 bottom-5 max-w-[30rem] sm:inset-x-12 sm:bottom-12">
@@ -169,17 +219,11 @@ export function AimTrainer() {
                 </>
               ) : ended ? (
                 <>
-                  <h2 ref={verdict} tabIndex={-1} className="text-[2rem] outline-none">
-                    {finish.won.length
-                      ? t("won", { count: finish.won.length, skins: format.list(finish.won.map((id) => t(`skin.${id}.name`))) })
-                      : t("done")}
+                  <h2 ref={verdict} tabIndex={-1} className={cn("text-[2rem] outline-none", lost && "wasted")}>
+                    {title(finish)}
                   </h2>
                   <dl className="mb-6 mt-5 flex flex-wrap gap-x-9 gap-y-4">
-                    {[
-                      [ms(finish.result.avg), t("avg")],
-                      [ms(finish.result.best), t("best")],
-                      [format.number(finish.result.accuracy, { style: "percent" }), t("accuracy")],
-                    ].map(([value, label]) => (
+                    {numbers(finish.result).map(([value, label]) => (
                       <div key={label} className="flex flex-col-reverse">
                         <dt className="text-[0.9375rem] text-soft">{label}</dt>
                         <dd className="text-4xl font-medium tracking-tight">{value}</dd>
@@ -190,10 +234,12 @@ export function AimTrainer() {
                 </>
               ) : (
                 <>
-                  <h2 className="text-[clamp(2rem,3.4vw,2.875rem)] tracking-[-0.04em]">{t("headline")}</h2>
+                  <h2 className="text-[clamp(2rem,3.4vw,2.875rem)] tracking-[-0.04em]">{t(`guns.${gun}.headline`)}</h2>
                   <p className="mb-6 mt-3.5 text-[#d3dae6]">
-                    {t("body")} <span className="pointer-coarse:hidden">{t("escape")}</span>
-                    {progress.best !== null && <span className="mt-1 block">{t("record", { time: Math.round(progress.best) })}</span>}
+                    {t(`guns.${gun}.body`)}{" "}
+                    <span className="pointer-coarse:hidden">
+                      {gun === "sniper" && t("guns.sniper.scope")} {t("escape")}
+                    </span>
                   </p>
                   {state === "ready" ? startButton(t("start")) : <p role="status">{t(state)}</p>}
                 </>
@@ -201,64 +247,16 @@ export function AimTrainer() {
             </div>
           </>
         )}
+        <div role="status" className="pointer-events-none absolute inset-x-4 top-18 flex justify-center sm:top-6">
+          {notice && (
+            <p key={notice.id} className="notice max-w-[26rem] rounded-2xl bg-ink px-5 py-3 text-center text-[0.9375rem] font-medium leading-snug text-page">
+              {t(`event.${notice.event}`)}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-x-7 gap-y-5 lg:grid-cols-[2fr_3fr]">
-        <section aria-labelledby="armas">
-          <h2 id="armas" className="mb-2.5 text-base tracking-normal text-soft">
-            {t("weapons")}
-          </h2>
-          <ul className="grid grid-cols-2 gap-2">
-            {GUNS.map((gun) => (
-              <li key={gun} className={cn("flex min-h-15.5 flex-col justify-center rounded-2xl px-4 py-2.5", gun === "pistol" ? "bg-accent/20" : "bg-surface")}>
-                <span className="text-base font-medium leading-snug">{t(`guns.${gun}.name`)}</span>
-                <span className="text-sm leading-snug text-soft">{gun === "smg" && progress.smg ? t("guns.smg.soon") : t(`guns.${gun}.note`)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section aria-labelledby="skins">
-          <h2 id="skins" className="mb-2.5 text-base tracking-normal text-soft">
-            {t("skins")}
-          </h2>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {SKIN_IDS.map((id) => {
-              const open = progress.open.includes(id);
-              const inUse = id === skin;
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-pressed={inUse}
-                    aria-disabled={!open}
-                    onClick={() => open && updateProgress((before) => ({ ...before, skin: id }))}
-                    className={cn(
-                      "flex h-full min-h-15.5 w-full items-center gap-3 rounded-2xl border-2 bg-surface px-3 py-2 text-left",
-                      inUse ? "border-accent" : "border-transparent",
-                      open ? "hover:border-accent/60" : "cursor-not-allowed!",
-                    )}
-                  >
-                    <span aria-hidden className="grid size-8.5 flex-none place-items-center rounded-[0.625rem] text-white" style={{ background: SWATCH[id] }}>
-                      {!open && (
-                        <span className="grid size-full place-items-center rounded-[inherit] bg-black/55">
-                          <Lock className="size-3.5" />
-                        </span>
-                      )}
-                    </span>
-                    <span className="min-w-0 leading-snug">
-                      <span className="block text-base font-medium">
-                        {t(`skin.${id}.name`)}
-                        {!open && <span className="sr-only">, {t("locked")}</span>}
-                      </span>
-                      <span className="block text-sm text-soft">{inUse ? t("inUse") : open ? t("unlocked") : t(`skin.${id}.how`)}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
+      <Loadout />
     </div>
   );
 }

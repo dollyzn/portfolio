@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEven
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "@wrksz/themes/client";
-import { unlock } from "@/aim/progress";
+import { GUN_IDS, grant } from "@/aim/progress";
 import { updateProgress } from "@/aim/store";
 import { Modal } from "@/components/ui/modal";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -101,8 +101,20 @@ export function Console() {
         dialog.current?.close();
         return [];
       case "giveSkin":
-        updateProgress((progress) => unlock(progress, "terminal"));
+        updateProgress((progress) => grant(progress, { skins: ["terminal"] }).progress);
         return [t("giveSkin")];
+      case "impulse":
+        updateProgress((progress) => grant(progress, { guns: GUN_IDS }).progress);
+        return [t(command)];
+      case "gamemode":
+        updateProgress((progress) => grant(progress, { worlds: ["blocos"] }).progress);
+        return [t(command)];
+      case "night":
+      case "day":
+        setTheme(command === "night" ? "dark" : "light");
+        return [t(command)];
+      case "hesoyam":
+      case "leviathan":
       case "give":
       case "cheats":
       case "noclip":

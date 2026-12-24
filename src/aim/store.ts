@@ -8,7 +8,7 @@ const listeners = new Set<() => void>();
 let raw: string | null | undefined;
 let current = START;
 
-function read(): Progress {
+export function readProgress(): Progress {
   let next: string | null = null;
   try {
     next = localStorage.getItem(KEY);
@@ -23,7 +23,7 @@ function read(): Progress {
 }
 
 export function updateProgress(change: (progress: Progress) => Progress) {
-  current = change(read());
+  current = change(readProgress());
   try {
     raw = JSON.stringify(current);
     localStorage.setItem(KEY, raw);
@@ -42,7 +42,7 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-export const useProgress = () => useSyncExternalStore(subscribe, read, () => START);
+export const useProgress = () => useSyncExternalStore(subscribe, readProgress, () => START);
 
 const FRAME = "nsantos:mira-quadro";
 

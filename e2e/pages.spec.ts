@@ -6,6 +6,21 @@ const PAGES = {
   en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/experience", "/en/technologies", "/en/aim", "/en/contact", "/en/colophon"],
 };
 
+/** Quanto passa da borda, na página e na tela aberta. */
+const sideways = () => {
+  const body = document.querySelector("[data-panel] main") ?? document.querySelector("main")!;
+  return Math.max(document.documentElement.scrollWidth - innerWidth, body.scrollWidth - body.clientWidth);
+};
+
+test("em 320 px, nada passa da borda", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of [...PAGES.pt, ...PAGES.en]) {
+    await page.goto(path);
+    expect(await page.evaluate(sideways), path).toBeLessThanOrEqual(0);
+  }
+});
+
 for (const [locale, paths] of Object.entries(PAGES))
   for (const colorScheme of ["light", "dark"] as const)
     test.describe(`${locale} ${colorScheme}`, () => {
@@ -16,10 +31,7 @@ for (const [locale, paths] of Object.entries(PAGES))
           await expect(page.locator("html")).toHaveAttribute("lang", locale === "pt" ? "pt-BR" : "en");
           await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
           await expect(page.getByRole("main")).toHaveCount(1);
-          expect(await page.evaluate(() => {
-            const body = document.querySelector("main")!;
-            return Math.max(document.documentElement.scrollWidth - innerWidth, body.scrollWidth - body.clientWidth);
-          })).toBeLessThanOrEqual(0);
+          expect(await page.evaluate(sideways)).toBeLessThanOrEqual(0);
           const { violations } = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
             .analyze();

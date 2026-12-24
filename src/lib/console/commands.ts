@@ -24,6 +24,12 @@ const COMMANDS = {
   noclip: { pt: "noclip", en: "noclip", also: [] },
   god: { pt: "god", en: "god", also: [] },
   sudo: { pt: "sudo", en: "sudo", also: [] },
+  impulse: { pt: "impulse 101", en: "impulse 101", also: ["impulse"] },
+  gamemode: { pt: "/gamemode creative", en: "/gamemode creative", also: ["/gamemode", "gamemode"] },
+  night: { pt: "/time set night", en: "/time set night", also: ["/time set midnight", "time set night"] },
+  day: { pt: "/time set day", en: "/time set day", also: ["/time", "time set day"] },
+  hesoyam: { pt: "hesoyam", en: "hesoyam", also: [] },
+  leviathan: { pt: "leviata", en: "leviathan", also: ["reaper"] },
 } as const;
 
 export type CommandId = keyof typeof COMMANDS;

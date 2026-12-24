@@ -1,10 +1,15 @@
 import * as T from "three";
-import { paint, seeded, type Draw } from "./skins";
+import { paint, seeded, type Draw } from "../skins";
+import { cracks, dirt, grassSide, grassTop } from "./pixels";
+import { orb, type World, type WorldContext } from "./world";
 
 type Triple = [number, number, number];
 
+const HARDNESS = 5;
+
 /** Sala de treino. Os alvos nascem entre o balcão e a parede do fundo. */
-export function buildRange(scene: T.Scene) {
+export function buildRoom({ sound, emit, burst }: WorldContext): World {
+  const scene = new T.Group();
   const concrete = (base: string, amp: number, seed: number): Draw => (g, w, h) => {
     const r = seeded(seed); g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${r() * amp})`; const s = 1 + r() * 5; g.fillRect(r() * w, r() * h, s, s); }
@@ -31,4 +36,47 @@ export function buildRange(scene: T.Scene) {
   scene.add(new T.HemisphereLight(0xcfe0ff, 0x1a1d24, 0.75));
   for (const [x, z] of [[-4, -4], [4, -4], [-4, -12], [4, -12]]) { const l = new T.PointLight(0xe8efff, 20, 16, 1.7); l.position.set(x, 4.6, z); scene.add(l); }
   for (const x of [-5.5, 0, 5.5]) { const l = new T.PointLight(0x3f8cff, 3.2, 7, 1.6); l.position.set(x, 0.5, -14.4); scene.add(l); }
+
+  // Um bloco fora do lugar, no canto escuro. Quem insistir descobre de onde ele veio.
+  const side = grassSide();
+  const face = () => new T.MeshStandardMaterial({ map: side, roughness: 1 });
+  const top = new T.MeshStandardMaterial({ map: grassTop(), roughness: 1 });
+  const block = new T.Mesh(new T.BoxGeometry(0.62, 0.62, 0.62), [face(), face(), top, new T.MeshStandardMaterial({ map: dirt(), roughness: 1 }), face(), face()]);
+  block.position.set(-6.1, 0.32, -13.4);
+  block.rotation.y = 0.5;
+  const crack = new T.Mesh(new T.BoxGeometry(0.63, 0.63, 0.63), new T.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  crack.visible = false;
+  block.add(crack);
+  scene.add(block);
+  let hits = 0;
+
+  return {
+    group: scene,
+    sky: 0x0d0f13,
+    fog: [12, 34],
+    exposure: 1.15,
+    reflections: 0.45,
+    target: orb(0x1467ff, 0x0a55ff),
+    shard: 0x8dc0ff,
+    door: new T.MeshStandardMaterial({ color: 0x3a414d, roughness: 0.55, metalness: 0.35 }),
+    props: [
+      {
+        object: block,
+        hit() {
+          if (++hits < HARDNESS) {
+            sound.dig();
+            crack.material.map?.dispose();
+            crack.material.map = cracks(hits);
+            crack.material.needsUpdate = true;
+            crack.visible = true;
+            return;
+          }
+          block.visible = false;
+          sound.crumble();
+          burst(block.position, 0x8a6340);
+          emit("bloco");
+        },
+      },
+    ],
+  };
 }

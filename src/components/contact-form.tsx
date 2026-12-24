@@ -98,7 +98,7 @@ export function ContactForm() {
     );
 
   return (
-    <form ref={form} noValidate onSubmit={submit} aria-busy={status === "sending"} className="grid gap-5 sm:grid-cols-2">
+    <form ref={form} noValidate onSubmit={submit} aria-busy={status === "sending"} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <input type="hidden" name="locale" value={locale} />
       <div className="sr-only" aria-hidden>
         <label htmlFor={`${id}-website`}>{t("honeypot")}</label>

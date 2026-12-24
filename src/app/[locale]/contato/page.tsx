@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 export default async function ContactPage({ params }: LocaleParams) {
   const t = await getTranslations({ locale: await localeOf(params), namespace: "contact" });
   return (
-    <Panel name="contact" className="grid content-start gap-x-16 gap-y-10 px-6 pb-10 pt-16 sm:p-12 lg:grid-cols-[2fr_3fr] lg:pr-28">
+    <Panel name="contact" className="grid grid-cols-1 content-start gap-x-16 gap-y-10 px-6 pb-10 pt-16 sm:p-12 lg:grid-cols-[2fr_3fr] lg:pr-28">
       <div>
         <h1 className="text-[2.5rem]">{t("title")}</h1>
         <p className="mt-4 max-w-[34ch] text-lg text-soft">{t("body")}</p>

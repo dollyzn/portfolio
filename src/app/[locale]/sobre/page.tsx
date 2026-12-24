@@ -29,7 +29,7 @@ export default async function AboutPage({ params }: LocaleParams) {
   const facts = t.raw("facts") as { term: string; detail: string }[];
 
   return (
-    <Panel name="photo" className="grid lg:grid-cols-[45fr_55fr]">
+    <Panel name="photo" className="grid grid-cols-1 lg:grid-cols-[45fr_55fr]">
       <div className="relative lg:sticky lg:top-0 lg:h-[calc(100dvh-3.6rem)]">
           <Image
             src="/avatar.webp"

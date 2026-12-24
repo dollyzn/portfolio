@@ -482,3 +482,31 @@ dialog.console[open] {
     border: 1px solid ButtonText;
   }
 }
+
+/* ── Treino de mira ───────────────────────────────────────────── */
+
+.wasted {
+  color: #ff5d62;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  letter-spacing: -0.03em;
+}
+
+.notice {
+  animation: notice 4.5s both;
+}
+
+@keyframes notice {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.96);
+    animation-timing-function: var(--ease-out-expo);
+  }
+  8%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}

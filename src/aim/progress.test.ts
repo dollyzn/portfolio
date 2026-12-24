@@ -1,42 +1,70 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishRound, parseProgress, START, summarize, unlock } from "./progress.ts";
+import { finishRound, grant, parseProgress, SECRETS, START, wasted, type GunId, type RoundResult } from "./progress.ts";
 
-const round = (time: number, misses = 0) => summarize(Array.from({ length: 20 }, () => time), misses);
-
-test("resume a rodada", () => {
-  const result = summarize([400, 600], 2);
-  assert.deepEqual(result, { avg: 500, best: 400, accuracy: 0.5, misses: 2 });
-});
+const pistol = (avg: number, misses = 0): RoundResult => ({ gun: "pistol", hits: 20, misses, accuracy: 20 / (20 + misses), avg, best: avg });
+const spray = (gun: GunId, accuracy: number): RoundResult => ({ gun, hits: 1, misses: 1, accuracy, avg: null, best: 3 });
 
 test("terminar já libera uma skin, e só uma vez", () => {
-  const first = finishRound(START, round(900, 5));
-  assert.deepEqual(first.won, ["eletrico"]);
-  assert.equal(first.progress.smg, false);
-  assert.deepEqual(finishRound(first.progress, round(900, 5)).won, []);
+  const first = finishRound(START, pistol(900, 5));
+  assert.deepEqual(first.won, { guns: [], worlds: [], skins: ["eletrico"] });
+  assert.deepEqual(finishRound(first.progress, pistol(900, 5)).won.skins, []);
+});
+
+test("não acertar nada não libera nada", () => {
+  const nothing: RoundResult = { gun: "sniper", hits: 0, misses: 8, accuracy: 0, avg: null, best: null };
+  const { won, progress } = finishRound(START, nothing);
+  assert.deepEqual(won, { guns: [], worlds: [], skins: [] });
+  assert.deepEqual(progress.records, {});
+  assert.ok(wasted(nothing));
 });
 
 test("a Pastel de Queijo exige rapidez e nenhum erro", () => {
-  assert.deepEqual(finishRound(START, round(540)).won, ["eletrico", "precisao", "mar", "pastel"]);
-  assert.ok(!finishRound(START, round(540, 1)).won.includes("pastel"));
-  assert.ok(!finishRound(START, round(560)).won.includes("pastel"));
+  assert.deepEqual(finishRound(START, pistol(540)).won.skins, ["eletrico", "precisao", "mar", "pastel"]);
+  assert.ok(!finishRound(START, pistol(540, 1)).won.skins.includes("pastel"));
+  assert.ok(!finishRound(START, pistol(560)).won.skins.includes("pastel"));
 });
 
-test("90% de precisão libera a submetralhadora e o recorde só melhora", () => {
-  const { progress } = finishRound(START, round(800, 2));
-  assert.equal(progress.smg, true);
-  const worse = finishRound(progress, round(950, 9)).progress;
-  assert.equal(worse.smg, true);
-  assert.equal(worse.best, 800);
+test("cada arma abre a próxima", () => {
+  let progress = finishRound(START, pistol(800, 2)).progress;
+  assert.deepEqual(progress.guns, ["pistol", "smg"]);
+  progress = finishRound(progress, spray("smg", 0.5)).progress;
+  assert.deepEqual(progress.guns, ["pistol", "smg", "rifle"]);
+  assert.deepEqual(progress.worlds, ["sala", "mar"]);
+  progress = finishRound(progress, spray("rifle", 0.8)).progress;
+  assert.deepEqual(progress.guns, ["pistol", "smg", "rifle", "sniper"]);
+  assert.ok(progress.open.includes("camuflagem"));
+});
+
+test("o recorde só melhora: menos tempo na pistola, mais precisão na submetralhadora", () => {
+  const first = finishRound(START, pistol(800));
+  assert.equal(first.record, false);
+  assert.equal(finishRound(first.progress, pistol(950)).progress.records.pistol, 800);
+  assert.equal(finishRound(first.progress, pistol(700)).record, true);
+  const tracked = finishRound(first.progress, spray("smg", 0.5)).progress;
+  assert.equal(finishRound(tracked, spray("smg", 0.4)).progress.records.smg, 0.5);
+  assert.equal(finishRound(tracked, spray("smg", 0.6)).progress.records.smg, 0.6);
+});
+
+test("segredo vale uma vez", () => {
+  const found = grant(START, SECRETS.bloco);
+  assert.deepEqual(found.won.worlds, ["blocos"]);
+  assert.deepEqual(grant(found.progress, SECRETS.bloco).won.worlds, []);
 });
 
 test("progresso salvo volta igual e lixo volta ao começo", () => {
-  const saved = { ...unlock(START, "terminal"), skin: "terminal" as const, best: 512 };
+  const saved = { ...grant(START, { guns: ["smg"], worlds: ["mar"], skins: ["terminal"] }).progress, skin: "terminal" as const, gun: "smg" as const, world: "mar" as const, records: { pistol: 512 } };
   assert.deepEqual(parseProgress(JSON.stringify(saved)), saved);
-  for (const raw of [null, "", "{", "[]", "3", '{"skin":"pastel","open":"x","sensitivity":99}']) {
+  for (const raw of [null, "", "{", "[]", "3", '{"skin":"pastel","open":"x","guns":3,"gun":"sniper","world":"mar","records":{"pistol":"a"},"sensitivity":99}']) {
     const progress = parseProgress(raw);
-    assert.equal(progress.skin, "grafite");
-    assert.deepEqual(progress.open, ["grafite"]);
+    assert.deepEqual({ ...progress, sensitivity: 1 }, START);
     assert.ok(progress.sensitivity <= 3);
   }
+});
+
+test("o progresso da primeira versão não se perde", () => {
+  const progress = parseProgress('{"skin":"mar","open":["grafite","mar"],"smg":true,"best":612,"sound":false,"sensitivity":1.4}');
+  assert.deepEqual(progress.guns, ["pistol", "smg"]);
+  assert.equal(progress.records.pistol, 612);
+  assert.equal(progress.skin, "mar");
 });

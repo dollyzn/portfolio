@@ -192,53 +192,95 @@
   },
   "aim": {
     "title": "Treino de mira",
-    "metaDescription": "Um treino de mira em 3D no navegador: 20 alvos, skins para liberar e nenhuma imagem baixada.",
-    "stage": "Sala de treino em 3D",
-    "headline": "20 alvos. Quão rápido você é?",
-    "body": "Acerte cada alvo assim que ele aparecer. Tiro errado conta contra a sua precisão.",
-    "escape": "Esc pausa.",
     "start": "Começar",
     "again": "Jogar de novo",
-    "status": "{hits} de 20, {misses, plural, =0 {nenhum erro} one {# erro} other {# erros}}",
     "loading": "Carregando a sala",
     "failed": "Este navegador não conseguiu abrir o 3D.",
-    "done": "Treino concluído",
-    "won": "{count, plural, one {Você liberou a skin {skins}} other {Você liberou # skins: {skins}}}",
-    "avg": "em média por alvo",
-    "best": "no mais rápido",
-    "accuracy": "de precisão",
-    "record": "Seu recorde: {time} ms por alvo.",
-    "ms": "{time} ms",
     "sound": "Som",
     "sensitivity": "Sensibilidade",
-    "weapons": "Armas",
-    "skins": "Skins da pistola",
     "inUse": "Em uso",
     "unlocked": "Liberada",
     "locked": "bloqueada",
+    "paused": "Pausado",
+    "resume": "Continuar",
+    "restart": "Recomeçar",
+    "metaDescription": "Um treino de mira em 3D no navegador: quatro armas, três cenários, skins para liberar e alguns segredos.",
+    "stage": "Cenário de treino em 3D",
+    "escape": "Esc pausa.",
+    "status": {
+      "pistol": "{hits} de 20, {misses, plural, =0 {nenhum erro} one {# erro} other {# erros}}",
+      "smg": "{left} s, {hits}% no alvo",
+      "rifle": "{left, plural, =0 {Trocando o pente} one {# bala} other {# balas}}, {hits} no alvo",
+      "sniper": "{left, plural, one {Falta # alvo} other {Faltam # alvos}}, {hits, plural, =0 {nenhum acerto} one {# acerto} other {# acertos}}"
+    },
+    "done": "Treino concluído",
+    "record": "Recorde novo",
+    "wasted": "Se ferrou",
+    "won": "Você liberou {items}",
+    "avg": "em média por alvo",
+    "best": "no mais rápido",
+    "accuracy": "de precisão",
+    "onTarget": "do tempo no alvo",
+    "streak": "na maior sequência",
+    "bullets": "das balas no alvo",
+    "mag": "no melhor pente",
+    "ms": "{time} ms",
+    "seconds": "{time} s",
+    "of20": "{count} de 20",
+    "weapons": "Armas",
+    "worlds": "Cenários",
+    "skins": "Skins",
+    "recordMs": "Recorde: {time} ms",
+    "recordPercent": "Recorde: {value}",
     "guns": {
       "pistol": {
         "name": "Pistola",
-        "note": "Precisão, alvo a alvo"
+        "note": "Precisão, alvo a alvo",
+        "how": "Vem com o treino",
+        "headline": "20 alvos. Quão rápido você é?",
+        "body": "Acerte cada alvo assim que ele aparecer. Tiro errado conta contra a sua precisão."
       },
       "smg": {
         "name": "Submetralhadora",
-        "note": "Faça 90% de precisão",
-        "soon": "Liberada, chega em breve"
+        "note": "Acompanhar o alvo",
+        "how": "Faça 90% com a pistola",
+        "headline": "20 segundos. Não solte o alvo.",
+        "body": "Segure o tiro e acompanhe o alvo. Só vale o tempo com a mira em cima dele."
       },
       "rifle": {
         "name": "Rifle",
-        "note": "Em breve"
+        "note": "Controlar o recuo",
+        "how": "Faça 45% com a submetralhadora",
+        "headline": "3 pentes. Domine o recuo.",
+        "body": "Segure o tiro e puxe a mira contra o recuo. O desenho é sempre o mesmo: dá para decorar. Bala que sobra conta como erro."
       },
       "sniper": {
         "name": "Sniper",
-        "note": "Em breve"
+        "note": "Reflexo na porta",
+        "how": "Faça 50% com o rifle",
+        "headline": "8 alvos. Segure a porta.",
+        "body": "Cada um cruza o vão uma vez só. O tempo conta de quando ele aparece.",
+        "scope": "O botão direito abre e fecha a luneta."
+      }
+    },
+    "world": {
+      "sala": {
+        "name": "Sala de treino",
+        "how": "Vem com o treino"
+      },
+      "mar": {
+        "name": "Fundo do mar",
+        "how": "Termine um treino com a submetralhadora"
+      },
+      "blocos": {
+        "name": "Mundo de blocos",
+        "how": "Tem um bloco fora do lugar na sala"
       }
     },
     "skin": {
       "grafite": {
         "name": "Grafite",
-        "how": "Vem com a pistola"
+        "how": "Vem com o treino"
       },
       "eletrico": {
         "name": "Azul elétrico",
@@ -246,24 +288,50 @@
       },
       "precisao": {
         "name": "Precisão",
-        "how": "20 alvos sem errar"
+        "how": "Pistola: 20 alvos sem errar"
       },
       "mar": {
-        "name": "Fundo do mar",
-        "how": "Média abaixo de 700 ms"
+        "name": "Maré",
+        "how": "Pistola: média abaixo de 700 ms"
+      },
+      "pastel": {
+        "name": "Pastel de Queijo",
+        "how": "Pistola: sem errar, abaixo de 550 ms"
+      },
+      "neon": {
+        "name": "Neon",
+        "how": "Submetralhadora: 65% do tempo no alvo"
+      },
+      "camuflagem": {
+        "name": "Camuflagem",
+        "how": "Rifle: 75% das balas no alvo"
+      },
+      "dragao": {
+        "name": "Dragão",
+        "how": "Sniper: média abaixo de 450 ms"
       },
       "terminal": {
         "name": "Terminal",
         "how": "Tem um comando para ela"
       },
-      "pastel": {
-        "name": "Pastel de Queijo",
-        "how": "Sem errar, abaixo de 550 ms"
+      "diamante": {
+        "name": "Diamante",
+        "how": "Alguém guarda no mundo de blocos"
+      },
+      "abissal": {
+        "name": "Abissal",
+        "how": "Tem algo grande no fundo do mar"
       }
     },
-    "paused": "Pausado",
-    "resume": "Continuar",
-    "restart": "Recomeçar"
+    "event": {
+      "bloco": "Você quebrou o bloco. O mundo de onde ele veio está nos cenários.",
+      "criatura": "O vizinho deixou cair a skin Diamante.",
+      "leviata": "Você provocou o leviatã e ganhou a skin Abissal.",
+      "leviata-perto": "Vários leviatãs na região. Tem certeza de que vale a pena?",
+      "explosao": "Era o vizinho. Ele chia antes de explodir.",
+      "ace": "ACE! Cinco seguidos.",
+      "sem-luneta": "Sem luneta. Respeito."
+    }
   },
   "console": {
     "title": "Console",
@@ -291,10 +359,16 @@
     "keyOff": "Tecla desligada. Ctrl K continua abrindo.",
     "give": "Uso: give skin_terminal",
     "giveSkin": "Skin Terminal liberada no treino de mira.",
-    "cheats": "Boa tentativa. Este servidor é protegido por testes.",
+    "cheats": "Boa tentativa. Este servidor é protegido por testes. Já o impulse 101...",
     "noclip": "noclip ligado. Cuidado com a parede.",
     "god": "Só em localhost.",
-    "sudo": "Você não está no arquivo sudoers. Este incidente será reportado."
+    "sudo": "Você não está no arquivo sudoers. Este incidente será reportado.",
+    "impulse": "Todas as armas liberadas no treino de mira.",
+    "gamemode": "Modo criativo ligado. O mundo de blocos está nos cenários do treino de mira.",
+    "night": "Anoiteceu.",
+    "day": "Amanheceu.",
+    "hesoyam": "Vida e colete no máximo, e + $250.000. Só não vale para pagar boleto.",
+    "leviathan": "Detectando várias formas de vida do tamanho de um leviatã. Procure no fundo do mar do treino de mira."
   },
   "demos": {
     "queue": {

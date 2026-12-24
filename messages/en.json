@@ -192,53 +192,95 @@
   },
   "aim": {
     "title": "Aim trainer",
-    "metaDescription": "A 3D aim trainer in the browser: 20 targets, skins to unlock and no downloaded images.",
-    "stage": "3D training range",
-    "headline": "20 targets. How fast are you?",
-    "body": "Hit each target as soon as it shows up. A missed shot counts against your accuracy.",
-    "escape": "Esc pauses.",
     "start": "Start",
     "again": "Play again",
-    "status": "{hits} of 20, {misses, plural, =0 {no misses} one {# miss} other {# misses}}",
     "loading": "Loading the range",
     "failed": "This browser could not open the 3D view.",
-    "done": "Round finished",
-    "won": "{count, plural, one {You unlocked the {skins} skin} other {You unlocked # skins: {skins}}}",
-    "avg": "average per target",
-    "best": "on the fastest",
-    "accuracy": "accuracy",
-    "record": "Your record: {time} ms per target.",
-    "ms": "{time} ms",
     "sound": "Sound",
     "sensitivity": "Sensitivity",
-    "weapons": "Weapons",
-    "skins": "Pistol skins",
     "inUse": "In use",
     "unlocked": "Unlocked",
     "locked": "locked",
+    "paused": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "metaDescription": "A 3D aim trainer in the browser: four weapons, three maps, skins to unlock and a few secrets.",
+    "stage": "3D training map",
+    "escape": "Esc pauses.",
+    "status": {
+      "pistol": "{hits} of 20, {misses, plural, =0 {no misses} one {# miss} other {# misses}}",
+      "smg": "{left} s, {hits}% on target",
+      "rifle": "{left, plural, =0 {Swapping mags} one {# round} other {# rounds}}, {hits} on target",
+      "sniper": "{left, plural, one {# target left} other {# targets left}}, {hits, plural, =0 {no hits} one {# hit} other {# hits}}"
+    },
+    "done": "Round finished",
+    "record": "New record",
+    "wasted": "Wasted",
+    "won": "You unlocked {items}",
+    "avg": "average per target",
+    "best": "on the fastest",
+    "accuracy": "accuracy",
+    "onTarget": "of the time on target",
+    "streak": "longest streak",
+    "bullets": "of the rounds on target",
+    "mag": "in your best mag",
+    "ms": "{time} ms",
+    "seconds": "{time} s",
+    "of20": "{count} of 20",
+    "weapons": "Weapons",
+    "worlds": "Maps",
+    "skins": "Skins",
+    "recordMs": "Record: {time} ms",
+    "recordPercent": "Record: {value}",
     "guns": {
       "pistol": {
         "name": "Pistol",
-        "note": "Precision, one by one"
+        "note": "Precision, one by one",
+        "how": "Comes with the trainer",
+        "headline": "20 targets. How fast are you?",
+        "body": "Hit each target as soon as it shows up. A missed shot counts against your accuracy."
       },
       "smg": {
         "name": "SMG",
-        "note": "Reach 90% accuracy",
-        "soon": "Unlocked, coming soon"
+        "note": "Track the target",
+        "how": "Reach 90% with the pistol",
+        "headline": "20 seconds. Stay on target.",
+        "body": "Hold fire and follow the target. Only the time with your aim on it counts."
       },
       "rifle": {
         "name": "Rifle",
-        "note": "Coming soon"
+        "note": "Control the recoil",
+        "how": "Reach 45% with the SMG",
+        "headline": "3 mags. Master the recoil.",
+        "body": "Hold fire and pull against the recoil. The pattern never changes, so you can learn it. Rounds left in the mag count as misses."
       },
       "sniper": {
         "name": "Sniper",
-        "note": "Coming soon"
+        "note": "Reflexes at the door",
+        "how": "Reach 50% with the rifle",
+        "headline": "8 targets. Hold the door.",
+        "body": "Each one crosses the gap only once. The clock starts when it shows up.",
+        "scope": "Right click opens and closes the scope."
+      }
+    },
+    "world": {
+      "sala": {
+        "name": "Training range",
+        "how": "Comes with the trainer"
+      },
+      "mar": {
+        "name": "Seabed",
+        "how": "Finish a round with the SMG"
+      },
+      "blocos": {
+        "name": "Block world",
+        "how": "One block in the range is out of place"
       }
     },
     "skin": {
       "grafite": {
         "name": "Graphite",
-        "how": "Comes with the pistol"
+        "how": "Comes with the trainer"
       },
       "eletrico": {
         "name": "Electric blue",
@@ -246,24 +288,50 @@
       },
       "precisao": {
         "name": "Precision",
-        "how": "20 targets, no misses"
+        "how": "Pistol: 20 targets, no misses"
       },
       "mar": {
-        "name": "Deep sea",
-        "how": "Average under 700 ms"
+        "name": "Tide",
+        "how": "Pistol: average under 700 ms"
+      },
+      "pastel": {
+        "name": "Cheese Pastel",
+        "how": "Pistol: no misses, under 550 ms"
+      },
+      "neon": {
+        "name": "Neon",
+        "how": "SMG: 65% of the time on target"
+      },
+      "camuflagem": {
+        "name": "Camo",
+        "how": "Rifle: 75% of the rounds on target"
+      },
+      "dragao": {
+        "name": "Dragon",
+        "how": "Sniper: average under 450 ms"
       },
       "terminal": {
         "name": "Terminal",
         "how": "There is a command for it"
       },
-      "pastel": {
-        "name": "Cheese Pastel",
-        "how": "No misses, under 550 ms"
+      "diamante": {
+        "name": "Diamond",
+        "how": "Someone keeps it in the block world"
+      },
+      "abissal": {
+        "name": "Abyssal",
+        "how": "Something big lives on the seabed"
       }
     },
-    "paused": "Paused",
-    "resume": "Resume",
-    "restart": "Restart"
+    "event": {
+      "bloco": "You broke the block. The world it came from is now in the maps.",
+      "criatura": "The neighbor dropped the Diamond skin.",
+      "leviata": "You provoked the leviathan and earned the Abyssal skin.",
+      "leviata-perto": "Multiple leviathans in the area. Are you sure this is worth it?",
+      "explosao": "That was the neighbor. It hisses before it blows up.",
+      "ace": "ACE! Five in a row.",
+      "sem-luneta": "No scope. Respect."
+    }
   },
   "console": {
     "title": "Console",
@@ -291,10 +359,16 @@
     "keyOff": "Key off. Ctrl K still works.",
     "give": "Usage: give skin_terminal",
     "giveSkin": "Terminal skin unlocked in the aim trainer.",
-    "cheats": "Nice try. This server is protected by tests.",
+    "cheats": "Nice try. This server is protected by tests. Now, impulse 101...",
     "noclip": "noclip on. Mind the wall.",
     "god": "Only on localhost.",
-    "sudo": "You are not in the sudoers file. This incident will be reported."
+    "sudo": "You are not in the sudoers file. This incident will be reported.",
+    "impulse": "All weapons unlocked in the aim trainer.",
+    "gamemode": "Creative mode on. The block world is in the aim trainer maps.",
+    "night": "Night has fallen.",
+    "day": "The sun is up.",
+    "hesoyam": "Full health and armor, plus $250,000. Not valid for paying bills.",
+    "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer."
   },
   "demos": {
     "queue": {

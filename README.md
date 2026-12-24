@@ -4,7 +4,7 @@ Meu site pessoal. Sou desenvolvedor full stack em Brasília.
 
 **Site:** [nsantos.dev](https://nsantos.dev) · **Contato:** [contato@nsantos.dev](mailto:contato@nsantos.dev)
 
-A home cabe em uma tela, e cada cartão abre a própria página: o [react-menu](https://github.com/dollyzn/react-menu), minha experiência, as tecnologias que uso, um treino de mira em 3D e um pouco sobre mim. Tem também um console, como nos FPS: `Ctrl K`, ou a tecla à esquerda do 1.
+A home cabe em uma tela, e cada cartão abre a própria página: o [react-menu](https://github.com/dollyzn/react-menu), minha experiência, as tecnologias que uso, um treino de mira em 3D, com quatro armas e três cenários, e um pouco sobre mim. Tem também um console, como nos FPS: `Ctrl K`, ou a tecla à esquerda do 1.
 
 ## Stack
 

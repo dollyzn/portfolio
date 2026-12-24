@@ -12,6 +12,9 @@ test("argumento exato vence o comando sozinho", () => {
   assert.equal(findCommand("give skin_terminal"), "giveSkin");
   assert.equal(findCommand("give awp"), "give");
   assert.equal(findCommand("sudo rm -rf /"), "sudo");
+  assert.equal(findCommand("/time set night"), "night");
+  assert.equal(findCommand("/time set day"), "day");
+  assert.equal(findCommand("/gamemode survival"), "gamemode");
 });
 
 test("o que não existe não vira outra coisa", () => {
