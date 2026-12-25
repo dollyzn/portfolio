@@ -496,6 +496,7 @@
     },
     "settings": {
       "vibration": "Vibração",
+      "vibrationHelp": "Não sentiu? Tire o celular do silencioso e ligue a resposta tátil nas configurações dele.",
       "aim": "Mira",
       "sensFrom": "De que jogo é a sensibilidade",
       "games": {

@@ -374,7 +374,7 @@ test.describe("no toque", () => {
     await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
     await tap();
     await expect(page.getByText("1 de 20, nenhum erro")).toBeVisible();
-    expect(await buzzes()).toEqual([12, 40]);
+    expect(await buzzes()).toEqual([28, 70]);
 
     // Inspecionar no toque não tira o foco da sala, então a rodada segue.
     await page.getByRole("button", { name: "Inspecionar" }).tap();
@@ -388,6 +388,6 @@ test.describe("no toque", () => {
     await page.getByRole("button", { name: "Continuar" }).tap();
     await tap();
     await expect(page.getByText(/^2 de 20/)).toBeVisible();
-    expect(await buzzes()).toEqual([12, 40]);
+    expect(await buzzes()).toEqual([28, 70]);
   });
 });

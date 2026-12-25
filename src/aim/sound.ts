@@ -10,41 +10,48 @@ const SHOTS: Record<GunId, Shot> = {
 
 export type Sound = ReturnType<typeof createSound>;
 
+/** Uma saída de som com volume próprio. Muito som junto não estoura: o compressor segura os picos. */
+function createOutput(latencyHint: AudioContextLatencyCategory, volume: number) {
+  const context = new AudioContext({ latencyHint });
+  const limit = context.createDynamicsCompressor();
+  limit.connect(context.destination);
+  const gain = context.createGain();
+  gain.gain.value = volume;
+  gain.connect(limit);
+  return { context, gain };
+}
+type Output = ReturnType<typeof createOutput>;
+
 /** Todos os sons são sintetizados na hora. O contexto só nasce depois do primeiro clique, como o navegador exige. */
 export function createSound() {
   let enabled = true;
-  let context: AudioContext | undefined;
-  let effects: GainNode;
-  let music: GainNode;
+  /** O tiro tem que sair na hora. */
+  let effects: Output | undefined;
+  /** A música pode esperar um pouco: com mais folga, ela não chia quando o celular está ocupado com o 3D. */
+  let music: Output | undefined;
   /** Para onde vai o som que está sendo montado: o meio, ou um dos lados. */
   let out: AudioNode;
   /** Volumes de 0 a 1. A música parte de mais baixo, para o tiro aparecer. */
   const volume = { effects: 1, music: 1 };
+  const QUIET = 0.55;
   const level = () => {
-    if (!context) return;
-    effects.gain.setTargetAtTime(volume.effects, context.currentTime, 0.03);
-    music.gain.setTargetAtTime(volume.music * 0.55, context.currentTime, 0.03);
+    effects?.gain.gain.setTargetAtTime(volume.effects, effects.context.currentTime, 0.03);
+    music?.gain.gain.setTargetAtTime(volume.music * QUIET, music.context.currentTime, 0.03);
   };
 
-  const mix = () => {
-    if (!context) {
-      context = new AudioContext();
-      // Muito som junto não estoura: o compressor segura os picos.
-      const limit = context.createDynamicsCompressor();
-      limit.connect(context.destination);
-      effects = context.createGain();
-      effects.connect(limit);
-      music = context.createGain();
-      music.gain.value = 0.55 * volume.music;
-      effects.gain.value = volume.effects;
-      music.connect(limit);
-    }
-    if (context.state === "suspended" && !document.hidden) void context.resume();
-    return { audio: context, music };
+  const awake = (output: Output) => {
+    if (output.context.state === "suspended" && !document.hidden) void output.context.resume();
+    return output;
   };
-  const ready = () => (enabled ? mix().audio : null);
+  const ready = () => (enabled ? awake((effects ??= createOutput("interactive", volume.effects))).context : null);
+  const mix = () => {
+    const { context, gain } = awake((music ??= createOutput("playback", volume.music * QUIET)));
+    return { audio: context, music: gain };
+  };
   // Trocou de aba: silêncio.
-  const onHide = () => void (document.hidden ? context?.suspend() : context?.resume());
+  const onHide = () => {
+    for (const output of [effects, music]) void (document.hidden ? output?.context.suspend() : output?.context.resume());
+  };
   document.addEventListener("visibilitychange", onHide);
   const envelope = (audio: AudioContext, volume: number, seconds: number, at: number) => {
     const gain = audio.createGain();
@@ -83,22 +90,22 @@ export function createSound() {
   };
   const play = (make: (audio: AudioContext) => void, side = 0) => {
     const audio = ready();
-    if (!audio) return;
-    out = effects;
+    if (!audio || !effects) return;
+    out = effects.gain;
     if (side) {
       const pan = audio.createStereoPanner();
       pan.pan.value = Math.max(-1, Math.min(1, side));
-      pan.connect(effects);
+      pan.connect(effects.gain);
       out = pan;
     }
     make(audio);
   };
 
   return {
-    /** O contexto e a saída da música. Chame só depois de um clique. */
+    /** A saída da música. Chame só depois de um clique. */
     mix,
-    setVolume(effects: number, music: number) {
-      Object.assign(volume, { effects, music });
+    setVolume(shots: number, songs: number) {
+      Object.assign(volume, { effects: shots, music: songs });
       level();
     },
     /** Clique de menu. */
@@ -162,13 +169,13 @@ export function createSound() {
     rocket: () =>
       play((audio) => {
         tone(audio, "sine", 420, 1700, 0.05, 1);
-        setTimeout(() => context === audio && play(() => noise(audio, "lowpass", 2600, 200, 0.35, 0.7, 3)), 1050);
+        setTimeout(() => effects?.context === audio && play(() => noise(audio, "lowpass", 2600, 200, 0.35, 0.7, 3)), 1050);
       }),
     /** Achou um segredo. */
     secret: () => play((audio) => [523, 659, 784, 1047].forEach((note, at) => tone(audio, "triangle", note, note, 0.12, 0.3, at * 0.09))),
     dispose() {
       document.removeEventListener("visibilitychange", onHide);
-      void context?.close();
+      for (const output of [effects, music]) void output?.context.close();
     },
   };
 }

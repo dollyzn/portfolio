@@ -162,11 +162,12 @@ export function Settings({ fullscreen }: { fullscreen: { on: boolean; toggle(): 
               onChange={(on) => {
                 save({ vibration: on });
                 // Ligou: já sente como é.
-                if (on) navigator.vibrate(40);
+                if (on) navigator.vibrate(200);
               }}
             >
               {t("vibration")}
             </Switch>
+            <p className="text-sm text-soft">{t("vibrationHelp")}</p>
           </div>
         )}
       </Group>

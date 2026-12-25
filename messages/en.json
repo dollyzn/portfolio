@@ -496,6 +496,7 @@
     },
     "settings": {
       "vibration": "Vibration",
+      "vibrationHelp": "Can't feel it? Take the phone off silent and turn on touch feedback in its settings.",
       "aim": "Aim",
       "sensFrom": "Which game the sensitivity comes from",
       "games": {
