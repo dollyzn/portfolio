@@ -463,6 +463,18 @@
     "inspect": "Inspecionar",
     "weapon": "Arma",
     "worldNow": "Cenário em uso",
+    "showcase": {
+      "open": "Inspecionar a arma",
+      "stage": "A arma em 3D. Arraste para girar.",
+      "previous": "Skin anterior",
+      "next": "Próxima skin",
+      "place": "{gun}, skin {at} de {total}",
+      "record": "Seu recorde: {value}",
+      "noRecord": "Você ainda não jogou com ela",
+      "play": "Jogar com esta",
+      "unlock": "Ir liberar",
+      "close": "Fechar"
+    },
     "openArsenal": "Ver no arsenal",
     "trying": "Só experimentando.",
     "spin": "Arraste para girar",
@@ -626,8 +638,8 @@
       "lookahead": "Olhar até",
       "orders": "{count, plural, =0 {nenhum pedido à frente} one {# pedido à frente} other {# pedidos à frente}}",
       "incoming": "Pedidos",
-      "batches": "Fritadas",
-      "summary": "{count, plural, one {# fritada} other {# fritadas}} para {units} pastéis",
+      "batches": "Ordem na cozinha",
+      "summary": "{units, plural, one {# pastel} other {# pastéis}} em {count, plural, one {# lote} other {# lotes}}",
       "shuffle": "Sortear pedidos",
       "order": "Pedido {number}",
       "flavors": {
@@ -728,7 +740,7 @@
         "paying": "Esperando a maquininha…",
         "paid": "Aprovado! E o pagamento volta sozinho para o pedido.",
         "queue": "Caiu na fila de todos os aparelhos na mesma hora.",
-        "kitchen": "A cozinha junta os iguais dos pedidos próximos: menos fritadas, e ninguém espera demais.",
+        "kitchen": "A cozinha junta os iguais dos pedidos próximos: troca menos de recheio, e ninguém espera demais.",
         "stock": "A receita saiu do estoque, e o queijo acabou. Chegaram 5 kg: posso lançar?",
         "approved": "Pronto! O pastel de queijo voltou ao cardápio.",
         "declined": "Tudo bem, não mudei nada. O pastel de queijo segue esgotado."

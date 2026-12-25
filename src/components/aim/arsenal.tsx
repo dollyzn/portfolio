@@ -1,40 +1,24 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Check, Lock } from "lucide-react";
 import type { Engine } from "@/aim/engine";
-import { GUN_IDS, rankOf, RARITY, SKIN_IDS, timed, type GunId, type Rarity, type SkinId } from "@/aim/progress";
+import { GUN_IDS, rankOf, RARITY, type SkinId } from "@/aim/progress";
 import { updateProgress, useProgress } from "@/aim/store";
 import { RankBadge } from "@/components/aim/rank";
 import { Portrait } from "@/components/aim/portrait";
-import { useSeason } from "@/lib/use-season";
+import { TONE, useRecord, useSkins } from "@/components/aim/collection";
 import { cn } from "@/lib/utils";
-
-const TONE: Record<Rarity, string> = { comum: "#97a3b6", rara: "#5b9dff", epica: "#b98aff", secreta: "#ff7d6e", limitada: "#ffd24a" };
-
-/** Toda skin que dá para ver hoje: as de festa só aparecem na época, ou para quem já ganhou. */
-export function useSkins() {
-  const season = useSeason();
-  const { open } = useProgress();
-  return SKIN_IDS.filter((id) => season || RARITY[id] !== "limitada" || open.includes(id));
-}
 
 type Props = { engine: Engine | null; trying: SkinId | null; onTry(skin: SkinId | null): void };
 
 /** Armas de um lado, skins do outro, e a arma de verdade no meio, para girar. */
 export function Arsenal({ engine, trying, onTry }: Props) {
   const t = useTranslations("aim");
-  const format = useFormatter();
   const progress = useProgress();
   const skins = useSkins();
+  const record = useRecord();
   const shown = trying ?? progress.skin;
-
-  const record = (gun: GunId) => {
-    const value = progress.records[gun];
-    if (value === undefined) return t(`guns.${gun}.note`);
-    const written = timed(gun) ? t("ms", { time: Math.round(value) }) : format.number(value, { style: "percent" });
-    return `${t(`rank.${rankOf(gun, value).id}`)}, ${written.replace(" ", "\u00a0")}`;
-  };
 
   return (
     <>
@@ -68,7 +52,7 @@ export function Arsenal({ engine, trying, onTry }: Props) {
                       {t(`guns.${id}.name`)}
                       {!open && <span className="sr-only">{t("locked")}</span>}
                     </span>
-                    <span className="block text-sm text-soft">{open ? record(id) : t(`guns.${id}.how`)}</span>
+                    <span className="block text-sm text-soft">{open ? (record(id) ?? t(`guns.${id}.note`)) : t(`guns.${id}.how`)}</span>
                   </span>
                   {best !== undefined && rankOf(id, best).level > 0 && <RankBadge level={rankOf(id, best).level} className="ml-auto size-7 flex-none text-[#ffd24a] tall:hidden" />}
                 </button>

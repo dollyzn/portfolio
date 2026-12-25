@@ -10,7 +10,8 @@ import { finishRound, grant, GUN_IDS, rankOf, scoreOf, SECRETS, wasted, WORLD_ID
 import { dayOf, parseDare } from "@/aim/challenge";
 import { LENS } from "@/aim/sens";
 import { readProgress, saveFrame, updateProgress, useProgress } from "@/aim/store";
-import { Arsenal, useSkins } from "@/components/aim/arsenal";
+import { Arsenal } from "@/components/aim/arsenal";
+import { useSkins } from "@/components/aim/collection";
 import { Hud } from "@/components/aim/hud";
 import { Maps } from "@/components/aim/maps";
 import { PlayView, type Finish } from "@/components/aim/play-view";

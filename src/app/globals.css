@@ -645,6 +645,45 @@ dialog.console[open] {
   }
 }
 
+/* A arma fora do jogo: a janela não se mexe, quem entra e sai é o véu e a arma. */
+dialog.showcase {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+dialog.showcase::backdrop {
+  background: none;
+}
+
+.showcase-veil {
+  background:
+    radial-gradient(60% 50% at 50% 42%, color-mix(in oklab, var(--tone), transparent 87%), transparent 75%),
+    rgb(10 10 12 / var(--veil));
+  backdrop-filter: blur(14px);
+}
+
+:root {
+  --veil: 0.95;
+}
+
+:root.dark {
+  --veil: 0.9;
+}
+
+:root:has(dialog.showcase) {
+  transition: background-color 450ms;
+}
+
+:root:has(dialog.showcase[open]) {
+  overflow: hidden;
+}
+
+/* A janela não alcança a reserva da barra de rolagem: ali, quem escurece é o fundo da página. */
+:root:has(dialog.showcase[data-up]) {
+  background-color: color-mix(in srgb, rgb(10 10 12) calc(var(--veil) * 100%), var(--page));
+}
+
 .pop-in {
   transition:
     opacity 260ms,

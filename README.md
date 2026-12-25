@@ -8,7 +8,7 @@ A home cabe em uma tela, e cada cartão abre a própria página: o [react-menu](
 
 ## Stack
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · next-intl · Three.js, só no treino de mira
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · next-intl · Three.js, só no treino de mira e ao inspecionar a arma
 
 ## Como rodar
 

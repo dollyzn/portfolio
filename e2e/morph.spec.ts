@@ -22,7 +22,7 @@ test("o cartão inteiro é clicável", async ({ page }) => {
       for (let x = 20; x < box.width - 20; x += 12)
         for (let y = 20; y < box.height - 20; y += 12) {
           const hit = document.elementFromPoint(box.left + x, box.top + y);
-          if (hit !== link && !link?.contains(hit) && !hit?.closest("[role=tablist]")) holes.push(`${link?.textContent} ${x},${y}: ${hit?.outerHTML.slice(0, 60)}`);
+          if (hit !== link && !link?.contains(hit) && !hit?.closest("[role=tablist], button")) holes.push(`${link?.textContent} ${x},${y}: ${hit?.outerHTML.slice(0, 60)}`);
         }
       return holes;
     }),
