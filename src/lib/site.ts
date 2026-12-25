@@ -14,5 +14,5 @@ export const projects = {
   decisions: `${reactMenu}/tree/main/docs/decisions`,
   adr: (file: string) => `${reactMenu}/blob/main/docs/decisions/${file}.md`,
   source: (path: string) => `${reactMenu}/blob/main/${path}`,
-  recibo: { repo: "https://github.com/dollyzn/recibo-livre", demo: "https://dollyzn.github.io/recibo-livre/" },
+  recibo: { repo: "https://github.com/dollyzn/recibo-livre", app: "https://dollyzn.github.io/recibo-livre/gerar/" },
 } as const;

@@ -148,7 +148,7 @@
     },
     "recibo": {
       "title": "Recibo Livre",
-      "body": "From a PDF proof of payment to a receipt, with nothing uploaded."
+      "body": "Reads a payment slip and builds the receipt."
     },
     "aim": {
       "title": "Aim trainer"
@@ -712,6 +712,30 @@
       "real": "See the real screen",
       "close": "Close",
       "note": "Demo built in code, with sample data. The kitchen logic is the same as in the system."
+    },
+    "recibo": {
+      "name": "From payment slip to receipt",
+      "proof": "Sample payment slip",
+      "receipt": "Finished receipt",
+      "read": "Read the slip",
+      "busy": "Reading",
+      "again": "Read another",
+      "says": {
+        "ready": "A sample Pix slip, in Portuguese like the real ones. See what can be taken from it.",
+        "reading": "Reading the slip…",
+        "found": "Done: amount, date, who paid and who received. All that is missing is what it was for.",
+        "hidden": "This one hides the tax IDs, and the Pix key is an email. The app does not guess: you fill those in."
+      },
+      "what": [
+        "Bolos para a vitrine",
+        "Fotos do aniversário"
+      ],
+      "whatLabel": "What was it for? The slip does not say.",
+      "note": "Made-up people, companies and documents. The reading is the same as in the app.",
+      "card": {
+        "proof": "payment-slip.pdf",
+        "receipt": "Receipt ready"
+      }
     }
   },
   "tech": {
@@ -752,8 +776,13 @@
   "recibo": {
     "title": "Recibo Livre",
     "metaDescription": "Turns a PDF proof of payment into a receipt ready to sign, with nothing sent to a server.",
-    "lead": "The real app, running here.",
-    "code": "View the code",
-    "open": "Open in another tab"
+    "lead": "The customer paid by Pix, the Brazilian instant payment, and asked for a receipt. Instead of typing it all again, the app reads the payment slip and builds the document, ready to sign.",
+    "code": "See the code",
+    "open": "Open in another tab",
+    "use": "Use the app",
+    "how": "The PDF is opened in the browser itself. The app finds each value by position: the label above, the value below, in the same column. If it does not recognize the slip, you fill it in by hand.",
+    "appTitle": "The real app",
+    "appBody": "It works with slips from Nubank and Banco do Brasil, and it is in Portuguese. The file and the data never leave your browser.",
+    "loading": "Opening the app…"
   }
 }
