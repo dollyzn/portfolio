@@ -53,6 +53,9 @@ const clear = (element: HTMLElement | null, ...properties: string[]) => properti
 function copyOf(element: HTMLElement) {
   const copy = element.cloneNode(true) as HTMLElement;
   for (const attribute of ["id", "data-panel", "data-morph"]) for (const node of [copy, ...copy.querySelectorAll(`[${attribute}]`)]) node.removeAttribute(attribute);
+  // A cópia de um canvas nasce em branco: leva o desenho junto.
+  const drawings = element.querySelectorAll("canvas");
+  copy.querySelectorAll("canvas").forEach((canvas, at) => drawings[at].width && canvas.getContext("2d")?.drawImage(drawings[at], 0, 0));
   copy.inert = true;
   copy.style.pointerEvents = "none";
   return copy;

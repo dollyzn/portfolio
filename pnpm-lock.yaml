@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  robot-heads@0.4.0:
+    hash: rzbdqiblajbimszqasdlntyyhy
+    path: patches/robot-heads@0.4.0.patch
+
 importers:
 
   .:
@@ -35,6 +40,9 @@ importers:
       resend:
         specifier: ^6.51.2
         version: 6.51.2
+      robot-heads:
+        specifier: 0.4.0
+        version: 0.4.0(patch_hash=rzbdqiblajbimszqasdlntyyhy)(react@19.3.1)
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
@@ -2135,6 +2143,11 @@ packages:
   reusify@1.1.0:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
+
+  robot-heads@0.4.0:
+    resolution: {integrity: sha512-fkEPzu+QcWfblGHO7rPtZmJZRZYNX4lfHhWWWVa1TcDGZ7iKrIJFY95XKlcS2yeDJF4un+CX/sKXbsxM8nYAWg==}
+    peerDependencies:
+      react: '>=18.0.0'
 
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
@@ -4527,6 +4540,10 @@ snapshots:
       supports-preserve-symlinks-flag: 1.0.0
 
   reusify@1.1.0: {}
+
+  robot-heads@0.4.0(patch_hash=rzbdqiblajbimszqasdlntyyhy)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
 
   run-parallel@1.2.0:
     dependencies:

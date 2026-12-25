@@ -10,7 +10,9 @@ test("a home cabe em uma tela", async ({ page }) => {
 
 test("as telas do react-menu trocam pelo teclado", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Cardápio" }).focus();
+  await page.getByRole("tab", { name: "Pipo" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tabpanel", { name: "Cardápio" })).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Balcão" })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Balcão" })).toBeVisible();
@@ -184,7 +186,7 @@ test("a festa do console só existe na época", async ({ page }) => {
   await page.getByLabel("Comando").fill("feliz natal");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Volte em dezembro.")).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("canvas[popover]")).toHaveCount(0);
 });
 
 test("o 404 é um alvo, e continua sendo um 404", async ({ page }) => {

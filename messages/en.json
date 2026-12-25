@@ -53,7 +53,10 @@
     "proof": "Open source, with more than 740 API tests, 179 end-to-end tests and 31 documented architecture decisions.",
     "placeTitle": "Where it runs",
     "placeBody": "JJ Pastéis is my parents' cart. There is sun on the screen, greasy hands and a phone signal that comes and goes. By November 2026, more than 900 real orders had gone through the system.",
-    "allDecisions": "Read all 31 decisions"
+    "allDecisions": "Read all 31 decisions",
+    "pipoTitle": "Pipo, the AI assistant",
+    "pipoBody": "He answers from the store's own data and suggests what to change, but nothing changes until someone approves it. Each store uses its own Anthropic, OpenAI or Google key.",
+    "pipoCredit": "His face comes from the <lib>robot-heads</lib> library."
   },
   "colophon": {
     "title": "How this site was made",
@@ -137,7 +140,7 @@
     "play": "Turn on animations",
     "console": "open console",
     "reactMenu": {
-      "body": "Orders, kitchen and payments for JJ Pastéis, my family's food cart on the beach.",
+      "body": "The system behind JJ Pastéis, my family's food cart, with an AI that only acts with approval.",
       "tabs": "react-menu screens"
     },
     "experience": {
@@ -577,6 +580,58 @@
       },
       "duplicated": "The customer wanted one order and the kitchen got {count}.",
       "safe": "Resend as many times as you like: it is a single order."
+    },
+    "pipo": {
+      "scene": "Demo of Pipo, the AI assistant: someone asks why the cheese pastel sold out, he finds the cheese missing from stock, asks for approval to add 5 kg and the pastel goes back on sale.",
+      "stock": {
+        "title": "Stock",
+        "empty": "Cheese: 0 kg",
+        "full": "Cheese: 5 kg"
+      },
+      "sales": {
+        "title": "Sales",
+        "value": "R$ 1,240"
+      },
+      "chats": {
+        "title": "WhatsApp",
+        "value": "Marina"
+      },
+      "menu": {
+        "title": "Menu",
+        "on": "On sale",
+        "off": "Sold out"
+      },
+      "change": {
+        "title": "Add cheese",
+        "before": "0 kg",
+        "to": "to",
+        "after": "5 kg"
+      },
+      "asking": "Pipo is waiting for your approval: add cheese, from 0 to 5 kg.",
+      "approve": "Approve",
+      "decline": "Decline",
+      "questions": {
+        "stock": "Why did the cheese pastel sell out?",
+        "sales": "How was Saturday?",
+        "chats": "Summarize Marina's chat"
+      },
+      "lines": {
+        "hello": "Hi, I'm Pipo. Pick a question below.",
+        "whySoldOut": "Why did the cheese pastel sell out?",
+        "readingStock": "Checking the stock",
+        "outOfCheese": "We're out of cheese. Did more arrive?",
+        "bought": "Yes, 5 kg.",
+        "saving": "Adding it to the stock",
+        "backOnSale": "Done! The cheese pastel is back on the menu.",
+        "declined": "All right, I changed nothing.",
+        "howWasSaturday": "How was Saturday?",
+        "readingSales": "Checking the sales",
+        "saturday": "R$ 1,240, up 18% on the Saturday before. The beef one sold the most.",
+        "readingChat": "Reading the chat",
+        "chatSummary": "Marina ordered 2 beef and wants to swap one for cheese. She is waiting for an answer.",
+        "chatReply": "Suggestion: “Sure, I can swap it!” Someone on the team reads it before sending."
+      },
+      "note": "Demo with scripted answers and sample data."
     }
   },
   "tech": {

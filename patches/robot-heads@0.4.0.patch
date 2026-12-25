@@ -1,0 +1,16 @@
+diff --git a/dist/index.js b/dist/index.js
+index 6ac7c1f06c8d8a49f29acb81d87981eb27e8e688..6e739f6a14dd1de58c9b5504fac2b6004d337f6b 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -794,6 +794,11 @@ const ct = { x: NaN, y: NaN }, ut = /* @__PURE__ */ new Set();
+ let dt = 0, vt = 0, hn = !1;
+ function wn(n) {
+   dt = 0;
++  // portfolio: 30 desenhos por segundo bastam para o rosto e custam metade.
++  if (vt && n - vt < 30) {
++    dt = requestAnimationFrame(wn);
++    return;
++  }
+   const t = vt ? Math.min(0.1, (n - vt) / 1e3) : 0;
+   vt = n, ut.forEach((s) => s(t)), ut.size && (dt = requestAnimationFrame(wn));
+ }

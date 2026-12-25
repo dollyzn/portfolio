@@ -53,7 +53,10 @@
     "proof": "Código aberto, com mais de 740 testes de API, 179 de ponta a ponta e 31 decisões de arquitetura documentadas.",
     "placeTitle": "Onde ele roda",
     "placeBody": "A JJ Pastéis é o carrinho dos meus pais. Lá tem sol na tela, mão engordurada e um sinal de celular que some. Até novembro de 2026, tinham passado mais de 900 pedidos de verdade pelo sistema.",
-    "allDecisions": "Ler as 31 decisões"
+    "allDecisions": "Ler as 31 decisões",
+    "pipoTitle": "Pipo, o assistente de IA",
+    "pipoBody": "Ele responde com os dados da loja e propõe o que mudar, mas a mudança só acontece quando alguém aprova. Cada loja usa a própria chave da Anthropic, da OpenAI ou do Google.",
+    "pipoCredit": "O rosto dele vem da biblioteca <lib>robot-heads</lib>."
   },
   "colophon": {
     "title": "Como este site foi feito",
@@ -137,7 +140,7 @@
     "play": "Ligar animações",
     "console": "abrir console",
     "reactMenu": {
-      "body": "Pedidos, cozinha e pagamento da JJ Pastéis, o carrinho de praia da minha família.",
+      "body": "O sistema da JJ Pastéis, o carrinho da minha família, com uma IA que só age com aprovação.",
       "tabs": "Telas do react-menu"
     },
     "experience": {
@@ -577,6 +580,58 @@
       },
       "duplicated": "O cliente queria um pedido e a cozinha recebeu {count}.",
       "safe": "Pode reenviar quantas vezes quiser: é um pedido só."
+    },
+    "pipo": {
+      "scene": "Demonstração do Pipo, o assistente de IA: perguntam por que o pastel de queijo esgotou, ele acha a falta de queijo no estoque, pede aprovação para lançar 5 kg e o pastel volta à venda.",
+      "stock": {
+        "title": "Estoque",
+        "empty": "Queijo: 0 kg",
+        "full": "Queijo: 5 kg"
+      },
+      "sales": {
+        "title": "Vendas",
+        "value": "R$ 1.240"
+      },
+      "chats": {
+        "title": "WhatsApp",
+        "value": "Marina"
+      },
+      "menu": {
+        "title": "Cardápio",
+        "on": "À venda",
+        "off": "Esgotado"
+      },
+      "change": {
+        "title": "Entrada de queijo",
+        "before": "0 kg",
+        "to": "para",
+        "after": "5 kg"
+      },
+      "asking": "O Pipo espera a sua aprovação: entrada de queijo, de 0 para 5 kg.",
+      "approve": "Aprovar",
+      "decline": "Recusar",
+      "questions": {
+        "stock": "Por que o pastel de queijo esgotou?",
+        "sales": "Como foi o sábado?",
+        "chats": "Resumir a conversa da Marina"
+      },
+      "lines": {
+        "hello": "Oi, eu sou o Pipo. Escolha uma pergunta aqui embaixo.",
+        "whySoldOut": "Por que o pastel de queijo esgotou?",
+        "readingStock": "Consultando o estoque",
+        "outOfCheese": "Acabou o queijo. Chegou compra?",
+        "bought": "Chegou, 5 kg.",
+        "saving": "Lançando no estoque",
+        "backOnSale": "Pronto! O pastel de queijo voltou ao cardápio.",
+        "declined": "Tudo bem, não mudei nada.",
+        "howWasSaturday": "Como foi o sábado?",
+        "readingSales": "Consultando as vendas",
+        "saturday": "Foram R$ 1.240, 18% a mais que no sábado anterior. O de carne vendeu mais.",
+        "readingChat": "Lendo a conversa",
+        "chatSummary": "A Marina pediu 2 de carne e quer trocar um por queijo. Falta responder.",
+        "chatReply": "Sugestão: “Posso trocar, sim!” Alguém da equipe lê antes de enviar."
+      },
+      "note": "Demonstração com respostas prontas e dados de exemplo."
     }
   },
   "tech": {

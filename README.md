@@ -42,6 +42,7 @@ Os testes no navegador abrem cada página em português e inglês, claro e escur
 | `src/lib/console/`               | comandos do console                                                      |
 | `src/lib/github/`                | mapa de contribuições, lido uma vez por dia da página pública do perfil  |
 | `src/lib/{kitchen,network}`      | a lógica das demonstrações, a mesma do react-menu                        |
+| `src/{lib,components}/pipo`      | o Pipo, o assistente de IA do react-menu: roteiro, cartão e demonstração |
 | `src/components/tech/`           | as tecnologias e os logos                                                |
 
 ## Licença

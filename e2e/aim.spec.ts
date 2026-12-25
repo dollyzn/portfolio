@@ -8,7 +8,7 @@ test.use({ locale: "pt-BR", viewport: { width: 960, height: 600 }, launchOptions
 
 /** Leva o cursor até o alvo, sem o cursor preso: a mira segue a posição dele na sala. */
 async function aimAt(page: Page, what: "alvo" | "segredo" = "alvo", index = 0) {
-  const point = await page.locator("canvas").evaluate((canvas, [what, index]) => {
+  const point = await page.locator("[data-panel] canvas").evaluate((canvas, [what, index]) => {
     const cursor = (canvas as Stage).engine.cursor(what, index);
     const box = canvas.getBoundingClientRect();
     return cursor && { x: box.left + ((cursor.x + 1) / 2) * box.width, y: box.top + ((1 - cursor.y) / 2) * box.height };
@@ -39,7 +39,7 @@ test("uma rodada inteira libera as skins certas e guarda", async ({ page }) => {
   await page.getByRole("button", { name: "Começar" }).click();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
 
-  const canvas = (await page.locator("canvas").boundingBox())!;
+  const canvas = (await page.locator("[data-panel] canvas").boundingBox())!;
   await page.mouse.move(canvas.x + 40, canvas.y + 40);
   await page.mouse.down();
   await page.mouse.up();
