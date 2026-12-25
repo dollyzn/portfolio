@@ -68,6 +68,8 @@ export function Arsenal({ engine, trying, onTry }: Props) {
         </p>
         <p className="text-2xl font-medium tracking-tight sm:text-3xl">{t(`skin.${shown}.name`)}</p>
         {/* O leitor de tela ouve o porquê do cadeado assim que a pessoa prova a skin. */}
+        {/* No celular a arma fica logo abaixo, e tocar na skin já mostra o efeito. */}
+        <p className="text-[0.9375rem] tall:sr-only">{t("onHit", { effect: t(`skin.${shown}.hit`) })}</p>
         <p role="status" className="mt-1 text-[0.9375rem] text-soft">
           {trying ? `${t("trying")} ${t(`skin.${trying}.how`)}.` : <span aria-hidden>{t("spin")}</span>}
         </p>
@@ -90,6 +92,7 @@ export function Arsenal({ engine, trying, onTry }: Props) {
                   data-trying={id === trying || undefined}
                   onClick={() => {
                     engine?.tick();
+                    engine?.sample(id);
                     // A bloqueada dá para provar: a arma do meio troca, e o jogo segue com a de antes.
                     onTry(open ? null : id);
                     if (open) updateProgress((before) => ({ ...before, skin: id }));

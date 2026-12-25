@@ -79,3 +79,24 @@ test("skin secreta só aparece para quem já achou", async ({ page }) => {
   expect(names).toContain("grafite");
   for (const secret of ["ouro", "terminal", "desarme"]) expect(names).not.toContain(secret);
 });
+
+test.describe("no celular", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("todo controle na tela mexe no palco, mesmo com a próxima parte já aparecendo", async ({ page }) => {
+    await page.goto("/mira/como-foi-feito");
+    await expect(page.locator("[data-stage=ready]")).toBeVisible({ timeout: 30_000 });
+    // As camadas já são a parte da vez, com a barra de abrir a arma ainda à vista.
+    await page.locator("[data-chapter=camadas]").evaluate((part) => {
+      const main = part.closest("main")!;
+      main.scrollBy(0, part.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight * 0.66);
+    });
+    await expect.poll(async () => (await state(page)).chapter).toBe("camadas");
+    const open = page.getByRole("slider", { name: "Abrir a arma" });
+    await expect(open).toBeInViewport();
+    await open.fill("60");
+    await expect.poll(async () => (await state(page)).split, { timeout: 30_000 }).toBeGreaterThan(0.55);
+    expect(await state(page)).toMatchObject({ chapter: "pecas" });
+    await expect(open).toHaveValue("60");
+  });
+});

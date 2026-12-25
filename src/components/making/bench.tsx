@@ -76,6 +76,7 @@ export function Bench({ children }: { children: ReactNode }) {
     stage.current?.peel(next);
   };
   const play = () => {
+    visit("pincel");
     if (film >= 100) show(0);
     setPlaying(true);
   };
@@ -104,12 +105,18 @@ export function Bench({ children }: { children: ReactNode }) {
     }
   };
 
+  /** Mexeu num controle: o palco mostra a parte dele, mesmo que a próxima já esteja aparecendo na tela. */
+  const visit = (part: Chapter) => {
+    visited.current.add(part);
+    enter(part);
+  };
+
   const read = useEffectEvent(() => {
     const scroller = root.current?.closest("main");
     if (!root.current || !scroller) return;
     const { top, height } = scroller.getBoundingClientRect();
     // Empilhado, o palco cobre a parte de cima: a linha de leitura fica mais embaixo.
-    const line = top + height * (getComputedStyle(root.current).display === "grid" ? 0.6 : 0.8);
+    const line = top + height * (getComputedStyle(root.current).display === "grid" ? 0.6 : 0.68);
     const passed = [...root.current.querySelectorAll<HTMLElement>("[data-chapter]")].filter((part) => part.getBoundingClientRect().top < line);
     enter(CHAPTERS.find((id) => id === passed.at(-1)?.dataset.chapter) ?? "inicio");
   });
@@ -227,11 +234,20 @@ export function Bench({ children }: { children: ReactNode }) {
         </p>
         <label className="grid w-full max-w-[26rem] font-medium">
           {t("parts.open")}
-          <Slider value={apart} min={0} max={100} onChange={pull} />
+          <Slider
+            value={apart}
+            min={0}
+            max={100}
+            onChange={(next) => {
+              visit("pecas");
+              pull(next);
+            }}
+          />
         </label>
         <Switch
           checked={mesh}
           onChange={(on) => {
+            visit("pecas");
             setMesh(on);
             stage.current?.wire(on);
           }}
@@ -254,6 +270,7 @@ export function Bench({ children }: { children: ReactNode }) {
                 name="camada"
                 checked={layer === at}
                 onChange={() => {
+                  visit("camadas");
                   setClimbing(false);
                   peel(at);
                 }}
@@ -286,6 +303,7 @@ export function Bench({ children }: { children: ReactNode }) {
             max={100}
             step={0.1}
             onChange={(next) => {
+              visit("pincel");
               setPlaying(false);
               show(next);
             }}
@@ -309,7 +327,16 @@ export function Bench({ children }: { children: ReactNode }) {
         <p className="max-w-[34rem] text-soft">{t("guns.body")}</p>
         <div role="group" aria-label={t("guns.label")} className="flex flex-wrap gap-2.5">
           {GUN_IDS.map((id) => (
-            <button key={id} type="button" aria-pressed={gun === id} onClick={() => wear(id, skin)} className={cn("button", gun === id ? "button-primary border border-ink" : "button-quiet")}>
+            <button
+              key={id}
+              type="button"
+              aria-pressed={gun === id}
+              onClick={() => {
+                visit("armas");
+                wear(id, skin);
+              }}
+              className={cn("button", gun === id ? "button-primary border border-ink" : "button-quiet")}
+            >
               {aim(`guns.${id}.name`)}
             </button>
           ))}

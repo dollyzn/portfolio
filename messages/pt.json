@@ -318,75 +318,93 @@
     "skin": {
       "grafite": {
         "name": "Grafite",
-        "how": "Vem com o treino"
+        "how": "Vem com o treino",
+        "hit": "estilhaços do alvo"
       },
       "eletrico": {
         "name": "Azul elétrico",
-        "how": "Termine um treino"
+        "how": "Termine um treino",
+        "hit": "raios"
       },
       "precisao": {
         "name": "Precisão",
-        "how": "Pistola: 20 alvos sem errar"
+        "how": "Pistola: 20 alvos sem errar",
+        "hit": "uma mira que se abre"
       },
       "mar": {
         "name": "Maré",
-        "how": "Pistola: média abaixo de 700 ms"
+        "how": "Pistola: média abaixo de 700 ms",
+        "hit": "bolhas e respingos"
       },
       "pastel": {
         "name": "Pastel de Queijo",
-        "how": "Pistola: sem errar, abaixo de 550 ms"
+        "how": "Pistola: sem errar, abaixo de 550 ms",
+        "hit": "pastéis e farelo"
       },
       "neon": {
         "name": "Neon",
-        "how": "Submetralhadora: 65% do tempo no alvo"
+        "how": "Submetralhadora: 65% do tempo no alvo",
+        "hit": "formas de neon"
       },
       "camuflagem": {
         "name": "Camuflagem",
-        "how": "Rifle: 75% das balas no alvo"
+        "how": "Rifle: 75% das balas no alvo",
+        "hit": "folhas ao vento"
       },
       "dragao": {
         "name": "Dragão",
-        "how": "Sniper: média abaixo de 450 ms"
+        "how": "Sniper: média abaixo de 450 ms",
+        "hit": "fogo e brasas"
       },
       "terminal": {
         "name": "Terminal",
-        "how": "Tem um comando para ela"
+        "how": "Tem um comando para ela",
+        "hit": "zeros e uns"
       },
       "diamante": {
         "name": "Diamante",
-        "how": "Alguém guarda no mundo de blocos"
+        "how": "Alguém guarda no mundo de blocos",
+        "hit": "gemas em pixel"
       },
       "abissal": {
         "name": "Abissal",
-        "how": "Tem algo grande no fundo do mar"
+        "how": "Tem algo grande no fundo do mar",
+        "hit": "esporos que brilham"
       },
       "ovni": {
         "name": "Extraterrestre",
-        "how": "Olhe para o céu da orla"
+        "how": "Olhe para o céu da orla",
+        "hit": "o alvo é abduzido"
       },
       "ouro": {
         "name": "Ouro 24k",
-        "how": "Cima, cima, baixo, baixo…"
+        "how": "Cima, cima, baixo, baixo…",
+        "hit": "chuva de moedas"
       },
       "desarme": {
         "name": "Pacote",
-        "how": "Alguém planta uma bomba na sala. O código é clássico"
+        "how": "Alguém planta uma bomba na sala. O código é clássico",
+        "hit": "fios cortados"
       },
       "horizonte": {
         "name": "Horizonte",
-        "how": "Sniper: acerte o balão atrás da orla. A bala cai e o vento empurra"
+        "how": "Sniper: acerte o balão atrás da orla. A bala cai e o vento empurra",
+        "hit": "poeira e faíscas"
       },
       "natal": {
         "name": "Bengala doce",
-        "how": "De 1 a 27 de dezembro: abra o presente da sala"
+        "how": "De 1 a 27 de dezembro: abra o presente da sala",
+        "hit": "neve e enfeites"
       },
       "reveillon": {
         "name": "Virada",
-        "how": "De 28 de dezembro a 6 de janeiro: acenda os fogos da sala"
+        "how": "De 28 de dezembro a 6 de janeiro: acenda os fogos da sala",
+        "hit": "fogos de artifício"
       },
       "pipo": {
         "name": "Pipo",
-        "how": "O estoque do carrinho da orla acaba. Quem repõe pede aprovação"
+        "how": "O estoque do carrinho da orla acaba. Quem repõe pede aprovação",
+        "hit": "o Pipo aprova"
       }
     },
     "event": {
@@ -479,6 +497,7 @@
     "openArsenal": "Ver no arsenal",
     "trying": "Só experimentando.",
     "spin": "Arraste para girar",
+    "onHit": "No acerto: {effect}",
     "count": "{owned} de {total}",
     "secrets": "{known, plural, =0 {{total, plural, one {Um segredo por achar} other {# segredos por achar}}} other {{known} de {total} {total, plural, one {segredo achado} other {segredos achados}}}}",
     "menu": {
