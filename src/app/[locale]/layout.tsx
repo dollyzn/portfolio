@@ -8,6 +8,7 @@ import { Console } from "@/components/site/console";
 import { Party } from "@/components/site/party";
 import { HomeLayer } from "@/components/site/home-layer";
 import { IntroGate } from "@/components/site/intro-gate";
+import { Visits } from "@/components/site/visits";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 import { site } from "@/lib/site";
@@ -76,6 +77,7 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
             <Console />
             <Party />
             <IntroGate />
+            <Visits />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
