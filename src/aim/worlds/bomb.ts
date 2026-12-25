@@ -76,14 +76,15 @@ export function createBomb({ beep, onKey, onDefuse, onBlow }: Hooks) {
       shine();
     },
     press(key: string) {
-      if (!armed()) return;
+      if (!armed()) return false;
       // Errou: começa de novo, a não ser que a tecla já seja o primeiro número.
       typed = CODE.startsWith(typed + key) ? typed + key : CODE.startsWith(key) ? key : "";
       redraw();
       onKey();
-      if (typed !== CODE) return;
+      if (typed !== CODE) return true;
       hide();
       onDefuse(middle());
+      return true;
     },
     /** A próxima tecla certa: é o que um tiro faz. */
     nudge() {

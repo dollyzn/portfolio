@@ -25,6 +25,9 @@ async function shoot(page: Page, what?: "alvo" | "segredo", index?: number) {
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name }).click();
 
+/** O botão da faca durante a rodada. Com mouse ele não aparece, mas diz se ela está na mão. */
+const knifeOut = (page: Page) => page.locator("button[aria-pressed]", { hasText: "Faca" });
+
 /** Sem cursor preso o teste mira por posição, o mesmo caminho de quando o navegador nega. */
 const denyLock = (page: Page) =>
   page.addInitScript(() => {
@@ -276,6 +279,8 @@ test("o link de desafio leva aos mesmos alvos e diz quem ganhou", async ({ page 
 test("a bomba aparece na segunda rodada e o código desarma", async ({ page }) => {
   test.slow();
   await denyLock(page);
+  // Com a faca, a tecla 3 tem dois donos: com a bomba armada, ela é da senha.
+  await page.addInitScript(() => localStorage.setItem("nsantos:mira", JSON.stringify({ knife: true })));
   await page.goto("/mira");
   await page.getByRole("button", { name: "Começar" }).click();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
@@ -285,6 +290,7 @@ test("a bomba aparece na segunda rodada e o código desarma", async ({ page }) =
   await expect(page.getByText("A bomba foi plantada.")).toBeVisible({ timeout: 150_000 });
   for (const key of "7355608") await page.keyboard.press(key);
   await expect(page.getByText("Bomba desarmada. A skin Pacote é sua.")).toBeVisible();
+  await expect(knifeOut(page)).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("No console, digite tema cs.")).toBeVisible();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
 });
@@ -391,4 +397,48 @@ test.describe("no toque", () => {
     await expect(page.getByText(/^2 de 20/)).toBeVisible();
     expect(await buzzes()).toEqual([28, 70]);
   });
+});
+
+test("a faca se mostra no arsenal, e só sai da bainha para quem ganhou", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  const start = async () => {
+    await page.getByRole("button", { name: "Começar" }).click({ timeout: 30_000 });
+    await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  };
+  /** Um clique no canto, longe de qualquer alvo. */
+  const click = async () => {
+    const canvas = (await page.locator("[data-panel] canvas").boundingBox())!;
+    await page.mouse.move(canvas.x + 40, canvas.y + 40);
+    await page.mouse.down();
+    await page.mouse.up();
+  };
+  await page.goto("/mira");
+  await tab(page, "Arsenal");
+  const knife = page.getByRole("button", { name: /^Faca/ });
+  await expect(knife).toContainText("Elite nas quatro armas: 0 de 4");
+  await knife.click();
+  await expect(knife).toHaveAttribute("aria-pressed", "true");
+  await tab(page, "Jogar");
+  await start();
+  // Bloqueada, a tecla não faz nada: o clique continua sendo um tiro.
+  await page.keyboard.press("3");
+  await click();
+  await expect(page.getByText("0 de 20, 1 erro")).toBeVisible();
+
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("nsantos:mira") ?? "{}");
+    localStorage.setItem("nsantos:mira", JSON.stringify({ ...saved, knife: true }));
+  });
+  await page.reload();
+  await start();
+  await page.keyboard.press("3");
+  await expect(knifeOut(page)).toHaveAttribute("aria-pressed", "true");
+  await click();
+  await page.keyboard.press("f");
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  // De volta à pistola.
+  await page.keyboard.press("1");
+  await click();
+  await expect(page.getByText("0 de 20, 1 erro")).toBeVisible();
 });

@@ -37,8 +37,8 @@ export type World = {
   stars?(): number;
   /** O corpo do alvo, onde os alvos são robôs. Só a cabeça conta. */
   body?: T.Object3D;
-  /** Um número apertado no teclado, em jogo. */
-  press?(key: string): void;
+  /** Um número apertado no teclado, em jogo. Diz se era para o cenário. */
+  press?(key: string): boolean;
   /** Tiro de luneta que não achou nada por perto. Diz se foi numa coisa lá longe: aí não conta como erro. */
   long?(from: T.Vector3, way: T.Vector3): boolean;
   /** Alguém atirou, em qualquer lugar. */

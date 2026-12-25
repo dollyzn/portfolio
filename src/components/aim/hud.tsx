@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { Pause, Rotate3d, Star } from "lucide-react";
+import { Pause, PocketKnife, Rotate3d, Star } from "lucide-react";
 import type { Snapshot } from "@/aim/engine";
 import type { Crosshair as Look, GunId } from "@/aim/progress";
 import { Crosshair } from "@/components/aim/crosshair";
@@ -12,10 +12,10 @@ import { cn } from "@/lib/utils";
 /** Quanto da rodada já foi (ou, no rifle, quanto do pente ainda resta). */
 const part = (gun: GunId, { hits, left }: Snapshot) => ({ pistol: hits / 20, smg: 1 - left / 20, rifle: left / 20, sniper: 1 - left / 8 })[gun];
 
-type Props = { gun: GunId; now: Snapshot; look: Look; hitMark: RefObject<SVGSVGElement | null>; onPause(): void; onInspect(): void };
+type Props = { gun: GunId; now: Snapshot; look: Look; hitMark: RefObject<SVGSVGElement | null>; onPause(): void; onInspect(): void; /** Só para quem já ganhou a faca. */ onKnife: (() => void) | null };
 
 /** O que aparece por cima da sala durante a rodada. Sem caixa em volta: a mira mistura a cor dela com a da cena. */
-export function Hud({ gun, now, look, hitMark, onPause, onInspect }: Props) {
+export function Hud({ gun, now, look, hitMark, onPause, onInspect, onKnife }: Props) {
   const t = useTranslations("aim");
   return (
     <>
@@ -58,12 +58,26 @@ export function Hud({ gun, now, look, hitMark, onPause, onInspect }: Props) {
           <Key>Y</Key>
         </span>
         {t("inspect")}
+        {onKnife && (
+          <>
+            <span className="ml-3">
+              <Key>3</Key>
+            </span>
+            {t("knife.name")}
+          </>
+        )}
       </p>
       {/* Se o foco saísse da sala, o jogo pausaria. */}
       <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={onInspect} className="icon-button absolute right-3 top-17 bg-[#0b0d11e0]! pointer-fine:hidden">
         <Rotate3d aria-hidden className="size-5" />
         <span className="sr-only">{t("inspect")}</span>
       </button>
+      {onKnife && (
+        <button type="button" aria-pressed={now.blade} onMouseDown={(event) => event.preventDefault()} onClick={onKnife} className={cn("icon-button absolute right-3 top-31 pointer-fine:hidden", now.blade ? "bg-accent! text-page!" : "bg-[#0b0d11e0]!")}>
+          <PocketKnife aria-hidden className="size-5" />
+          <span className="sr-only">{t("knife.name")}</span>
+        </button>
+      )}
       <button type="button" onClick={onPause} className="icon-button absolute right-3 top-3 bg-[#0b0d11e0]! pointer-fine:hidden">
         <Pause aria-hidden className="size-5" />
         <span className="sr-only">{t("pause")}</span>

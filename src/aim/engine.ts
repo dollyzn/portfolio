@@ -5,7 +5,7 @@ import { dice } from "./challenge";
 import { DOOR, startDrill, type Drill } from "./drills";
 import { BUILD_GUN, type Gun } from "./guns";
 import { INSPECT_SECONDS, inspectPose } from "./inspect";
-import { GUN_IDS, SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
+import { GUN_IDS, SECRETS, type GunId, type HeldId, type RoundResult, type SkinId, type WorldId } from "./progress";
 import { TURN } from "./sens";
 import { paint } from "./skins";
 import { createHits } from "./skins/hits";
@@ -16,7 +16,7 @@ import { BUILD_WORLD, disposeTree, type World, type WorldEvent } from "./worlds"
 export type Phase = "idle" | "play" | "paused" | "end";
 /** A aba do menu: muda onde a arma fica e para onde a câmera olha. */
 export type View = "jogar" | "arsenal" | "cenarios" | "ajustes";
-export type Snapshot = { phase: Phase; hits: number; misses: number; left: number; scoped: boolean; stars: number };
+export type Snapshot = { phase: Phase; hits: number; misses: number; left: number; scoped: boolean; stars: number; /** A faca está na mão. */ blade: boolean };
 export type GameEvent = WorldEvent | "ace" | "sem-luneta" | "konami";
 export type Engine = ReturnType<typeof mountEngine>;
 
@@ -29,7 +29,7 @@ type Callbacks = {
   /** Uma música começou a tocar. */
   onTrack(track: Track): void;
 };
-type Loadout = { gun: GunId; world: WorldId; skin: SkinId; season: Season | null; night: boolean };
+type Loadout = { gun: GunId; world: WorldId; skin: SkinId; knife: boolean; season: Season | null; night: boolean };
 
 const EYE = 1.65;
 /** Até onde a câmera gira, em radianos: mantém o cenário sempre no quadro. */
@@ -166,7 +166,15 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   /** Onde o tiro sai, de -1 a 1: o centro com mouse, o dedo no toque. */
   const point = new T.Vector2();
 
-  let { gun: gunId, skin, season, night } = loadout;
+  let { gun: gunId, skin, season, night, knife: owned } = loadout;
+  /** O que está na câmera, a faca na mão durante a rodada e a faca aberta no arsenal. */
+  let held: HeldId;
+  let blade = false;
+  let exhibit = false;
+  /** O giro de quando ela sai: 1 = acabou de sair. E o golpe, com o lado dele. */
+  let twirl = 0;
+  let slash = 0;
+  let swing = 1;
   let phase: Phase = "idle";
   let drill: Drill | null = null;
   let pausedAt = 0;
@@ -233,7 +241,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   /** Relógio do jogo: não anda com a pausa. */
   const clock = () => performance.now() - pausedFor;
   const report = () => {
-    const now: Snapshot = { phase, hits: drill?.hits ?? 0, misses: drill?.misses ?? 0, left: drill?.left ?? 0, scoped, stars: world.stars?.() ?? 0 };
+    const now: Snapshot = { phase, hits: drill?.hits ?? 0, misses: drill?.misses ?? 0, left: drill?.left ?? 0, scoped, stars: world.stars?.() ?? 0, blade };
     const text = JSON.stringify(now);
     if (text === reported) return;
     reported = text;
@@ -265,8 +273,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   let gun: Gun;
   /** Quanto espaço a arma na mão pede, na medida em que foi desenhada. */
   let length = 1;
-  const guns: Partial<Record<GunId, Gun>> = {};
-  const lengths: Partial<Record<GunId, number>> = {};
+  const guns: Partial<Record<HeldId, Gun>> = {};
+  const lengths: Partial<Record<HeldId, number>> = {};
   function lengthOf({ root, flash }: Gun) {
     const parent = flash.parent;
     // O clarão está apagado, mas contaria na medida.
@@ -276,14 +284,46 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     // A pistola é curta e alta: só pelo comprimento, ela ficaria enorme.
     return Math.max(z, y * 1.9);
   }
-  function hold(id: GunId) {
+  /** Põe na câmera o que devia estar nela agora: a arma da rodada ou a faca. */
+  function wield() {
+    const knife = view === "arsenal" && phase !== "play" ? exhibit : blade;
+    const id = knife ? "knife" : gunId;
+    if (id === held) return;
     gun?.root.removeFromParent();
-    gunId = id;
+    held = id;
     draw = 1;
+    twirl = Number(knife);
+    slash = 0;
     gun = guns[id] ??= BUILD_GUN[id]();
     length = (lengths[id] ??= lengthOf(gun));
     gun.setSkin(skin);
     camera.add(gun.root);
+  }
+  function hold(id: GunId) {
+    gunId = id;
+    blade = false;
+    wield();
+  }
+  /** Saca a faca, ou guarda. A arma e o treino dela continuam de onde estavam. */
+  function drawKnife(out: boolean) {
+    if (phase !== "play" || !owned || blade === out) return;
+    blade = out;
+    firing = false;
+    inspecting = null;
+    // A sniper volta como começa a rodada: com a luneta aberta. No toque, não tem outro jeito de abrir.
+    zoomTo(!out && gunId === "sniper");
+    wield();
+    if (out) sound.unsheathe();
+    else sound.tick();
+    report();
+  }
+  function stab() {
+    if (slash > 0.35) return;
+    slash = 1;
+    swing = -swing;
+    inspecting = null;
+    sound.slash();
+    buzz(20);
   }
 
   /** De que lado da mira está um ponto, para o som sair de lá. */
@@ -399,7 +439,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
   /** Deixa as outras armas prontas, uma por vez, para a troca ser na hora. */
   function stock() {
-    const id = GUN_IDS.find((id) => !guns[id]);
+    const id = ([...GUN_IDS, ...(owned ? ["knife"] : [])] as HeldId[]).find((id) => !guns[id]);
     if (!id || disposed) return;
     if (phase !== "play") {
       const spare = (guns[id] = BUILD_GUN[id]());
@@ -536,11 +576,13 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
 
   function start(daily?: string) {
     day = daily;
-    if (day && gunId !== "pistol") hold("pistol");
+    blade = false;
+    if (day) gunId = "pistol";
     music.begin();
     pan.set(0, 0);
     turn.dragging = false;
     phase = "play";
+    wield();
     pausedFor = 0;
     yaw = pitch = kickYaw = kickPitch = 0;
     streak = [];
@@ -591,6 +633,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     capture();
     world.reset?.();
     phase = "end";
+    blade = false;
+    wield();
     fit();
     onEnd(result);
     release();
@@ -602,6 +646,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   /** Volta para a vitrine, quando a pessoa troca de arma ou de cenário. */
   function idle() {
     phase = "idle";
+    blade = false;
+    wield();
     drill = null;
     world.reset?.();
     firing = false;
@@ -718,7 +764,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       return;
     }
     if (phase !== "play") return;
-    if (event.button === 2 && gunId === "sniper") {
+    if (event.button === 2 && gunId === "sniper" && !blade) {
       zoomTo(!scoped);
       return report();
     }
@@ -732,6 +778,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       if (!locked) lock();
       onMove(event);
     }
+    if (blade) return stab();
     firing = true;
     // A automática atira no próximo quadro, no ritmo dela: clicar rápido não acelera.
     if (AUTO[gunId]) nextShot = Math.max(nextShot, clock());
@@ -823,7 +870,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       inspecting += delta;
       if (inspecting >= INSPECT_SECONDS) inspecting = null;
       // Com movimento reduzido, a arma só aparece de lado e volta.
-      else posed = inspectPose(still ? 0.43 : inspecting / INSPECT_SECONDS);
+      else posed = inspectPose(still ? 0.43 : inspecting / INSPECT_SECONDS, blade);
     }
     shown = still ? Number(inspecting !== null) : inspecting !== null ? 1 : Math.max(0, shown - delta * 9);
     const out = posed.out * shown * (1 - display);
@@ -866,7 +913,29 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       root.rotation.z += posed.roll * turned;
     }
     slide.position.x = -kick * travel;
-    return Math.abs(display - goal) < 0.001 && shown === 0 && draw === 0 && moved < 0.0004;
+    twirl = still ? 0 : Math.max(0, twirl - delta * 1.1);
+    slash = still ? 0 : Math.max(0, slash - delta * 3.4);
+    const { body, center, rest } = gun;
+    // Interrompida no meio, a volta termina pelo lado mais perto.
+    const around = inspecting !== null ? posed.spin : Math.atan2(Math.sin(posed.spin), Math.cos(posed.spin)) * shown;
+    body.rotation.z = -around * (1 - display) - twirl ** 2 * Math.PI * 4;
+    if (center) {
+      const away = Math.max(display, out);
+      body.position.set(0, -center[1] * away, center[0] * away);
+    }
+    if (rest) {
+      const inHand = (1 - display) * (1 - out);
+      const cut = Math.sin((1 - slash) * Math.PI) * inHand;
+      root.rotation.x += rest.pitch * inHand;
+      // Um golpe vem de cima, o outro de lado.
+      root.rotation.y += rest.yaw * inHand - cut * (swing > 0 ? 0.2 : 0.55);
+      root.rotation.z += cut * (swing > 0 ? 0 : 0.8);
+      body.rotation.z += rest.tilt * inHand - cut * (swing > 0 ? 1.5 : 0.5);
+      root.position.x -= cut * (swing > 0 ? 0.07 : 0.17);
+      root.position.y += cut * 0.05;
+      root.position.z -= cut * 0.12;
+    }
+    return Math.abs(display - goal) < 0.001 && shown === 0 && draw === 0 && twirl === 0 && moved < 0.0004;
   }
 
   /** O treino anda e, com o gatilho preso, a automática atira no ritmo dela. */
@@ -941,11 +1010,11 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
 
   // Fotos das armas para o arsenal: a mesma placa de vídeo, num canto do quadro que ninguém chega a ver.
   const photos = new Map<string, HTMLCanvasElement>();
-  type Order = { id: GunId; skin: SkinId; done(photo: HTMLCanvasElement): void };
+  type Order = { id: HeldId; skin: SkinId; done(photo: HTMLCanvasElement): void };
   const wanted: Order[] = [];
-  const studio: Partial<Record<GunId, Gun>> = {};
+  const studio: Partial<Record<HeldId, Gun>> = {};
   /** O pedido que está no estúdio, e se a placa já preparou os materiais dele. */
-  let posing: { id: GunId; skin: SkinId; ready: boolean } | null = null;
+  let posing: { id: HeldId; skin: SkinId; ready: boolean } | null = null;
   const booth = new T.Scene();
   booth.background = new T.Color(PHOTO.color);
   const flashlight = new T.DirectionalLight(0xffffff, 2.2);
@@ -954,7 +1023,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   const lens = new T.PerspectiveCamera(20, PHOTO.width / PHOTO.height, 0.01, 10);
 
   /** Pede a foto da arma com a skin. Uma vez tirada, fica guardada. Devolve como desistir. */
-  function portrait(id: GunId, skin: SkinId, done: Order["done"]) {
+  function portrait(id: HeldId, skin: SkinId, done: Order["done"]) {
     const kept = photos.get(`${id} ${skin}`);
     if (kept) {
       done(kept);
@@ -1094,8 +1163,17 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       vibration = on;
     },
     tick: sound.tick,
-    setView(value: View) {
+    /** Quem ganhou a faca pode sacar. */
+    setKnife(value: boolean) {
+      if (owned === value) return;
+      owned = value;
+      if (ready) setTimeout(stock, 250);
+    },
+    /** Qual aba está aberta, e se o arsenal mostra a faca no lugar da arma. */
+    setView(value: View, knife = false) {
       view = value;
+      exhibit = knife;
+      wield();
       wake();
     },
     portrait,
@@ -1110,7 +1188,13 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       sound.tick();
     },
     /** Um número apertado durante a rodada. */
-    press: (key: string) => world.press?.(key),
+    press(key: string) {
+      // A senha da bomba tem um 3: com ela armada, os números são dela.
+      if (world.press?.(key)) return;
+      if (key === "3") drawKnife(!blade);
+      if (key === "1") drawKnife(false);
+    },
+    toggleKnife: () => drawKnife(!blade),
     setMusic: music.setEnabled,
     setSeason(value: Season | null) {
       if (value === season) return;

@@ -175,6 +175,14 @@ export function createSound() {
       }),
     /** Acertos em sequência sobem de tom. */
     hit: (streak = 0) => play((audio) => tone(audio, "triangle", 1250 * 1.06 ** Math.min(streak, 10), 1900 * 1.06 ** Math.min(streak, 10), 0.13, 0.13)),
+    /** A faca saindo da bainha. */
+    unsheathe: () =>
+      play((audio) => {
+        noise(audio, "highpass", 3800, 9000, 0.22, 0.22, 1.6);
+        tone(audio, "sine", 3100, 4300, 0.035, 0.45, 0.05);
+        tone(audio, "sine", 4650, 5900, 0.018, 0.4, 0.06);
+      }),
+    slash: () => play((audio) => noise(audio, "bandpass", 700, 2800, 0.7, 0.2, 1.4)),
     /** O timbre de cada skin, por baixo do aviso de acerto. */
     mark: (skin: SkinId) => {
       const make = MARKS[skin];
