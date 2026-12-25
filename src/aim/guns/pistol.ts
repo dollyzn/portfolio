@@ -1,8 +1,8 @@
 import * as T from "three";
-import { createKit } from "./kit";
+import { createKit, type Detail } from "./kit";
 
-export function buildPistol() {
-  const { body: g, skin, frame, steel, black, glow, extrude, box, tube, finish } = createKit(19);
+export function buildPistol(detail?: Detail) {
+  const { body: g, skin, frame, trim, steel, black, glow, extrude, box, tube, finish } = createKit([-0.22, 2.57], 0.325, detail);
 
   const slide = new T.Group(); g.add(slide);
   extrude([[-9, 0], [9.2, 0], [9.6, 0.5], [9.6, 1.7], [9.1, 2.35], [-8.5, 2.35], [-9.2, 1.7], [-9.2, 0.3]], 2.5, skin, 0.22, undefined, slide);
@@ -22,7 +22,7 @@ export function buildPistol() {
   // empunhadura
   extrude([[-7.6, -1.7], [-2.7, -1.7], [-3.1, -3.4], [-3.7, -4.6], [-5.3, -9.0], [-9.4, -8.6], [-8.9, -6.6], [-8.0, -4.4], [-8.2, -3.0]], 2.4, frame, 0.5);
   for (const z of [-1.21, 1.21]) for (let i = 0; i < 9; i++) { const m = box(2.5, 0.12, 0.06, -5.75 - i * 0.18, -3.8 - i * 0.48, z, black, g); m.rotation.z = 0.12; }
-  extrude([[-9.6, -8.8], [-5.1, -9.2], [-5.2, -9.8], [-9.6, -9.5]], 2.5, black, 0.18);
+  extrude([[-9.6, -8.8], [-5.1, -9.2], [-5.2, -9.8], [-9.6, -9.5]], 2.5, trim, 0.18);
   const line = (z: number) => box(3.4, 0.14, 0.04, 4.6, -0.95, z, glow, g); line(1.16); line(-1.16);
 
   const pose = { scale: 0.0135 };
