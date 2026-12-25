@@ -90,6 +90,8 @@ test("o mapa do GitHub mostra o dia em um balão que segue o cursor", async ({ p
 
 test("a tela aberta rola por dentro e o X continua à vista", async ({ page }) => {
   await page.goto("/react-menu");
+  // O foco entra na tela quando a página acorda: é ele que faz as teclas rolarem.
+  await expect(page.locator("#conteudo")).toBeFocused();
   await page.keyboard.press("End");
   await expect(page.getByRole("heading", { name: "Do que é feito" })).toBeInViewport();
   await expect(page.getByRole("link", { name: "Fechar e voltar para o início" })).toBeInViewport();
