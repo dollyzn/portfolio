@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { SkinId } from "../progress";
-import { paint, SKINS } from "../skins";
+import { SKINS } from "../skins";
+import { discard, layout, sheet, tile, TILE, type Bounds, type Cloth } from "../skins/sheet";
 
 export type Point = [number, number];
 /** Onde a arma fica na mão e como ela aparece na vitrine do menu. */
@@ -14,17 +15,33 @@ export type Gun = {
   hold: Pose;
   show: Pose;
   setSkin(id: SkinId): void;
+  /** Solta as skins guardadas. As peças saem com a cena. */
+  dispose(): void;
+};
+/** `foto` é para as miniaturas: a mesma pintura, bem menor. */
+export type Detail = "mao" | "foto";
+
+/** Quantas skins cada arma guarda prontas. As outras saem da memória da placa. */
+const KEPT = 3;
+
+const widthOf = (detail: Detail) => {
+  const phone = matchMedia("(pointer: coarse)").matches;
+  if (detail === "foto") return phone ? 512 : 768;
+  return phone ? 1024 : 2048;
 };
 
 /**
  * Peças para montar uma arma em código: perfis 2D extrudados, caixas e tubos.
  * +x é a frente, z é a largura; no fim o grupo gira para -z, que é para onde a câmera olha.
+ * `band` é a altura do corpo pintado, onde o desenho da skin cabe inteiro, e `focus` é
+ * onde, da traseira à frente, nenhuma peça fica por cima dele.
  */
-export function createKit(length: number, height = 2.6) {
+export function createKit(band: [number, number], focus: number, detail: Detail = "mao") {
   const body = new T.Group();
-  const skin = new T.MeshPhysicalMaterial({ clearcoat: 0.35, clearcoatRoughness: 0.3 });
-  const frame = new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0.25 });
-  const steel = new T.MeshStandardMaterial({ color: 0x8d949f, metalness: 0.95, roughness: 0.28 });
+  const skin = new T.MeshPhysicalMaterial({ roughness: 1, metalness: 1, emissive: 0xffffff, vertexColors: true });
+  const frame = new T.MeshStandardMaterial({ roughness: 1, metalness: 1, emissive: 0xffffff });
+  const trim = new T.MeshStandardMaterial();
+  const steel = new T.MeshStandardMaterial();
   const black = new T.MeshStandardMaterial({ color: 0x08090b, roughness: 0.8 });
   const glow = new T.MeshBasicMaterial();
 
@@ -52,7 +69,51 @@ export function createKit(length: number, height = 2.6) {
     return mesh;
   };
 
+  /** Os vértices de cada peça de um material, já na posição dela na arma. */
+  function* vertices(material: T.Material) {
+    const spot = new T.Vector3();
+    const facing = new T.Vector3();
+    for (const mesh of body.getObjectsByProperty("material", material) as T.Mesh[]) {
+      mesh.updateMatrix();
+      const { position, normal, uv } = mesh.geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        spot.fromBufferAttribute(position, i).applyMatrix4(mesh.matrix);
+        facing.fromBufferAttribute(normal, i);
+        yield { mesh, i, uv, spot, facing };
+      }
+    }
+  }
+
+  /** O desenho acompanha a arma inteira, e não cada peça: uma folha só, dobrada por cima dela. */
+  function wrap(): Bounds {
+    const area = new T.Box3();
+    for (const { spot } of vertices(skin)) area.expandByPoint(spot);
+    const bounds: Bounds = { x: [area.min.x, area.max.x], y: [area.min.y, area.max.y], z: area.max.z, band, focus };
+    const width = widthOf(detail);
+    const { side, top, first, middle, last, height } = layout(bounds, width);
+    for (const { mesh, i, uv, spot, facing } of vertices(skin)) {
+      const flat = Math.abs(facing.z) < 0.05;
+      const above = Math.abs(facing.y) > (flat ? 0.3 : 0.8);
+      const down = above
+        ? middle + ((area.max.z - spot.z) / (area.max.z * 2)) * top
+        : (facing.z < -0.05 ? last : first) + ((area.max.y - spot.y) / (area.max.y - area.min.y)) * side;
+      uv.setXY(i, (spot.x - area.min.x) / (area.max.x - area.min.x), 1 - down / height);
+      // As quinas pegam mais luz, como tinta gasta de tanto uso.
+      const { geometry } = mesh;
+      if (!geometry.attributes.color) geometry.setAttribute("color", new T.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(1), 3));
+      const corner = Math.abs(facing.z);
+      if (corner > 0.3 && corner < 0.94) geometry.attributes.color.setXYZ(i, 1.28, 1.28, 1.28);
+    }
+    for (const { i, uv, spot, facing } of vertices(frame)) {
+      const [x, y, z] = [Math.abs(facing.x), Math.abs(facing.y), Math.abs(facing.z)];
+      const [across, up] = z >= x && z >= y ? [spot.x, spot.y] : y >= x ? [spot.x, spot.z] : [spot.z, spot.y];
+      uv.setXY(i, across / TILE, up / TILE);
+    }
+    return bounds;
+  }
+
   function finish(muzzle: Point, parts: { slide: T.Object3D; travel: number; hold: Pose; show: Pose }): Gun {
+    const bounds = wrap();
     const bore = new T.Mesh(new T.CircleGeometry(0.42, 24), black);
     bore.rotation.y = Math.PI / 2;
     bore.position.set(muzzle[0] + 0.02, muzzle[1], 0);
@@ -65,31 +126,43 @@ export function createKit(length: number, height = 2.6) {
     const root = new T.Group();
     root.add(body);
 
-    const maps: Partial<Record<SkinId, T.Texture>> = {};
+    const kept = new Map<SkinId, [body: Cloth, grip: Cloth]>();
     return {
       root,
       flash,
       ...parts,
       setSkin(id) {
         const look = SKINS[id];
-        skin.color.set(look.slide.color ?? 0xffffff);
-        skin.metalness = look.slide.metalness;
-        skin.roughness = look.slide.roughness;
-        if (look.map && !maps[id]) {
-          // A pintura tem a proporção da pistola: nas armas longas ela se repete em vez de esticar.
-          const [w, h] = look.size ?? [1024, 256];
-          const texture = paint(w, h, look.map, look.size !== undefined);
-          texture.repeat.set(Math.max(1, Math.round(length / 24)) / length, 1 / height);
-          texture.offset.set(0.5, 0);
-          maps[id] = texture;
+        const cloths = kept.get(id) ?? [sheet(look.body, bounds, widthOf(detail), look.reads === true), tile(look.grip, detail === "foto" ? 128 : 512)];
+        // A usada por último vai para o fim da fila.
+        kept.delete(id);
+        kept.set(id, cloths);
+        for (const [old, worn] of kept) {
+          if (kept.size <= KEPT) break;
+          worn.forEach(discard);
+          kept.delete(old);
         }
-        skin.map = maps[id] ?? null;
-        skin.needsUpdate = true;
-        frame.color.set(look.frame);
+        Object.assign(skin, cloths[0]);
+        Object.assign(frame, cloths[1]);
+        skin.emissiveIntensity = frame.emissiveIntensity = look.power ?? 1.4;
+        skin.clearcoat = look.varnish ?? 0.3;
+        skin.clearcoatRoughness = 0.18;
+        skin.iridescence = look.pearl ?? 0;
+        trim.color.set(look.trim.color);
+        trim.metalness = look.trim.metal;
+        trim.roughness = look.trim.rough;
+        steel.color.set(look.steel?.color ?? 0x8d949f);
+        steel.metalness = look.steel?.metal ?? 0.95;
+        steel.roughness = look.steel?.rough ?? 0.28;
         glow.color.set(look.accent);
+        skin.needsUpdate = frame.needsUpdate = true;
+      },
+      dispose() {
+        for (const cloths of kept.values()) cloths.forEach(discard);
+        kept.clear();
       },
     };
   }
 
-  return { body, skin, frame, steel, black, glow, extrude, box, tube, finish };
+  return { body, skin, frame, trim, steel, black, glow, extrude, box, tube, finish };
 }

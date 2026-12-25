@@ -376,7 +376,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (disposed || turn !== warming) return;
     scene.traverse((object) => {
       if (!(object instanceof T.Mesh || object instanceof T.Points || object instanceof T.Sprite)) return;
-      for (const { map, emissiveMap } of [object.material].flat()) for (const image of [map, emissiveMap]) if (image) renderer.initTexture(image);
+      for (const { map, normalMap, roughnessMap, emissiveMap } of [object.material].flat()) for (const image of [map, normalMap, roughnessMap, emissiveMap]) if (image) renderer.initTexture(image);
     });
     await rest();
     if (disposed || turn !== warming) return;
@@ -957,7 +957,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const { id, skin } = next;
     let model = studio[id];
     if (!model) {
-      model = studio[id] = BUILD_GUN[id]();
+      model = studio[id] = BUILD_GUN[id]("foto");
       // O clarão do tiro está apagado, mas contaria no enquadramento.
       model.flash.removeFromParent();
       model.root.rotation.set(0.12, -Math.PI / 2 + 0.32, 0);
@@ -1133,7 +1133,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       music.dispose();
       sound.dispose();
       scene.environment?.dispose();
-      for (const spare of [...Object.values(guns), ...Object.values(studio)]) disposeTree(spare.root);
+      for (const spare of [...Object.values(guns), ...Object.values(studio)]) {
+        spare.dispose();
+        disposeTree(spare.root);
+      }
       disposeTree(scene);
       renderer.dispose();
     },
