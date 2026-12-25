@@ -30,3 +30,6 @@ export function flag(key: string) {
 
 /** As animações que não param sozinhas. */
 export const motionFlag = flag("nsantos:animacoes");
+
+/** Quem pede menos movimento, no sistema ou no botão da home, não leva clarão na cara. */
+export const canFlash = () => motionFlag.read() && !matchMedia("(prefers-reduced-motion: reduce)").matches;

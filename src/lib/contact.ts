@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { site } from "./site.ts";
 
 export const CONTACT_INTENTS = ["project", "role", "collab", "other"] as const;
 export type ContactIntent = (typeof CONTACT_INTENTS)[number];
@@ -107,3 +108,9 @@ export function fieldErrorsFromZod(error: z.ZodError): ContactFieldErrors {
 export function parseContactSubmission(input: unknown) {
   return contactSubmissionSchema.safeParse(input);
 }
+
+/** A mensagem como a pessoa mandaria do próprio e-mail. */
+export const letterOf = ({ name, company, message }: Pick<ContactPayload, "name" | "company" | "message">) => `${message}\n\n${name}${company ? `, ${company}` : ""}`;
+
+/** Abre o programa de e-mail já com tudo escrito, quando o formulário não consegue entregar. */
+export const mailtoOf = (payload: ContactPayload, intent: string) => `mailto:${site.email}?subject=${encodeURIComponent(`${intent}: ${payload.name}`)}&body=${encodeURIComponent(letterOf(payload).replace(/\n/g, "\r\n"))}`;

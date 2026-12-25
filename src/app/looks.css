@@ -1,0 +1,313 @@
+/* Os temas escondidos (`lib/look`). Valem só por cima do tema escuro, e o jogo e
+   o console, que são sempre escuros, guardam as cores de sempre. `--far` é o tom
+   mais claro do fundo: `look.test.ts` confere o contraste dos textos com ele. */
+
+:root.dark[data-look="cs"] {
+  --page: #4c5844;
+  --far: #4c5844;
+  --raised: #3e4637;
+  --surface: #4a5441;
+  --ink: #f4f7f0;
+  --soft: #d5dccd;
+  --quiet: #c3cbb8;
+  --line: #75806a;
+  --accent: #e5d266;
+  --danger: #ffc2b6;
+  --ok: #c2ea96;
+  --map-1: #6b6a3f;
+  --map-2: #978c48;
+  --map-3: #c4b550;
+  --map-4: #f3e68f;
+  --font-geist: Tahoma, Verdana, "DejaVu Sans", sans-serif;
+}
+
+:root.dark[data-look="blocos"] {
+  --page: #2e2117;
+  --far: #3b3531;
+  --raised: #37373a;
+  --surface: #48484c;
+  --ink: #ffffff;
+  --soft: #d6d6d6;
+  --quiet: #b9b9b9;
+  --line: #5c5c61;
+  --accent: #8fe06a;
+  --danger: #ffa79c;
+  --ok: #8fe06a;
+  --map-1: #35562a;
+  --map-2: #4f8236;
+  --map-3: #6fb548;
+  --map-4: #a8e87f;
+  --font-geist: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root.dark[data-look="neon"] {
+  --page: #160a2e;
+  --far: #4a1650;
+  --raised: #21103f;
+  --surface: #341c5c;
+  --ink: #fff2fb;
+  --soft: #dcc7f0;
+  --quiet: #c0a5de;
+  --line: #5b3387;
+  --accent: #ff85cb;
+  --danger: #ffa08f;
+  --ok: #63f3d8;
+  --map-1: #5a2470;
+  --map-2: #a02f8a;
+  --map-3: #ff5fb0;
+  --map-4: #ffc46b;
+}
+
+:root.dark[data-look="mar"] {
+  --page: #021523;
+  --far: #0b4a63;
+  --raised: #062a3c;
+  --surface: #0c3d54;
+  --ink: #e9fbff;
+  --soft: #b6dbe4;
+  --quiet: #9cc6d1;
+  --line: #1c5a72;
+  --accent: #6fe6ff;
+  --danger: #ffab9c;
+  --ok: #7cf0c0;
+  --map-1: #0f5268;
+  --map-2: #168aa0;
+  --map-3: #2cc9d3;
+  --map-4: #b4fbf0;
+}
+
+/* O cenário fica na raiz, parado enquanto a página rola: assim ele cobre também a reserva da barra. */
+:root.dark[data-look] {
+  background: var(--page);
+
+  body {
+    background: transparent;
+  }
+}
+
+:root.dark[data-look="mar"] body::after {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+/* A troca entre dois temas escuros não passa pelo claro. */
+.dark[data-look]::view-transition {
+  animation: none;
+}
+
+/* ── CS 1.6: a janela verde de 1999, com relevo em toda borda ──── */
+
+:root.dark[data-look="cs"],
+:root.dark[data-look="blocos"] {
+  :is([data-home], [data-panel]:not([data-full])) {
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-xl: 0;
+    --radius-2xl: 0;
+    --radius-3xl: 0;
+
+    :is(.card, .button, .icon-button, .field, .paper, .rounded-full) {
+      border-radius: 0;
+    }
+  }
+
+  [data-panel]:not([data-full]) {
+    border-radius: 0;
+  }
+
+  :is(h1, h2, h3) {
+    letter-spacing: -0.01em;
+  }
+}
+
+:root.dark[data-look="cs"] {
+  :is([data-home], [data-panel]:not([data-full])) {
+    font-size: 1rem;
+
+    :is(.card, .button, .icon-button) {
+      border: 1px solid;
+      border-color: #8f9a83 #262b20 #262b20 #8f9a83;
+    }
+
+    .button,
+    .icon-button {
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    :is(.button, .icon-button):active {
+      border-color: #262b20 #8f9a83 #8f9a83 #262b20;
+    }
+
+    .button-primary {
+      color: var(--accent);
+    }
+
+    .field {
+      border-color: #262b20 #8f9a83 #8f9a83 #262b20;
+    }
+  }
+
+  [data-panel]:not([data-full]) {
+    border-color: #8f9a83 #262b20 #262b20 #8f9a83;
+  }
+
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  [data-home] h1 {
+    font-size: clamp(1.3rem, 3.35vw, 2.9rem);
+  }
+}
+
+/* ── Blocos: terra no fundo, pedra nos cartões e grama por cima ── */
+
+:root.dark[data-look="blocos"] {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23261b13' d='M0 0h12v12H0z'/%3E%3Cpath fill='%232d2017' d='M10 0h1v1h-1zM11 0h1v1h-1zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM0 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM0 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1z'/%3E%3Cpath fill='%2321170f' d='M3 0h1v1h-1zM4 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM11 6h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1z'/%3E%3Cpath fill='%23332a24' d='M1 0h1v1h-1zM9 1h1v1h-1zM9 9h1v1h-1zM11 5h1v1h-1zM8 8h1v1h-1zM9 11h1v1h-1zM5 5h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 72px fixed #281d15;
+
+  :is([data-home], [data-panel]:not([data-full])) {
+    :is(.card, .button, .icon-button) {
+      border: 3px solid;
+      border-color: #6e6e74 #1d1d1f #1d1d1f #6e6e74;
+    }
+
+    .button-primary {
+      border-color: #a3dd80 #2c4d1c #2c4d1c #a3dd80;
+      background: #3f7327;
+      color: #ffffff;
+    }
+
+    .icon-button {
+      background: var(--surface);
+    }
+  }
+
+  /* Como na primeira camada do mundo: a grama escorre pela borda de cima. */
+  :is(.card, [data-panel]:not([data-full]))::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235f9e3c' d='M0 0h1v2h-1zM1 0h1v1h-1zM2 0h1v3h-1zM3 0h1v2h-1zM4 0h1v1h-1zM5 0h1v2h-1zM6 0h1v3h-1zM7 0h1v1h-1zM8 0h1v2h-1zM9 0h1v3h-1zM10 0h1v1h-1zM11 0h1v2h-1z'/%3E%3Cpath fill='%237cbf4f' d='M0 0h2v1H0zM4 0h3v1H4zM9 0h1v1H9z'/%3E%3C/svg%3E") 0 0 / 48px 12px repeat-x;
+    image-rendering: pixelated;
+    pointer-events: none;
+    content: "";
+  }
+
+  [data-panel]:not([data-full]) {
+    border: 3px solid;
+    border-color: #6e6e74 #1d1d1f #1d1d1f #6e6e74;
+  }
+
+  /* Letra de largura fixa ocupa mais: aperta para caber no mesmo lugar. */
+  :is([data-home], [data-panel]:not([data-full])) {
+    letter-spacing: -0.045em;
+  }
+
+  [data-home] h1 {
+    font-size: clamp(1.3rem, 3.35vw, 2.9rem);
+  }
+
+  .bento .text-sm {
+    font-size: 0.8rem;
+  }
+
+  .bento .text-lg {
+    font-size: 1rem;
+  }
+
+  h1 {
+    letter-spacing: -0.09em;
+    text-shadow: 0.055em 0.055em 0 rgb(0 0 0 / 0.55);
+  }
+}
+
+/* ── Neon: o sol se pondo na orla e a grade até o horizonte ───── */
+
+:root.dark[data-look="neon"] {
+  /* A reserva da barra só aceita uma cor lisa, e aqui ela viraria uma faixa. */
+  scrollbar-gutter: auto;
+  /* Do lado do conteúdo, e não atrás: o texto continua legível. */
+  --side: calc(50% + 36.5rem + 9.5rem);
+  background:
+    linear-gradient(transparent calc(44% - 1px), #ff5fb0 calc(44% - 1px) calc(44% + 1px), transparent calc(44% + 1px)),
+    linear-gradient(transparent 44%, #1d0b38 44%, #120726),
+    linear-gradient(#160a2e, #2b0f45 26%, #4a1650 44%, #1d0b38 44%);
+  background-attachment: fixed;
+  background-size: 100vw 100vh;
+
+  @media (width >= 80rem) {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 600'%3E%3Cpath fill='%230c0420' d='M96 80Q124 330 92 600h22Q138 330 106 80zM100 78Q48 28 8 92Q30 52 100 86zM100 78Q42 66 24 140Q35 100 100 86zM100 78Q66 96 56 166Q63 122 100 86zM100 78Q72 28 40 34Q58 44 100 86zM100 78Q152 28 192 92Q174 52 100 86zM100 78Q158 66 176 140Q169 100 100 86zM100 78Q134 96 144 166Q141 122 100 86zM100 78Q128 28 160 34Q146 44 100 86z'/%3E%3C/svg%3E") calc(50% - 41.75rem) 100% / auto 78vh no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 600'%3E%3Cpath fill='%230c0420' d='M96 80Q124 330 92 600h22Q138 330 106 80zM100 78Q48 28 8 92Q30 52 100 86zM100 78Q42 66 24 140Q35 100 100 86zM100 78Q66 96 56 166Q63 122 100 86zM100 78Q72 28 40 34Q58 44 100 86zM100 78Q152 28 192 92Q174 52 100 86zM100 78Q158 66 176 140Q169 100 100 86zM100 78Q134 96 144 166Q141 122 100 86zM100 78Q128 28 160 34Q146 44 100 86z'/%3E%3C/svg%3E") calc(50% + 43rem) 100% / auto 56vh no-repeat,
+      linear-gradient(transparent calc(44% - 1px), #ff5fb0 calc(44% - 1px) calc(44% + 1px), transparent calc(44% + 1px)),
+      linear-gradient(transparent 44%, #1d0b38 44%, #120726),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23ffd36b'/%3E%3Cstop offset='.55' stop-color='%23ff8f6b'/%3E%3Cstop offset='1' stop-color='%23ff4fa8'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h200v100H0z'/%3E%3Cpath d='M0 46h200v2H0zM0 57h200v3H0zM0 69h200v4H0zM0 82h200v5H0zM0 96h200v4H0z'/%3E%3C/mask%3E%3C/defs%3E%3Cpath fill='url(%23g)' mask='url(%23m)' d='M0 100a100 100 0 0 1 200 0z'/%3E%3C/svg%3E") calc(50vw + 37rem) calc(44vh - 9rem) / 18rem 9rem no-repeat,
+      radial-gradient(circle 26rem at var(--side) 44%, rgb(255 95 176 / 0.32), transparent),
+      linear-gradient(#160a2e, #2b0f45 26%, #4a1650 44%, #1d0b38 44%);
+    background-attachment: fixed;
+  }
+
+  .card {
+    box-shadow:
+      0 0 0 1px rgb(255 95 176 / 0.18),
+      0 0.5rem 2.25rem -1rem rgb(255 95 176 / 0.55);
+  }
+
+  h1 {
+    text-shadow: 0 0 1.1em rgb(255 95 176 / 0.55);
+  }
+
+  .button-primary {
+    background: linear-gradient(90deg, #ff85cb, #ffb87a);
+    color: #22092f;
+  }
+}
+
+/* ── Mar: a luz some para baixo e as bolhas sobem ─────────────── */
+
+:root.dark[data-look="mar"] {
+  scrollbar-gutter: auto;
+  background:
+    repeating-conic-gradient(from 166deg at 50% -30%, rgb(150 235 255 / 0.05) 0 2deg, transparent 2deg 5deg, rgb(150 235 255 / 0.03) 5deg 6deg, transparent 6deg 9deg),
+    linear-gradient(#0b4a63, #06304a 38%, #021523 85%);
+  background-attachment: fixed;
+
+  body::after {
+    /* Uma folha mais alta que a tela, que sobe exatamente um ladrilho e recomeça. */
+    inset: 0 0 -30rem;
+    background:
+      radial-gradient(circle at 12% 20%, transparent 5px, rgb(190 245 255 / 0.5) 5.5px 6.5px, transparent 7px),
+      radial-gradient(circle at 71% 9%, transparent 3px, rgb(190 245 255 / 0.45) 3.5px 4.5px, transparent 5px),
+      radial-gradient(circle at 38% 63%, transparent 8px, rgb(190 245 255 / 0.32) 8.5px 9.5px, transparent 10px),
+      radial-gradient(circle at 88% 78%, rgb(190 245 255 / 0.5) 1.5px, transparent 2px),
+      radial-gradient(circle at 55% 40%, rgb(190 245 255 / 0.4) 1.5px, transparent 2px);
+    background-size: 23rem 30rem, 31rem 30rem, 37rem 30rem, 17rem 30rem, 13rem 30rem;
+  }
+
+  .card {
+    box-shadow: 0 0 0 1px rgb(111 230 255 / 0.12);
+  }
+
+  .button-primary {
+    background: #6fe6ff;
+    color: #03202f;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.dark[data-look="mar"]:not([data-motion="off"]) body::after {
+    animation: bubbles 26s linear infinite;
+  }
+}
+
+@keyframes bubbles {
+  to {
+    transform: translateY(-30rem);
+  }
+}

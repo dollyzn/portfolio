@@ -170,6 +170,49 @@ test("efeitos e música desligam em separado, e o código antigo ainda funciona"
   await expect(page.getByRole("button", { name: /^Ouro 24k, Secreta$/ })).toBeVisible();
 });
 
+test("F e Y inspecionam a arma durante a rodada, e não abrem a tela cheia", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  await page.goto("/mira");
+  await page.getByRole("button", { name: "Começar" }).click({ timeout: 30_000 });
+  const inspections = await page.evaluateHandle(() => {
+    const canvas = document.querySelector<HTMLCanvasElement & { engine: { inspect(): void } }>("canvas[role=img]")!;
+    const seen: number[] = [];
+    const { inspect } = canvas.engine;
+    canvas.engine.inspect = () => {
+      seen.push(1);
+      inspect();
+    };
+    return seen;
+  });
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  await page.keyboard.press("f");
+  await page.keyboard.press("y");
+  expect(await inspections.jsonValue()).toEqual([1, 1]);
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+});
+
+test("a sensibilidade do Valorant vira a do CS2 e fica guardada", async ({ page }) => {
+  await page.goto("/mira");
+  await tab(page, "Ajustes");
+  await page.getByText("Valorant", { exact: true }).click();
+  const field = page.getByLabel("A sua no Valorant");
+  await field.fill("0,4");
+  await expect(page.getByText("No CS2, seria 1,273.")).toBeVisible();
+  // Um número impossível avisa, e não estraga o que estava guardado.
+  await field.fill("0");
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await field.blur();
+  await expect(field).toHaveValue("0,4");
+  await page.reload();
+  await tab(page, "Ajustes");
+  await expect(page.getByLabel("A sua no Valorant")).toHaveValue("0,4");
+  await page.getByText("CS2", { exact: true }).click();
+  await expect(page.getByLabel("A sua no CS2")).toHaveValue("1,273");
+  await expect(page.getByRole("switch", { name: "Campo de visão do CS2" })).toBeChecked();
+});
+
 test("no Natal tem presente na sala; em junho, nem sinal", async ({ page }) => {
   test.slow();
   await denyLock(page);
@@ -241,6 +284,7 @@ test("a bomba aparece na segunda rodada e o código desarma", async ({ page }) =
   await expect(page.getByText("A bomba foi plantada.")).toBeVisible({ timeout: 150_000 });
   for (const key of "7355608") await page.keyboard.press(key);
   await expect(page.getByText("Bomba desarmada. A skin Pacote é sua.")).toBeVisible();
+  await expect(page.getByText("No console, digite tema cs.")).toBeVisible();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
 });
 
@@ -331,6 +375,11 @@ test.describe("no toque", () => {
     await tap();
     await expect(page.getByText("1 de 20, nenhum erro")).toBeVisible();
     expect(await buzzes()).toEqual([12, 40]);
+
+    // Inspecionar no toque não tira o foco da sala, então a rodada segue.
+    await page.getByRole("button", { name: "Inspecionar" }).tap();
+    await expect(page.getByText(/^1 de 20/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continuar" })).toBeHidden();
 
     await page.getByRole("button", { name: "Pausar" }).tap();
     await page.getByRole("tab", { name: "Ajustes" }).tap();

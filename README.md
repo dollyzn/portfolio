@@ -40,6 +40,7 @@ Os testes no navegador abrem cada página em português e inglês, claro e escur
 | `src/lib/site.ts`                | nome, e-mail e links                                                     |
 | `src/aim/`                       | o treino de mira: sala, pistola, skins, som e progresso                  |
 | `src/lib/console/`               | comandos do console                                                      |
+| `src/lib/look.ts`, `src/app/looks.css` | os temas escondidos, que os segredos do treino de mira liberam     |
 | `src/lib/github/`                | mapa de contribuições, lido uma vez por dia da página pública do perfil  |
 | `src/lib/{kitchen,network}`      | a lógica das demonstrações, a mesma do react-menu                        |
 | `src/{lib,components}/recibo`    | o Recibo Livre: a leitura do comprovante, o cartão e o exemplo da página |

@@ -4,7 +4,9 @@ import type { Season } from "@/lib/season";
 import { dice } from "./challenge";
 import { DOOR, startDrill, type Drill } from "./drills";
 import { BUILD_GUN, type Gun } from "./guns";
+import { INSPECT_SECONDS, inspectPose } from "./inspect";
 import { GUN_IDS, SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
+import { TURN } from "./sens";
 import { paint } from "./skins";
 import { createMusic, type Track } from "./music";
 import { createSound } from "./sound";
@@ -187,6 +189,11 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   const pointer = new T.Vector2();
   /** 1 = acabou de trocar de arma, ainda fora do quadro. */
   let draw = 0;
+  /** Em que segundo está a animação de inspecionar, ou nada. `shown` é o quanto dela aparece: cai rápido quando um tiro corta. */
+  let inspecting: number | null = null;
+  let shown = 0;
+  const middle = new T.Vector3();
+  let posed = inspectPose(0);
   /** O corpo demora um pouco a acompanhar a mira. */
   const sway = new T.Vector2();
   const before = new T.Vector2();
@@ -204,6 +211,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   let streak: number[] = [];
   let aced = false;
   let sensitivity = 1;
+  /** A abertura vertical da câmera na rodada, quando é a de outro jogo. */
+  let opening: number | null = null;
   let frameId = 0;
   let last = 0;
   let seconds = 0;
@@ -481,7 +490,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
 
   function lock() {
     // Pode ser negado (iframe, Esc há pouco): aí a mira segue o cursor.
-    if (matchMedia("(pointer: fine)").matches) Promise.resolve(canvas.requestPointerLock?.()).catch(() => {});
+    if (!matchMedia("(pointer: fine)").matches) return;
+    // Sem a aceleração do sistema, a mão faz sempre o mesmo ângulo, como nos FPS. Nem todo navegador deixa.
+    const raw = canvas.requestPointerLock?.({ unadjustedMovement: true }) as Promise<void> | undefined;
+    raw?.catch((error: DOMException) => (error.name === "NotSupportedError" ? canvas.requestPointerLock() : undefined))?.catch(() => {});
   }
 
   /** Guarda a última cena de jogo: é ela que o cartão da home mostra depois. */
@@ -520,6 +532,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     yaw = pitch = kickYaw = kickPitch = 0;
     streak = [];
     aced = firing = false;
+    inspecting = null;
     nextShot = 0;
     point.set(0, 0);
     const bots = Boolean(world.body) && !day;
@@ -540,6 +553,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (phase !== "play") return;
     phase = "paused";
     firing = false;
+    inspecting = null;
     pausedAt = performance.now();
     capture();
     release();
@@ -564,6 +578,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     capture();
     world.reset?.();
     phase = "end";
+    fit();
     onEnd(result);
     release();
     place();
@@ -609,6 +624,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (phase !== "play" || !drill?.ready(now)) return;
     aim();
     const seen = look();
+    inspecting = null;
     sound.shot(gunId);
     buzz(AUTO[gunId] ? 8 : gunId === "sniper" ? 30 : 12);
     world.noise?.();
@@ -667,7 +683,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (phase !== "play") return;
     if (event.pointerType === "touch") return void point.set(...normalized(event));
     if (locked) {
-      const turn = 0.0011 * sensitivity * zoom();
+      const turn = TURN * sensitivity * zoom();
       yaw = clamp(yaw - event.movementX * turn, -MAX.yaw, MAX.yaw);
       pitch = clamp(pitch - event.movementY * turn, -MAX.pitch, MAX.pitch);
     } else {
@@ -786,6 +802,15 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const breath = still ? 0 : (1 - display) * 0.0022;
     const [swayX, swayY] = still ? [0, 0] : [sway.x * (1 - display), sway.y * (1 - display)];
     const kick = still ? 0 : recoil;
+    if (inspecting !== null) {
+      inspecting += delta;
+      if (inspecting >= INSPECT_SECONDS) inspecting = null;
+      // Com movimento reduzido, a arma só aparece de lado e volta.
+      else posed = inspectPose(still ? 0.43 : inspecting / INSPECT_SECONDS);
+    }
+    shown = still ? Number(inspecting !== null) : inspecting !== null ? 1 : Math.max(0, shown - delta * 9);
+    const out = posed.out * shown * (1 - display);
+    const turned = shown * (1 - display);
     const narrow = camera.aspect < 1;
     const { hold: hand, show, root, slide, travel } = gun;
     const spot = shelfSpot();
@@ -816,8 +841,15 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       lerp(hand.z, shelf.z, display) + kick * 0.035,
     );
     root.rotation.set(turn.pitch * display + lerp(0.02, 0.06, display) + kick * (AUTO[gunId] ? 0.045 : 0.13) - swayY * 1.5 - rise * 0.9, swayX * 2 + lerp(0.05, -Math.PI / 2 + Math.sin(spin) * 0.5 * (1 - turn.held) + turn.yaw, display), swayX * 1.5);
+    if (turned > 0) {
+      // Comprida, a arma fica mais longe, para caber inteira de lado.
+      root.position.lerp(middle.set(0, narrow ? 0.02 : -0.035, -0.36 - length * hand.scale * (narrow ? 1.5 : 0.42)), out);
+      root.rotation.x += posed.pitch * turned;
+      root.rotation.y += posed.yaw * turned;
+      root.rotation.z += posed.roll * turned;
+    }
     slide.position.x = -kick * travel;
-    return Math.abs(display - goal) < 0.001 && draw === 0 && moved < 0.0004;
+    return Math.abs(display - goal) < 0.001 && shown === 0 && draw === 0 && moved < 0.0004;
   }
 
   /** O treino anda e, com o gatilho preso, a automática atira no ritmo dela. */
@@ -882,7 +914,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     camera.aspect = width / height;
-    const wide = field();
+    // Em pé é celular: a abertura de lá é outra, e a sensibilidade não vale no toque.
+    const wide = opening && camera.aspect >= 1 && (phase === "play" || phase === "paused") ? opening : field();
     camera.fov = scoped ? T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(wide / 2)) * SCOPE)) : wide;
     camera.updateProjectionMatrix();
     world.fit?.(edge());
@@ -1039,6 +1072,16 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       wake();
     },
     portrait,
+    /** Vira a arma na mão para ver a skin. O tempo da rodada continua, e um tiro corta. */
+    inspect() {
+      if (phase !== "play") return;
+      if (scoped) {
+        zoomTo(false);
+        report();
+      }
+      inspecting = 0;
+      sound.tick();
+    },
     /** Um número apertado durante a rodada. */
     press: (key: string) => world.press?.(key),
     setMusic: music.setEnabled,
@@ -1057,8 +1100,12 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       sound.secret();
       onEvent(event);
     },
-    setSensitivity(value: number) {
+    setSensitivity(value: number, fov: number | null) {
       sensitivity = value;
+      if (fov === opening) return;
+      opening = fov;
+      fit();
+      wake();
     },
     /** Onde pôr o cursor solto para mirar no alvo ou num segredo visível, de -1 a 1. Só os testes usam. */
     cursor(what: "alvo" | "segredo" = "alvo", index = 0) {

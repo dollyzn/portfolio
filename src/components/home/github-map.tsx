@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { site } from "@/lib/site";
 import type { Contributions } from "@/lib/github/contributions";
 
-const TONES = ["bg-surface", "bg-[#a9c8f8] dark:bg-[#23467f]", "bg-[#6b9ff0] dark:bg-[#3468bd]", "bg-[#2f6fd6] dark:bg-[#5b98f5]", "bg-[#123f94] dark:bg-[#a9ccff]"];
+const TONES = ["bg-surface", "bg-(--map-1)", "bg-(--map-2)", "bg-(--map-3)", "bg-(--map-4)"];
 const DAY = 86_400_000;
 /** Lado do quadradinho mais o espaço, em px. */
 const CELL = 14;

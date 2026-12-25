@@ -10,10 +10,14 @@ import {
   CONTACT_FIELD_ORDER,
   CONTACT_INTENTS,
   contactSubmissionSchema,
+  letterOf,
+  mailtoOf,
   fieldErrorsFromZod,
   type ContactField,
   type ContactFieldErrors,
+  type ContactPayload,
 } from "@/lib/contact";
+import { site } from "@/lib/site";
 
 const TEXT_FIELDS = [
   { name: "name", type: "text", autoComplete: "name", max: 80 },
@@ -32,6 +36,9 @@ export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
+  /** O que a pessoa escreveu, quando o site não conseguiu entregar. */
+  const [lost, setLost] = useState<ContactPayload | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const showErrors = (fields: ContactFieldErrors) => {
     setErrors(fields);
@@ -52,6 +59,8 @@ export function ContactForm() {
     }
     setErrors({});
     setProblem(null);
+    setLost(null);
+    setCopied(false);
     setStatus("sending");
     try {
       const result = await submitContact(data);
@@ -62,8 +71,10 @@ export function ContactForm() {
       }
       setProblem(t(`errors.${result.error}`));
       if (result.fields) showErrors(result.fields);
+      if (result.error !== "validation") setLost(parsed.data);
     } catch {
       setProblem(t("errors.generic"));
+      setLost(parsed.data);
     }
     // O que a pessoa escreveu fica no formulário; só a verificação recomeça.
     setStatus("idle");
@@ -156,6 +167,28 @@ export function ContactForm() {
           {problem}
         </p>
       </div>
+      {lost && (
+        <div className="rounded-3xl bg-surface p-5 sm:col-span-2 sm:p-6">
+          <p className="font-semibold">{t("lost.title")}</p>
+          <p className="mt-1 text-soft">{t.rich("lost.body", { email: () => <span className="whitespace-nowrap text-ink">{site.email}</span> })}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <a href={mailtoOf(lost, t(`intents.${lost.intent}`))} className="button button-primary">
+              {t("lost.open")}
+            </a>
+            {/* Nem todo computador tem um programa de e-mail: copiar funciona em qualquer um. */}
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(letterOf(lost)).then(() => setCopied(true), () => setCopied(false))}
+              className="button button-quiet"
+            >
+              {t("lost.copy")}
+            </button>
+            <span role="status" className="text-soft">
+              {copied && t("lost.copied")}
+            </span>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

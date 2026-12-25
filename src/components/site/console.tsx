@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { GUN_IDS, grant } from "@/aim/progress";
-import { updateProgress } from "@/aim/store";
+import { fromGame, readNumber, toGame } from "@/aim/sens";
+import { readProgress, updateProgress } from "@/aim/store";
 import { Modal } from "@/components/ui/modal";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { findCommand, GO_TO, LISTED, nameOf } from "@/lib/console/commands";
-import { flag } from "@/lib/flag";
+import { canFlash, flag } from "@/lib/flag";
+import { findLook, hasLook, LOOK_IDS, LOOK_SECRET, lookName } from "@/lib/look";
 import { celebrate } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
 import { useThemeFade } from "@/lib/use-theme-fade";
@@ -38,6 +40,7 @@ export function Console() {
   const t = useTranslations("console");
   const id = useId();
   const locale = useLocale();
+  const format = useFormatter();
   const router = useRouter();
   const pathname = usePathname();
   const season = useSeason();
@@ -116,9 +119,39 @@ export function Console() {
         link.click();
         return [t("resume")];
       }
-      case "theme":
-        setTheme("other");
-        return [];
+      case "theme": {
+        const wanted = typed.trim().split(/\s+/).slice(1).join(" ");
+        if (!wanted) {
+          setTheme("other");
+          return [];
+        }
+        const plain = { claro: "light", light: "light", escuro: "dark", dark: "dark" } as const;
+        const common = plain[wanted.toLowerCase() as keyof typeof plain];
+        const look = findLook(wanted);
+        if (!common && !look) return [t("look.unknown", { name: wanted, command: nameOf("looks", locale) })];
+        if (look && !hasLook(readProgress(), look)) return [t("look.locked", { hint: t(`look.hint.${LOOK_SECRET[look]}`) })];
+        setTheme(look ?? common);
+        return [look ? t(`look.worn.${look}`) : t("look.back")];
+      }
+      case "looks": {
+        const width = Math.max(...LOOK_IDS.map((id) => lookName(id, locale).length)) + 3;
+        const found = readProgress();
+        return [
+          ...LOOK_IDS.map((id) => lookName(id, locale).padEnd(width) + (hasLook(found, id) ? t("look.open", { command: `${nameOf("theme", locale)} ${lookName(id, locale)}` }) : t(`look.hint.${LOOK_SECRET[id]}`))),
+          t("look.leave", { command: nameOf("theme", locale) }),
+        ];
+      }
+      case "flash":
+        if (!canFlash()) return [t("flashOff")];
+        void import("@/lib/flashbang").then(({ throwFlashbang }) => throwFlashbang()).catch(() => {});
+        return [t("flash")];
+      case "sens": {
+        // Como no CS: sem número, mostra o atual.
+        const value = readNumber(typed.trim().split(/\s+/)[1] ?? "");
+        const next = value === null ? null : fromGame("cs2", value);
+        if (next !== null) updateProgress((progress) => ({ ...progress, sensitivity: next, sensGame: "cs2" }));
+        return [t(next === null ? "sensNow" : "sensSet", { value: format.number(toGame("cs2", readProgress().sensitivity), { maximumFractionDigits: 3 }) })];
+      }
       case "language":
         dialog.current?.close();
         router.replace(pathname, { locale: locale === "pt" ? "en" : "pt" });
