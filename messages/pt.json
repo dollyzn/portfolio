@@ -51,7 +51,14 @@
     "project": "Falar sobre um projeto",
     "proof": "Código aberto, com mais de 740 testes de API, 179 de ponta a ponta e 31 decisões de arquitetura documentadas.",
     "placeTitle": "Onde ele roda",
-    "placeBody": "A JJ Pastéis é o carrinho dos meus pais. Lá tem sol na tela, mão engordurada e um sinal de celular que some. Até novembro de 2026, tinham passado mais de 900 pedidos de verdade pelo sistema.",
+    "placeBody": "A JJ Pastéis é o carrinho dos meus pais. Lá tem sol na tela, mão engordurada e um sinal de celular que some. Eles usam o sistema desde 14 de novembro de 2026.",
+    "numbers": [
+      { "value": "1.530", "label": "pedidos nos primeiros 41 dias" },
+      { "value": "154", "label": "pedidos na véspera de Natal" },
+      { "value": "42", "label": "deles em uma hora só, das 14h às 15h" }
+    ],
+    "quote": "Antes usávamos o WhatsApp, e a necessidade de ler mensagem por mensagem atrasava a preparação dos pastéis e gerava muita confusão. Agora sai tudo bonitinho, fácil de ver e entender logo de cara. (…) Sem contar o PDV, que agilizou muito a parte de dar troco, fazer as cobranças e lançar os pedidos.",
+    "quoteBy": "Meus pais, donos da JJ Pastéis",
     "allDecisions": "Ler as 31 decisões",
     "pipoTitle": "O que mais o Pipo faz",
     "pipoBody": "Além de cuidar do estoque, ele responde com os dados da loja e ajuda nas conversas. Cada loja usa a própria chave da Anthropic, da OpenAI ou do Google.",

@@ -54,7 +54,7 @@ export const en: LocaleContent = {
         name: "react-menu",
         what: "Menu, orders, kitchen, inventory and payments for restaurants",
         points: [
-          "In use at JJ Pastéis, a beach food cart, with payments integrated with the card machine.",
+          "In use at JJ Pastéis, a beach food cart: over 1,500 orders in six weeks, with payments integrated with the card machine.",
           "The kitchen batches identical pastries without leaving the oldest order behind.",
           "A bad connection never duplicates an order: every write carries an idempotency key.",
           "On WhatsApp, the AI fills the cart, the API sets the price and only the customer confirms.",
@@ -187,6 +187,10 @@ export const en: LocaleContent = {
     {
       title: "The map updates itself",
       body: "Once a day the server reads my public GitHub page. If it fails or changes format, the copy in the repository takes over.",
+    },
+    {
+      title: "Visits without cookies",
+      body: "I count visits with Cloudflare Web Analytics, which uses no cookies and stores nothing in your browser. That is why there is no banner to close.",
     },
     {
       title: "Motion is optional",
