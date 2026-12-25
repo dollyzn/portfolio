@@ -35,6 +35,7 @@ const COMMANDS = {
   pastel: { pt: "pastel", en: "pastel", also: ["pastel de queijo"] },
   pipo: { pt: "pipo", en: "pipo", also: ["ai", "ia", "assistant", "assistente"] },
   flash: { pt: "flashbang", en: "flashbang", also: ["flash", "fire in the hole"] },
+  smoke: { pt: "smoke", en: "smoke", also: ["smokegrenade", "smoke grenade", "fumaca"] },
   sens: { pt: "sensitivity", en: "sensitivity", also: ["sens", "sensibilidade"] },
   rush: { pt: "rush b", en: "rush b", also: ["rush"] },
   bomb: { pt: "7355608", en: "7355608", also: ["defuse", "desarmar"] },

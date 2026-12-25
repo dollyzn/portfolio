@@ -64,27 +64,48 @@ test.describe("sem movimento", () => {
         }
     });
 
-  test("quem pediu menos movimento não leva flashbang", async ({ page }) => {
+  test("quem pediu menos movimento não leva flash nem smoke", async ({ page }) => {
     await page.goto("/");
-    const box = await say(page, "flashbang");
-    await expect(box.getByText("essa granada fica no bolso")).toBeVisible();
-    await expect(page.locator("[data-flashbang]")).toHaveCount(0);
+    const box = await say(page, "flashbang", "smoke");
+    await expect(box.getByText("essa granada fica no bolso")).toHaveCount(2);
+    await expect(page.locator("[data-grenade]")).toHaveCount(0);
   });
 });
 
-test("trocar de tema sem parar chama uma flashbang, uma só, e o site volta", async ({ page }) => {
+test("trocar de tema sem parar chama uma granada, uma só, e o site volta", async ({ page }) => {
   await found(page, { sound: false });
   await page.goto("/");
   const button = page.getByRole("button", { name: /^Usar tema/ });
   for (let click = 0; click < 4; click++) await button.click();
   await page.waitForTimeout(300);
-  await expect(page.locator("[data-flashbang]")).toHaveCount(0);
+  await expect(page.locator("[data-grenade]")).toHaveCount(0);
   await button.click();
-  await expect(page.locator("[data-flashbang=branco]")).toHaveCount(1);
-  // O clarão não prende ninguém: dá para clicar por baixo dele.
+  // Flash ou smoke, no sorteio.
+  await expect(page.locator("[data-grenade][data-burst]")).toHaveCount(1);
+  // Ela não prende ninguém: dá para clicar por baixo.
   await page.getByRole("link", { name: "Falar comigo" }).click();
   await expect(page).toHaveURL(/contato$/);
-  await expect(page.locator("[data-flashbang]")).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator("[data-grenade]")).toHaveCount(0, { timeout: 15_000 });
+});
+
+test("a smoke escurece a tela, o clique abre um buraco e ela se desfaz", async ({ page }) => {
+  await found(page, { sound: false });
+  await page.goto("/");
+  await say(page, "smoke");
+  const smoke = page.locator("[data-grenade=smoke][data-burst] canvas");
+  await expect(smoke).toBeVisible();
+  /** Quanto a fumaça cobre num ponto da tela, de 0 a 1. */
+  const cover = (x: number, y: number) =>
+    smoke.evaluate((canvas: HTMLCanvasElement, [x, y]) => {
+      // Lê numa cópia: ler várias vezes a tela que está sendo pintada faz o navegador reclamar.
+      const pen = new OffscreenCanvas(canvas.width, canvas.height).getContext("2d")!;
+      pen.drawImage(canvas, 0, 0);
+      return pen.getImageData((x / innerWidth) * canvas.width, (y / innerHeight) * canvas.height, 1, 1).data[3] / 255;
+    }, [x, y] as const);
+  await expect.poll(() => cover(120, 120)).toBeGreaterThan(0.9);
+  await page.mouse.click(120, 120);
+  await expect.poll(() => cover(120, 120), { intervals: [50] }).toBeLessThan(0.6);
+  await expect(page.locator("[data-grenade]")).toHaveCount(0, { timeout: 15_000 });
 });
 
 test("a sensibilidade do CS2 também entra pelo console", async ({ page }) => {

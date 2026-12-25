@@ -14,8 +14,8 @@ function annoy() {
   clicks = [...clicks.filter((time) => now - time < PATIENCE), now];
   if (clicks.length < LIMIT) return;
   clicks = [];
-  // Só quem insiste baixa isto.
-  void import("@/lib/flashbang").then(({ throwFlashbang }) => throwFlashbang()).catch(() => {});
+  // Só quem insiste baixa isto. Flash ou smoke, no sorteio.
+  void import("@/lib/grenade").then(({ throwGrenade }) => throwGrenade()).catch(() => {});
 }
 
 /** O CSS decide qual rótulo aparece, então o HTML do servidor vale para os dois temas. */
