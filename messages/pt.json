@@ -353,6 +353,10 @@
       "reveillon": {
         "name": "Virada",
         "how": "De 28 de dezembro a 6 de janeiro: acenda os fogos da sala"
+      },
+      "pipo": {
+        "name": "Pipo",
+        "how": "O estoque do carrinho da orla acaba. Quem repõe pede aprovação"
       }
     },
     "event": {
@@ -372,7 +376,11 @@
       "bomba": "Bomba desarmada. A skin Pacote é sua.",
       "longe": "64 metros, com queda e vento. A skin Horizonte é sua.",
       "bomba-plantada": "A bomba foi plantada. Digite o código, ou atire nas teclas.",
-      "bomba-explodiu": "Não deu tempo. As galinhas mandam lembranças."
+      "bomba-explodiu": "Não deu tempo. As galinhas mandam lembranças.",
+      "pipo": "Aprovado! O Pipo repôs o queijo, e a skin dele é sua.",
+      "pipo-pergunta": "O queijo acabou. O Pipo achou 5 kg, mas só repõe com aprovação: atire no ✓ ou no ✕.",
+      "pipo-recusado": "Tudo bem, ele não mudou nada. O carrinho segue sem queijo.",
+      "pipo-atingido": "Ei! Ele é só o assistente."
     },
     "effects": "Efeitos",
     "music": "Música",
@@ -542,7 +550,8 @@
     "hint": {
       "natal": "Só até 27 de dezembro: digite feliz natal.",
       "ano-novo": "Só até 6 de janeiro: digite feliz ano novo."
-    }
+    },
+    "pipo": "Oi! Só ajo com aprovação. Se o queijo do carrinho acabar lá na Orla neon, no treino de mira, eu apareço."
   },
   "demos": {
     "queue": {

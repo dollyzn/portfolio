@@ -9,7 +9,7 @@ import { updateProgress, useProgress } from "@/aim/store";
 import { cn } from "@/lib/utils";
 
 /** O que se esconde em cada cenário o ano todo. Os de festa são surpresa. */
-const HIDDEN: Record<WorldId, SecretId[]> = { sala: ["bloco", "fuga", "bomba"], mar: ["leviata"], blocos: ["criatura"], cidade: ["ovni", "longe"], pista: [] };
+const HIDDEN: Record<WorldId, SecretId[]> = { sala: ["bloco", "fuga", "bomba"], mar: ["leviata"], blocos: ["criatura"], cidade: ["ovni", "longe", "pipo"], pista: [] };
 const found = (progress: Progress, id: SecretId) => {
   const { worlds, skins } = SECRETS[id];
   return worlds.every((world) => progress.worlds.includes(world)) && skins.every((skin) => progress.open.includes(skin));

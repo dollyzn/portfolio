@@ -1,6 +1,7 @@
 import * as T from "three";
 import { paint, seeded } from "../skins";
 import { fairyLights, fireworks, santaHat } from "./festive";
+import { createPipo } from "./pipo";
 import { orb, type World, type WorldContext } from "./world";
 
 /** Orla à noite, com um sol que não se põe. O carrinho do canto é de verdade. */
@@ -155,7 +156,13 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
     flap.rotation.x = 0.2;
   }
   const golden = plain(0xd9953a, 0.55);
-  for (let at = 0; at < 5; at++) add(new T.CapsuleGeometry(0.09, 0.24, 4, 10), golden, -0.7 + at * 0.34, 1.42, 0.25, cart).rotation.z = Math.PI / 2 + (at % 2 ? 0.25 : -0.2);
+  const pastries = Array.from({ length: 5 }, (_, at) => {
+    const pastry = add(new T.CapsuleGeometry(0.09, 0.24, 4, 10), golden, -0.7 + at * 0.34, 1.42, 0.25, cart);
+    pastry.rotation.z = Math.PI / 2 + (at % 2 ? 0.25 : -0.2);
+    return pastry;
+  });
+  // O vão entre o balcão e o toldo também é o carrinho: quem atira ali está pedindo.
+  add(new T.BoxGeometry(2.2, 1.3, 0.9), new T.MeshBasicMaterial({ visible: false }), 0, 1.95, 0, cart);
   const sign = paint(1024, 256, (g, w, h) => {
     g.fillStyle = "#170a2c";
     g.fillRect(0, 0, w, h);
@@ -183,6 +190,32 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
   group.add(cart);
   const lamp = new T.PointLight(0xffa04a, 14, 8, 1.6);
   lamp.position.set(-5.3, 3.2, -11.6);
+
+  // Cada pedido leva um pastel do balcão. Quando acaba, o Pipo aparece com a reposição.
+  let left = pastries.length;
+  let wait = 0;
+  const stock = (count: number) => {
+    left = count;
+    pastries.forEach((pastry, at) => (pastry.visible = at < count));
+  };
+  const pipo = createPipo(
+    { from: new T.Vector3(-5.6, 0, -15), to: new T.Vector3(-2.5, 0, -13.6), festive: season === "natal" },
+    {
+      chirp: (at, notes) => sound.chirp(side(at), notes),
+      onAsk: () => emit("pipo-pergunta"),
+      onAnswer(approved, at) {
+        if (!approved) return emit("pipo-recusado");
+        stock(pastries.length);
+        burst(at, 0xffd257);
+        emit("pipo");
+      },
+      onHurt(at) {
+        burst(at, 0xffb27a);
+        emit("pipo-atingido");
+      },
+    },
+  );
+  group.add(...pipo.objects);
 
   // Uma vez por rodada, alguém passa por cima de tudo isso.
   const ship = new T.Group();
@@ -247,6 +280,9 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
   let blink = 0;
   let nextShow = 0;
   const reset = () => {
+    stock(pastries.length);
+    wait = 0;
+    pipo.reset();
     popped = false;
     flying = null;
     wind = (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 1.1);
@@ -270,13 +306,24 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
       {
         object: cart,
         hit() {
+          // Uma rajada é um pedido só.
+          if (wait) return;
+          wait = 0.3;
+          if (!left) {
+            sound.dry(side(cart.position));
+            if (!pipo.busy()) pipo.call();
+            return;
+          }
           sound.order(side(cart.position));
           blink = 0.9;
+          stock(left - 1);
+          if (!left) pipo.call();
           if (served) return;
           served = true;
           emit("pastel");
         },
       },
+      ...pipo.props,
       {
         object: ship,
         hit() {
@@ -324,7 +371,10 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
       }
       crowns.forEach((crown, index) => (crown.rotation.z = Math.sin(seconds * 0.9 + index) * 0.05));
       blink = Math.max(0, blink - delta);
-      neon.color.setScalar(blink && Math.floor(blink * 12) % 2 ? 0.35 : 1);
+      wait = Math.max(0, wait - delta);
+      // Sem pastel, o letreiro apaga.
+      neon.color.setScalar(!left ? 0.22 : blink && Math.floor(blink * 12) % 2 ? 0.35 : 1);
+      pipo.update(delta);
       lights?.update(seconds);
       if (show) {
         if (seconds > nextShow) {

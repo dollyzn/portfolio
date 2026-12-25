@@ -4,7 +4,7 @@ import type { SecretId } from "../progress";
 import type { Sound } from "../sound";
 
 /** O que um cenário conta para o jogo. Os segredos liberam coisas; o resto é só recado. */
-export type WorldEvent = SecretId | "leviata-perto" | "explosao" | "pastel" | "bomba-plantada" | "bomba-explodiu";
+export type WorldEvent = SecretId | "leviata-perto" | "explosao" | "pastel" | "bomba-plantada" | "bomba-explodiu" | "pipo-pergunta" | "pipo-recusado" | "pipo-atingido";
 
 export type WorldContext = {
   /** A festa do momento, se houver. */

@@ -255,3 +255,24 @@ test("na pista dos robôs, a cabeça conta e o corpo não", async ({ page }) => 
   for (let shot = 0; shot < 12; shot++) await shoot(page);
   await expect(page.getByText(/^([3-9]|1[0-2]) de 20/)).toBeVisible();
 });
+
+test("o queijo da orla acaba, e o Pipo só repõe com aprovação", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  await page.addInitScript(() => localStorage.setItem("nsantos:mira", JSON.stringify({ world: "cidade", worlds: ["cidade"] })));
+  await page.goto("/mira");
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  const skins = () => page.evaluate(() => JSON.parse(localStorage.getItem("nsantos:mira")!).open ?? []) as Promise<string[]>;
+  // Um alvo pode nascer na frente do carrinho e levar um dos tiros.
+  await expect(async () => {
+    await shoot(page, "segredo");
+    await expect(page.getByText("O queijo acabou.")).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 80_000 });
+  expect(await skins()).not.toContain("pipo");
+  await expect(async () => {
+    await shoot(page, "segredo", 1);
+    await expect(page.getByText("Aprovado!")).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 30_000 });
+  expect(await skins()).toContain("pipo");
+});

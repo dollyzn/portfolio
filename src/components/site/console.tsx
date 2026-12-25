@@ -124,6 +124,7 @@ export function Console() {
         return [t(celebrate(command === "christmas" ? "natal" : "ano-novo") ? command : "offSeason")];
       case "bomb":
       case "pastel":
+      case "pipo":
       case "rush":
       case "hesoyam":
       case "leviathan":
