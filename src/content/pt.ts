@@ -178,7 +178,7 @@ export const pt: LocaleContent = {
     },
     {
       title: "O jogo é código",
-      body: "O treino de mira não baixa nenhum modelo, imagem ou som. A pistola são perfis extrudados no Three.js, as skins são desenhadas em canvas e o tiro é sintetizado na hora. Nada disso carrega fora da página do jogo.",
+      body: "O treino de mira não baixa nenhum modelo, imagem ou som. As armas são perfis extrudados no Three.js, as skins são desenhadas em canvas e o tiro é sintetizado na hora. O 3D só carrega quando você chega perto dele.",
     },
     {
       title: "As demonstrações são o react-menu",

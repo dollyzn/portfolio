@@ -38,7 +38,7 @@ Os testes no navegador abrem cada página em português e inglês, claro e escur
 | `src/content/`                   | experiência, telas e decisões do react-menu, nos dois idiomas            |
 | `messages/`                      | textos da interface, nos dois idiomas                                    |
 | `src/lib/site.ts`                | nome, e-mail e links                                                     |
-| `src/aim/`                       | o treino de mira: sala, pistola, skins, som e progresso                  |
+| `src/aim/`                       | o treino de mira: cenários, armas, skins, som, progresso e a página de como foi feito |
 | `src/lib/console/`               | comandos do console                                                      |
 | `src/lib/look.ts`, `src/app/looks.css` | os temas escondidos, que os segredos do treino de mira liberam     |
 | `src/lib/github/`                | mapa de contribuições, lido uma vez por dia da página pública do perfil  |

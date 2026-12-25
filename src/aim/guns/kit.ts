@@ -14,7 +14,10 @@ export type Gun = {
   flash: T.Object3D;
   hold: Pose;
   show: Pose;
-  setSkin(id: SkinId): void;
+  /** As medidas da pintura: a faixa do desenho e o ponto livre de peças. */
+  bounds: Bounds;
+  /** Veste a skin. `true` se ela foi pintada agora, e `false` se já estava guardada. */
+  setSkin(id: SkinId): boolean;
   /** Solta as skins guardadas. As peças saem com a cena. */
   dispose(): void;
 };
@@ -130,10 +133,12 @@ export function createKit(band: [number, number], focus: number, detail: Detail 
     return {
       root,
       flash,
+      bounds,
       ...parts,
       setSkin(id) {
         const look = SKINS[id];
-        const cloths = kept.get(id) ?? [sheet(look.body, bounds, widthOf(detail), look.reads === true), tile(look.grip, detail === "foto" ? 128 : 512)];
+        const ready = kept.get(id);
+        const cloths: [Cloth, Cloth] = ready ?? [sheet(look.body, bounds, widthOf(detail), look.reads === true), tile(look.grip, detail === "foto" ? 128 : 512)];
         // A usada por último vai para o fim da fila.
         kept.delete(id);
         kept.set(id, cloths);
@@ -156,6 +161,7 @@ export function createKit(band: [number, number], focus: number, detail: Detail 
         steel.roughness = look.steel?.rough ?? 0.28;
         glow.color.set(look.accent);
         skin.needsUpdate = frame.needsUpdate = true;
+        return !ready;
       },
       dispose() {
         for (const cloths of kept.values()) cloths.forEach(discard);

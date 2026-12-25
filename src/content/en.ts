@@ -178,7 +178,7 @@ export const en: LocaleContent = {
     },
     {
       title: "The game is code",
-      body: "The aim trainer downloads no models, images or sounds. The pistol is made of extruded profiles in Three.js, the skins are drawn on canvas and the shot is synthesized on the spot. None of it loads outside the game page.",
+      body: "The aim trainer downloads no models, images or sounds. The guns are made of extruded profiles in Three.js, the skins are drawn on canvas and the shot is synthesized on the spot. The 3D only loads when you get close to it.",
     },
     {
       title: "The demos are react-menu",

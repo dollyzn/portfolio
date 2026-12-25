@@ -1,8 +1,8 @@
 import * as T from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { BUILD_GUN, type Gun } from "./guns";
 import { INSPECT_SECONDS, inspectPose } from "./inspect";
 import type { GunId, SkinId } from "./progress";
+import { createStudio } from "./studio";
 
 export type Showcase = ReturnType<typeof mountShowcase>;
 
@@ -27,19 +27,9 @@ const tilted = (pitch: number) => T.MathUtils.clamp(pitch, -TILT, TILT);
 export function mountShowcase(host: HTMLElement, spot: HTMLElement) {
   const canvas = host.appendChild(document.createElement("canvas"));
   canvas.className = "size-full";
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  const { renderer, scene, pivot } = createStudio(canvas);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const scene = new T.Scene();
-  const generator = new T.PMREMGenerator(renderer);
-  scene.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
-  generator.dispose();
-  const lamp = new T.DirectionalLight(0xffffff, 2.2);
-  lamp.position.set(-1, 2, 3);
-  const pivot = new T.Group();
-  scene.add(lamp, pivot);
   const camera = new T.PerspectiveCamera(28, 1, 1, FAR * 4);
   camera.position.z = FAR;
   /** A que ainda não foi liberada aparece só em silhueta. */

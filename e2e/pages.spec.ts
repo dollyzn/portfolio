@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
 const PAGES = {
-  pt: ["/", "/sobre", "/react-menu", "/recibo-livre", "/experiencia", "/tecnologias", "/mira", "/contato", "/colofao"],
-  en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/experience", "/en/technologies", "/en/aim", "/en/contact", "/en/colophon"],
+  pt: ["/", "/sobre", "/react-menu", "/recibo-livre", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao"],
+  en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/experience", "/en/technologies", "/en/aim", "/en/aim/making-of", "/en/contact", "/en/colophon"],
 };
 
 /** Quanto passa da borda, na página e na tela aberta. */

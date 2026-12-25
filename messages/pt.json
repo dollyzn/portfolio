@@ -77,7 +77,8 @@
     "title": "Como este site foi feito",
     "metaDescription": "As escolhas por trás do portfólio: poucas dependências, 3D em código, acessibilidade e testes.",
     "lead": "As escolhas que fiz aqui, e o porquê de cada uma.",
-    "source": "O código está no GitHub"
+    "source": "O código está no GitHub",
+    "making": "Como o treino de mira foi feito"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -557,7 +558,8 @@
       "now": "agora {value}",
       "item": "Rodada {number}: {value}"
     },
-    "noSecrets": "Só a cabeça conta"
+    "noSecrets": "Só a cabeça conta",
+    "making": "Como foi feito"
   },
   "console": {
     "title": "Console",
@@ -867,5 +869,119 @@
     "appTitle": "O app de verdade",
     "appBody": "Funciona com comprovantes do Nubank e do Banco do Brasil. O arquivo e os dados não saem do seu navegador.",
     "loading": "Abrindo o app…"
+  },
+  "making": {
+    "title": "Como o treino de mira foi feito",
+    "metaDescription": "As armas, as skins e os sons do jogo são código. Abra a arma, ligue a pintura camada por camada e veja cada pincelada.",
+    "lead": "As armas, as skins e os sons do jogo são código. Nada foi modelado em outro programa nem baixado como imagem. Aqui dá para abrir a arma e ver cada parte.",
+    "back": "Voltar para o treino",
+    "stage": "A arma do jogo em 3D. Arraste para girar.",
+    "loading": "Montando a arma",
+    "failed": "Este navegador não conseguiu abrir o 3D. O texto continua aqui.",
+    "previous": "Skin anterior",
+    "next": "Próxima skin",
+    "parts": {
+      "title": "A arma é um monte de peças simples",
+      "body": "Cada peça é um contorno desenhado com pontos e esticado, uma caixa ou um tubo.",
+      "count": "{gun}: {pieces} peças, contando cada entalhe, e {triangles} triângulos.",
+      "open": "Abrir a arma",
+      "mesh": "Ver só os triângulos"
+    },
+    "layers": {
+      "title": "A pintura entra em camadas",
+      "body": "Cor sozinha parece adesivo. O que faz parecer metal, escama ou madeira é o resto.",
+      "label": "Camadas da pintura",
+      "forma": {
+        "name": "Forma",
+        "note": "As peças, sem tinta nenhuma.",
+        "sheet": "Ainda sem pintura"
+      },
+      "cor": {
+        "name": "Cor",
+        "note": "O desenho, numa folha só, dobrada por cima da arma inteira.",
+        "sheet": "A folha da cor"
+      },
+      "relevo": {
+        "name": "Relevo",
+        "note": "Diz para que lado cada ponto está inclinado. A forma continua lisa: quem engana o olho é a luz.",
+        "sheet": "A folha do relevo"
+      },
+      "metal": {
+        "name": "Brilho e metal",
+        "note": "O que reflete a sala e o que é fosco.",
+        "sheet": "A folha de brilho e metal"
+      },
+      "luz": {
+        "name": "Luz própria",
+        "note": "O que acende mesmo no escuro, como o olho do Dragão.",
+        "sheet": "A folha da luz"
+      },
+      "verniz": {
+        "name": "Verniz",
+        "note": "Uma capa brilhante por cima de tudo, mais forte em umas do que em outras.",
+        "sheet": "A folha da cor, agora com verniz"
+      },
+      "dark": "Esta skin não tem luz própria"
+    },
+    "brush": {
+      "title": "Um pincel que pinta três telas",
+      "body": "Cada pincelada diz a cor, a altura e a luz de uma vez. Assim o risco na tinta também é um risco no metal, no mesmo lugar.",
+      "film": "Filme da pintura",
+      "strokes": "{count} de {total} pinceladas",
+      "play": "Pintar de novo",
+      "stop": "Parar",
+      "code": "A pupila do Dragão é esta linha. Quase preta e bem lisa, para brilhar como um olho molhado:",
+      "codeLabel": "Código da pupila do Dragão",
+      "color": "Cor",
+      "relief": "Relevo",
+      "glow": "Luz"
+    },
+    "guns": {
+      "title": "O mesmo desenho veste as quatro armas",
+      "body": "As medidas do desenho seguem a altura da arma, então nada estica. E cada arma avisa onde nenhuma peça cobre a pintura: é ali que vai o olho, o sol ou o visor.",
+      "label": "Arma",
+      "sheet": "Um lado, o topo e o outro lado",
+      "painted": "Desde que você abriu esta página, o seu aparelho pintou {count, plural, one {# skin, em {ms} ms} other {# skins, em {ms} ms cada}}."
+    },
+    "weight": {
+      "title": "{skins} skins em 12 KB",
+      "body": "São {skins} skins em 4 armas: {total} combinações. Se todas fossem imagens, quem visita teria até 18 MB para baixar.",
+      "images": "Como imagens, em WebP",
+      "code": "Como código, comprimido"
+    },
+    "light": {
+      "title": "O que deixa leve no celular",
+      "size": {
+        "name": "A pintura encolhe",
+        "note": "No computador, a folha tem 2.048 pontos de largura. No celular tem 1.024, que na tela pequena parece igual e ocupa um quarto da memória."
+      },
+      "pace": {
+        "name": "A nitidez se ajusta sozinha",
+        "note": "O jogo mede o tempo dos quadros. Se a placa não acompanha, ele baixa a nitidez aos poucos, e volta atrás se isso não ajudar."
+      },
+      "kept": {
+        "name": "Só três skins na memória",
+        "note": "Cada arma guarda as três últimas que você usou. As outras saem, e são pintadas de novo se você voltar nelas."
+      },
+      "photos": {
+        "name": "As fotos do arsenal são tiradas na hora",
+        "note": "As miniaturas são a própria arma, fotografada num estúdio que ninguém vê. É uma por quadro, para o menu não travar."
+      }
+    },
+    "sounds": {
+      "title": "Os sons também são código",
+      "body": "Cada tiro é um chiado filtrado com uma nota grave por baixo, montados na hora. Nenhum arquivo de áudio.",
+      "label": "Sons do jogo",
+      "chicken": "Galinha",
+      "ufo": "Disco voador",
+      "bomb": "Bomba desarmada",
+      "secret": "Segredo encontrado"
+    },
+    "tests": {
+      "title": "Quem confere é um robô",
+      "body": "Antes de cada versão, uma parte dos testes refaz as contas do jogo: metas, recordes e sensibilidade. A outra abre o navegador e joga: um deles faz uma rodada inteira e olha se as skins certas foram liberadas.",
+      "play": "Jogar o treino",
+      "source": "Ver o código no GitHub"
+    }
   }
 }
