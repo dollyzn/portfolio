@@ -68,7 +68,7 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
         />
         <NextIntlClientProvider messages={Object.fromEntries(CLIENT_MESSAGES.map((key) => [key, messages[key]]))}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <HomeLayer>
               <Home locale={locale} />
             </HomeLayer>
