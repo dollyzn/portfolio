@@ -318,75 +318,93 @@
     "skin": {
       "grafite": {
         "name": "Graphite",
-        "how": "Comes with the trainer"
+        "how": "Comes with the trainer",
+        "hit": "shards of the target"
       },
       "eletrico": {
         "name": "Electric blue",
-        "how": "Finish a round"
+        "how": "Finish a round",
+        "hit": "lightning"
       },
       "precisao": {
         "name": "Precision",
-        "how": "Pistol: 20 targets, no misses"
+        "how": "Pistol: 20 targets, no misses",
+        "hit": "a sight that opens up"
       },
       "mar": {
         "name": "Tide",
-        "how": "Pistol: average under 700 ms"
+        "how": "Pistol: average under 700 ms",
+        "hit": "bubbles and spray"
       },
       "pastel": {
         "name": "Cheese Pastel",
-        "how": "Pistol: no misses, under 550 ms"
+        "how": "Pistol: no misses, under 550 ms",
+        "hit": "pastéis and crumbs"
       },
       "neon": {
         "name": "Neon",
-        "how": "SMG: 65% of the time on target"
+        "how": "SMG: 65% of the time on target",
+        "hit": "neon shapes"
       },
       "camuflagem": {
         "name": "Camo",
-        "how": "Rifle: 75% of the rounds on target"
+        "how": "Rifle: 75% of the rounds on target",
+        "hit": "leaves in the wind"
       },
       "dragao": {
         "name": "Dragon",
-        "how": "Sniper: average under 450 ms"
+        "how": "Sniper: average under 450 ms",
+        "hit": "fire and embers"
       },
       "terminal": {
         "name": "Terminal",
-        "how": "There is a command for it"
+        "how": "There is a command for it",
+        "hit": "zeros and ones"
       },
       "diamante": {
         "name": "Diamond",
-        "how": "Someone keeps it in the block world"
+        "how": "Someone keeps it in the block world",
+        "hit": "pixel gems"
       },
       "abissal": {
         "name": "Abyssal",
-        "how": "Something big lives on the seabed"
+        "how": "Something big lives on the seabed",
+        "hit": "glowing spores"
       },
       "ovni": {
         "name": "Extraterrestrial",
-        "how": "Watch the sky over the seafront"
+        "how": "Watch the sky over the seafront",
+        "hit": "the target gets abducted"
       },
       "ouro": {
         "name": "24k Gold",
-        "how": "Up, up, down, down…"
+        "how": "Up, up, down, down…",
+        "hit": "a shower of coins"
       },
       "desarme": {
         "name": "Package",
-        "how": "Someone plants a bomb in the room. The code is a classic"
+        "how": "Someone plants a bomb in the room. The code is a classic",
+        "hit": "cut wires"
       },
       "horizonte": {
         "name": "Horizon",
-        "how": "Sniper: hit the balloon beyond the boardwalk. Bullets drop and wind pushes"
+        "how": "Sniper: hit the balloon beyond the boardwalk. Bullets drop and wind pushes",
+        "hit": "dust and sparks"
       },
       "natal": {
         "name": "Candy cane",
-        "how": "December 1 to 27: open the present in the range"
+        "how": "December 1 to 27: open the present in the range",
+        "hit": "snow and ornaments"
       },
       "reveillon": {
         "name": "Countdown",
-        "how": "December 28 to January 6: light the fireworks in the range"
+        "how": "December 28 to January 6: light the fireworks in the range",
+        "hit": "fireworks"
       },
       "pipo": {
         "name": "Pipo",
-        "how": "The cart by the sea runs out of stock. Whoever restocks it asks for approval"
+        "how": "The cart by the sea runs out of stock. Whoever restocks it asks for approval",
+        "hit": "Pipo approves"
       }
     },
     "event": {
@@ -479,6 +497,7 @@
     "openArsenal": "See it in the arsenal",
     "trying": "Just trying it on.",
     "spin": "Drag to rotate",
+    "onHit": "On hit: {effect}",
     "count": "{owned} of {total}",
     "secrets": "{known, plural, =0 {{total, plural, one {One secret to find} other {# secrets to find}}} other {{known} of {total} {total, plural, one {secret found} other {secrets found}}}}",
     "menu": {

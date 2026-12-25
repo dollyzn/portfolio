@@ -58,6 +58,7 @@ test("uma rodada inteira libera as skins certas e guarda", async ({ page }) => {
   // Skin bloqueada dá para experimentar, mas não fica: o jogo segue com a de antes.
   const locked = page.getByRole("button", { name: /^Precisão, Rara, bloqueada/ });
   await locked.click();
+  await expect(page.getByText("No acerto: uma mira que se abre")).toBeVisible();
   await expect(page.getByText("Só experimentando. Pistola: 20 alvos sem errar.")).toBeVisible();
   await expect(locked).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: /^Submetralhadora/ }).click();

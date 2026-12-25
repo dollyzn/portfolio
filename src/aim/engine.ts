@@ -8,6 +8,7 @@ import { INSPECT_SECONDS, inspectPose } from "./inspect";
 import { GUN_IDS, SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
 import { TURN } from "./sens";
 import { paint } from "./skins";
+import { createHits } from "./skins/hits";
 import { createMusic, type Track } from "./music";
 import { createSound } from "./sound";
 import { BUILD_WORLD, disposeTree, type World, type WorldEvent } from "./worlds";
@@ -84,6 +85,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     scene.add(mesh);
     return { mesh, speed: new T.Vector3() };
   });
+
+  // O que sai do alvo muda com a skin.
+  const hits = createHits();
+  scene.add(hits.points);
 
   // O halo do alvo: parece que ele ilumina o ar em volta.
   const halo = new T.Sprite(
@@ -250,6 +255,13 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     }
   }
 
+  /** O acerto, do jeito da skin. A grafite usa os estilhaços do alvo, e em rajada nem isso. */
+  function strike(id: SkinId, at: T.Vector3, share = 1) {
+    if (reduced.matches) return;
+    if (id !== "grafite") hits.burst(id, at, share);
+    else if (share === 1) burst(at, world.shard);
+  }
+
   let gun: Gun;
   /** Quanto espaço a arma na mão pede, na medida em que foi desenhada. */
   let length = 1;
@@ -378,6 +390,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       if (!(object instanceof T.Mesh || object instanceof T.Points || object instanceof T.Sprite)) return;
       for (const { map, normalMap, roughnessMap, emissiveMap } of [object.material].flat()) for (const image of [map, normalMap, roughnessMap, emissiveMap]) if (image) renderer.initTexture(image);
     });
+    renderer.initTexture(hits.sheet);
     await rest();
     if (disposed || turn !== warming) return;
     ready = true;
@@ -653,7 +666,11 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
         sound.hit(gunId === "pistol" ? streak.length - 1 : 0);
         buzz(AUTO[gunId] ? 35 : 70);
         onHit();
-        if (!AUTO[gunId]) burst(new T.Vector3(x, y, z), world.shard);
+        if (AUTO[gunId]) strike(skin, seen!.at, 0.09);
+        else {
+          strike(skin, new T.Vector3(x, y, z));
+          sound.mark(skin);
+        }
         if (gunId === "sniper" && !scoped) onEvent("sem-luneta");
         if (gunId === "pistol" && !aced && streak.length >= 5 && now - streak[streak.length - 5] < ACE) {
           aced = true;
@@ -900,6 +917,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const settled = placeGun(delta);
     animateShards(delta);
     animateCasings(delta);
+    hits.update(delta, canvas.height);
     if (phase !== "play") develop();
     renderer.render(scene, camera);
     going = onScreen && (phase === "play" || ((phase !== "paused" || view !== "jogar") && !reduced.matches) || !settled);
@@ -1061,6 +1079,15 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       gun.setSkin(id);
       wake();
     },
+    /** Mostra no arsenal o acerto de uma skin, atrás da arma. */
+    sample(id: SkinId) {
+      if (phase === "play") return;
+      hits.clear();
+      const far = 3.4 / Math.abs(shelf.z);
+      strike(id, camera.localToWorld(new T.Vector3(shelf.x * far, shelf.y * far, shelf.z * far)));
+      sound.mark(id);
+      wake();
+    },
     setSound: sound.setEnabled,
     setVolume: sound.setVolume,
     setVibration(on: boolean) {
@@ -1138,6 +1165,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
         disposeTree(spare.root);
       }
       disposeTree(scene);
+      hits.dispose();
       renderer.dispose();
     },
   };

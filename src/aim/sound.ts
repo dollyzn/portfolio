@@ -1,4 +1,4 @@
-import type { GunId } from "./progress";
+import type { GunId, SkinId } from "./progress";
 
 type Shot = { volume: number; seconds: number; bright: number; thump: number };
 const SHOTS: Record<GunId, Shot> = {
@@ -6,6 +6,56 @@ const SHOTS: Record<GunId, Shot> = {
   smg: { volume: 0.15, seconds: 0.08, bright: 6800, thump: 190 },
   rifle: { volume: 0.26, seconds: 0.15, bright: 4600, thump: 125 },
   sniper: { volume: 0.42, seconds: 0.6, bright: 3400, thump: 85 },
+};
+
+type Kit = {
+  tone(...note: [type: OscillatorType, from: number, to: number, volume: number, seconds: number, wait?: number]): void;
+  noise(...hiss: [kind: BiquadFilterType, from: number, to: number, volume: number, seconds: number, fade?: number]): void;
+};
+const notes = ({ tone }: Kit, type: OscillatorType, list: readonly number[], volume: number, seconds: number, gap: number) => list.forEach((note, at) => tone(type, note, note, volume, seconds, at * gap));
+const MARKS: Partial<Record<SkinId, (kit: Kit) => void>> = {
+  eletrico({ tone, noise }) {
+    noise("highpass", 4200, 8000, 0.2, 0.14, 2);
+    tone("sawtooth", 1700, 160, 0.05, 0.12);
+  },
+  precisao: (kit) => notes(kit, "sine", [2400, 3200], 0.05, 0.07, 0.06),
+  mar({ tone }) {
+    tone("sine", 360, 900, 0.12, 0.1);
+    tone("sine", 520, 1350, 0.09, 0.1, 0.08);
+    tone("sine", 700, 1700, 0.06, 0.09, 0.17);
+  },
+  neon({ tone }) {
+    tone("sawtooth", 220, 880, 0.035, 0.22);
+    tone("square", 331, 1320, 0.02, 0.22);
+  },
+  camuflagem: ({ noise }) => noise("bandpass", 3200, 900, 0.5, 0.26, 1.5),
+  pastel: ({ noise }) => {
+    noise("highpass", 1800, 3600, 0.3, 0.09, 1.5);
+    noise("bandpass", 900, 2600, 0.4, 0.2, 3);
+  },
+  dragao: ({ noise }) => noise("lowpass", 1500, 260, 0.6, 0.5, 1.6),
+  terminal: (kit) => notes(kit, "square", [1200, 1600, 900], 0.025, 0.04, 0.05),
+  diamante: (kit) => notes(kit, "sine", [2093, 3136, 4186], 0.05, 0.3, 0.05),
+  abissal({ tone }) {
+    tone("sine", 260, 150, 0.16, 0.4);
+    tone("sine", 880, 1180, 0.03, 0.5, 0.06);
+  },
+  ovni({ tone }) {
+    tone("sine", 420, 1700, 0.07, 0.3);
+    tone("triangle", 428, 1740, 0.03, 0.3);
+  },
+  ouro: (kit) => notes(kit, "sine", [2637, 3520], 0.07, 0.32, 0.07),
+  desarme({ tone, noise }) {
+    noise("highpass", 3000, 6000, 0.25, 0.05, 2);
+    tone("square", 1900, 1900, 0.03, 0.06, 0.07);
+  },
+  horizonte: ({ noise }) => noise("lowpass", 800, 110, 0.7, 0.35, 2.4),
+  pipo: (kit) => notes(kit, "square", [587, 784, 988], 0.03, 0.08, 0.07),
+  natal: (kit) => notes(kit, "sine", [2349, 2794, 3520], 0.045, 0.4, 0.07),
+  reveillon({ tone, noise }) {
+    noise("lowpass", 3000, 260, 0.4, 0.4, 2.6);
+    tone("sine", 140, 50, 0.2, 0.25);
+  },
 };
 
 export type Sound = ReturnType<typeof createSound>;
@@ -125,6 +175,11 @@ export function createSound() {
       }),
     /** Acertos em sequência sobem de tom. */
     hit: (streak = 0) => play((audio) => tone(audio, "triangle", 1250 * 1.06 ** Math.min(streak, 10), 1900 * 1.06 ** Math.min(streak, 10), 0.13, 0.13)),
+    /** O timbre de cada skin, por baixo do aviso de acerto. */
+    mark: (skin: SkinId) => {
+      const make = MARKS[skin];
+      if (make) play((audio) => make({ tone: (...note) => tone(audio, ...note), noise: (...hiss) => noise(audio, ...hiss) }));
+    },
     dig: () => play((audio) => noise(audio, "bandpass", 700, 240, 0.6, 0.12, 2)),
     crumble: () => play((audio) => noise(audio, "lowpass", 1800, 200, 0.5, 0.35, 2)),
     hiss: () => play((audio) => noise(audio, "highpass", 3200, 6500, 0.16, 1.4, 0.4)),
