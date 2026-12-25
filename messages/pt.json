@@ -148,7 +148,7 @@
     },
     "recibo": {
       "title": "Recibo Livre",
-      "body": "Do comprovante em PDF ao recibo, sem enviar nada."
+      "body": "Lê o comprovante em PDF e monta o recibo."
     },
     "aim": {
       "title": "Treino de mira"
@@ -712,6 +712,30 @@
       "real": "Ver a tela real",
       "close": "Fechar",
       "note": "Demonstração em código, com dados de exemplo. A conta da cozinha é a mesma do sistema."
+    },
+    "recibo": {
+      "name": "Do comprovante ao recibo",
+      "proof": "Comprovante de exemplo",
+      "receipt": "Recibo montado",
+      "read": "Ler o comprovante",
+      "busy": "Lendo",
+      "again": "Ler outro",
+      "says": {
+        "ready": "Um comprovante de Pix de exemplo. Veja o que dá para tirar dele.",
+        "reading": "Lendo o comprovante…",
+        "found": "Pronto: valor, data, quem pagou e quem recebeu. Falta só dizer do que é.",
+        "hidden": "Este esconde os CPFs, e a chave Pix é um e-mail. O app não adivinha: esses você completa."
+      },
+      "what": [
+        "Bolos para a vitrine",
+        "Fotos do aniversário"
+      ],
+      "whatLabel": "O recibo é de quê? Isso o comprovante não diz.",
+      "note": "Pessoas, empresas e documentos inventados. A leitura é a mesma do app.",
+      "card": {
+        "proof": "comprovante.pdf",
+        "receipt": "Recibo pronto"
+      }
     }
   },
   "tech": {
@@ -752,8 +776,13 @@
   "recibo": {
     "title": "Recibo Livre",
     "metaDescription": "Transforma o comprovante em PDF em um recibo pronto para assinar, sem enviar nada para um servidor.",
-    "lead": "O app de verdade, rodando aqui.",
+    "lead": "O cliente pagou por Pix e pediu um recibo. Em vez de digitar tudo de novo, o app lê o comprovante e monta o documento, pronto para assinar.",
     "code": "Ver o código",
-    "open": "Abrir em outra aba"
+    "open": "Abrir em outra aba",
+    "use": "Usar o app",
+    "how": "O PDF é aberto no próprio navegador. O app acha cada valor pela posição: o rótulo em cima, o valor embaixo, na mesma coluna. Se não reconhece o comprovante, você preenche à mão.",
+    "appTitle": "O app de verdade",
+    "appBody": "Funciona com comprovantes do Nubank e do Banco do Brasil. O arquivo e os dados não saem do seu navegador.",
+    "loading": "Abrindo o app…"
   }
 }

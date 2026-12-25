@@ -358,6 +358,19 @@
     outline: none;
   }
 
+  /* Documento é papel: claro nos dois temas. */
+  .paper {
+    --raised: #ffffff;
+    --surface: #ececea;
+    --ink: #141416;
+    --soft: #5a5a55;
+    --line: #dcdcd7;
+    color-scheme: light;
+    border-radius: 1rem;
+    background: var(--raised);
+    color: var(--ink);
+  }
+
   .panel-body {
     border-radius: inherit;
     scrollbar-width: thin;

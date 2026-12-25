@@ -5,9 +5,9 @@ import { AimFrame } from "@/components/home/aim-frame";
 import { Expand, SwapIcon } from "@/components/home/expand";
 import { GithubMap } from "@/components/home/github-map";
 import { MotionButton } from "@/components/home/motion-button";
-import { ReciboShot } from "@/components/recibo-shot";
 import { TechCard } from "@/components/home/tech-card";
 import { PipoCard } from "@/components/pipo/pipo-card";
+import { ReciboCard } from "@/components/recibo/recibo-card";
 import { ScreenTabs } from "@/components/screen-tabs";
 import { ConsoleButton } from "@/components/site/console";
 import { LocaleLink } from "@/components/site/locale-link";
@@ -146,7 +146,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
               <p className="mt-1 text-sm leading-snug text-soft max-sm:sr-only">{t("recibo.body")}</p>
             </div>
             <div className="ml-4.5 h-28 overflow-hidden max-sm:rounded-tr-none max-sm:border-r-0 sm:mx-5.5 sm:h-20 rounded-t-xl border border-b-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-1.5 group-hover:scale-103">
-              <ReciboShot sizes="20rem" className="h-full object-[50%_28%]" />
+              <ReciboCard />
             </div>
           </article>
 
