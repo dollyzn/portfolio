@@ -60,7 +60,7 @@ export function AimTrainer() {
     let gone = false;
     // O Three.js só é baixado aqui: nenhuma outra página paga por ele.
     Promise.all([import("@/aim/engine"), whenSettled()])
-      .then(([{ mountEngine }]) => {
+      .then(async ([{ mountEngine }]) => {
         if (gone) return;
         mounted = mountEngine(element, { ...readProgress(), season: readSeason(), night: document.documentElement.classList.contains("dark") }, {
           onTrack: (track) => setRadio((before) => ({ id: (before?.id ?? 0) + 1, track })),
@@ -87,6 +87,8 @@ export function AimTrainer() {
             if (outcome) setFinish(outcome);
           },
         });
+        await mounted.ready;
+        if (gone) return;
         Object.assign(element, { engine: mounted });
         setEngine(mounted);
       })

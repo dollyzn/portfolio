@@ -3,7 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { Season } from "@/lib/season";
 import { DOOR, startDrill, type Drill } from "./drills";
 import { BUILD_GUN, type Gun } from "./guns";
-import { SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
+import { GUN_IDS, SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
 import { paint } from "./skins";
 import { createMusic, type Track } from "./music";
 import { createSound } from "./sound";
@@ -54,15 +54,14 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
+  // Conferir cada material obriga a página a esperar a placa de vídeo.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
   const scene = new T.Scene();
   const background = new T.Color();
   const fog = new T.Fog(0, 1, 2);
   scene.background = background;
   scene.fog = fog;
-  const generator = new T.PMREMGenerator(renderer);
-  scene.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
-  generator.dispose();
 
   const camera = new T.PerspectiveCamera(58, 1, 0.05, 90);
   camera.position.set(0, EYE, 0);
@@ -203,7 +202,12 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   let seconds = 0;
   let onScreen = true;
   let disposed = false;
+  /** A placa de vídeo já preparou os materiais da cena: antes disso, desenhar travaria a página. */
+  let ready = false;
+  let warming = 0;
   let reported = "";
+  /** O quadro anterior foi logo antes deste: dá para medir o ritmo. */
+  let going = false;
 
   /** Relógio do jogo: não anda com a pausa. */
   const clock = () => performance.now() - pausedFor;
@@ -231,7 +235,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   let gun: Gun;
-  /** Comprimento da arma na mão, na medida em que foi desenhada. */
+  /** Quanto espaço a arma na mão pede, na medida em que foi desenhada. */
   let length = 1;
   const guns: Partial<Record<GunId, Gun>> = {};
   const lengths: Partial<Record<GunId, number>> = {};
@@ -239,9 +243,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const parent = flash.parent;
     // O clarão está apagado, mas contaria na medida.
     flash.removeFromParent();
-    const { z } = new T.Box3().setFromObject(root).getSize(new T.Vector3());
+    const { y, z } = new T.Box3().setFromObject(root).getSize(new T.Vector3());
     parent?.add(flash);
-    return z;
+    // A pistola é curta e alta: só pelo comprimento, ela ficaria enorme.
+    return Math.max(z, y * 1.9);
   }
   function hold(id: GunId) {
     gun?.root.removeFromParent();
@@ -291,11 +296,105 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   /** Mudou a época ou o tema do site: refaz o cenário, sem derrubar a rodada. */
   function rebuild() {
     enter(worldId);
+    void warm();
     place();
     report();
     if (phase === "paused") renderer.render(scene, camera);
     else wake();
   }
+  /** Espera a placa de vídeo dar conta do que já foi pedido, sem prender a página: perguntar algo a ela antes disso prende. */
+  function rest() {
+    return new Promise<void>((done) => {
+      const fence = context!.fenceSync(context!.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (!fence) return done();
+      context!.flush();
+      const check = () => {
+        if (!disposed && !context!.isContextLost() && context!.getSyncParameter(fence, context!.SYNC_STATUS) !== context!.SIGNALED) return void setTimeout(check, 8);
+        context!.deleteSync(fence);
+        done();
+      };
+      setTimeout(check, 8);
+    });
+  }
+  const parallel = context.getExtension("KHR_parallel_shader_compile") !== null;
+  /** Compila os materiais. Sem compilação paralela, o Three.js reclama no console: aí espera a placa. */
+  async function prepare(...what: Parameters<typeof renderer.compile>) {
+    if (parallel) return void (await renderer.compileAsync(...what));
+    renderer.compile(...what);
+    await rest();
+  }
+  /** Prepara a cena em segundo plano. Enquanto isso, a tela fica no último quadro. */
+  async function warm() {
+    const turn = ++warming;
+    ready = false;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    going = false;
+    if (!scene.environment) {
+      const generator = new T.PMREMGenerator(renderer);
+      scene.environment = booth.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
+      generator.dispose();
+      await rest();
+      if (disposed || turn !== warming) return;
+    }
+    await prepare(scene, camera);
+    if (disposed || turn !== warming) return;
+    scene.traverse((object) => {
+      if (!(object instanceof T.Mesh || object instanceof T.Points || object instanceof T.Sprite)) return;
+      for (const { map, emissiveMap } of [object.material].flat()) for (const image of [map, emissiveMap]) if (image) renderer.initTexture(image);
+    });
+    await rest();
+    if (disposed || turn !== warming) return;
+    ready = true;
+    pace.reset();
+    wake();
+  }
+  /** Deixa as outras armas prontas, uma por vez, para a troca ser na hora. */
+  function stock() {
+    const id = GUN_IDS.find((id) => !guns[id]);
+    if (!id || disposed) return;
+    if (phase !== "play") {
+      const spare = (guns[id] = BUILD_GUN[id]());
+      spare.setSkin(skin);
+      void prepare(spare.root, camera, scene);
+    }
+    setTimeout(stock, 250);
+  }
+
+  /** Placa lenta: baixa a nitidez aos poucos, só enquanto isso de fato ajudar. */
+  const pace = {
+    scale: 1,
+    frames: [] as number[],
+    before: 0,
+    done: false,
+    reset() {
+      this.frames = [];
+    },
+    ratio() {
+      const { clientWidth: width, clientHeight: height } = canvas;
+      return Math.max(Math.min(devicePixelRatio, 2) * this.scale, Math.min(devicePixelRatio, 0.75), PHOTO.width / width, PHOTO.height / height);
+    },
+    measure(took: number) {
+      if (this.done) return;
+      this.frames.push(took);
+      if (this.frames.length < 45) return;
+      // Sem os cinco piores: uma travada solta não é placa lenta.
+      const usual = this.frames.sort((a, b) => a - b).slice(0, 40).reduce((sum, frame) => sum + frame, 0) / 40;
+      this.reset();
+      if (this.before && usual > this.before * 0.92) {
+        // Não adiantou: o limite não é a placa. Volta um passo e para por aqui.
+        this.scale /= 0.8;
+        this.done = true;
+      } else if (usual > 24 && this.scale > 0.4) {
+        this.before = usual;
+        this.scale *= 0.8;
+      } else {
+        this.before = 0;
+        return;
+      }
+      renderer.setPixelRatio(this.ratio());
+    },
+  };
   hold(gunId);
   enter(loadout.world);
 
@@ -349,13 +448,23 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   /** Guarda a última cena de jogo: é ela que o cartão da home mostra depois. */
-  function capture() {
+  function capture(now = false) {
     renderer.render(scene, camera);
     const small = document.createElement("canvas");
     small.width = Math.min(960, canvas.width);
     small.height = Math.round((small.width * canvas.height) / canvas.width);
     small.getContext("2d")?.drawImage(canvas, 0, 0, small.width, small.height);
-    onFrame(small.toDataURL("image/jpeg", 0.8));
+    if (now) return onFrame(small.toDataURL("image/jpeg", 0.8));
+    small.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const reader = new FileReader();
+        reader.onload = () => onFrame(reader.result as string);
+        reader.readAsDataURL(blob);
+      },
+      "image/jpeg",
+      0.8,
+    );
   }
 
   function zoomTo(value: boolean) {
@@ -689,6 +798,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   function frame(time: number) {
     frameId = 0;
     const delta = Math.min(0.05, (time - last) / 1000 || 0.016);
+    if (going) pace.measure(time - last);
     last = time;
     if (phase !== "paused") seconds += delta;
     recoil = Math.max(0, recoil - delta * 7);
@@ -711,12 +821,14 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const settled = placeGun(delta);
     animateShards(delta);
     animateCasings(delta);
+    if (phase !== "play") develop();
     renderer.render(scene, camera);
-    if (onScreen && (phase === "play" || ((phase !== "paused" || view !== "jogar") && !reduced.matches) || !settled)) wake();
+    going = onScreen && (phase === "play" || ((phase !== "paused" || view !== "jogar") && !reduced.matches) || !settled);
+    if (going || (onScreen && phase !== "play" && posing?.ready)) wake();
   }
 
   function wake() {
-    if (!frameId && !disposed) frameId = requestAnimationFrame(frame);
+    if (!frameId && !disposed && ready) frameId = requestAnimationFrame(frame);
   }
 
   function fit() {
@@ -729,34 +841,66 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   // Fotos das armas para o arsenal: a mesma placa de vídeo, num canto do quadro que ninguém chega a ver.
-  const photos = new Map<string, string>();
-  const models: Partial<Record<GunId, Gun>> = {};
+  const photos = new Map<string, HTMLCanvasElement>();
+  type Order = { id: GunId; skin: SkinId; done(photo: HTMLCanvasElement): void };
+  const wanted: Order[] = [];
+  const studio: Partial<Record<GunId, Gun>> = {};
+  /** O pedido que está no estúdio, e se a placa já preparou os materiais dele. */
+  let posing: { id: GunId; skin: SkinId; ready: boolean } | null = null;
   const booth = new T.Scene();
   booth.background = new T.Color(PHOTO.color);
-  booth.environment = scene.environment;
   const flashlight = new T.DirectionalLight(0xffffff, 2.2);
   flashlight.position.set(-1, 2, 3);
   booth.add(flashlight);
   const lens = new T.PerspectiveCamera(20, PHOTO.width / PHOTO.height, 0.01, 10);
-  const film = document.createElement("canvas");
-  film.width = PHOTO.width;
-  film.height = PHOTO.height;
 
-  /** A arma com a skin, de lado, numa imagem pequena. Uma vez tirada, fica guardada. */
-  function portrait(id: GunId, skin: SkinId) {
-    const name = `${id} ${skin}`;
-    const kept = photos.get(name);
-    if (kept) return kept;
-    if (disposed || phase === "play" || canvas.width < PHOTO.width || canvas.height < PHOTO.height) return null;
-    let model = models[id];
+  /** Pede a foto da arma com a skin. Uma vez tirada, fica guardada. Devolve como desistir. */
+  function portrait(id: GunId, skin: SkinId, done: Order["done"]) {
+    const kept = photos.get(`${id} ${skin}`);
+    if (kept) {
+      done(kept);
+      return () => {};
+    }
+    const order = { id, skin, done };
+    wanted.push(order);
+    wake();
+    return () => {
+      const at = wanted.indexOf(order);
+      if (at >= 0) wanted.splice(at, 1);
+    };
+  }
+
+  function pose() {
+    const [next] = wanted;
+    if (posing || !next) return;
+    const { id, skin } = next;
+    let model = studio[id];
     if (!model) {
-      model = models[id] = BUILD_GUN[id]();
+      model = studio[id] = BUILD_GUN[id]();
       // O clarão do tiro está apagado, mas contaria no enquadramento.
       model.flash.removeFromParent();
+      model.root.rotation.set(0.12, -Math.PI / 2 + 0.32, 0);
+      model.root.visible = false;
+      booth.add(model.root);
     }
     model.setSkin(skin);
-    model.root.rotation.set(0.12, -Math.PI / 2 + 0.32, 0);
-    booth.add(model.root);
+    const current = (posing = { id, skin, ready: false as boolean });
+    void prepare(model.root, lens, booth).then(() => {
+      current.ready = true;
+      wake();
+    });
+  }
+
+  /** Revela uma foto por quadro, logo antes da cena: de placa para placa, sem passar pelo processador. */
+  function develop() {
+    if (canvas.width < PHOTO.width || canvas.height < PHOTO.height) return;
+    pose();
+    if (!posing?.ready) return;
+    const { id, skin } = posing;
+    const name = `${id} ${skin}`;
+    const model = studio[id]!;
+    posing = null;
+    model.root.visible = true;
     const box = new T.Box3().setFromObject(model.root);
     const size = box.getSize(new T.Vector3());
     const middle = box.getCenter(new T.Vector3());
@@ -771,21 +915,25 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     renderer.toneMappingExposure = 1.05;
     renderer.setViewport(0, 0, PHOTO.width / ratio, PHOTO.height / ratio);
     renderer.render(booth, lens);
+    const film = document.createElement("canvas");
+    film.width = PHOTO.width;
+    film.height = PHOTO.height;
     film.getContext("2d")?.drawImage(canvas, 0, canvas.height - PHOTO.height, PHOTO.width, PHOTO.height, 0, 0, PHOTO.width, PHOTO.height);
     renderer.toneMappingExposure = before;
     renderer.setViewport(0, 0, canvas.width / ratio, canvas.height / ratio);
-    // No mesmo instante a cena volta para o lugar: a tela só é mostrada depois disso.
-    renderer.render(scene, camera);
-    model.root.removeFromParent();
-    const image = film.toDataURL("image/webp", 0.86);
-    photos.set(name, image);
-    return image;
+    model.root.visible = false;
+    photos.set(name, film);
+    for (const order of wanted.filter((order) => order.id === id && order.skin === skin)) {
+      wanted.splice(wanted.indexOf(order), 1);
+      order.done(film);
+    }
+    pose();
   }
 
   const resize = new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(pace.ratio());
     renderer.setSize(width, height, false);
     fit();
     wake();
@@ -811,6 +959,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   canvas.addEventListener("blur", pause, { signal });
 
   return {
+    /** Pronto para aparecer. */
+    ready: warm().then(stock),
     start,
     pause,
     resume,
@@ -822,6 +972,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     setWorld(id: WorldId) {
       if (id === worldId) return;
       enter(id);
+      void warm();
       idle();
     },
     setSkin(id: SkinId) {
@@ -872,7 +1023,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       return { x, y };
     },
     dispose() {
-      if (phase === "play") capture();
+      if (phase === "play") capture(true);
       disposed = true;
       cancelAnimationFrame(frameId);
       release();
@@ -882,7 +1033,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       music.dispose();
       sound.dispose();
       scene.environment?.dispose();
-      for (const spare of [...Object.values(guns), ...Object.values(models)]) disposeTree(spare.root);
+      for (const spare of [...Object.values(guns), ...Object.values(studio)]) disposeTree(spare.root);
       disposeTree(scene);
       renderer.dispose();
     },

@@ -9,7 +9,7 @@ import { useProgress } from "@/aim/store";
 import { RankBadge } from "@/components/aim/rank";
 import { RoundChart } from "@/components/aim/round-chart";
 import { Key } from "@/components/aim/tabs";
-import { shotName, usePortraits } from "@/components/aim/use-portraits";
+import { Portrait } from "@/components/aim/portrait";
 import { cn } from "@/lib/utils";
 
 export type Finish = { result: RoundResult; won: Won; record: boolean; promoted: boolean };
@@ -146,14 +146,12 @@ function Result({ finish, verdict, onStart, onView }: Props & { finish: Finish }
 function InUse({ engine, onView }: Props) {
   const t = useTranslations("aim");
   const { gun, skin, world } = useProgress();
-  const photo = usePortraits(engine, [[gun, skin]])[shotName([gun, skin])];
   const slot = "game-slot pointer-events-auto flex-1 overflow-hidden text-left backdrop-blur-md wide:w-52 wide:flex-none";
   return (
     <div className="flex gap-3 short:hidden">
       <button type="button" onClick={() => onView("arsenal")} className={slot}>
         <span aria-hidden className="block aspect-[20/11] bg-[#14171d] tall:hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a foto é tirada na hora, no navegador */}
-          {photo && <img src={photo} alt="" className="size-full object-cover" />}
+          <Portrait engine={engine} gun={gun} skin={skin} className="size-full object-cover" />
         </span>
         <span className="block px-3.5 py-2.5 leading-snug">
           <span className="sr-only">{t("weapon")}: </span>
