@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./looks.css"; /* os temas escondidos */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -33,6 +34,11 @@
   --accent: #1a5bd0;
   --danger: #b3211a;
   --ok: #0c6e4f;
+  /* O mapa do GitHub, do dia fraco ao forte. */
+  --map-1: #a9c8f8;
+  --map-2: #6b9ff0;
+  --map-3: #2f6fd6;
+  --map-4: #123f94;
 }
 
 .dark {
@@ -47,6 +53,10 @@
   --accent: #7db0ff;
   --danger: #ff938a;
   --ok: #6fdcb1;
+  --map-1: #23467f;
+  --map-2: #3468bd;
+  --map-3: #5b98f5;
+  --map-4: #a9ccff;
 }
 
 @theme inline {

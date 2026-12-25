@@ -90,10 +90,15 @@ test("a troca de tema muda todas as cores no mesmo instante", async ({ page }) =
       look(10);
     }).observe(document.documentElement, { attributeFilter: ["class"] });
   });
-  await page.keyboard.press("Control+k");
+  // Antes de a página acordar, o atalho não é ouvido.
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("textbox", { name: "Comando" })).toBeFocused({ timeout: 1000 });
+  }).toPass();
   await page.keyboard.type("tema");
   await page.keyboard.press("Enter");
-  await expect(page.locator("html")).toHaveClass(/dark/);
+  // A troca espera o navegador desenhar, e uma máquina cheia demora.
+  await expect(page.locator("html")).toHaveClass(/dark/, { timeout: 15_000 });
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
 });

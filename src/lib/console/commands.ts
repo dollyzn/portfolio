@@ -12,6 +12,7 @@ const COMMANDS = {
   contact: { pt: "contato", en: "contact", also: ["email"] },
   stack: { pt: "stack", en: "stack", also: ["tecnologias", "technologies", "tech"] },
   theme: { pt: "tema", en: "theme", also: [] },
+  looks: { pt: "temas", en: "themes", also: [] },
   language: { pt: "english", en: "portugues", also: ["idioma", "lang"] },
   key: { pt: "tecla", en: "key", also: ["unbind", "bind"] },
   clear: { pt: "limpar", en: "clear", also: ["cls"] },
@@ -33,6 +34,8 @@ const COMMANDS = {
   konami: { pt: "konami", en: "konami", also: ["up up down down left right left right b a", "cima cima baixo baixo esquerda direita esquerda direita b a"] },
   pastel: { pt: "pastel", en: "pastel", also: ["pastel de queijo"] },
   pipo: { pt: "pipo", en: "pipo", also: ["ai", "ia", "assistant", "assistente"] },
+  flash: { pt: "flashbang", en: "flashbang", also: ["flash", "fire in the hole"] },
+  sens: { pt: "sensitivity", en: "sensitivity", also: ["sens", "sensibilidade"] },
   rush: { pt: "rush b", en: "rush b", also: ["rush"] },
   bomb: { pt: "7355608", en: "7355608", also: ["defuse", "desarmar"] },
   christmas: { pt: "feliz natal", en: "merry christmas", also: ["natal", "christmas", "xmas", "ho ho ho"] },
@@ -43,7 +46,7 @@ const COMMANDS = {
 export type CommandId = keyof typeof COMMANDS;
 
 export const LISTED = [
-  "about", "reactMenu", "recibo", "experience", "resume", "aim", "contact", "stack", "theme", "language", "key", "clear", "quit",
+  "about", "reactMenu", "recibo", "experience", "resume", "aim", "contact", "stack", "theme", "looks", "language", "key", "clear", "quit",
 ] as const satisfies readonly CommandId[];
 
 export const GO_TO: Partial<Record<CommandId, AppPath>> = {

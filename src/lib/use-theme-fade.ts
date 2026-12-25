@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useTheme } from "@wrksz/themes/client";
+import { LOOK_IDS, wearLook, type Look } from "@/lib/look";
 
 /** O quanto a troca espera as imagens do outro tema, que só agora vão carregar. */
 const PATIENCE = 300;
@@ -19,6 +20,18 @@ async function imagesReady() {
   await Promise.race([Promise.allSettled(loads), new Promise((done) => setTimeout(done, PATIENCE))]);
 }
 
+const isLook = (to: string): to is Look => (LOOK_IDS as readonly string[]).includes(to);
+
+/** Entre dois temas escuros, a biblioteca não vê troca: as transições de cor são desligadas aqui. */
+function atOnce(change: () => void) {
+  const still = document.createElement("style");
+  still.textContent = "*,*::before,*::after{transition:none!important}";
+  document.head.append(still);
+  change();
+  void getComputedStyle(document.body).color;
+  requestAnimationFrame(() => requestAnimationFrame(() => still.remove()));
+}
+
 /**
  * Troca o tema da tela inteira de uma vez. As cores mudam no mesmo instante
  * (`disableTransitionOnChange` no layout) e o que se vê é uma foto da tela
@@ -27,9 +40,13 @@ async function imagesReady() {
 export function useThemeFade() {
   const { setTheme } = useTheme();
   return useCallback(
-    (to: "light" | "dark" | "other") => {
+    (to: "light" | "dark" | "other" | Look) => {
       // Lê a tela na hora de trocar: em cliques seguidos, o React ainda não sabe do anterior.
-      const change = () => setTheme(to === "other" ? (document.documentElement.classList.contains("dark") ? "light" : "dark") : to);
+      const change = () => {
+        // Clarear ou escurecer também tira o tema escondido.
+        atOnce(() => wearLook(isLook(to) ? to : null));
+        setTheme(isLook(to) ? "dark" : to === "other" ? (document.documentElement.classList.contains("dark") ? "light" : "dark") : to);
+      };
       if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
       const fade = document.startViewTransition(() => {
         change();
