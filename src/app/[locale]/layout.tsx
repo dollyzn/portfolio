@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 }
 
 /** O que os componentes de cliente usam; o resto do texto fica no servidor. */
-const CLIENT_MESSAGES = ["nav", "home", "contact", "demos", "aim", "console"] as const;
+const CLIENT_MESSAGES = ["nav", "home", "contact", "demos", "aim", "console", "notFound"] as const;
 
 export default async function LocaleLayout({ children, params }: LocaleParams & { children: React.ReactNode }) {
   const locale = await localeOf(params);

@@ -195,6 +195,41 @@ export const SKINS: Record<SkinId, Skin> = {
       for (let y = 0, row = 0; y <= h; y += 22, row++) for (let x = row % 2 ? 22 : 0; x < w; x += 44) { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); }
     },
   },
+  desarme: {
+    slide: { metalness: 0.2, roughness: 0.62 }, frame: 0x1d2026, accent: 0x6dff8a,
+    map: (g, w, h) => {
+      g.fillStyle = '#b98a4e'; g.fillRect(0, 0, w, h);
+      const r = seeded(7355608);
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,232,190' : '70,44,16'},${r() * 0.14})`; g.fillRect(r() * w, r() * h, 2 + r() * 40, 2); }
+      g.fillStyle = '#23262d';
+      for (let x = 60; x < w; x += 300) g.fillRect(x, 0, 46, h);
+      for (const [color, y] of [['#d8322f', 0.24], ['#2f6bff', 0.78]] as const) {
+        g.strokeStyle = color; g.lineWidth = 10; g.beginPath(); g.moveTo(0, h * y);
+        for (let x = 0; x <= w; x += 16) g.lineTo(x, h * y + Math.sin(x / 58) * 12);
+        g.stroke();
+      }
+      g.fillStyle = '#0b1a10'; g.fillRect(w * 0.44, h * 0.3, w * 0.3, h * 0.4);
+      g.fillStyle = '#6dff8a'; g.font = `700 ${h * 0.32}px ui-monospace, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('7355608', w * 0.59, h * 0.51);
+    },
+  },
+  horizonte: {
+    slide: { metalness: 0.15, roughness: 0.6 }, frame: 0x37402f, accent: 0xff8a4d,
+    map: (g, w, h) => {
+      const l = g.createLinearGradient(0, 0, 0, h);
+      l.addColorStop(0, '#f3c98b'); l.addColorStop(0.5, '#d98a5b'); l.addColorStop(1, '#7c5a4c');
+      g.fillStyle = l; g.fillRect(0, 0, w, h);
+      for (const [color, base, seed] of [['#a8715a', 0.52, 3], ['#6c5a4d', 0.66, 8], ['#3a4234', 0.8, 21]] as const) {
+        const r = seeded(seed);
+        g.fillStyle = color; g.beginPath(); g.moveTo(0, h);
+        for (let x = 0; x <= w; x += 48) g.lineTo(x, h * base - r() * h * 0.2);
+        g.lineTo(w, h); g.fill();
+      }
+      g.strokeStyle = 'rgba(20,22,18,.75)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(w * 0.7, 0); g.lineTo(w * 0.7, h); g.moveTo(w * 0.52, h * 0.4); g.lineTo(w * 0.88, h * 0.4); g.stroke();
+      for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(w * 0.7 - 16 + i * 2, h * (0.4 + i * 0.12)); g.lineTo(w * 0.7 + 16 - i * 2, h * (0.4 + i * 0.12)); g.stroke(); }
+    },
+  },
   natal: {
     slide: { metalness: 0.1, roughness: 0.28 }, frame: 0x14512f, accent: 0xffe27a,
     map: (g, w, h) => {

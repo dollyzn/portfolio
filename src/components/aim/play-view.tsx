@@ -3,11 +3,14 @@
 import type { ReactNode, RefObject } from "react";
 import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
+import { CalendarDays } from "lucide-react";
 import type { Engine, View } from "@/aim/engine";
+import type { Dare } from "@/aim/challenge";
 import { rankOf, scoreOf, timed, wasted, type RoundResult, type Won } from "@/aim/progress";
 import { useProgress } from "@/aim/store";
 import { RankBadge } from "@/components/aim/rank";
-import { RoundChart } from "@/components/aim/round-chart";
+import { Charts } from "@/components/aim/round-chart";
+import { Share } from "@/components/aim/share";
 import { Key } from "@/components/aim/tabs";
 import { Portrait } from "@/components/aim/portrait";
 import { cn } from "@/lib/utils";
@@ -23,7 +26,12 @@ type Props = {
   paused: boolean;
   verdict: RefObject<HTMLHeadingElement | null>;
   resumeButton: RefObject<HTMLButtonElement | null>;
-  onStart(): void;
+  /** O dia de hoje, só no navegador, e o desafio que veio no link. */
+  today: string | null;
+  dare: Dare | null;
+  /** Com um dia, joga o desafio daquele dia. */
+  onStart(day?: string): void;
+  onRestart(): void;
   onResume(): void;
   onView(view: View): void;
 };
@@ -39,9 +47,32 @@ export function PlayView(props: Props) {
   );
 }
 
-function Invite({ state, onStart }: Props) {
+function Invite({ state, today, dare, onStart }: Props) {
   const t = useTranslations("aim");
-  const { gun } = useProgress();
+  const { gun, daily } = useProgress();
+  const best = daily && daily.day === today ? daily.time : null;
+  if (dare) {
+    return (
+      <>
+        <h2 className="text-[clamp(2.25rem,5vw,4rem)] leading-[1.05] tracking-[-0.045em]">{dare.time === null ? t("dare.open") : t("dare.headline", { time: dare.time })}</h2>
+        <p className="mb-7 mt-4 max-w-[30rem] text-[#d3dae6]">{t("dare.body")}</p>
+        {state === "ready" ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => onStart(dare.day)} className={BIG}>
+              {t("dare.accept")}
+            </button>
+            <button type="button" onClick={() => onStart()} className="button button-quiet pointer-events-auto min-h-14 px-6">
+              {t("dare.free")}
+            </button>
+          </div>
+        ) : (
+          <p role="status" className="grid min-h-14 items-center">
+            {t(state)}
+          </p>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <h2 className="text-[clamp(2.25rem,5vw,4rem)] leading-[1.05] tracking-[-0.045em]">{t(`guns.${gun}.headline`)}</h2>
@@ -49,11 +80,18 @@ function Invite({ state, onStart }: Props) {
         {t(`guns.${gun}.body`)} <span className="pointer-coarse:hidden">{gun === "sniper" && t("guns.sniper.scope")}</span>
       </p>
       {state === "ready" ? (
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={onStart} className={BIG}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <button type="button" onClick={() => onStart()} className={BIG}>
             {t("start")}
           </button>
           <Key>Enter</Key>
+          {today && (
+            <button type="button" onClick={() => onStart(today)} className="button button-quiet pointer-events-auto min-h-14 px-6">
+              <CalendarDays aria-hidden className="size-4.5" />
+              {t("daily")}
+              {best !== null && <span className="tabular-nums text-soft">{t("ms", { time: Math.round(best) })}</span>}
+            </button>
+          )}
         </div>
       ) : (
         <p role="status" className="grid min-h-14 items-center">
@@ -64,7 +102,7 @@ function Invite({ state, onStart }: Props) {
   );
 }
 
-function Paused({ resumeButton, onStart, onResume }: Props) {
+function Paused({ resumeButton, onRestart, onResume }: Props) {
   const t = useTranslations("aim");
   return (
     <>
@@ -73,7 +111,7 @@ function Paused({ resumeButton, onStart, onResume }: Props) {
         <button ref={resumeButton} type="button" onClick={onResume} className={BIG}>
           {t("resume")}
         </button>
-        <button type="button" onClick={onStart} className="button button-quiet pointer-events-auto min-h-14 px-7.5">
+        <button type="button" onClick={onRestart} className="button button-quiet pointer-events-auto min-h-14 px-7.5">
           {t("restart")}
         </button>
       </div>
@@ -81,11 +119,14 @@ function Paused({ resumeButton, onStart, onResume }: Props) {
   );
 }
 
-function Result({ finish, verdict, onStart, onView }: Props & { finish: Finish }) {
+function Result({ finish, verdict, dare, onRestart, onView }: Props & { finish: Finish }) {
   const t = useTranslations("aim");
   const format = useFormatter();
   const { result, won, record, promoted } = finish;
-  const { gun, accuracy, avg, best } = result;
+  const { gun, accuracy, avg, best, day } = result;
+  const { history } = useProgress();
+  /** Quanto faltou, ou sobrou, para o tempo de quem mandou o link. */
+  const gap = dare?.time && day === dare.day && avg !== null ? Math.round(avg) - dare.time : null;
   const lost = wasted(result);
   const score = scoreOf(result);
   const rank = rankOf(gun, score ?? 0);
@@ -95,6 +136,8 @@ function Result({ finish, verdict, onStart, onView }: Props & { finish: Finish }
 
   const title = lost
     ? t("wasted")
+    : gap !== null
+      ? t(gap < 0 ? "dare.won" : gap === 0 ? "dare.tie" : "dare.lost", { time: Math.abs(gap) })
     : items.length
       ? t("won", { items: format.list(items) })
       : promoted
@@ -111,6 +154,7 @@ function Result({ finish, verdict, onStart, onView }: Props & { finish: Finish }
       <h2 ref={verdict} tabIndex={-1} className={cn("text-[1.625rem] outline-none sm:text-[2.25rem]", lost && "wasted")}>
         {title}
       </h2>
+      {gap !== null && !lost && items.length > 0 && <p className="mt-3">{t("won", { items: format.list(items) })}</p>}
       {score !== null && !lost && (
         <p className="mt-3 flex items-center gap-2.5 text-[#d3dae6]">
           {rank.level > 0 && <RankBadge level={rank.level} className="size-8 flex-none text-[#ffd24a]" />}
@@ -128,9 +172,9 @@ function Result({ finish, verdict, onStart, onView }: Props & { finish: Finish }
           </div>
         ))}
       </dl>
-      <RoundChart key={result.series.join()} result={result} />
+      <Charts key={result.series.join()} result={result} rounds={history[gun] ?? []} />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={onStart} className={BIG}>
+        <button type="button" onClick={onRestart} className={BIG}>
           {t("again")}
         </button>
         {won.skins.length + won.guns.length > 0 && (
@@ -138,6 +182,7 @@ function Result({ finish, verdict, onStart, onView }: Props & { finish: Finish }
             {t("openArsenal")}
           </button>
         )}
+        {!lost && <Share result={result} />}
       </div>
     </>
   );

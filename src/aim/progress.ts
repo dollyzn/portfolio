@@ -2,18 +2,18 @@
 export const GUN_IDS = ["pistol", "smg", "rifle", "sniper"] as const;
 export type GunId = (typeof GUN_IDS)[number];
 
-export const WORLD_IDS = ["sala", "mar", "blocos", "cidade"] as const;
+export const WORLD_IDS = ["sala", "mar", "blocos", "cidade", "pista"] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
 
 export const SKIN_IDS = [
-  "grafite", "eletrico", "precisao", "mar", "pastel", "neon", "camuflagem", "dragao", "terminal", "diamante", "abissal", "ovni", "ouro", "natal", "reveillon",
+  "grafite", "eletrico", "precisao", "mar", "pastel", "neon", "camuflagem", "dragao", "terminal", "diamante", "abissal", "ovni", "ouro", "desarme", "horizonte", "natal", "reveillon",
 ] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 /** Do mais fácil ao mais difícil de achar. */
 export const RARITY = {
   grafite: "comum", eletrico: "comum", precisao: "rara", mar: "rara", neon: "rara", camuflagem: "rara", pastel: "epica", dragao: "epica",
-  terminal: "secreta", diamante: "secreta", abissal: "secreta", ovni: "secreta", ouro: "secreta", natal: "limitada", reveillon: "limitada",
+  terminal: "secreta", diamante: "secreta", abissal: "secreta", ovni: "secreta", ouro: "secreta", desarme: "secreta", horizonte: "secreta", natal: "limitada", reveillon: "limitada",
 } as const satisfies Record<SkinId, string>;
 export type Rarity = (typeof RARITY)[SkinId];
 
@@ -31,6 +31,8 @@ export const SECRETS = {
   fuga: { worlds: ["cidade"], skins: [] },
   ovni: { worlds: [], skins: ["ovni"] },
   konami: { worlds: [], skins: ["ouro"] },
+  bomba: { worlds: [], skins: ["desarme"] },
+  longe: { worlds: [], skins: ["horizonte"] },
   presente: { worlds: [], skins: ["natal"] },
   fogos: { worlds: [], skins: ["reveillon"] },
 } as const satisfies Record<string, { worlds: readonly WorldId[]; skins: readonly SkinId[] }>;
@@ -48,6 +50,8 @@ export type RoundResult = {
   best: number | null;
   /** A rodada em pedaços, na ordem: ms por alvo (vazio = perdeu), ou parte acertada por segundo ou por bala do pente. */
   series: (number | null)[];
+  /** O dia do desafio, se a rodada foi um. */
+  day?: string;
 };
 
 export type Progress = {
@@ -59,6 +63,10 @@ export type Progress = {
   open: SkinId[];
   /** Recorde por arma: ms na pistola e na sniper, precisão nas outras duas. */
   records: Partial<Record<GunId, number>>;
+  /** As últimas rodadas de cada arma, da mais antiga à mais nova, na mesma medida do recorde. */
+  history: Partial<Record<GunId, number[]>>;
+  /** O melhor tempo no último desafio do dia jogado. */
+  daily: { day: string; time: number } | null;
   sound: boolean;
   music: boolean;
   /** De 0 a 1. */
@@ -76,6 +84,8 @@ export const START: Progress = {
   skin: "grafite",
   open: ["grafite"],
   records: {},
+  history: {},
+  daily: null,
   sound: true,
   music: true,
   soundVolume: 1,
@@ -86,6 +96,9 @@ export const START: Progress = {
 
 /** Metas. Tempos em milissegundos, precisão de 0 a 1. */
 export const GOALS = { smg: 0.9, rifle: 0.45, sniper: 0.5, mar: 700, pastel: 550, neon: 0.65, camuflagem: 0.75, dragao: 450 } as const;
+
+/** Quantas rodadas o histórico guarda. */
+export const KEEP = 20;
 
 /** Nestas, menos é melhor. */
 export const timed = (gun: GunId) => gun === "pistol" || gun === "sniper";
@@ -123,6 +136,7 @@ function earned({ gun, hits, misses, accuracy, avg }: RoundResult): Won {
     if (accuracy >= GOALS.neon) won.skins.push("neon");
   }
   if (gun === "rifle") {
+    if (hits > 0) won.worlds.push("pista");
     if (accuracy >= GOALS.sniper) won.guns.push("sniper");
     if (accuracy >= GOALS.camuflagem) won.skins.push("camuflagem");
   }
@@ -152,12 +166,19 @@ export function finishRound(progress: Progress, result: RoundResult): { progress
   const next = grant(progress, earned(result));
   const score = scoreOf(result);
   const before = progress.records[result.gun];
+  const { day } = result;
+  const past = progress.history[result.gun] ?? [];
+  const kept = {
+    ...next.progress,
+    history: score === null ? progress.history : { ...progress.history, [result.gun]: [...past, score].slice(-KEEP) },
+    daily: day && score !== null && (progress.daily?.day !== day || score < progress.daily.time) ? { day, time: score } : progress.daily,
+  };
   const record = score !== null && score > 0 && (before === undefined || (timed(result.gun) ? score < before : score > before));
   return {
     won: next.won,
     // A primeira rodada não bate recorde de ninguém.
     record: record && before !== undefined,
-    progress: record ? { ...next.progress, records: { ...progress.records, [result.gun]: score } } : next.progress,
+    progress: record ? { ...kept, records: { ...progress.records, [result.gun]: score } } : kept,
   };
 }
 
@@ -184,6 +205,14 @@ export function parseProgress(raw: string | null): Progress {
       const value = (old as Record<string, unknown>)[id];
       if (typeof value === "number" && value > 0) records[id] = value;
     }
+    const history: Progress["history"] = {};
+    for (const id of GUN_IDS) {
+      const rounds: unknown = saved.history?.[id];
+      if (!Array.isArray(rounds)) continue;
+      const kept = rounds.filter((value): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0).slice(-KEEP);
+      if (kept.length) history[id] = kept;
+    }
+    const { day, time } = saved.daily ?? {};
     return {
       gun: guns.find((id) => id === saved.gun) ?? "pistol",
       guns,
@@ -192,6 +221,8 @@ export function parseProgress(raw: string | null): Progress {
       skin: open.find((id) => id === saved.skin) ?? "grafite",
       open,
       records,
+      history,
+      daily: typeof day === "string" && typeof time === "number" && time > 0 ? { day, time } : null,
       sound: saved.sound !== false,
       music: saved.music !== false,
       soundVolume: within(saved.soundVolume, 0, 1, 1),

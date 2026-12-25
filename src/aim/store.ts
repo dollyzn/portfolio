@@ -56,7 +56,7 @@ export function saveFrame(image: string) {
   listeners.forEach((listener) => listener());
 }
 
-const readFrame = () => {
+export const readFrame = () => {
   try {
     return localStorage.getItem(FRAME);
   } catch {

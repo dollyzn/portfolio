@@ -3,10 +3,33 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { scoreOf, timed, type RoundResult } from "@/aim/progress";
+import { HistoryChart } from "@/components/aim/history-chart";
 import { cn } from "@/lib/utils";
 
+/** A rodada de agora ou as últimas, no mesmo lugar. */
+export function Charts({ result, rounds }: { result: RoundResult; rounds: number[] }) {
+  const t = useTranslations("aim");
+  const [past, setPast] = useState(false);
+  const tab = (value: boolean, label: string) => (
+    <button type="button" aria-pressed={past === value} onClick={() => setPast(value)} className="min-h-9 rounded-full px-3.5 text-sm text-soft hover:text-ink aria-pressed:bg-white/12 aria-pressed:text-ink">
+      {label}
+    </button>
+  );
+  return (
+    <figure className="pointer-events-auto mb-6 max-w-[26rem]">
+      {rounds.length > 1 && (
+        <div role="group" aria-label={t("history.label")} className="-ml-3.5 mb-1.5 flex gap-1">
+          {tab(false, t("history.round"))}
+          {tab(true, t("history.last", { count: rounds.length }))}
+        </div>
+      )}
+      {past && rounds.length > 1 ? <HistoryChart gun={result.gun} rounds={rounds} /> : <RoundChart result={result} />}
+    </figure>
+  );
+}
+
 /** A rodada em barras, na ordem em que aconteceu, com a média tracejada. */
-export function RoundChart({ result }: { result: RoundResult }) {
+function RoundChart({ result }: { result: RoundResult }) {
   const t = useTranslations("aim");
   const format = useFormatter();
   const [over, setOver] = useState<number | null>(null);
@@ -18,8 +41,8 @@ export function RoundChart({ result }: { result: RoundResult }) {
   const line = (value: number | null, at: number) => `${t(`chart.${gun}.item`, { number: at + 1 })}: ${written(value)}`;
 
   return (
-    <figure className="pointer-events-auto mb-6 max-w-[26rem]">
-      <figcaption className="mb-2 flex flex-wrap justify-between gap-x-4 whitespace-nowrap text-sm text-soft">
+    <>
+      <div className="mb-2 flex flex-wrap justify-between gap-x-4 whitespace-nowrap text-sm text-soft">
         <span>{t(`chart.${gun}.title`)}</span>
         <span aria-hidden className="flex items-center gap-2 tabular-nums text-ink">
           {over !== null ? (
@@ -31,7 +54,7 @@ export function RoundChart({ result }: { result: RoundResult }) {
             </>
           ) : null}
         </span>
-      </figcaption>
+      </div>
       <div aria-hidden onPointerLeave={() => setOver(null)} className="relative flex h-16 border-b border-[#ffffff40]">
         {series.map((value, at) => (
           <div key={at} onPointerEnter={() => setOver(at)} onPointerDown={() => setOver(at)} className="flex h-full max-w-6.5 flex-1 items-end px-px">
@@ -50,6 +73,6 @@ export function RoundChart({ result }: { result: RoundResult }) {
           <li key={at}>{line(value, at)}</li>
         ))}
       </ol>
-    </figure>
+    </>
   );
 }

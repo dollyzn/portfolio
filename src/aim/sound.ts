@@ -16,6 +16,8 @@ export function createSound() {
   let context: AudioContext | undefined;
   let effects: GainNode;
   let music: GainNode;
+  /** Para onde vai o som que está sendo montado: o meio, ou um dos lados. */
+  let out: AudioNode;
   /** Volumes de 0 a 1. A música parte de mais baixo, para o tiro aparecer. */
   const volume = { effects: 1, music: 1 };
   const level = () => {
@@ -48,7 +50,7 @@ export function createSound() {
     const gain = audio.createGain();
     gain.gain.setValueAtTime(volume, at);
     gain.gain.exponentialRampToValueAtTime(0.001, at + seconds);
-    gain.connect(effects);
+    gain.connect(out);
     return gain;
   };
   const tone = (audio: AudioContext, type: OscillatorType, from: number, to: number, volume: number, seconds: number, wait = 0) => {
@@ -76,12 +78,20 @@ export function createSound() {
     filter.frequency.exponentialRampToValueAtTime(to, now + seconds * 0.9);
     const gain = audio.createGain();
     gain.gain.value = volume;
-    source.connect(filter).connect(gain).connect(effects);
+    source.connect(filter).connect(gain).connect(out);
     source.start(now);
   };
-  const play = (make: (audio: AudioContext) => void) => {
+  const play = (make: (audio: AudioContext) => void, side = 0) => {
     const audio = ready();
-    if (audio) make(audio);
+    if (!audio) return;
+    out = effects;
+    if (side) {
+      const pan = audio.createStereoPanner();
+      pan.pan.value = Math.max(-1, Math.min(1, side));
+      pan.connect(effects);
+      out = pan;
+    }
+    make(audio);
   };
 
   return {
@@ -111,25 +121,31 @@ export function createSound() {
     dig: () => play((audio) => noise(audio, "bandpass", 700, 240, 0.6, 0.12, 2)),
     crumble: () => play((audio) => noise(audio, "lowpass", 1800, 200, 0.5, 0.35, 2)),
     hiss: () => play((audio) => noise(audio, "highpass", 3200, 6500, 0.16, 1.4, 0.4)),
-    boom: () =>
+    boom: (side = 0) =>
       play((audio) => {
         noise(audio, "lowpass", 900, 60, 0.7, 0.9, 2.5);
         tone(audio, "sine", 90, 28, 0.5, 0.7);
-      }),
+      }, side * 0.6),
     growl: () =>
       play((audio) => {
         tone(audio, "sawtooth", 74, 34, 0.09, 2.6);
         tone(audio, "sine", 52, 30, 0.35, 2.8);
         tone(audio, "triangle", 210, 90, 0.05, 1.6, 0.5);
       }),
-    cluck: () =>
+    cluck: (side = 0) =>
       play((audio) => {
         tone(audio, "sawtooth", 620, 940, 0.07, 0.07);
         tone(audio, "sawtooth", 880, 420, 0.09, 0.2, 0.09);
-      }),
+      }, side),
+    /** O apito da bomba. */
+    beep: (side: number, sharp: boolean) => play((audio) => tone(audio, "square", sharp ? 2350 : 1900, sharp ? 2350 : 1900, 0.035, 0.07), side),
+    defused: () => play((audio) => [784, 1175].forEach((note, at) => tone(audio, "square", note, note, 0.05, 0.16, at * 0.12))),
+    pop: (side: number) => play((audio) => noise(audio, "bandpass", 1500, 500, 0.7, 0.18, 4), side),
+    /** Um alvo nasceu daquele lado. */
+    spawn: (side: number) => play((audio) => tone(audio, "sine", 520, 780, 0.035, 0.09), side),
     /** Campainha de balcão. */
-    order: () => play((audio) => [2093, 2637].forEach((note, at) => tone(audio, "sine", note, note, 0.14, 0.9, at * 0.12))),
-    warble: () => play((audio) => [0, 0.16, 0.32, 0.48, 0.64].forEach((wait, at) => tone(audio, "sine", at % 2 ? 520 : 980, at % 2 ? 980 : 520, 0.08, 0.18, wait))),
+    order: (side = 0) => play((audio) => [2093, 2637].forEach((note, at) => tone(audio, "sine", note, note, 0.14, 0.9, at * 0.12)), side),
+    warble: (side = 0) => play((audio) => [0, 0.16, 0.32, 0.48, 0.64].forEach((wait, at) => tone(audio, "sine", at % 2 ? 520 : 980, at % 2 ? 980 : 520, 0.08, 0.18, wait)), side),
     siren: () =>
       play((audio) => {
         for (let turn = 0; turn < 4; turn++) {
@@ -142,7 +158,7 @@ export function createSound() {
     rocket: () =>
       play((audio) => {
         tone(audio, "sine", 420, 1700, 0.05, 1);
-        setTimeout(() => context === audio && noise(audio, "lowpass", 2600, 200, 0.35, 0.7, 3), 1050);
+        setTimeout(() => context === audio && play(() => noise(audio, "lowpass", 2600, 200, 0.35, 0.7, 3)), 1050);
       }),
     /** Achou um segredo. */
     secret: () => play((audio) => [523, 659, 784, 1047].forEach((note, at) => tone(audio, "triangle", note, note, 0.12, 0.3, at * 0.09))),

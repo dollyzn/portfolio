@@ -51,6 +51,8 @@ export function createChicken(festive: boolean) {
   let goal = spot();
   let rest = Math.random() * 3;
   let fear = 0;
+  /** Uma explosão por perto manda a galinha para o alto. */
+  let air: T.Vector3 | null = null;
   let clock = Math.random() * 9;
   return {
     root,
@@ -59,7 +61,13 @@ export function createChicken(festive: boolean) {
       rest = 0;
       goal = spot();
     },
+    fly(from: T.Vector3) {
+      const way = root.position.clone().sub(from).setY(0).normalize();
+      air = way.multiplyScalar(3 + Math.random() * 2).setY(6.5 + Math.random() * 2.5);
+    },
     back() {
+      air = null;
+      root.rotation.set(0, root.rotation.y, 0);
       root.visible = true;
       root.position.copy(spot());
       fear = 0;
@@ -68,6 +76,19 @@ export function createChicken(festive: boolean) {
       if (!root.visible) return;
       clock += delta;
       fear = Math.max(0, fear - delta);
+      if (air) {
+        air.y -= 15 * delta;
+        root.position.addScaledVector(air, delta);
+        root.position.x = T.MathUtils.clamp(root.position.x, -7, 7);
+        root.position.z = T.MathUtils.clamp(root.position.z, -14.5, -8);
+        root.rotation.x += delta * 9;
+        for (const leg of legs) leg.rotation.x = Math.sin(clock * 30) * 0.8;
+        if (root.position.y > 0) return;
+        air = null;
+        root.position.y = 0;
+        root.rotation.x = 0;
+        this.scare();
+      }
       if (rest > 0) {
         rest -= delta;
         neck.rotation.x = Math.max(0, Math.sin(clock * 3.2)) ** 3 * 1.7;

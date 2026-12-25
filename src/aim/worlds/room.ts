@@ -1,5 +1,6 @@
 import * as T from "three";
 import { paint, seeded, type Draw } from "../skins";
+import { createBomb } from "./bomb";
 import { createChicken } from "./chicken";
 import { christmasTree, fairyLights, fireworks, giftBox } from "./festive";
 import { cracks, dirt, grassSide, grassTop } from "./pixels";
@@ -10,7 +11,7 @@ type Triple = [number, number, number];
 const HARDNESS = 5;
 
 /** Sala de treino. Os alvos nascem entre o balcão e a parede do fundo. */
-export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
+export function buildRoom({ sound, emit, burst, shake, side, season }: WorldContext): World {
   const scene = new T.Group();
   const concrete = (base: string, amp: number, seed: number): Draw => (g, w, h) => {
     const r = seeded(seed); g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -40,8 +41,8 @@ export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
   for (const x of [-5.5, 0, 5.5]) { const l = new T.PointLight(0x3f8cff, 3.2, 7, 1.6); l.position.set(x, 0.5, -14.4); scene.add(l); }
 
   // Um bloco fora do lugar, no canto escuro. Quem insistir descobre de onde ele veio.
-  const side = grassSide();
-  const face = () => new T.MeshStandardMaterial({ map: side, roughness: 1 });
+  const grass = grassSide();
+  const face = () => new T.MeshStandardMaterial({ map: grass, roughness: 1 });
   const top = new T.MeshStandardMaterial({ map: grassTop(), roughness: 1 });
   const block = new T.Mesh(new T.BoxGeometry(0.62, 0.62, 0.62), [face(), face(), top, new T.MeshStandardMaterial({ map: dirt(), roughness: 1 }), face(), face()]);
   block.position.set(-6.1, 0.32, -13.4);
@@ -56,6 +57,30 @@ export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
   const flock = [0, 1, 2].map(() => createChicken(season === "natal"));
   for (const { root } of flock) scene.add(root);
   let stars = 0;
+
+  // De vez em quando alguém planta uma bomba no meio da rodada.
+  const bomb = createBomb({
+    beep: (at, sharp) => sound.beep(side(at), sharp),
+    onKey: () => sound.tick(),
+    onDefuse(at) {
+      sound.defused();
+      burst(at, 0x6dff8a);
+      emit("bomba");
+    },
+    onBlow(at) {
+      sound.boom(side(at));
+      shake();
+      burst(at, 0xffa04a);
+      for (const chicken of flock) chicken.fly(at);
+      emit("bomba-explodiu");
+    },
+  });
+  bomb.root.position.set(-2.9, 0, -14.3);
+  bomb.root.rotation.y = 0.18;
+  bomb.root.scale.setScalar(1.25);
+  scene.add(bomb.root);
+  let rounds = 0;
+  let plantAt = Infinity;
 
   // Nas festas, o canto direito ganha enfeite e uma caixa para abrir a tiros.
   const party = new T.Group();
@@ -107,6 +132,7 @@ export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
           emit("bloco");
         },
       },
+      { object: bomb.root, hit: () => bomb.nudge() },
       {
         object: box,
         hit() {
@@ -124,7 +150,7 @@ export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
         object: root,
         hit() {
           root.visible = false;
-          sound.cluck();
+          sound.cluck(side(root.position));
           burst(root.position.clone().setY(0.5), 0xf4f1ea);
           stars++;
           if (stars === flock.length) {
@@ -140,10 +166,20 @@ export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
     },
     reset() {
       stars = 0;
+      bomb.hide();
+      // Na segunda rodada, e depois mais ou menos uma em cada três.
+      plantAt = ++rounds === 2 || (rounds > 2 && Math.random() < 0.34) ? 2.5 + Math.random() * 3 : Infinity;
       box.visible = season !== null;
       for (const chicken of flock) chicken.back();
     },
-    update(seconds, delta) {
+    press: (key) => bomb.press(key),
+    update(seconds, delta, playing) {
+      if (playing && (plantAt -= delta) <= 0) {
+        plantAt = Infinity;
+        bomb.plant();
+        emit("bomba-plantada");
+      }
+      if (playing) bomb.update(delta);
       for (const chicken of flock) chicken.update(delta);
       // Procurado: o azul da sala vira giroflex.
       blue.color.set(stars === flock.length && Math.floor(seconds * 5) % 2 ? 0xff2d3f : 0x3f8cff);

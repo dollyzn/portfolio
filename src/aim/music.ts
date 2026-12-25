@@ -215,6 +215,20 @@ const SCORES: Record<Track, Score> = {
       if (step % 2 === 0) band.bass(notes[0] - 24 + (step % 8 === 6 ? 12 : 0), at, seconds * 1.8, 0.17);
     },
   },
+  pista: {
+    bpm: 122,
+    gain: 0.9,
+    play(band, { step, bar, at, seconds, playing }) {
+      const notes = chord([[50, 57, 60, 65], [50, 57, 60, 65], [46, 53, 58, 62], [48, 55, 60, 64]], Math.floor(bar / 2));
+      if (step === 0 && bar % 2 === 0) band.pad(notes, at, seconds * 32, 0.034);
+      if ([0, 3, 6, 10, 13].includes(step)) band.pluck(notes[(step + bar) % 4] + 12, at, playing ? 0.05 : 0.03, 0.22, "triangle", 0.4);
+      if (!playing) return;
+      if ([0, 6, 10].includes(step)) band.kick(at, step ? 0.28 : 0.4);
+      if (step === 4 || step === 12) band.noise(at, 0.15, 0.12, 2100, 0.3);
+      if (step % 2 === 0 || (bar % 4 === 3 && step > 11)) band.noise(at, step % 4 ? 0.04 : 0.02, 0.035, 9500);
+      if ([0, 3, 6, 10].includes(step)) band.bass(notes[0] - 12, at, seconds * 2, 0.15);
+    },
+  },
   natal: {
     bpm: 104,
     gain: 1.35,

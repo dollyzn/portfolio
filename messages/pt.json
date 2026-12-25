@@ -64,7 +64,10 @@
   "notFound": {
     "title": "Página não encontrada",
     "body": "O endereço não existe ou mudou de lugar.",
-    "home": "Voltar para o início"
+    "home": "Voltar para o início",
+    "targets": "404, para acertar",
+    "shoot": "Acertar o {digit}, {number} de 3",
+    "cleared": "404 derrubado em {time} ms. A página continua não existindo."
   },
   "contact": {
     "name": "Nome",
@@ -273,6 +276,10 @@
       "cidade": {
         "name": "Orla neon",
         "how": "As galinhas da sala sabem o caminho"
+      },
+      "pista": {
+        "name": "Pista dos robôs",
+        "how": "Termine um treino com o rifle"
       }
     },
     "skin": {
@@ -328,6 +335,14 @@
         "name": "Ouro 24k",
         "how": "Cima, cima, baixo, baixo…"
       },
+      "desarme": {
+        "name": "Pacote",
+        "how": "Alguém planta uma bomba na sala. O código é clássico"
+      },
+      "horizonte": {
+        "name": "Horizonte",
+        "how": "Sniper: acerte o balão atrás da orla. A bala cai e o vento empurra"
+      },
       "natal": {
         "name": "Bengala doce",
         "how": "De 1 a 27 de dezembro: abra o presente da sala"
@@ -350,7 +365,11 @@
       "fuga": "Procurado por três galinhas. A rota de fuga é a Orla neon, nos cenários.",
       "konami": "30 vidas não dá. Mas a skin Ouro 24k é sua.",
       "presente": "Feliz Natal! A skin Bengala doce é sua.",
-      "fogos": "Feliz ano novo! A skin Virada é sua."
+      "fogos": "Feliz ano novo! A skin Virada é sua.",
+      "bomba": "Bomba desarmada. A skin Pacote é sua.",
+      "longe": "64 metros, com queda e vento. A skin Horizonte é sua.",
+      "bomba-plantada": "A bomba foi plantada. Digite o código, ou atire nas teclas.",
+      "bomba-explodiu": "Não deu tempo. As galinhas mandam lembranças."
     },
     "effects": "Efeitos",
     "music": "Música",
@@ -374,6 +393,7 @@
       "mar": "Rádio Abissal",
       "blocos": "Rádio Cubo",
       "cidade": "Rádio Maresia",
+      "pista": "Rádio Bancada",
       "natal": "Rádio Rabanada",
       "ano-novo": "Rádio Sete Ondas"
     },
@@ -442,7 +462,36 @@
         "amarelo": "Amarelo",
         "rosa": "Rosa"
       }
-    }
+    },
+    "daily": "Desafio do dia",
+    "dare": {
+      "headline": "Te desafiaram: bata {time} ms.",
+      "open": "Te chamaram para um desafio.",
+      "body": "São os mesmos 20 alvos, na mesma ordem, com a pistola. Vale a média por alvo.",
+      "accept": "Aceitar",
+      "free": "Treino livre",
+      "won": "Você venceu por {time} ms",
+      "lost": "Faltaram {time} ms",
+      "tie": "Empate exato"
+    },
+    "share": {
+      "button": "Compartilhar",
+      "dareButton": "Desafiar alguém",
+      "text": "Fiz {score} no treino de mira.",
+      "dare": "Fiz {score} no desafio do dia. Você bate?",
+      "saved": "Imagem salva e link copiado.",
+      "failed": "Não deu para copiar o link. Tente de novo."
+    },
+    "history": {
+      "label": "O que o gráfico mostra",
+      "round": "Esta rodada",
+      "last": "Últimas {count}",
+      "less": "Menos é melhor",
+      "more": "Mais é melhor",
+      "now": "agora {value}",
+      "item": "Rodada {number}: {value}"
+    },
+    "noSecrets": "Só a cabeça conta"
   },
   "console": {
     "title": "Console",
@@ -481,6 +530,7 @@
     "hesoyam": "Vida e colete no máximo, e + $250.000. Só não vale para pagar boleto.",
     "leviathan": "Detectando várias formas de vida do tamanho de um leviatã. Procure no fundo do mar do treino de mira.",
     "konami": "30 vidas não dá. Mas a skin Ouro 24k está liberada no treino de mira.",
+    "bomb": "Bomba desarmada. A de verdade aparece na sala do treino de mira.",
     "pastel": "Saindo um de queijo. Retire no carrinho da Orla neon, no treino de mira.",
     "rush": "Não para. Mas cuidado com a sniper na porta.",
     "christmas": "Feliz Natal! Tem um presente esperando na sala do treino de mira.",

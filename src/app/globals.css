@@ -671,6 +671,13 @@ dialog.console[open] {
     linear-gradient(to right, rgb(11 13 17 / 0.88), rgb(11 13 17 / 0.55) 38%, transparent 62%);
 }
 
+/* Empilhado, o texto vai de ponta a ponta: a sombra também. */
+@media (not ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem)))) {
+  .game-shade[data-view="jogar"] {
+    background: linear-gradient(to top, rgb(11 13 17 / 0.94), rgb(11 13 17 / 0.78) 48%, transparent 72%);
+  }
+}
+
 .game-shade[data-view="arsenal"] {
   background:
     linear-gradient(to top, rgb(11 13 17 / 0.85), transparent 45%),
@@ -788,6 +795,12 @@ dialog.console[open] {
   .game-option:has(:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  .shot-down {
+    color: var(--accent);
+    opacity: 0.18;
+    transform: translateY(0.12em) rotate(9deg);
   }
 
   .game-enter {

@@ -34,6 +34,7 @@ test("cada arma abre a próxima", () => {
   progress = finishRound(progress, spray("rifle", 0.8)).progress;
   assert.deepEqual(progress.guns, ["pistol", "smg", "rifle", "sniper"]);
   assert.ok(progress.open.includes("camuflagem"));
+  assert.deepEqual(progress.worlds, ["sala", "mar", "pista"]);
 });
 
 test("o recorde só melhora: menos tempo na pistola, mais precisão na submetralhadora", () => {
@@ -46,6 +47,25 @@ test("o recorde só melhora: menos tempo na pistola, mais precisão na submetral
   assert.equal(finishRound(tracked, spray("smg", 0.6)).progress.records.smg, 0.6);
 });
 
+test("o histórico guarda as últimas 20, e só o que foi medido", () => {
+  let progress = START;
+  for (let round = 1; round <= 25; round++) progress = finishRound(progress, pistol(1000 - round)).progress;
+  assert.equal(progress.history.pistol?.length, 20);
+  assert.equal(progress.history.pistol?.at(-1), 975);
+  const nothing: RoundResult = { gun: "sniper", hits: 0, misses: 8, accuracy: 0, avg: null, best: null, series: [] };
+  assert.deepEqual(finishRound(progress, nothing).progress.history, progress.history);
+  assert.deepEqual(parseProgress('{"history":{"pistol":[500,"x",null,-1],"smg":"x","bazuca":[1]},"daily":{"day":3}}'), { ...START, history: { pistol: [500] } });
+});
+
+test("o desafio do dia guarda o melhor tempo, e recomeça no dia seguinte", () => {
+  const play = (from: typeof START, avg: number, day?: string) => finishRound(from, { ...pistol(avg), day }).progress;
+  const first = play(START, 600, "2026-12-25");
+  assert.deepEqual(first.daily, { day: "2026-12-25", time: 600 });
+  assert.equal(play(first, 700, "2026-12-25").daily?.time, 600);
+  assert.equal(play(first, 500).daily?.time, 600);
+  assert.deepEqual(play(first, 700, "2026-12-26").daily, { day: "2026-12-26", time: 700 });
+});
+
 test("segredo vale uma vez", () => {
   const found = grant(START, SECRETS.bloco);
   assert.deepEqual(found.won.worlds, ["blocos"]);
@@ -53,7 +73,7 @@ test("segredo vale uma vez", () => {
 });
 
 test("progresso salvo volta igual e lixo volta ao começo", () => {
-  const saved = { ...grant(START, { guns: ["smg"], worlds: ["mar"], skins: ["terminal"] }).progress, skin: "terminal" as const, gun: "smg" as const, world: "mar" as const, records: { pistol: 512 } };
+  const saved = { ...grant(START, { guns: ["smg"], worlds: ["mar"], skins: ["terminal"] }).progress, skin: "terminal" as const, gun: "smg" as const, world: "mar" as const, records: { pistol: 512 }, history: { pistol: [700, 512], smg: [0.4] }, daily: { day: "2026-12-25", time: 512 } };
   assert.deepEqual(parseProgress(JSON.stringify(saved)), saved);
   for (const raw of [null, "", "{", "[]", "3", '{"skin":"pastel","open":"x","guns":3,"gun":"sniper","world":"mar","records":{"pistol":"a"},"sensitivity":99}']) {
     const progress = parseProgress(raw);
