@@ -210,7 +210,7 @@ export function AimTrainer() {
   const collected = progress.guns.length + progress.worlds.length + progress.open.length + Number(owned);
 
   return (
-    <div ref={stage} data-playing={playing || undefined} className="dark relative flex h-full flex-col overflow-hidden bg-[#0b0d11] text-ink">
+    <div ref={stage} data-playing={playing || undefined} className="dark relative flex h-full flex-col overflow-clip bg-[#0b0d11] text-ink">
       <AimFrame sizes="100vw" />
       <canvas
         ref={canvas}

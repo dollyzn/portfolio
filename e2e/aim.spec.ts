@@ -442,3 +442,20 @@ test("a faca se mostra no arsenal, e só sai da bainha para quem ganhou", async 
   await click();
   await expect(page.getByText("0 de 20, 1 erro")).toBeVisible();
 });
+
+test("no celular, chegar na última arma do arsenal não empurra a tela", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/mira");
+  await expect(page.getByRole("button", { name: "Começar" })).toBeVisible({ timeout: 30_000 });
+  await tab(page, "Arsenal");
+  const knife = page.getByRole("button", { name: /^Faca/ });
+  await knife.click();
+  await expect(knife).toBeInViewport({ ratio: 0.9 });
+  // Nada em volta da lista tem para onde rolar, nem escondido.
+  const wide = await knife.evaluate((element) => {
+    const found: string[] = [];
+    for (let node = element.closest("ul")?.parentElement; node; node = node.parentElement) if (node.scrollWidth > node.clientWidth) found.push(node.className);
+    return found;
+  });
+  expect(wide).toEqual([]);
+});

@@ -142,9 +142,10 @@ export function Console() {
         ];
       }
       case "flash":
+      case "smoke":
         if (!canFlash()) return [t("flashOff")];
-        void import("@/lib/flashbang").then(({ throwFlashbang }) => throwFlashbang()).catch(() => {});
-        return [t("flash")];
+        void import("@/lib/grenade").then(({ throwGrenade }) => throwGrenade(command)).catch(() => {});
+        return [t(command)];
       case "sens": {
         // Como no CS: sem número, mostra o atual.
         const value = readNumber(typed.trim().split(/\s+/)[1] ?? "");

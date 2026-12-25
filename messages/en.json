@@ -646,6 +646,7 @@
       }
     },
     "flash": "Fire in the hole!",
+    "smoke": "Smoke out. Move the mouse or click to open a gap.",
     "flashOff": "Animations are off, so this one stays in the pocket.",
     "sensNow": "sensitivity = {value} (CS2)",
     "sensSet": "sensitivity = {value}. The aim trainer now turns just like your CS2.",

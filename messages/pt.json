@@ -646,6 +646,7 @@
       }
     },
     "flash": "Fire in the hole!",
+    "smoke": "Smoke a caminho. Mexa o mouse ou clique para abrir passagem.",
     "flashOff": "As animações estão desligadas, então essa granada fica no bolso.",
     "sensNow": "sensitivity = {value} (a do CS2)",
     "sensSet": "sensitivity = {value}. O treino de mira agora gira igual ao seu CS2.",
