@@ -73,6 +73,8 @@ export type Progress = {
   /** De 0 a 1. */
   soundVolume: number;
   musicVolume: number;
+  /** Só no toque, e só onde o aparelho vibra. */
+  vibration: boolean;
   sensitivity: number;
   crosshair: Crosshair;
 };
@@ -91,6 +93,7 @@ export const START: Progress = {
   music: true,
   soundVolume: 1,
   musicVolume: 1,
+  vibration: true,
   sensitivity: 1,
   crosshair: { shape: "cruz", color: "contraste", size: 1 },
 };
@@ -228,6 +231,7 @@ export function parseProgress(raw: string | null): Progress {
       music: saved.music !== false,
       soundVolume: within(saved.soundVolume, 0, 1, 1),
       musicVolume: within(saved.musicVolume, 0, 1, 1),
+      vibration: saved.vibration !== false,
       sensitivity: within(saved.sensitivity, 0.2, 3, 1),
       crosshair: {
         shape: CROSSHAIR.shapes.find((id) => id === saved.crosshair?.shape) ?? "cruz",

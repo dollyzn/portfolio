@@ -276,3 +276,69 @@ test("o queijo da orla acaba, e o Pipo só repõe com aprovação", async ({ pag
   }).toPass({ timeout: 30_000 });
   expect(await skins()).toContain("pipo");
 });
+
+for (const [world, name] of [["sala", "na sala"], ["cidade", "na orla"]]) {
+  test(`no celular em pé, todo segredo ${name} cabe na tela`, async ({ page }) => {
+    test.slow();
+    await denyLock(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript((world) => localStorage.setItem("nsantos:mira", JSON.stringify({ world, worlds: [world] })), world);
+    await page.goto("/mira");
+    await page.getByRole("button", { name: "Começar" }).click();
+    await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+    /** Até onde cada segredo fica do meio da tela: 1 é a borda. */
+    const spread = () =>
+      page.locator("[data-panel] canvas").evaluate((canvas) => {
+        const { engine, clientWidth, clientHeight } = canvas as Stage;
+        const edge = Math.tan((37 * Math.PI) / 180) * (clientWidth / clientHeight);
+        const all: number[] = [];
+        for (let index = 0; ; index++) {
+          const cursor = engine.cursor("segredo", index);
+          if (!cursor) return all;
+          all.push(Math.abs(Math.tan(cursor.x * 0.62)) / edge);
+        }
+      });
+    await expect.poll(async () => (await spread()).length).toBeGreaterThan(0);
+    for (const at of await spread()) expect(at).toBeLessThan(0.97);
+  });
+}
+
+test.describe("no toque", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("o celular vibra no tiro e no acerto, e dá para desligar", async ({ page }) => {
+    test.slow();
+    await page.addInitScript(() => {
+      const buzzes: unknown[] = [];
+      Object.assign(window, { buzzes });
+      Object.defineProperty(navigator, "vibrate", { value: (pattern: unknown) => (buzzes.push(pattern), true), configurable: true });
+    });
+    const buzzes = () => page.evaluate(() => (window as unknown as { buzzes: number[] }).buzzes);
+    /** Toca no alvo: no toque a câmera fica parada, então o ângulo vira posição pela abertura da lente. */
+    const tap = async () => {
+      const point = await page.locator("[data-panel] canvas").evaluate((canvas) => {
+        const cursor = (canvas as Stage).engine.cursor();
+        const box = canvas.getBoundingClientRect();
+        const yaw = (cursor?.x ?? 0) * 0.62;
+        const lens = Math.tan((37 * Math.PI) / 180);
+        return { x: box.left + ((Math.tan(yaw) / (lens * (box.width / box.height)) + 1) / 2) * box.width, y: box.top + ((1 - Math.tan((cursor?.y ?? 0) * 0.32) / Math.cos(yaw) / lens) / 2) * box.height };
+      });
+      await page.touchscreen.tap(point.x, point.y);
+    };
+    await page.goto("/mira");
+    await page.getByRole("button", { name: "Começar" }).tap();
+    await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+    await tap();
+    await expect(page.getByText("1 de 20, nenhum erro")).toBeVisible();
+    expect(await buzzes()).toEqual([12, 40]);
+
+    await page.getByRole("button", { name: "Pausar" }).tap();
+    await page.getByRole("tab", { name: "Ajustes" }).tap();
+    await page.getByRole("switch", { name: "Vibração" }).tap();
+    await page.getByRole("tab", { name: "Jogar" }).tap();
+    await page.getByRole("button", { name: "Continuar" }).tap();
+    await tap();
+    await expect(page.getByText(/^2 de 20/)).toBeVisible();
+    expect(await buzzes()).toEqual([12, 40]);
+  });
+});

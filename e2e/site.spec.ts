@@ -225,3 +225,40 @@ test("o 404 é um alvo, e continua sendo um 404", async ({ page }) => {
   for (const number of [1, 2, 3]) await page.getByRole("button", { name: new RegExp(`${number} de 3`) }).click();
   await expect(page.getByText(/404 derrubado em \d+ ms/)).toBeVisible();
 });
+
+test("o console cabe acima do teclado do celular", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // O navegador de teste não tem teclado na tela: a parte visível da página é simulada.
+  await page.addInitScript(() => {
+    const view = Object.assign(new EventTarget(), { scale: 1, height: innerHeight, offsetTop: 0 });
+    Object.defineProperty(window, "visualViewport", { value: view });
+  });
+  await page.goto("/");
+  const dialog = page.locator("dialog.console");
+  await expect(async () => {
+    await page.keyboard.press("Backquote");
+    await expect(dialog).toBeVisible({ timeout: 500 });
+  }).toPass();
+  const show = (height: number, offsetTop: number) =>
+    page.evaluate(([height, offsetTop]) => {
+      Object.assign(window.visualViewport!, { height, offsetTop });
+      window.visualViewport!.dispatchEvent(new Event("resize"));
+    }, [height, offsetTop]);
+  const input = dialog.getByRole("textbox");
+  for (const [height, top] of [[430, 0], [430, 180], [260, 90]]) {
+    await show(height, top);
+    await expect.poll(async () => (await dialog.boundingBox())!.y).toBeCloseTo(top, 0);
+    const box = (await dialog.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(top + height + 1);
+    await expect(dialog.getByRole("heading")).toBeInViewport();
+    const field = (await input.boundingBox())!;
+    expect(field.y + field.height).toBeLessThanOrEqual(top + height);
+  }
+  // Uma resposta longa aparece desde o começo, e não só o final.
+  await input.fill("ajuda");
+  await input.press("Enter");
+  const typed = dialog.getByText("> ajuda");
+  await expect(typed).toBeInViewport();
+  // Com menos de 16 px, o iPhone daria zoom na página.
+  expect(await input.evaluate((field) => parseFloat(getComputedStyle(field).fontSize))).toBeGreaterThanOrEqual(16);
+});

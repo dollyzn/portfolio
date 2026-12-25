@@ -70,9 +70,31 @@ export function Console() {
     return () => window.removeEventListener("keydown", onKey);
   }, [keyEnabled]);
 
+  // Mostra a resposta desde o começo: a linha digitada sobe até o topo só se o resto não couber.
   useEffect(() => {
-    log.current?.scrollTo({ top: log.current.scrollHeight });
+    const typed = log.current?.querySelectorAll<HTMLElement>("[data-typed]");
+    log.current?.scrollTo({ top: typed?.length ? typed[typed.length - 1].offsetTop : 0 });
   }, [lines]);
+
+  // O teclado do celular cobre a página sem avisar o CSS: o console se ajusta ao pedaço que sobrou à vista.
+  useEffect(() => {
+    const view = window.visualViewport;
+    const box = dialog.current;
+    if (!view || !box) return;
+    const fit = () => {
+      // Com zoom de pinça, a pessoa está olhando de perto: nada de mexer.
+      if (view.scale > 1.01) return;
+      box.style.setProperty("--room", `${view.height}px`);
+      box.style.setProperty("--shift", `${view.offsetTop}px`);
+    };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+    };
+  }, []);
 
   const answer = (typed: string): string[] | null => {
     const command = findCommand(typed);
@@ -165,9 +187,9 @@ export function Console() {
       ref={dialog}
       id={DIALOG}
       labelledBy={`${id}-title`}
-      className="console dark m-0 w-full max-w-none rounded-none border-0 border-b-2 border-accent bg-[#08090b] font-mono text-[0.9375rem] shadow-none"
+      className="console dark top-(--shift,0px) m-0 w-full max-w-none rounded-none border-0 border-b-2 border-accent bg-[#08090b] font-mono text-[0.9375rem] shadow-none"
     >
-      <div className="flex h-[min(28rem,60dvh)] flex-col gap-3 px-5 py-4 sm:px-6">
+      <div className="flex h-[min(28rem,max(60dvh,18rem),calc(var(--room,100dvh)-2px))] flex-col gap-3 px-5 py-4 max-sm:gap-1.5 max-sm:py-2.5 sm:px-6">
         <div className="flex items-center justify-between">
           <h2 id={`${id}-title`} className="text-[0.9375rem] font-normal tracking-normal text-soft">
             {t("title")}
@@ -177,11 +199,11 @@ export function Console() {
             <span className="sr-only">{t("close")}</span>
           </button>
         </div>
-        <div ref={log} role="log" tabIndex={0} aria-labelledby={`${id}-title`} className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={log} role="log" tabIndex={0} aria-labelledby={`${id}-title`} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <p>{t("welcome")}</p>
           {season && <p className="text-accent">{t(`hint.${season}`)}</p>}
           {lines.map((line) => (
-            <p key={line.id} className={cn("whitespace-pre-wrap break-words", line.typed && "text-quiet")}>
+            <p key={line.id} data-typed={line.typed || undefined} className={cn("whitespace-pre-wrap break-words", line.typed && "text-quiet")}>
               {line.typed ? `> ${line.text}` : line.text}
             </p>
           ))}
@@ -202,7 +224,8 @@ export function Console() {
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={browse}
-            className="h-11 min-w-0 flex-1 bg-transparent outline-none"
+            // Com menos de 16 px, o iPhone dá zoom na página ao tocar.
+            className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none"
           />
         </form>
       </div>

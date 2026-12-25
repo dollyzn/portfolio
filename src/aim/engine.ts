@@ -195,6 +195,12 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   let nextShot = 0;
   let lastShot = 0;
   let scoped = false;
+  let vibration = true;
+  let touching = false;
+  /** Vibra o celular de quem joga no toque. Cada chamada troca a anterior: a última, mais forte, é a que fica. */
+  const buzz = (pattern: number | number[]) => {
+    if (vibration && touching) navigator.vibrate?.(pattern);
+  };
   let streak: number[] = [];
   let aced = false;
   let sensitivity = 1;
@@ -265,6 +271,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     return -Math.sin(turned) * 0.9;
   };
   let world: World;
+  /** Abertura da câmera sem a luneta. Em pé, um pouco mais. */
+  const field = () => (camera.aspect < 1 ? 74 : 58);
+  /** Metade da largura visível a um metro. */
+  const edge = () => Math.tan(T.MathUtils.degToRad(field() / 2)) * camera.aspect;
   let worldId: WorldId;
   /** O dia do desafio, se a rodada for um. */
   let day: string | undefined;
@@ -284,14 +294,19 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       sound,
       burst,
       emit(event) {
-        if (event in SECRETS) sound.secret();
+        if (event in SECRETS) {
+          sound.secret();
+          buzz([25, 50, 25, 50, 60]);
+        }
         onEvent(event);
       },
       shake: () => {
+        buzz(280);
         if (!reduced.matches) shake = 1;
       },
       side,
     });
+    world.fit?.(edge());
     world.target.visible = false;
     background.set(world.sky);
     fog.color.set(world.sky);
@@ -595,6 +610,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     aim();
     const seen = look();
     sound.shot(gunId);
+    buzz(AUTO[gunId] ? 8 : gunId === "sniper" ? 30 : 12);
     world.noise?.();
     eject(seen?.at);
     recoil = 1;
@@ -619,6 +635,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       if (hit) {
         streak.push(now);
         sound.hit(gunId === "pistol" ? streak.length - 1 : 0);
+        buzz(AUTO[gunId] ? 18 : 40);
         onHit();
         if (!AUTO[gunId]) burst(new T.Vector3(x, y, z), world.shard);
         if (gunId === "sniper" && !scoped) onEvent("sem-luneta");
@@ -674,7 +691,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     }
     if (event.button > 0) return;
     event.preventDefault();
-    if (event.pointerType === "touch") {
+    touching = event.pointerType === "touch";
+    if (touching) {
       if (event.isPrimary === false) return;
       point.set(...normalized(event));
     } else {
@@ -864,9 +882,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     camera.aspect = width / height;
-    const wide = width < height ? 74 : 58;
+    const wide = field();
     camera.fov = scoped ? T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(wide / 2)) * SCOPE)) : wide;
     camera.updateProjectionMatrix();
+    world.fit?.(edge());
   }
 
   // Fotos das armas para o arsenal: a mesma placa de vídeo, num canto do quadro que ninguém chega a ver.
@@ -1011,6 +1030,9 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     },
     setSound: sound.setEnabled,
     setVolume: sound.setVolume,
+    setVibration(on: boolean) {
+      vibration = on;
+    },
     tick: sound.tick,
     setView(value: View) {
       view = value;
