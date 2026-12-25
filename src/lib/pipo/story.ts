@@ -63,7 +63,7 @@ export const STORIES = {
   },
   sales: {
     beats: [
-      { mood: "listening", at: "menu", who: "person", line: "howWasSaturday" },
+      { mood: "listening", at: "chats", who: "person", line: "howWasSaturday" },
       { mood: "searching", at: "sales", walks: true, who: "tool", line: "readingSales", ms: 2600 },
       { mood: "speaking", at: "sales", who: "pipo", line: "saturday" },
     ],

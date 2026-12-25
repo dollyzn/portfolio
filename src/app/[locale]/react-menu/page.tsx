@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { NetworkDemo } from "@/components/case/network-demo";
 import { QueueDemo } from "@/components/case/queue-demo";
 import { PipoDemo } from "@/components/pipo/pipo-demo";
-import { ScreenTabs } from "@/components/screen-tabs";
+import { PipoTour } from "@/components/pipo/pipo-tour";
 import { Panel } from "@/components/site/panel";
 import { getContent } from "@/content";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
@@ -31,7 +31,7 @@ export default async function CasePage({ params }: LocaleParams) {
     <Panel name="react-menu" className="px-5 pb-12 pt-16 sm:p-10">
       <h1 className="text-[clamp(2rem,3.2vw,2.625rem)] sm:pr-16">{t("headline")}</h1>
       <p className="mb-8 mt-2 max-w-[46rem] text-soft">{t("lead")}</p>
-      <ScreenTabs screens={screens} label={t("steps")} steps />
+      <PipoTour screens={screens} />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href="/contato" className="button button-primary">

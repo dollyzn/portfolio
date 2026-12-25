@@ -10,7 +10,7 @@
     "title": "react-menu",
     "metaDescription": "How I built the system that runs my parents' pastel cart: decisions, discarded alternatives and what each one cost.",
     "headline": "Follow an order through react-menu",
-    "lead": "The beach has queues, sun and bad signal. JJ Pastéis' system takes an order from the customer's phone to the kitchen and duplicates nothing when the internet drops.",
+    "lead": "The beach has queues, sun and bad signal. Build an order and Pipo shows its way, from the customer's phone to the stock.",
     "photo": "The JJ Pastéis cart on the sand: a red awning, black tent and umbrellas with the logo, beach chairs and the sea behind.",
     "decisionsTitle": "Five decisions and what they cost",
     "decisionsBody": "I picked the ones that changed daily work the most. The others are in the repository's decision records.",
@@ -48,14 +48,13 @@
       }
     ],
     "code": "View the code",
-    "steps": "Steps of the order",
     "project": "Talk about a project",
     "proof": "Open source, with more than 740 API tests, 179 end-to-end tests and 31 documented architecture decisions.",
     "placeTitle": "Where it runs",
     "placeBody": "JJ Pastéis is my parents' cart. There is sun on the screen, greasy hands and a phone signal that comes and goes. By November 2026, more than 900 real orders had gone through the system.",
     "allDecisions": "Read all 31 decisions",
-    "pipoTitle": "Pipo, the AI assistant",
-    "pipoBody": "He answers from the store's own data and suggests what to change, but nothing changes until someone approves it. Each store uses its own Anthropic, OpenAI or Google key.",
+    "pipoTitle": "What else Pipo does",
+    "pipoBody": "Besides looking after the stock, he answers from the store's own data and helps with the chats. Each store uses its own Anthropic, OpenAI or Google key.",
     "pipoCredit": "His face comes from the <lib>robot-heads</lib> library."
   },
   "colophon": {
@@ -616,16 +615,14 @@
         "to": "to",
         "after": "5 kg"
       },
-      "asking": "Pipo is waiting for your approval: add cheese, from 0 to 5 kg.",
       "approve": "Approve",
       "decline": "Decline",
       "questions": {
-        "stock": "Why did the cheese pastel sell out?",
         "sales": "How was Saturday?",
         "chats": "Summarize Marina's chat"
       },
       "lines": {
-        "hello": "Hi, I'm Pipo. Pick a question below.",
+        "hello": "Want to know more? Pick a question below.",
         "whySoldOut": "Why did the cheese pastel sell out?",
         "readingStock": "Checking the stock",
         "outOfCheese": "We're out of cheese. Did more arrive?",
@@ -641,6 +638,80 @@
         "chatReply": "Suggestion: “Sure, I can swap it!” Someone on the team reads it before sending."
       },
       "note": "Demo with scripted answers and sample data."
+    },
+    "tour": {
+      "name": "One order, from phone to stock",
+      "steps": "Steps of the order",
+      "stop": {
+        "phone": "Phone",
+        "counter": "Counter",
+        "queue": "Queue",
+        "kitchen": "Kitchen",
+        "stock": "Stock"
+      },
+      "flavor": {
+        "carne": "Beef",
+        "queijo": "Cheese"
+      },
+      "say": {
+        "phone": "Hi, I'm Pipo. This is order 12: build it as you like, no sign-up needed.",
+        "due": "The right amount goes straight to the card machine. Nobody types it again.",
+        "paying": "Waiting for the card machine…",
+        "paid": "Approved! And the payment finds its way back to the order.",
+        "queue": "It joined the queue on every device at the same time.",
+        "kitchen": "The kitchen groups identical items from nearby orders: fewer batches, and nobody waits too long.",
+        "stock": "The recipe came out of stock, and the cheese is gone. 5 kg arrived: may I add it?",
+        "approved": "Done! The cheese pastel is back on the menu.",
+        "declined": "All right, I changed nothing. The cheese pastel is still sold out."
+      },
+      "do": {
+        "phone": "Place the order",
+        "due": "Charge",
+        "paying": "Charging",
+        "paid": "Add to queue",
+        "queue": "Start cooking",
+        "kitchen": "All done",
+        "stock": "Approve",
+        "again": "Place another order"
+      },
+      "back": "Back",
+      "decline": "Decline",
+      "order": "Order {number}",
+      "mine": "yours",
+      "status": {
+        "phone": "Building",
+        "due": "To pay",
+        "paid": "Paid",
+        "queue": "Queued",
+        "kitchen": "Cooking",
+        "stock": "Ready"
+      },
+      "total": "Total",
+      "more": "One more {flavor} pastel",
+      "less": "One less {flavor} pastel",
+      "open": "Open now",
+      "charge": "Charge",
+      "card": "Card on the machine",
+      "tap": "Tap the card",
+      "approved": "Approved",
+      "ready": "Waiting",
+      "board": {
+        "title": "Orders",
+        "queued": "Queued",
+        "making": "Cooking",
+        "done": "Ready"
+      },
+      "now": "Make now",
+      "next": "Next",
+      "inventory": "Stock",
+      "out": "All gone",
+      "left": "{amount} g",
+      "menu": "Menu",
+      "on": "On sale",
+      "off": "Sold out",
+      "real": "See the real screen",
+      "close": "Close",
+      "note": "Demo built in code, with sample data. The kitchen logic is the same as in the system."
     }
   },
   "tech": {

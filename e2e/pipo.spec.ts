@@ -13,22 +13,61 @@ test("na home, o Pipo anda, para na pausa e segue depois", async ({ page }) => {
   await expect(panel.getByText("Acabou o queijo. Chegou compra?")).toBeVisible({ timeout: 15_000 });
 });
 
-test("a loja só muda depois do Aprovar", async ({ page }) => {
+test("o Pipo leva o pedido do celular ao estoque, e a loja só muda depois do Aprovar", async ({ page }) => {
   test.slow();
   await page.goto("/react-menu");
-  const demo = page.getByRole("group", { name: "Experimente: Pipo, o assistente de IA" });
-  const ask = demo.getByRole("button", { name: "Por que o pastel de queijo esgotou?" });
+  const tour = page.getByRole("group", { name: "Um pedido, do celular ao estoque" });
+  const says = tour.locator("p[role=status]");
+  const press = (name: string) => tour.getByRole("button", { name, exact: true }).click();
+  const here = tour.locator("[aria-current=step]");
 
-  await ask.click();
-  await demo.getByRole("button", { name: "Recusar" }).click({ timeout: 25_000 });
-  await expect(demo.getByRole("status")).toHaveText("Tudo bem, não mudei nada.");
-  await expect(demo.getByText("Queijo: 0 kg")).toBeVisible();
+  // O pedido montado aqui segue valendo nas outras paradas.
+  await press("Mais um pastel de carne");
+  await expect(tour.getByText("R$ 60,00").first()).toBeVisible();
+  await press("Fazer o pedido");
+  await expect(here).toHaveText("Balcão");
+  await press("Cobrar");
+  await expect(says).toHaveText("Aprovado! E o pagamento volta sozinho para o pedido.", { timeout: 15_000 });
+  await press("Pôr na fila");
+  await expect(here).toHaveText("Fila");
+  await press("Preparar");
+  await expect(tour.getByText("#12 · 3×")).toBeVisible();
+  await press("Fiz todos");
+  await expect(here).toHaveText("Estoque");
 
-  await ask.click();
-  await demo.getByRole("button", { name: "Aprovar" }).click({ timeout: 25_000 });
-  await expect(demo.getByRole("status")).toHaveText("Pronto! O pastel de queijo voltou ao cardápio.");
-  await expect(demo.getByText("Queijo: 5 kg")).toBeVisible();
-  await expect(demo.getByText("À venda")).toBeVisible();
+  await press("Recusar");
+  await expect(says).toHaveText("Tudo bem, não mudei nada. O pastel de queijo segue esgotado.");
+  await expect(tour.getByText("Esgotado", { exact: true })).toBeVisible();
+  await expect(tour.getByRole("button", { name: "Fazer outro pedido" })).toBeFocused();
+
+  // Voltar a uma parada pergunta de novo.
+  await press("Estoque");
+  await press("Aprovar");
+  await expect(says).toHaveText("Pronto! O pastel de queijo voltou ao cardápio.");
+  await expect(tour.getByText("À venda", { exact: true })).toBeVisible();
+  await press("Fazer outro pedido");
+  await expect(here).toHaveText("Celular");
+});
+
+test("o Esc na tela real fecha só ela", async ({ page }) => {
+  await page.goto("/react-menu");
+  const tour = page.getByRole("group", { name: "Um pedido, do celular ao estoque" });
+  await tour.getByRole("button", { name: "Cozinha" }).click();
+  await tour.getByRole("button", { name: "Ver a tela real" }).click();
+  const real = page.getByRole("dialog", { name: "Cozinha" });
+  await expect(real.getByRole("img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(real).toBeHidden();
+  await expect(tour).toBeVisible();
+  await expect(page).toHaveURL(/react-menu$/);
+});
+
+test("o Pipo responde uma pergunta pronta", async ({ page }) => {
+  test.slow();
+  await page.goto("/react-menu");
+  const demo = page.getByRole("group", { name: "Experimente: O que mais o Pipo faz" });
+  await demo.getByRole("button", { name: "Como foi o sábado?" }).click();
+  await expect(demo.getByRole("status")).toContainText("Foram R$ 1.240", { timeout: 25_000 });
 });
 
 test.describe("com movimento reduzido", () => {
