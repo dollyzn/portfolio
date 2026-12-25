@@ -7,6 +7,7 @@ import { GithubMap } from "@/components/home/github-map";
 import { MotionButton } from "@/components/home/motion-button";
 import { ReciboShot } from "@/components/recibo-shot";
 import { TechCard } from "@/components/home/tech-card";
+import { PipoCard } from "@/components/pipo/pipo-card";
 import { ScreenTabs } from "@/components/screen-tabs";
 import { ConsoleButton } from "@/components/site/console";
 import { LocaleLink } from "@/components/site/locale-link";
@@ -95,7 +96,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
         </div>
 
         <div className="bento">
-            <article data-morph="react-menu" className="card group bento-big rise flex h-[22rem] flex-col px-5 pt-4.5 sm:h-[27.5rem] sm:px-6 sm:pt-5 lg:h-auto" style={turn(5)}>
+            <article data-morph="react-menu" className="card group bento-big rise flex h-[24.5rem] flex-col px-5 pt-4.5 sm:h-[27.5rem] sm:px-6 sm:pt-5 lg:h-auto" style={turn(5)}>
               <div className="mb-2.5 flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-[1.375rem]">
@@ -107,7 +108,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
                 </div>
                 <SwapIcon icon={ArrowUpRight} className="size-11 bg-ink text-page" />
               </div>
-              <ScreenTabs screens={screens.slice(0, 4)} label={t("reactMenu.tabs")} />
+              <ScreenTabs first={{ tab: "Pipo", panel: <PipoCard /> }} screens={screens.slice(0, 4)} label={t("reactMenu.tabs")} />
             </article>
 
             <article data-morph="experience" className="card group rise flex flex-col justify-between gap-3 px-4.5 py-4 sm:px-5.5 sm:py-4.5" style={turn(6)}>

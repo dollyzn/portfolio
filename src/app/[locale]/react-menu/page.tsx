@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { NetworkDemo } from "@/components/case/network-demo";
 import { QueueDemo } from "@/components/case/queue-demo";
+import { PipoDemo } from "@/components/pipo/pipo-demo";
 import { ScreenTabs } from "@/components/screen-tabs";
 import { Panel } from "@/components/site/panel";
 import { getContent } from "@/content";
@@ -51,6 +52,28 @@ export default async function CasePage({ params }: LocaleParams) {
           </h2>
           <p className="mt-3 max-w-[34rem] text-lg text-soft">{t("placeBody")}</p>
         </div>
+      </section>
+
+      <section aria-labelledby="pipo" className="mt-20">
+        <h2 id="pipo" className="text-3xl">
+          {t("pipoTitle")}
+        </h2>
+        <p className="mt-3 max-w-[60ch] text-lg text-soft">{t("pipoBody")}</p>
+        <div role="group" aria-label={`${t("tryIt")}: ${t("pipoTitle")}`} className="mt-8 rounded-3xl bg-surface p-4 sm:p-8">
+          <PipoDemo />
+        </div>
+        <p className="mt-4 text-[0.9375rem] text-soft">
+          <a href={projects.adr("0023-store-assistant")} className="link mr-6 inline-block py-2 text-ink">
+            {t("adr", { number: "0023" })}
+          </a>
+          {t.rich("pipoCredit", {
+            lib: (name) => (
+              <a href="https://github.com/fayazara/robot-heads" className="link">
+                {name}
+              </a>
+            ),
+          })}
+        </p>
       </section>
 
       <section aria-labelledby="decisoes" className="mt-20">
