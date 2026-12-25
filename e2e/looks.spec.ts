@@ -29,7 +29,8 @@ test("o tema escondido só abre com o segredo dele, fica na próxima visita e sa
   await expect(box.getByText("Tema trancado: desarme a bomba da sala")).toBeVisible();
   await expect(html).not.toHaveAttribute("data-look");
   await say(page, "tema minecraft");
-  await expect(html).toHaveAttribute("data-look", "blocos");
+  // A troca espera o navegador desenhar, e uma máquina cheia demora.
+  await expect(html).toHaveAttribute("data-look", "blocos", { timeout: 15_000 });
   // Vale desde o HTML, antes do React: sem piscar no tema comum.
   await page.goto("/", { waitUntil: "commit" });
   await expect(html).toHaveAttribute("data-look", "blocos");

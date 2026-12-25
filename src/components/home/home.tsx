@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AimFrame } from "@/components/home/aim-frame";
 import { Expand, SwapIcon } from "@/components/home/expand";
 import { GithubMap } from "@/components/home/github-map";
+import { InspectGun } from "@/components/home/inspect-gun";
 import { MenuTabs } from "@/components/home/menu-tabs";
 import { MotionButton } from "@/components/home/motion-button";
 import { TechCard } from "@/components/home/tech-card";
@@ -163,6 +164,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
               </Link>
             </h2>
             <SwapIcon icon={Play} className="absolute! bottom-3.5 right-3.5 size-10 bg-raised group-hover:bg-ink group-hover:text-page" />
+            <InspectGun />
           </article>
 
           <GithubMap {...await getContributions()} />

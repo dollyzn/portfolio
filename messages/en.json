@@ -463,6 +463,18 @@
     "inspect": "Inspect",
     "weapon": "Weapon",
     "worldNow": "Map in use",
+    "showcase": {
+      "open": "Inspect the weapon",
+      "stage": "The weapon in 3D. Drag to rotate.",
+      "previous": "Previous skin",
+      "next": "Next skin",
+      "place": "{gun}, skin {at} of {total}",
+      "record": "Your record: {value}",
+      "noRecord": "You have not played with it yet",
+      "play": "Play with this one",
+      "unlock": "Go unlock it",
+      "close": "Close"
+    },
     "openArsenal": "See it in the arsenal",
     "trying": "Just trying it on.",
     "spin": "Drag to rotate",

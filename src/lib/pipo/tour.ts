@@ -10,7 +10,7 @@ export type Order = Record<Flavor, number>;
 
 export const NUMBER = 12;
 export const FIRST: Order = { carne: 2, queijo: 1 };
-/** O pedido de trás também entra na fritada: é o que faz a cozinha ter o que juntar. */
+/** O pedido de trás também entra no lote: é o que faz a cozinha ter o que juntar. */
 export const BEHIND: Order = { carne: 1, queijo: 1 };
 
 const PRICE = 15;
@@ -47,7 +47,7 @@ export const batches = (order: Order) =>
     ),
   );
 
-/** Gramas antes e depois da fritada. O queijo é sempre a conta certa: acaba nela. */
+/** Gramas antes e depois do lote. O queijo é sempre a conta certa: acaba nela. */
 export function stock(order: Order) {
   const used = (flavor: Flavor) => (order[flavor] + BEHIND[flavor]) * FILLING;
   return { queijo: { before: used("queijo"), after: 0 }, carne: { before: BEEF, after: BEEF - used("carne") } };
