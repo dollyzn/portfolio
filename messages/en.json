@@ -53,9 +53,18 @@
     "placeTitle": "Where it runs",
     "placeBody": "JJ Pastéis is my parents' cart. There is sun on the screen, greasy hands and a phone signal that comes and goes. They have used the system since November 14, 2026.",
     "numbers": [
-      { "value": "1,530", "label": "orders in the first 41 days" },
-      { "value": "154", "label": "orders on Christmas Eve" },
-      { "value": "42", "label": "of those in a single hour, from 2 to 3 pm" }
+      {
+        "value": "1,530",
+        "label": "orders in the first 41 days"
+      },
+      {
+        "value": "154",
+        "label": "orders on Christmas Eve"
+      },
+      {
+        "value": "42",
+        "label": "of those in a single hour, from 2 to 3 pm"
+      }
     ],
     "quote": "We used to take orders on WhatsApp, and having to read message by message slowed down the pastéis and caused a lot of confusion. Now everything comes out neat, easy to see and understand at a glance. (…) Not to mention the point of sale, which made giving change, charging and entering orders much faster.",
     "quoteBy": "My parents, owners of JJ Pastéis (translated from Portuguese)",
@@ -107,6 +116,13 @@
       "mail": "The email could not be delivered right now. Try again in a moment.",
       "rate": "Too many attempts. Wait a few minutes.",
       "generic": "Could not send right now. Try again in a moment."
+    },
+    "lost": {
+      "title": "Your message is not lost.",
+      "body": "It is still here in the form. If you would rather not wait, send the same text from your own email to <email></email>.",
+      "open": "Open in my email",
+      "copy": "Copy message",
+      "copied": "Copied."
     },
     "intentLabel": "What is this about",
     "intents": {
@@ -395,6 +411,8 @@
       "pipo-recusado": "All right, he changed nothing. The cart is still out of cheese.",
       "pipo-atingido": "Hey! He is just the assistant."
     },
+    "lookOpen": "A new theme for the whole site. In the console, type {command}.",
+    "lookCommand": "theme",
     "effects": "Effects",
     "music": "Music",
     "fill": "Full screen",
@@ -442,6 +460,7 @@
       }
     },
     "pause": "Pause",
+    "inspect": "Inspect",
     "weapon": "Weapon",
     "worldNow": "Map in use",
     "openArsenal": "See it in the arsenal",
@@ -466,6 +485,15 @@
     "settings": {
       "vibration": "Vibration",
       "aim": "Aim",
+      "sensFrom": "Which game the sensitivity comes from",
+      "games": {
+        "treino": "This trainer",
+        "cs2": "CS2",
+        "valorant": "Valorant"
+      },
+      "sensIn": "Yours in {game}",
+      "sensSame": "In {game}, it would be {value}.",
+      "sameLens": "{game} field of view",
       "shape": "Crosshair shape",
       "color": "Crosshair color",
       "size": "Crosshair size",
@@ -533,6 +561,7 @@
       "contact": "get in touch",
       "stack": "what I work with",
       "theme": "switch light and dark",
+      "looks": "list the hidden themes",
       "language": "mudar para português",
       "key": "turn the key that opens the console on or off",
       "clear": "clear the screen",
@@ -557,6 +586,29 @@
     "hesoyam": "Full health and armor, plus $250,000. Not valid for paying bills.",
     "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer.",
     "konami": "30 lives is too much. But the 24k Gold skin is unlocked in the aim trainer.",
+    "look": {
+      "unknown": "There is no {name} theme. Type {command}.",
+      "locked": "Theme locked: {hint}",
+      "open": "unlocked, type {command}",
+      "leave": "To leave one of them, type {command}.",
+      "back": "Back to normal.",
+      "worn": {
+        "cs": "Go, go, go! The site is back in 1999.",
+        "blocos": "The site is now made of blocks. Mind the neighbor that hisses.",
+        "neon": "Sunset on the seafront. Turn on the radio.",
+        "mar": "Diving. Oxygen: 30 seconds."
+      },
+      "hint": {
+        "bomba": "defuse the bomb in the room, in the aim trainer.",
+        "criatura": "take down the green neighbor in the world of blocks.",
+        "fuga": "hit all three chickens in the room, in the aim trainer.",
+        "leviata": "provoke what lives at the bottom of the sea."
+      }
+    },
+    "flash": "Fire in the hole!",
+    "flashOff": "Animations are off, so this one stays in the pocket.",
+    "sensNow": "sensitivity = {value} (CS2)",
+    "sensSet": "sensitivity = {value}. The aim trainer now turns just like your CS2.",
     "bomb": "Bomb defused. The real one shows up in the aim training room.",
     "pastel": "One cheese pastel, coming up. Pick it up at the cart on the Neon seafront, in the aim trainer.",
     "rush": "Don't stop. But mind the sniper at the door.",
