@@ -1,3 +1,4 @@
+import { projects, site } from "@/lib/site";
 import type { LocaleContent } from "./types";
 
 export const pt: LocaleContent = {
@@ -24,6 +25,7 @@ export const pt: LocaleContent = {
       summary: "Sites e landing pages, do levantamento com o cliente à manutenção.",
       highlights: [
         "Páginas responsivas em React e temas WordPress.",
+        "Análise de métricas das páginas para achar o que melhorar.",
         "Automações internas para tirar trabalho repetitivo do time.",
       ],
     },
@@ -41,6 +43,44 @@ export const pt: LocaleContent = {
     { course: "Engenharia de Software", school: "Universidade Cruzeiro do Sul", period: "2025 a 2029" },
     { course: "Técnico em Informática", school: "Instituto Federal Fluminense", period: "2021 a 2023" },
   ],
+  resume: {
+    title: "currículo",
+    place: "Brasília, DF",
+    summary:
+      "Desenvolvedor full stack, na web desde 2022. Trabalho com React, Node.js, TypeScript e SQL, da interface às regras de negócio e integrações. Criei o react-menu, sistema de pedidos que está em uso no carrinho de pastel da minha família, com cobrança direto na maquininha.",
+    projectsTitle: "Projetos",
+    projects: [
+      {
+        name: "react-menu",
+        what: "Cardápio, pedidos, cozinha, estoque e pagamento para restaurantes",
+        points: [
+          "Em uso na JJ Pastéis, um carrinho de praia, com pagamento integrado à maquininha.",
+          "A cozinha agrupa pastéis iguais sem deixar o pedido mais antigo para trás.",
+          "Rede ruim não duplica pedido: toda escrita leva uma chave de idempotência.",
+          "No WhatsApp, a IA monta o carrinho, a API calcula o preço e só o cliente confirma.",
+        ],
+        stack: "TypeScript, Next.js, AdonisJS, PostgreSQL, Redis e Docker",
+        href: projects.reactMenu,
+      },
+      {
+        name: "Recibo Livre",
+        what: "Transforma o comprovante de Pix em PDF em um recibo pronto para assinar",
+        points: ["Lê o PDF no próprio navegador, sem enviar nada para um servidor."],
+        stack: "TypeScript e Next.js",
+        href: projects.recibo.repo,
+      },
+      {
+        name: "nsantos.dev",
+        what: "Meu portfólio, com um treino de mira em 3D",
+        points: ["Testes automáticos nos dois idiomas e nos dois temas, com checagem de acessibilidade."],
+        stack: "TypeScript, Next.js, Three.js e Playwright",
+        href: site.repo,
+      },
+    ],
+    educationTitle: "Formação e idiomas",
+    languagesTitle: "Idiomas",
+    languages: "Português nativo. Inglês intermediário a avançado.",
+  },
   screens: [
     {
       image: "menu",

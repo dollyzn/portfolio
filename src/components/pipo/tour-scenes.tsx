@@ -41,7 +41,7 @@ export function PhoneScene({ order, onOrder }: { order: Order; onOrder(next: Ord
           {t("open")}
         </p>
       </div>
-      <ul className="grid gap-2">
+      <ul className="grid grid-cols-1 gap-2">
         {FLAVORS.map((flavor) => {
           const name = t(`flavor.${flavor}`).toLowerCase();
           return (

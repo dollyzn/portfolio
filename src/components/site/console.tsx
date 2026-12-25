@@ -13,6 +13,7 @@ import { celebrate } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
 import { useThemeFade } from "@/lib/use-theme-fade";
 import { cn } from "@/lib/utils";
+import { RESUME_FILE, resumeHref } from "@/resume/file";
 
 type Line = { id: number; text: string; typed?: boolean };
 
@@ -109,6 +110,11 @@ export function Console() {
       case "help": {
         const width = Math.max(...LISTED.map((name) => nameOf(name, locale).length)) + 3;
         return [...LISTED.map((name) => nameOf(name, locale).padEnd(width) + t(`help.${name}`)), t("secret"), t("shortcut")];
+      }
+      case "resume": {
+        const link = Object.assign(document.createElement("a"), { href: resumeHref(locale), download: RESUME_FILE[locale] });
+        link.click();
+        return [t("resume")];
       }
       case "theme":
         setTheme("other");

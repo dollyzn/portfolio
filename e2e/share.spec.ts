@@ -1,0 +1,17 @@
+import { expect, test } from "./fixtures";
+
+test("cada página tem a própria imagem de compartilhamento, leve", async ({ request, baseURL }) => {
+  const paths = ["/", "/sobre", "/react-menu", "/recibo-livre", "/experiencia", "/tecnologias", "/mira", "/contato", "/colofao", "/en", "/en/about", "/en/aim"];
+  const images = new Set<string>();
+  for (const path of paths) {
+    const html = await (await request.get(path, { headers: { "Accept-Language": "pt-BR" } })).text();
+    const url = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+    expect(url, path).toBeTruthy();
+    images.add(url!);
+    const image = await request.get(new URL(new URL(url!).pathname, baseURL).href);
+    expect(image.headers()["content-type"], path).toBe("image/jpeg");
+    // Acima de uns 300 KB, o WhatsApp pode deixar o link sem imagem.
+    expect((await image.body()).length, path).toBeLessThan(300_000);
+  }
+  expect(images.size).toBe(paths.length);
+});

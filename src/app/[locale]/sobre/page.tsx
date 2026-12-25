@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Panel } from "@/components/site/panel";
+import { ResumeLink } from "@/components/site/resume-link";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import type { AppPath } from "@/i18n/routing";
@@ -72,6 +73,9 @@ export default async function AboutPage({ params }: LocaleParams) {
             <Link href="/tecnologias" className="link inline-block py-2">
               {t("seeTech")}
             </Link>
+          </li>
+          <li>
+            <ResumeLink locale={locale} className="link inline-flex items-center py-2" />
           </li>
         </ul>
         <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">

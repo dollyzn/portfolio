@@ -140,7 +140,14 @@
     "console": "open console",
     "reactMenu": {
       "body": "The system behind JJ Pastéis, my family's food cart, with an AI that only acts with approval.",
-      "tabs": "react-menu screens"
+      "tabs": "react-menu screens",
+      "tab": {
+        "pipo": "Pipo",
+        "menu": "Menu",
+        "counter": "Counter",
+        "queue": "Orders",
+        "kitchen": "Kitchen"
+      }
     },
     "experience": {
       "title": "Experience",
@@ -206,7 +213,7 @@
     "paused": "Paused",
     "resume": "Resume",
     "restart": "Restart",
-    "metaDescription": "A 3D aim trainer in the browser: four weapons, four maps, an original soundtrack, skins to unlock and a few secrets.",
+    "metaDescription": "A 3D aim trainer in the browser: four weapons, five maps, an original soundtrack, skins to unlock and a few secrets.",
     "stage": "3D training map",
     "status": {
       "pistol": "{hits} of 20, {misses, plural, =0 {no misses} one {# miss} other {# misses}}",
@@ -510,7 +517,9 @@
     "prompt": "Command",
     "welcome": "Type help to see the commands.",
     "unknown": "Unknown command: {input}. Type help.",
+    "resume": "Downloading the resume.",
     "help": {
+      "resume": "downloads my resume as a PDF",
       "about": "who I am",
       "reactMenu": "the system behind my parents' cart",
       "aim": "aim trainer",
@@ -772,6 +781,7 @@
     "title": "Experience",
     "metaDescription": "Where Natã Santos has worked: from IT support to full stack development.",
     "lead": "From IT support to full stack.",
+    "resume": "Download resume (PDF)",
     "education": "Education"
   },
   "recibo": {

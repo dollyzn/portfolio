@@ -21,6 +21,23 @@ test("as telas do react-menu trocam pelo teclado", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "Cozinha" })).toBeFocused();
 });
 
+test("o pedido montado no cartão do react-menu segue pelas outras abas", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Cardápio" }).click();
+  await page.getByRole("button", { name: "Mais um pastel de queijo" }).click();
+  await expect(page).toHaveURL("/");
+  await page.getByRole("tab", { name: "Balcão" }).click();
+  const counter = page.getByRole("tabpanel", { name: "Balcão" });
+  await expect(counter.getByText("R$ 60,00").first()).toBeVisible();
+  await expect(counter.getByText("Aprovado")).toBeVisible();
+  await page.getByRole("tab", { name: "Pedidos" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Pedidos" }).getByText("2× Queijo").first()).toBeVisible();
+  // Fora dos botões, o cartão continua abrindo a página.
+  await page.getByRole("tab", { name: "Cardápio" }).click();
+  await page.getByRole("tabpanel", { name: "Cardápio" }).click({ position: { x: 12, y: 40 }, force: true });
+  await expect(page).toHaveURL("/react-menu");
+});
+
 test("cada cartão abre a própria página e o X volta", async ({ page }) => {
   await page.goto("/");
   for (const [link, url, title] of [
