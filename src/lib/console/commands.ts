@@ -31,6 +31,7 @@ const COMMANDS = {
   hesoyam: { pt: "hesoyam", en: "hesoyam", also: [] },
   konami: { pt: "konami", en: "konami", also: ["up up down down left right left right b a", "cima cima baixo baixo esquerda direita esquerda direita b a"] },
   pastel: { pt: "pastel", en: "pastel", also: ["pastel de queijo"] },
+  pipo: { pt: "pipo", en: "pipo", also: ["ai", "ia", "assistant", "assistente"] },
   rush: { pt: "rush b", en: "rush b", also: ["rush"] },
   bomb: { pt: "7355608", en: "7355608", also: ["defuse", "desarmar"] },
   christmas: { pt: "feliz natal", en: "merry christmas", also: ["natal", "christmas", "xmas", "ho ho ho"] },

@@ -145,6 +145,10 @@ export function createSound() {
     spawn: (side: number) => play((audio) => tone(audio, "sine", 520, 780, 0.035, 0.09), side),
     /** Campainha de balcão. */
     order: (side = 0) => play((audio) => [2093, 2637].forEach((note, at) => tone(audio, "sine", note, note, 0.14, 0.9, at * 0.12)), side),
+    /** Balcão vazio. */
+    dry: (side = 0) => play((audio) => tone(audio, "triangle", 240, 170, 0.1, 0.12), side),
+    /** A voz do Pipo, uma nota por sílaba. */
+    chirp: (side: number, notes: readonly number[]) => play((audio) => notes.forEach((note, at) => tone(audio, "square", note, note * 1.08, 0.035, 0.1, at * 0.1)), side),
     warble: (side = 0) => play((audio) => [0, 0.16, 0.32, 0.48, 0.64].forEach((wait, at) => tone(audio, "sine", at % 2 ? 520 : 980, at % 2 ? 980 : 520, 0.08, 0.18, wait)), side),
     siren: () =>
       play((audio) => {

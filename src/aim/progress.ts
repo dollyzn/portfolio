@@ -6,14 +6,14 @@ export const WORLD_IDS = ["sala", "mar", "blocos", "cidade", "pista"] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
 
 export const SKIN_IDS = [
-  "grafite", "eletrico", "precisao", "mar", "pastel", "neon", "camuflagem", "dragao", "terminal", "diamante", "abissal", "ovni", "ouro", "desarme", "horizonte", "natal", "reveillon",
+  "grafite", "eletrico", "precisao", "mar", "pastel", "neon", "camuflagem", "dragao", "terminal", "diamante", "abissal", "ovni", "ouro", "desarme", "horizonte", "pipo", "natal", "reveillon",
 ] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 /** Do mais fácil ao mais difícil de achar. */
 export const RARITY = {
   grafite: "comum", eletrico: "comum", precisao: "rara", mar: "rara", neon: "rara", camuflagem: "rara", pastel: "epica", dragao: "epica",
-  terminal: "secreta", diamante: "secreta", abissal: "secreta", ovni: "secreta", ouro: "secreta", desarme: "secreta", horizonte: "secreta", natal: "limitada", reveillon: "limitada",
+  terminal: "secreta", diamante: "secreta", abissal: "secreta", ovni: "secreta", ouro: "secreta", desarme: "secreta", horizonte: "secreta", pipo: "secreta", natal: "limitada", reveillon: "limitada",
 } as const satisfies Record<SkinId, string>;
 export type Rarity = (typeof RARITY)[SkinId];
 
@@ -33,6 +33,7 @@ export const SECRETS = {
   konami: { worlds: [], skins: ["ouro"] },
   bomba: { worlds: [], skins: ["desarme"] },
   longe: { worlds: [], skins: ["horizonte"] },
+  pipo: { worlds: [], skins: ["pipo"] },
   presente: { worlds: [], skins: ["natal"] },
   fogos: { worlds: [], skins: ["reveillon"] },
 } as const satisfies Record<string, { worlds: readonly WorldId[]; skins: readonly SkinId[] }>;

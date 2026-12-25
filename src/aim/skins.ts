@@ -213,6 +213,28 @@ export const SKINS: Record<SkinId, Skin> = {
       g.fillText('7355608', w * 0.59, h * 0.51);
     },
   },
+  pipo: {
+    slide: { metalness: 0.15, roughness: 0.34 }, frame: 0x15151a, accent: 0xfff6ec,
+    map: (g, w, h) => {
+      g.fillStyle = '#d9701f'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#e9c3a2'; g.fillRect(0, h * 0.9, w, h * 0.1); g.fillRect(0, 0, w, h * 0.05);
+      // A tela dele, com as três carinhas que mais faz.
+      const cell = h * 0.056;
+      const faces = [
+        ['.##....##.', '.##....##.', '..........', '...####...'],
+        ['.##....##.', '#..#..#..#', '..#....#..', '...####...'],
+        ['.##....##.', '.##....##.', '....##....', '....##....'],
+      ];
+      faces.forEach((rows, n) => {
+        const x = w * (0.08 + n * 0.32), y = h * 0.24, width = cell * 14, height = cell * 9;
+        g.fillStyle = '#0a0a0d'; g.beginPath(); g.roundRect(x, y, width, height, cell * 1.6); g.fill();
+        rows.forEach((row, r) => [...row].forEach((dot, c) => {
+          g.fillStyle = dot === '#' ? '#fff6ec' : 'rgba(255,246,236,.08)';
+          g.fillRect(x + (c + 2) * cell + 1, y + (r + 2.5) * cell + 1, cell - 2, cell - 2);
+        }));
+      });
+    },
+  },
   horizonte: {
     slide: { metalness: 0.15, roughness: 0.6 }, frame: 0x37402f, accent: 0xff8a4d,
     map: (g, w, h) => {

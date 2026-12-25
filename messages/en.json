@@ -353,6 +353,10 @@
       "reveillon": {
         "name": "Countdown",
         "how": "December 28 to January 6: light the fireworks in the range"
+      },
+      "pipo": {
+        "name": "Pipo",
+        "how": "The cart by the sea runs out of stock. Whoever restocks it asks for approval"
       }
     },
     "event": {
@@ -372,7 +376,11 @@
       "bomba": "Bomb defused. The Package skin is yours.",
       "longe": "64 meters, with drop and wind. The Horizon skin is yours.",
       "bomba-plantada": "The bomb has been planted. Type the code, or shoot the keys.",
-      "bomba-explodiu": "Out of time. The chickens send their regards."
+      "bomba-explodiu": "Out of time. The chickens send their regards.",
+      "pipo": "Approved! Pipo restocked the cheese, and his skin is yours.",
+      "pipo-pergunta": "The cheese ran out. Pipo found 5 kg, but only restocks with approval: shoot the ✓ or the ✕.",
+      "pipo-recusado": "All right, he changed nothing. The cart is still out of cheese.",
+      "pipo-atingido": "Hey! He is just the assistant."
     },
     "effects": "Effects",
     "music": "Music",
@@ -542,7 +550,8 @@
     "hint": {
       "natal": "Until December 27 only: type merry christmas.",
       "ano-novo": "Until January 6 only: type happy new year."
-    }
+    },
+    "pipo": "Hi! I only act with approval. If the cart runs out of cheese in the aim trainer's neon seafront, I'll show up."
   },
   "demos": {
     "queue": {

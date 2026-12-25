@@ -47,8 +47,6 @@ export function createBomb({ beep, onKey, onDefuse, onBlow }: Hooks) {
   const red = new T.MeshBasicMaterial({ color: 0x3a0a0a, toneMapped: false });
   add(new T.SphereGeometry(0.032, 12, 8), red, 0, 0.66, 0.04);
   const glow = new T.PointLight(0xff2a2a, 0, 4, 1.6);
-  glow.position.set(0, 0.9, 0.4);
-  root.add(glow);
 
   let left = 0;
   let next = 0;
@@ -59,10 +57,13 @@ export function createBomb({ beep, onKey, onDefuse, onBlow }: Hooks) {
     glow.intensity = 0;
   };
   hide();
+  // Fora do pacote, sempre em cena: uma luz que aparece no meio do jogo obriga a refazer todos os materiais.
+  const shine = () => glow.position.copy(root.localToWorld(new T.Vector3(0, 0.9, 0.4)));
   const middle = () => root.getWorldPosition(new T.Vector3()).setY(0.4);
 
   return {
     root,
+    glow,
     armed,
     hide,
     plant() {
@@ -71,6 +72,8 @@ export function createBomb({ beep, onKey, onDefuse, onBlow }: Hooks) {
       left = FUSE;
       next = 0;
       root.visible = true;
+      root.updateWorldMatrix(true, false);
+      shine();
     },
     press(key: string) {
       if (!armed()) return;

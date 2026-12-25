@@ -78,7 +78,7 @@ export function buildRoom({ sound, emit, burst, shake, side, season }: WorldCont
   bomb.root.position.set(-2.9, 0, -14.3);
   bomb.root.rotation.y = 0.18;
   bomb.root.scale.setScalar(1.25);
-  scene.add(bomb.root);
+  scene.add(bomb.root, bomb.glow);
   let rounds = 0;
   let plantAt = Infinity;
 
