@@ -237,7 +237,8 @@ test("a bomba aparece na segunda rodada e o código desarma", async ({ page }) =
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Recomeçar" }).click();
-  await expect(page.getByText("A bomba foi plantada.")).toBeVisible({ timeout: 40_000 });
+  // O relógio do jogo anda no máximo 0,05 s por quadro: a 2 quadros por segundo, os até 5,5 s viram mais de um minuto.
+  await expect(page.getByText("A bomba foi plantada.")).toBeVisible({ timeout: 150_000 });
   for (const key of "7355608") await page.keyboard.press(key);
   await expect(page.getByText("Bomba desarmada. A skin Pacote é sua.")).toBeVisible();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
