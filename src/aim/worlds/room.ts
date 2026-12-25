@@ -2,6 +2,7 @@ import * as T from "three";
 import { paint, seeded, type Draw } from "../skins";
 import { createBomb } from "./bomb";
 import { createChicken } from "./chicken";
+import { within } from "./edge";
 import { christmasTree, fairyLights, fireworks, giftBox } from "./festive";
 import { cracks, dirt, grassSide, grassTop } from "./pixels";
 import { orb, type World, type WorldContext } from "./world";
@@ -173,6 +174,11 @@ export function buildRoom({ sound, emit, burst, shake, side, season }: WorldCont
       for (const chicken of flock) chicken.back();
     },
     press: (key) => bomb.press(key),
+    fit(edge) {
+      block.position.x = within(-6.1, block.position.z, 0.45, edge);
+      party.position.x = within(5.5, party.position.z, 1.2, edge);
+      for (const chicken of flock) chicken.fit(edge);
+    },
     update(seconds, delta, playing) {
       if (playing && (plantAt -= delta) <= 0) {
         plantAt = Infinity;

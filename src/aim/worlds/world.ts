@@ -45,6 +45,8 @@ export type World = {
   noise?(): void;
   /** Começa uma rodada: o que estava no meio do caminho volta para o lugar. */
   reset?(): void;
+  /** A tela mudou de forma: traz para a vista o que ficaria de fora. `edge` como em `within`. */
+  fit?(edge: number): void;
   update?(seconds: number, delta: number, playing: boolean): void;
 };
 

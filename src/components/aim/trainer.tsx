@@ -111,7 +111,7 @@ export function AimTrainer() {
     };
   }, []);
 
-  const { gun, world, skin, sound, music, soundVolume, musicVolume, sensitivity, crosshair } = progress;
+  const { gun, world, skin, sound, music, soundVolume, musicVolume, vibration, sensitivity, crosshair } = progress;
   useEffect(() => {
     engine?.setGun(gun);
     engine?.setWorld(world);
@@ -124,8 +124,9 @@ export function AimTrainer() {
     engine?.setSound(sound);
     engine?.setMusic(music);
     engine?.setVolume(soundVolume, musicVolume);
+    engine?.setVibration(vibration);
     engine?.setSensitivity(sensitivity);
-  }, [engine, sound, music, soundVolume, musicVolume, sensitivity]);
+  }, [engine, sound, music, soundVolume, musicVolume, vibration, sensitivity]);
 
   useEffect(() => {
     if (now.phase === "end") verdict.current?.focus();

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { CROSSHAIR, type Crosshair as Look, type Progress } from "@/aim/progress";
 import { updateProgress, useProgress } from "@/aim/store";
@@ -9,6 +9,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
 const save = (change: Partial<Progress>) => updateProgress((before) => ({ ...before, ...change }));
+
+const never = () => () => {};
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -25,7 +27,9 @@ export function Settings({ fullscreen }: { fullscreen: { on: boolean; toggle(): 
   const t = useTranslations("aim.settings");
   const aim = useTranslations("aim");
   const format = useFormatter();
-  const { sensitivity, sound, music, soundVolume, musicVolume, crosshair } = useProgress();
+  const { sensitivity, sound, music, soundVolume, musicVolume, vibration, crosshair } = useProgress();
+  // O Safari do iPhone não deixa página nenhuma vibrar: lá a chave não aparece.
+  const vibrates = useSyncExternalStore(never, () => "vibrate" in navigator, () => false);
   const percent = (value: number) => format.number(value, { style: "percent" });
   const draw = (change: Partial<Look>) => updateProgress((before) => ({ ...before, crosshair: { ...before.crosshair, ...change } }));
 
@@ -90,6 +94,20 @@ export function Settings({ fullscreen }: { fullscreen: { on: boolean; toggle(): 
       <Group title={t("sound")}>
         {volume(aim("effects"), sound, (value) => save({ sound: value }), soundVolume, (value) => save({ soundVolume: value }))}
         {volume(aim("music"), music, (value) => save({ music: value }), musicVolume, (value) => save({ musicVolume: value }))}
+        {vibrates && (
+          <div className={`${ROW} pointer-fine:hidden`}>
+            <Switch
+              checked={vibration}
+              onChange={(on) => {
+                save({ vibration: on });
+                // Ligou: já sente como é.
+                if (on) navigator.vibrate(40);
+              }}
+            >
+              {t("vibration")}
+            </Switch>
+          </div>
+        )}
       </Group>
       {fullscreen && (
         <Group title={t("screen")}>

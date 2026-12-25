@@ -1,5 +1,6 @@
 import * as T from "three";
 import { paint, seeded } from "../skins";
+import { within } from "./edge";
 import { fairyLights, fireworks, santaHat } from "./festive";
 import { createPipo } from "./pipo";
 import { orb, type World, type WorldContext } from "./world";
@@ -184,12 +185,14 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
   const neon = new T.MeshBasicMaterial({ map: sign, toneMapped: false });
   add(new T.BoxGeometry(2.6, 0.65, 0.08), [roof, roof, roof, roof, neon, roof], 0, 3.1, 0.55, cart);
   // Atrás de onde os alvos nascem: na frente, ele esconderia algum.
-  cart.position.set(-6.1, 0, -13.7);
+  const STALL = -6.1;
+  cart.position.set(STALL, 0, -13.7);
   cart.rotation.y = 0.38;
   cart.scale.setScalar(1.42);
   group.add(cart);
   const lamp = new T.PointLight(0xffa04a, 14, 8, 1.6);
-  lamp.position.set(-5.3, 3.2, -11.6);
+  const LAMP = -5.3;
+  lamp.position.set(LAMP, 3.2, -11.6);
 
   // Cada pedido leva um pastel do balcão. Quando acaba, o Pipo aparece com a reposição.
   let left = pastries.length;
@@ -302,6 +305,12 @@ export function buildCity({ sound, emit, burst, side, season }: WorldContext): W
     target: orb(0x0fd6b0, 0x12ffca, 1.25),
     shard: 0x5affd6,
     door: new T.MeshStandardMaterial({ color: 0x3a2360, roughness: 0.4, metalness: 0.4 }),
+    fit(edge) {
+      const by = within(STALL, cart.position.z, 1.9, edge) - STALL;
+      cart.position.x = STALL + by;
+      lamp.position.x = LAMP + by;
+      pipo.shift(by);
+    },
     props: [
       {
         object: cart,

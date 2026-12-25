@@ -1,5 +1,6 @@
 import * as T from "three";
 import { seeded } from "../skins";
+import { within } from "./edge";
 import { santaHat, snowfall } from "./festive";
 import { bark, dirt, grassSide, grassTop, leaves, ore, oreGlow, pixels, planks, stone } from "./pixels";
 import type { World, WorldContext } from "./world";
@@ -121,6 +122,8 @@ export function buildBlocks({ sound, emit, burst, shake, season, night }: WorldC
   group.add(neighbor);
 
   const WALK = 5.5;
+  /** De onde ele vem e até onde chega, para os lados. */
+  const path = { far: 6.2, near: 2.6 };
   const FUSE = 1.5;
   let played = 0;
   let arrives = 4;
@@ -157,6 +160,11 @@ export function buildBlocks({ sound, emit, burst, shake, season, night }: WorldC
       },
     ],
     reset,
+    fit(edge) {
+      path.near = within(2.6, -6.8, 0.45, edge);
+      // Entra pela borda da tela, e não de longe dela.
+      path.far = Math.min(6.2, 13.5 * edge + 0.4);
+    },
     update(seconds, delta, playing) {
       clouds.position.x = ((seconds * 0.35 + 30) % 60) - 30;
       if (flies) {
@@ -171,7 +179,7 @@ export function buildBlocks({ sound, emit, burst, shake, season, night }: WorldC
       if (walked < 0) return;
       neighbor.visible = true;
       const step = Math.min(1, walked / WALK);
-      neighbor.position.set(from * T.MathUtils.lerp(6.2, 2.6, step), 0, T.MathUtils.lerp(-13.5, -6.8, step));
+      neighbor.position.set(from * T.MathUtils.lerp(path.far, path.near, step), 0, T.MathUtils.lerp(-13.5, -6.8, step));
       neighbor.lookAt(0, 0, 0);
       feet.forEach((foot, index) => (foot.rotation.x = step < 1 ? Math.sin(walked * 9 + (index % 3 ? Math.PI : 0)) * 0.5 : 0));
       if (step < 1) return;

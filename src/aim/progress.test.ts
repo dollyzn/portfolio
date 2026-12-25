@@ -101,3 +101,8 @@ test("mira e volume fora do lugar voltam para o padrão ou para o limite", () =>
   assert.deepEqual(crosshair, { shape: "cruz", color: "verde", size: 2 });
   assert.deepEqual([soundVolume, musicVolume], [0, 1]);
 });
+
+test("a vibração vem ligada, e quem desligou continua sem", () => {
+  assert.equal(parseProgress("{}").vibration, true);
+  assert.equal(parseProgress(JSON.stringify({ vibration: false })).vibration, false);
+});

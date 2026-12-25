@@ -155,6 +155,7 @@ export function createPipo({ from, to, festive }: { from: T.Vector3; to: T.Vecto
   let dizzy = 0;
   let stay = 0;
   let asking = false;
+  let shifted = 0;
   const feel = (next: Mood) => {
     mood = next;
     const notes = VOICE[next];
@@ -201,6 +202,12 @@ export function createPipo({ from, to, festive }: { from: T.Vector3; to: T.Vecto
     objects: [root, panel, glow],
     props,
     reset,
+    /** Leva o caminho dele, o pedido e a luz para o lado, a partir de onde nasceram. */
+    shift(by: number) {
+      const step = by - shifted;
+      shifted = by;
+      for (const at of [from, to, root.position, panel.position, glow.position]) at.x += step;
+    },
     /** Ainda está por aí: não precisa chamar de novo. */
     busy: () => root.visible,
     call() {

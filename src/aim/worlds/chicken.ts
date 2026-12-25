@@ -1,12 +1,15 @@
 import * as T from "three";
+import { within } from "./edge";
 import { santaHat } from "./festive";
 
 /** Área onde elas ciscam: atrás do balcão, longe da altura dos alvos. */
 const YARD = { x: 5.4, near: -9.2, far: -13 };
-const spot = () => new T.Vector3(T.MathUtils.randFloatSpread(YARD.x * 2), 0, T.MathUtils.randFloat(YARD.far, YARD.near));
+const spotIn = (wide: number) => new T.Vector3(T.MathUtils.randFloatSpread(wide * 2), 0, T.MathUtils.randFloat(YARD.far, YARD.near));
 
 /** Uma galinha: anda, para, cisca. Corre quando ouve tiro. */
 export function createChicken(festive: boolean) {
+  let wide = YARD.x;
+  const spot = () => spotIn(wide);
   const root = new T.Group();
   const white = new T.MeshStandardMaterial({ color: 0xe9e6df, roughness: 0.95 });
   const red = new T.MeshStandardMaterial({ color: 0xc92f2f, roughness: 0.8 });
@@ -56,6 +59,12 @@ export function createChicken(festive: boolean) {
   let clock = Math.random() * 9;
   return {
     root,
+    /** O cercado encolhe com a tela: ela volta para dentro na hora. */
+    fit(edge: number) {
+      wide = Math.abs(within(YARD.x, YARD.near, 0.4, edge));
+      root.position.x = T.MathUtils.clamp(root.position.x, -wide, wide);
+      goal = spot();
+    },
     scare() {
       fear = 1.6;
       rest = 0;
@@ -79,7 +88,7 @@ export function createChicken(festive: boolean) {
       if (air) {
         air.y -= 15 * delta;
         root.position.addScaledVector(air, delta);
-        root.position.x = T.MathUtils.clamp(root.position.x, -7, 7);
+        root.position.x = T.MathUtils.clamp(root.position.x, -wide - 1.6, wide + 1.6);
         root.position.z = T.MathUtils.clamp(root.position.z, -14.5, -8);
         root.rotation.x += delta * 9;
         for (const leg of legs) leg.rotation.x = Math.sin(clock * 30) * 0.8;
