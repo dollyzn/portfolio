@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { Pause, Star } from "lucide-react";
+import { Pause, Rotate3d, Star } from "lucide-react";
 import type { Snapshot } from "@/aim/engine";
 import type { Crosshair as Look, GunId } from "@/aim/progress";
 import { Crosshair } from "@/components/aim/crosshair";
@@ -12,10 +12,10 @@ import { cn } from "@/lib/utils";
 /** Quanto da rodada já foi (ou, no rifle, quanto do pente ainda resta). */
 const part = (gun: GunId, { hits, left }: Snapshot) => ({ pistol: hits / 20, smg: 1 - left / 20, rifle: left / 20, sniper: 1 - left / 8 })[gun];
 
-type Props = { gun: GunId; now: Snapshot; look: Look; hitMark: RefObject<SVGSVGElement | null>; onPause(): void };
+type Props = { gun: GunId; now: Snapshot; look: Look; hitMark: RefObject<SVGSVGElement | null>; onPause(): void; onInspect(): void };
 
 /** O que aparece por cima da sala durante a rodada. Sem caixa em volta: a mira mistura a cor dela com a da cena. */
-export function Hud({ gun, now, look, hitMark, onPause }: Props) {
+export function Hud({ gun, now, look, hitMark, onPause, onInspect }: Props) {
   const t = useTranslations("aim");
   return (
     <>
@@ -53,7 +53,17 @@ export function Hud({ gun, now, look, hitMark, onPause }: Props) {
       </div>
       <p className="pointer-events-none absolute bottom-6 left-6 flex items-center gap-2.5 text-sm text-white/80 drop-shadow-[0_1px_2px_#000] pointer-coarse:hidden">
         <Key>Esc</Key> {t("pause")}
+        <span className="ml-3 flex items-center gap-1.5">
+          <Key>F</Key>
+          <Key>Y</Key>
+        </span>
+        {t("inspect")}
       </p>
+      {/* Se o foco saísse da sala, o jogo pausaria. */}
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={onInspect} className="icon-button absolute right-3 top-17 bg-[#0b0d11e0]! pointer-fine:hidden">
+        <Rotate3d aria-hidden className="size-5" />
+        <span className="sr-only">{t("inspect")}</span>
+      </button>
       <button type="button" onClick={onPause} className="icon-button absolute right-3 top-3 bg-[#0b0d11e0]! pointer-fine:hidden">
         <Pause aria-hidden className="size-5" />
         <span className="sr-only">{t("pause")}</span>

@@ -1,3 +1,5 @@
+import { SENS_GAMES, SENS_LIMITS, type SensGame } from "./sens.ts";
+
 /** Regras do treino: o que cada rodada e cada segredo liberam. Sem DOM, para dar para testar. */
 export const GUN_IDS = ["pistol", "smg", "rifle", "sniper"] as const;
 export type GunId = (typeof GUN_IDS)[number];
@@ -75,7 +77,12 @@ export type Progress = {
   musicVolume: number;
   /** Só no toque, e só onde o aparelho vibra. */
   vibration: boolean;
+  /** Sempre na nossa medida, venha de que jogo vier. */
   sensitivity: number;
+  /** De que jogo é o número que a pessoa vê nos Ajustes. */
+  sensGame: SensGame;
+  /** Na rodada, a câmera abre como a do jogo escolhido. */
+  sameLens: boolean;
   crosshair: Crosshair;
 };
 
@@ -95,6 +102,8 @@ export const START: Progress = {
   musicVolume: 1,
   vibration: true,
   sensitivity: 1,
+  sensGame: "treino",
+  sameLens: true,
   crosshair: { shape: "cruz", color: "contraste", size: 1 },
 };
 
@@ -232,7 +241,9 @@ export function parseProgress(raw: string | null): Progress {
       soundVolume: within(saved.soundVolume, 0, 1, 1),
       musicVolume: within(saved.musicVolume, 0, 1, 1),
       vibration: saved.vibration !== false,
-      sensitivity: within(saved.sensitivity, 0.2, 3, 1),
+      sensitivity: within(saved.sensitivity, ...SENS_LIMITS, 1),
+      sensGame: SENS_GAMES.find((id) => id === saved.sensGame) ?? "treino",
+      sameLens: saved.sameLens !== false,
       crosshair: {
         shape: CROSSHAIR.shapes.find((id) => id === saved.crosshair?.shape) ?? "cruz",
         color: CROSSHAIR.colors.find((id) => id === saved.crosshair?.color) ?? "contraste",

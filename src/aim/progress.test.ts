@@ -78,7 +78,7 @@ test("progresso salvo volta igual e lixo volta ao começo", () => {
   for (const raw of [null, "", "{", "[]", "3", '{"skin":"pastel","open":"x","guns":3,"gun":"sniper","world":"mar","records":{"pistol":"a"},"sensitivity":99}']) {
     const progress = parseProgress(raw);
     assert.deepEqual({ ...progress, sensitivity: 1 }, START);
-    assert.ok(progress.sensitivity <= 3);
+    assert.ok(progress.sensitivity <= 8);
   }
 });
 

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useMemo, useState, useSyncExternalStore } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "@wrksz/themes/client";
 import { Maximize, Minimize, Radio } from "lucide-react";
 import type { Engine, GameEvent, Snapshot, View } from "@/aim/engine";
 import type { Track } from "@/aim/music";
 import { finishRound, grant, GUN_IDS, rankOf, scoreOf, SECRETS, wasted, WORLD_IDS, type SecretId, type SkinId } from "@/aim/progress";
 import { dayOf, parseDare } from "@/aim/challenge";
+import { LENS } from "@/aim/sens";
 import { readProgress, saveFrame, updateProgress, useProgress } from "@/aim/store";
 import { Arsenal, useSkins } from "@/components/aim/arsenal";
 import { Hud } from "@/components/aim/hud";
@@ -16,6 +17,7 @@ import { PlayView, type Finish } from "@/components/aim/play-view";
 import { Settings } from "@/components/aim/settings";
 import { Key, Tabs, VIEWS } from "@/components/aim/tabs";
 import { AimFrame } from "@/components/home/aim-frame";
+import { lookName, lookOf } from "@/lib/look";
 import { whenSettled } from "@/lib/morph";
 import { readSeason } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
@@ -36,6 +38,7 @@ const untouched = () => () => {};
 /** O jogo inteiro: a sala 3D ao fundo e, por cima, o menu ou o que aparece durante a rodada. */
 export function AimTrainer() {
   const t = useTranslations("aim");
+  const locale = useLocale();
   const progress = useProgress();
   const season = useSeason();
   const skins = useSkins();
@@ -111,7 +114,8 @@ export function AimTrainer() {
     };
   }, []);
 
-  const { gun, world, skin, sound, music, soundVolume, musicVolume, vibration, sensitivity, crosshair } = progress;
+  const { gun, world, skin, sound, music, soundVolume, musicVolume, vibration, sensitivity, sensGame, sameLens, crosshair } = progress;
+  const lens = sameLens && sensGame !== "treino" ? LENS[sensGame] : null;
   useEffect(() => {
     engine?.setGun(gun);
     engine?.setWorld(world);
@@ -125,8 +129,8 @@ export function AimTrainer() {
     engine?.setMusic(music);
     engine?.setVolume(soundVolume, musicVolume);
     engine?.setVibration(vibration);
-    engine?.setSensitivity(sensitivity);
-  }, [engine, sound, music, soundVolume, musicVolume, vibration, sensitivity]);
+    engine?.setSensitivity(sensitivity, lens);
+  }, [engine, sound, music, soundVolume, musicVolume, vibration, sensitivity, lens]);
 
   useEffect(() => {
     if (now.phase === "end") verdict.current?.focus();
@@ -181,6 +185,8 @@ export function AimTrainer() {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     keys.current = [...keys.current, key].slice(-10);
     if (keys.current.join() === KONAMI) engine?.reveal("konami");
+    // F no CS2, Y no Valorant. Fora da rodada, F é a tela cheia.
+    if (playing && (key === "f" || key === "y")) return engine?.inspect();
     if (key === "f" && canFill) return fill();
     if (playing) return void (/^\d$/.test(key) && engine?.press(key));
     const step = { q: -1, e: 1 }[key];
@@ -192,6 +198,7 @@ export function AimTrainer() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  const look = notice && lookOf(notice.event);
   const total = GUN_IDS.length + WORLD_IDS.length + skins.length;
   const owned = progress.guns.length + progress.worlds.length + progress.open.length;
 
@@ -214,7 +221,7 @@ export function AimTrainer() {
       {playing ? (
         <>
           <h1 className="sr-only">{t("title")}</h1>
-          <Hud gun={gun} now={now} look={crosshair} hitMark={hitMark} onPause={() => engine?.pause()} />
+          <Hud gun={gun} now={now} look={crosshair} hitMark={hitMark} onPause={() => engine?.pause()} onInspect={() => engine?.inspect()} />
         </>
       ) : (
         <>
@@ -274,6 +281,7 @@ export function AimTrainer() {
         {notice && (
           <p key={notice.id} className="notice max-w-[26rem] rounded-lg bg-ink px-5 py-3 text-center font-medium leading-snug text-page">
             {t(`event.${notice.event}`)}
+            {look && <span className="mt-1.5 block text-[0.9375rem] font-normal">{t("lookOpen", { command: `${t("lookCommand")} ${lookName(look, locale)}` })}</span>}
           </p>
         )}
       </div>
