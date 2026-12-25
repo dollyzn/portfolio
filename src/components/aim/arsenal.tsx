@@ -26,7 +26,8 @@ export function Arsenal({ engine, trying, onTry, knife, onKnife }: Props) {
         <h2 id="armas" className="game-title tall:sr-only">
           {t("weapons")}
         </h2>
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 tall:-mx-3 tall:flex tall:overflow-x-auto tall:px-3 tall:[scrollbar-width:none]">
+        {/* `relative`: o texto só para leitor de tela rola junto com a lista. Sem isso, ele alarga a tela inteira. */}
+        <ul className="relative grid grid-cols-[minmax(0,1fr)] gap-2 tall:-mx-3 tall:flex tall:overflow-x-auto tall:px-3 tall:[scrollbar-width:none]">
           {GUN_IDS.map((id) => {
             const open = progress.guns.includes(id);
             const best = progress.records[id];
