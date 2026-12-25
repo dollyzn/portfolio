@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@wrksz/themes/next";
 import { Home } from "@/components/home/home";
 import { Console } from "@/components/site/console";
+import { Party } from "@/components/site/party";
 import { HomeLayer } from "@/components/site/home-layer";
 import { IntroGate } from "@/components/site/intro-gate";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
@@ -73,6 +74,7 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
             </HomeLayer>
             {children}
             <Console />
+            <Party />
             <IntroGate />
           </ThemeProvider>
         </NextIntlClientProvider>

@@ -10,7 +10,7 @@ test("pistola: 20 alvos, com o tempo de cada um", () => {
   const drill = startDrill("pistol", options(1000));
   for (let hit = 1; hit <= 20; hit++) drill.shoot(1000 + hit * 500, true);
   assert.ok(drill.done);
-  assert.deepEqual(drill.result(), { gun: "pistol", hits: 20, misses: 0, accuracy: 1, avg: 500, best: 500 });
+  assert.deepEqual(drill.result(), { gun: "pistol", hits: 20, misses: 0, accuracy: 1, avg: 500, best: 500, series: Array(20).fill(500) });
 });
 
 test("submetralhadora: vale o tempo no alvo, não importa a taxa de quadros", () => {
@@ -24,6 +24,9 @@ test("submetralhadora: vale o tempo no alvo, não importa a taxa de quadros", ()
     const { accuracy, best } = drill.result();
     assert.ok(Math.abs(accuracy - 0.5) < 0.01, `${step} ms: ${accuracy}`);
     assert.ok(Math.abs(best! - SMG_SECONDS / 4) < 0.1);
+    const { series } = drill.result();
+    assert.equal(series.length, SMG_SECONDS);
+    assert.ok(series[2]! > 0.9 && series[8] === 0);
   }
 });
 
@@ -44,6 +47,8 @@ test("rifle: três pentes, e bala guardada conta como erro", () => {
   assert.equal(shots, MAG_SIZE + MAGS - 1);
   assert.equal(drill.result().accuracy, shots / (MAGS * MAG_SIZE));
   assert.equal(drill.result().best, MAG_SIZE);
+  // A primeira bala entrou nos três pentes; as outras, só em um.
+  assert.ok(Math.abs(drill.result().series[0]! - 1) < 1e-9 && Math.abs(drill.result().series[5]! - 1 / MAGS) < 1e-9);
 });
 
 test("sniper: o tempo conta de quando o alvo aparece no vão", () => {
@@ -73,5 +78,5 @@ test("sniper: quem não atira perde todos e a rodada acaba", () => {
   const drill = startDrill("sniper", options());
   for (let now = 0; !drill.done && now < 60_000; now += 16) drill.step(now, false, false);
   assert.ok(drill.done);
-  assert.deepEqual(drill.result(), { gun: "sniper", hits: 0, misses: CROSSINGS, accuracy: 0, avg: null, best: null });
+  assert.deepEqual(drill.result(), { gun: "sniper", hits: 0, misses: CROSSINGS, accuracy: 0, avg: null, best: null, series: Array(CROSSINGS).fill(null) });
 });

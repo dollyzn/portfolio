@@ -73,7 +73,7 @@ function pistol({ now, reach, random = Math.random }: Options): Drill {
       else target.visible = false;
     },
     recoil: () => still,
-    result: () => ({ gun: "pistol", hits: times.length, misses, accuracy: times.length / Math.max(1, times.length + misses), avg: mean(times), best: times.length ? Math.min(...times) : null }),
+    result: () => ({ gun: "pistol", hits: times.length, misses, accuracy: times.length / Math.max(1, times.length + misses), avg: mean(times), best: times.length ? Math.min(...times) : null, series: times }),
   };
 }
 
@@ -85,6 +85,7 @@ function smg({ now, reach, random = Math.random }: Options): Drill {
   let on = 0;
   let run = 0;
   let longest = 0;
+  const bySecond = Array.from({ length: SMG_SECONDS }, () => 0);
   let speedX = 2.4;
   let speedY = 0;
   let turn = now;
@@ -101,6 +102,7 @@ function smg({ now, reach, random = Math.random }: Options): Drill {
       elapsed += delta;
       if (onTarget && firing) {
         on += delta;
+        bySecond[Math.min(SMG_SECONDS - 1, Math.floor((elapsed - delta / 2) / 1000))] += delta / 1000;
         run += delta;
         longest = Math.max(longest, run);
       } else run = 0;
@@ -123,7 +125,7 @@ function smg({ now, reach, random = Math.random }: Options): Drill {
     },
     shoot: () => {},
     recoil: () => still,
-    result: () => ({ gun: "smg", hits: on > 0 ? 1 : 0, misses: 0, accuracy: on / total, avg: null, best: longest / 1000 }),
+    result: () => ({ gun: "smg", hits: on > 0 ? 1 : 0, misses: 0, accuracy: on / total, avg: null, best: longest / 1000, series: bySecond.map((part) => Math.min(1, part)) }),
   };
 }
 
@@ -136,6 +138,7 @@ export function spray(shot: number): readonly [number, number] {
 
 function rifle({ reach, random = Math.random }: Options): Drill {
   const mags = Array.from({ length: MAGS }, () => ({ fired: 0, hits: 0 }));
+  const byBullet = Array.from({ length: MAG_SIZE }, () => 0);
   const target: Target = { x: 0, y: 1.75, z: -9.5, r: 0.36, visible: true };
   const side = Math.min(reach, 2.6);
   let mag = 0;
@@ -166,17 +169,20 @@ function rifle({ reach, random = Math.random }: Options): Drill {
     },
     shoot(at, hit) {
       opened ??= at;
-      mags[mag].fired++;
-      if (hit) mags[mag].hits++;
+      const bullet = mags[mag].fired++;
+      if (!hit) return;
+      mags[mag].hits++;
+      byBullet[bullet] += 1 / MAGS;
     },
     recoil: () => spray(mags[mag].fired),
     // Bala que ficou no pente conta: senão bastava dar um tiro só.
-    result: () => ({ gun: "rifle", hits: hits(), misses: MAGS * MAG_SIZE - hits(), accuracy: hits() / (MAGS * MAG_SIZE), avg: null, best: Math.max(...mags.map((one) => one.hits)) }),
+    result: () => ({ gun: "rifle", hits: hits(), misses: MAGS * MAG_SIZE - hits(), accuracy: hits() / (MAGS * MAG_SIZE), avg: null, best: Math.max(...mags.map((one) => one.hits)), series: byBullet }),
   };
 }
 
 function sniper({ now, random = Math.random }: Options): Drill {
   const times: number[] = [];
+  const series: (number | null)[] = [];
   const target: Target = { x: -9, y: 1.7, z: DOOR.behind, r: 0.34, visible: false };
   /** Até onde dá para ver atrás da porta. */
   const edge = (DOOR.half * DOOR.behind) / DOOR.z;
@@ -213,6 +219,7 @@ function sniper({ now, random = Math.random }: Options): Drill {
       target.x = -Math.sign(speed) * (edge + 2) + (speed * (at - start)) / 1000;
       if (target.x * Math.sign(speed) > edge + target.r) {
         misses++;
+        series.push(null);
         over(at);
       }
     },
@@ -220,10 +227,11 @@ function sniper({ now, random = Math.random }: Options): Drill {
       bolt = at + BOLT;
       if (!hit) return void misses++;
       times.push(Math.max(0, at - seen));
+      series.push(times[times.length - 1]);
       over(at);
     },
     recoil: () => still,
-    result: () => ({ gun: "sniper", hits: times.length, misses, accuracy: times.length / Math.max(1, times.length + misses), avg: mean(times), best: times.length ? Math.min(...times) : null }),
+    result: () => ({ gun: "sniper", hits: times.length, misses, accuracy: times.length / Math.max(1, times.length + misses), avg: mean(times), best: times.length ? Math.min(...times) : null, series }),
   };
 }
 

@@ -42,7 +42,8 @@ export function ContactTurnstile({
         language: locale === "pt" ? "pt-br" : "en",
         refreshExpired: "auto",
       }}
-      className={cn("min-h-16 w-full", className)}
+      // Até o JavaScript escolher o tamanho, o HTML vem com 300 px de mínimo.
+      className={cn("min-h-16 w-full max-[380px]:min-w-0!", className)}
     />
   );
 }

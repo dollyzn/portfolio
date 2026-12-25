@@ -17,6 +17,12 @@ test("argumento exato vence o comando sozinho", () => {
   assert.equal(findCommand("/gamemode survival"), "gamemode");
 });
 
+test("os de festa e os escondidos", () => {
+  for (const input of ["feliz natal", "Merry Christmas", "ho ho ho"]) assert.equal(findCommand(input), "christmas");
+  for (const input of ["feliz ano novo", "Réveillon", "happy new year"]) assert.equal(findCommand(input), "newYear");
+  assert.equal(findCommand("up up down down left right left right b a"), "konami");
+});
+
 test("o que não existe não vira outra coisa", () => {
   for (const input of ["", "xyz", "constructor", "sobremesa"]) assert.equal(findCommand(input), null);
 });

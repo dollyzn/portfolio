@@ -124,7 +124,8 @@ test("console: tecla, ajuda, histórico, skin e navegação", async ({ page }) =
   await run("mira");
   await expect(page).toHaveURL("/mira");
   await expect(box).toBeHidden();
-  await expect(page.getByRole("button", { name: "Terminal" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("tab", { name: "Arsenal" }).click();
+  await expect(page.getByRole("button", { name: "Terminal, Secreta", exact: true })).toBeVisible();
 });
 
 test("a tecla do console não atrapalha quem está escrevendo", async ({ page }) => {
@@ -152,4 +153,34 @@ test("react-menu: a chave de idempotência evita o pedido em dobro", async ({ pa
   await demo.getByRole("button", { name: "Enviar pedido" }).click();
   await demo.getByRole("button", { name: "Enviar de novo" }).click();
   await expect(demo.getByText("é um pedido só")).toBeVisible();
+});
+
+test("a festa do console só existe na época", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const input = page.getByLabel("Comando");
+  await expect(page.getByText("Só até 6 de janeiro: digite feliz ano novo.")).toBeVisible();
+  await input.fill("feliz ano novo");
+  await input.press("Enter");
+  await expect(page.getByText("Tem uma caixa de fogos")).toBeVisible();
+  // Os fogos não ficam no caminho: o console continua aceitando comando.
+  await expect(page.locator("canvas:popover-open")).toHaveCount(1);
+  await input.fill("ajuda");
+  await input.press("Enter");
+  await expect(page.getByText("treino de mira", { exact: false }).last()).toBeVisible();
+
+  await page.clock.setFixedTime(new Date(2026, 5, 10, 12));
+  await page.reload();
+  // A tecla só vale depois que a página acorda.
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(page.getByLabel("Comando")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(page.getByText("Só até")).toHaveCount(0);
+  await page.getByLabel("Comando").fill("feliz natal");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Volte em dezembro.")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
 });

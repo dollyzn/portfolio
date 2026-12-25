@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishRound, grant, parseProgress, SECRETS, START, wasted, type GunId, type RoundResult } from "./progress.ts";
+import { finishRound, grant, parseProgress, SECRETS, rankOf, START, wasted, type GunId, type RoundResult } from "./progress.ts";
 
-const pistol = (avg: number, misses = 0): RoundResult => ({ gun: "pistol", hits: 20, misses, accuracy: 20 / (20 + misses), avg, best: avg });
-const spray = (gun: GunId, accuracy: number): RoundResult => ({ gun, hits: 1, misses: 1, accuracy, avg: null, best: 3 });
+const pistol = (avg: number, misses = 0): RoundResult => ({ gun: "pistol", hits: 20, misses, accuracy: 20 / (20 + misses), avg, best: avg, series: [] });
+const spray = (gun: GunId, accuracy: number): RoundResult => ({ gun, hits: 1, misses: 1, accuracy, avg: null, best: 3, series: [] });
 
 test("terminar já libera uma skin, e só uma vez", () => {
   const first = finishRound(START, pistol(900, 5));
@@ -12,7 +12,7 @@ test("terminar já libera uma skin, e só uma vez", () => {
 });
 
 test("não acertar nada não libera nada", () => {
-  const nothing: RoundResult = { gun: "sniper", hits: 0, misses: 8, accuracy: 0, avg: null, best: null };
+  const nothing: RoundResult = { gun: "sniper", hits: 0, misses: 8, accuracy: 0, avg: null, best: null, series: [] };
   const { won, progress } = finishRound(START, nothing);
   assert.deepEqual(won, { guns: [], worlds: [], skins: [] });
   assert.deepEqual(progress.records, {});
@@ -67,4 +67,17 @@ test("o progresso da primeira versão não se perde", () => {
   assert.deepEqual(progress.guns, ["pistol", "smg"]);
   assert.equal(progress.records.pistol, 612);
   assert.equal(progress.skin, "mar");
+});
+
+test("a patente sobe com o recorde, para o lado certo em cada arma", () => {
+  assert.deepEqual(rankOf("pistol", 1200), { level: 0, id: "recruta", next: 900 });
+  assert.deepEqual(rankOf("pistol", 430), { level: 4, id: "lenda", next: null });
+  assert.equal(rankOf("smg", 0.1).id, "recruta");
+  assert.deepEqual(rankOf("smg", 0.6), { level: 3, id: "elite", next: 0.75 });
+});
+
+test("mira e volume fora do lugar voltam para o padrão ou para o limite", () => {
+  const { crosshair, soundVolume, musicVolume } = parseProgress(JSON.stringify({ crosshair: { shape: "estrela", color: "verde", size: 99 }, soundVolume: -3, musicVolume: "alto" }));
+  assert.deepEqual(crosshair, { shape: "cruz", color: "verde", size: 2 });
+  assert.deepEqual([soundVolume, musicVolume], [0, 1]);
 });

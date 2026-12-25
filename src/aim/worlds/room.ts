@@ -1,5 +1,7 @@
 import * as T from "three";
 import { paint, seeded, type Draw } from "../skins";
+import { createChicken } from "./chicken";
+import { christmasTree, fairyLights, fireworks, giftBox } from "./festive";
 import { cracks, dirt, grassSide, grassTop } from "./pixels";
 import { orb, type World, type WorldContext } from "./world";
 
@@ -8,7 +10,7 @@ type Triple = [number, number, number];
 const HARDNESS = 5;
 
 /** Sala de treino. Os alvos nascem entre o balcão e a parede do fundo. */
-export function buildRoom({ sound, emit, burst }: WorldContext): World {
+export function buildRoom({ sound, emit, burst, season }: WorldContext): World {
   const scene = new T.Group();
   const concrete = (base: string, amp: number, seed: number): Draw => (g, w, h) => {
     const r = seeded(seed); g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -50,6 +52,34 @@ export function buildRoom({ sound, emit, burst }: WorldContext): World {
   scene.add(block);
   let hits = 0;
 
+  // Três galinhas soltas no fundo. Melhor deixar em paz.
+  const flock = [0, 1, 2].map(() => createChicken(season === "natal"));
+  for (const { root } of flock) scene.add(root);
+  let stars = 0;
+
+  // Nas festas, o canto direito ganha enfeite e uma caixa para abrir a tiros.
+  const party = new T.Group();
+  party.position.set(5.5, 0, -12.2);
+  const tree = season === "natal" ? christmasTree() : null;
+  const lights = season ? fairyLights(Array.from({ length: 70 }, (_, at) => new T.Vector3(-7.4 + (at / 69) * 14.8, 4.55 - Math.sin((((at / 69) * 5) % 1) * Math.PI) * 0.5, -15.3)), 0.06) : null;
+  const show = season === "ano-novo" ? fireworks(7) : null;
+  const box = season === "ano-novo" ? giftBox(0x14161c, 0xf0c14b, 0.72) : giftBox(0xf2f4f8, 0xd3202f);
+  box.visible = season !== null;
+  box.position.set(-1.35, 0, 0.7);
+  box.rotation.y = 0.35;
+  party.add(box);
+  if (tree) party.add(tree.group);
+  if (season) {
+    const warm = new T.PointLight(0xffd9a0, 9, 7, 1.6);
+    warm.position.set(-0.6, 2.4, 2);
+    party.add(warm);
+  }
+  if (lights) scene.add(lights.group);
+  if (show) scene.add(show.group);
+  scene.add(party);
+  let rockets = 0;
+  let nextRocket = 0;
+
   return {
     group: scene,
     sky: 0x0d0f13,
@@ -77,6 +107,55 @@ export function buildRoom({ sound, emit, burst }: WorldContext): World {
           emit("bloco");
         },
       },
+      {
+        object: box,
+        hit() {
+          box.visible = false;
+          const at = box.getWorldPosition(new T.Vector3()).setY(0.5);
+          burst(at, season === "natal" ? 0xff5a5a : 0xffd24a);
+          if (show) {
+            rockets = 9;
+            nextRocket = 0;
+          } else sound.crumble();
+          emit(season === "natal" ? "presente" : "fogos");
+        },
+      },
+      ...flock.map(({ root }) => ({
+        object: root,
+        hit() {
+          root.visible = false;
+          sound.cluck();
+          burst(root.position.clone().setY(0.5), 0xf4f1ea);
+          stars++;
+          if (stars === flock.length) {
+            sound.siren();
+            emit("fuga");
+          }
+        },
+      })),
     ],
+    stars: () => stars,
+    noise() {
+      for (const chicken of flock) chicken.scare();
+    },
+    reset() {
+      stars = 0;
+      box.visible = season !== null;
+      for (const chicken of flock) chicken.back();
+    },
+    update(seconds, delta) {
+      for (const chicken of flock) chicken.update(delta);
+      // Procurado: o azul da sala vira giroflex.
+      blue.color.set(stars === flock.length && Math.floor(seconds * 5) % 2 ? 0xff2d3f : 0x3f8cff);
+      tree?.update(seconds);
+      lights?.update(seconds);
+      show?.update(delta);
+      if (show && rockets && seconds > nextRocket) {
+        rockets--;
+        nextRocket = seconds + 0.45;
+        sound.rocket();
+        show.launch(new T.Vector3(T.MathUtils.randFloatSpread(9), 0.4, T.MathUtils.randFloat(-13, -9)), T.MathUtils.randFloat(2.6, 3.9), T.MathUtils.randFloat(1, 1.6));
+      }
+    },
   };
 }

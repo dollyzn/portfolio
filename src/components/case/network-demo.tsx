@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Switch } from "@/components/ui/switch";
 import { emptyApi, sendOrder } from "@/lib/network/flaky-api";
 
 export function NetworkDemo() {
   const t = useTranslations("demos.network");
-  const id = useId();
   const [api, setApi] = useState(emptyApi);
   const [badSignal, setBadSignal] = useState(true);
   const [useKey, setUseKey] = useState(false);
@@ -29,16 +29,19 @@ export function NetworkDemo() {
   return (
     <div>
       <div className="flex flex-wrap gap-x-8 gap-y-3">
-        <Check id={`${id}-signal`} checked={badSignal} onChange={setBadSignal} label={t("signal")} />
-        <Check
-          id={`${id}-key`}
+        <Switch checked={badSignal} onChange={setBadSignal} className="font-semibold">
+          {t("signal")}
+        </Switch>
+        <Switch
           checked={useKey}
           onChange={(next) => {
             setUseKey(next);
             reset();
           }}
-          label={t("key")}
-        />
+          className="font-semibold"
+        >
+          {t("key")}
+        </Switch>
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <div className="rounded-xl bg-raised p-5">
@@ -74,14 +77,5 @@ export function NetworkDemo() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Check({ id, checked, onChange, label }: { id: string; checked: boolean; onChange: (next: boolean) => void; label: string }) {
-  return (
-    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
-      <input id={id} type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="size-5 accent-accent" />
-      {label}
-    </label>
   );
 }

@@ -10,6 +10,8 @@ import { Modal } from "@/components/ui/modal";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { findCommand, GO_TO, LISTED, nameOf } from "@/lib/console/commands";
 import { flag } from "@/lib/flag";
+import { celebrate } from "@/lib/season";
+import { useSeason } from "@/lib/use-season";
 import { cn } from "@/lib/utils";
 
 type Line = { id: number; text: string; typed?: boolean };
@@ -37,6 +39,7 @@ export function Console() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const season = useSeason();
   const { resolvedTheme, setTheme } = useTheme();
   const keyEnabled = useSyncExternalStore(backquote.subscribe, backquote.read, () => true);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -113,6 +116,14 @@ export function Console() {
       case "day":
         setTheme(command === "night" ? "dark" : "light");
         return [t(command)];
+      case "konami":
+        updateProgress((progress) => grant(progress, { skins: ["ouro"] }).progress);
+        return [t(command)];
+      case "christmas":
+      case "newYear":
+        return [t(celebrate(command === "christmas" ? "natal" : "ano-novo") ? command : "offSeason")];
+      case "pastel":
+      case "rush":
       case "hesoyam":
       case "leviathan":
       case "give":
@@ -166,6 +177,7 @@ export function Console() {
         </div>
         <div ref={log} role="log" tabIndex={0} aria-labelledby={`${id}-title`} className="min-h-0 flex-1 overflow-y-auto">
           <p>{t("welcome")}</p>
+          {season && <p className="text-accent">{t(`hint.${season}`)}</p>}
           {lines.map((line) => (
             <p key={line.id} className={cn("whitespace-pre-wrap break-words", line.typed && "text-quiet")}>
               {line.typed ? `> ${line.text}` : line.text}

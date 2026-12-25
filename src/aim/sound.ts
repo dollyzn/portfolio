@@ -14,18 +14,41 @@ export type Sound = ReturnType<typeof createSound>;
 export function createSound() {
   let enabled = true;
   let context: AudioContext | undefined;
-
-  const ready = () => {
-    if (!enabled) return null;
-    context ??= new AudioContext();
-    if (context.state === "suspended") void context.resume();
-    return context;
+  let effects: GainNode;
+  let music: GainNode;
+  /** Volumes de 0 a 1. A música parte de mais baixo, para o tiro aparecer. */
+  const volume = { effects: 1, music: 1 };
+  const level = () => {
+    if (!context) return;
+    effects.gain.setTargetAtTime(volume.effects, context.currentTime, 0.03);
+    music.gain.setTargetAtTime(volume.music * 0.55, context.currentTime, 0.03);
   };
+
+  const mix = () => {
+    if (!context) {
+      context = new AudioContext();
+      // Muito som junto não estoura: o compressor segura os picos.
+      const limit = context.createDynamicsCompressor();
+      limit.connect(context.destination);
+      effects = context.createGain();
+      effects.connect(limit);
+      music = context.createGain();
+      music.gain.value = 0.55 * volume.music;
+      effects.gain.value = volume.effects;
+      music.connect(limit);
+    }
+    if (context.state === "suspended" && !document.hidden) void context.resume();
+    return { audio: context, music };
+  };
+  const ready = () => (enabled ? mix().audio : null);
+  // Trocou de aba: silêncio.
+  const onHide = () => void (document.hidden ? context?.suspend() : context?.resume());
+  document.addEventListener("visibilitychange", onHide);
   const envelope = (audio: AudioContext, volume: number, seconds: number, at: number) => {
     const gain = audio.createGain();
     gain.gain.setValueAtTime(volume, at);
     gain.gain.exponentialRampToValueAtTime(0.001, at + seconds);
-    gain.connect(audio.destination);
+    gain.connect(effects);
     return gain;
   };
   const tone = (audio: AudioContext, type: OscillatorType, from: number, to: number, volume: number, seconds: number, wait = 0) => {
@@ -53,7 +76,7 @@ export function createSound() {
     filter.frequency.exponentialRampToValueAtTime(to, now + seconds * 0.9);
     const gain = audio.createGain();
     gain.gain.value = volume;
-    source.connect(filter).connect(gain).connect(audio.destination);
+    source.connect(filter).connect(gain).connect(effects);
     source.start(now);
   };
   const play = (make: (audio: AudioContext) => void) => {
@@ -62,6 +85,14 @@ export function createSound() {
   };
 
   return {
+    /** O contexto e a saída da música. Chame só depois de um clique. */
+    mix,
+    setVolume(effects: number, music: number) {
+      Object.assign(volume, { effects, music });
+      level();
+    },
+    /** Clique de menu. */
+    tick: () => play((audio) => tone(audio, "triangle", 1500, 900, 0.05, 0.06)),
     setEnabled(value: boolean) {
       enabled = value;
     },
@@ -91,9 +122,32 @@ export function createSound() {
         tone(audio, "sine", 52, 30, 0.35, 2.8);
         tone(audio, "triangle", 210, 90, 0.05, 1.6, 0.5);
       }),
+    cluck: () =>
+      play((audio) => {
+        tone(audio, "sawtooth", 620, 940, 0.07, 0.07);
+        tone(audio, "sawtooth", 880, 420, 0.09, 0.2, 0.09);
+      }),
+    /** Campainha de balcão. */
+    order: () => play((audio) => [2093, 2637].forEach((note, at) => tone(audio, "sine", note, note, 0.14, 0.9, at * 0.12))),
+    warble: () => play((audio) => [0, 0.16, 0.32, 0.48, 0.64].forEach((wait, at) => tone(audio, "sine", at % 2 ? 520 : 980, at % 2 ? 980 : 520, 0.08, 0.18, wait))),
+    siren: () =>
+      play((audio) => {
+        for (let turn = 0; turn < 4; turn++) {
+          tone(audio, "triangle", 620, 1180, 0.05, 0.36, turn * 0.7);
+          tone(audio, "triangle", 1180, 620, 0.05, 0.36, turn * 0.7 + 0.35);
+        }
+      }),
+    /** Cápsula batendo no chão. */
+    shell: () => play((audio) => tone(audio, "sine", 3400 + Math.random() * 1200, 2900, 0.018, 0.09)),
+    rocket: () =>
+      play((audio) => {
+        tone(audio, "sine", 420, 1700, 0.05, 1);
+        setTimeout(() => context === audio && noise(audio, "lowpass", 2600, 200, 0.35, 0.7, 3), 1050);
+      }),
     /** Achou um segredo. */
     secret: () => play((audio) => [523, 659, 784, 1047].forEach((note, at) => tone(audio, "triangle", note, note, 0.12, 0.3, at * 0.09))),
     dispose() {
+      document.removeEventListener("visibilitychange", onHide);
       void context?.close();
     },
   };

@@ -1,42 +1,74 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import type { Engine, GameEvent, Snapshot } from "@/aim/engine";
-import { finishRound, grant, SECRETS, timed, wasted, type RoundResult, type SecretId, type Won } from "@/aim/progress";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { useTheme } from "@wrksz/themes/client";
+import { Maximize, Minimize, Radio } from "lucide-react";
+import type { Engine, GameEvent, Snapshot, View } from "@/aim/engine";
+import type { Track } from "@/aim/music";
+import { finishRound, grant, GUN_IDS, rankOf, scoreOf, SECRETS, wasted, WORLD_IDS, type SecretId, type SkinId } from "@/aim/progress";
 import { readProgress, saveFrame, updateProgress, useProgress } from "@/aim/store";
-import { Loadout } from "@/components/aim/loadout";
+import { Arsenal, useSkins } from "@/components/aim/arsenal";
+import { Hud } from "@/components/aim/hud";
+import { Maps } from "@/components/aim/maps";
+import { PlayView, type Finish } from "@/components/aim/play-view";
+import { Settings } from "@/components/aim/settings";
+import { Key, Tabs, VIEWS } from "@/components/aim/tabs";
 import { AimFrame } from "@/components/home/aim-frame";
 import { whenSettled } from "@/lib/morph";
+import { readSeason } from "@/lib/season";
+import { useSeason } from "@/lib/use-season";
 import { cn } from "@/lib/utils";
 
-type Finish = { result: RoundResult; won: Won; record: boolean };
-const IDLE: Snapshot = { phase: "idle", hits: 0, misses: 0, left: 0, scoped: false };
+const IDLE: Snapshot = { phase: "idle", hits: 0, misses: 0, left: 0, scoped: false, stars: 0 };
+const KONAMI = "ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a";
 
+const watchFullscreen = (listener: () => void) => {
+  document.addEventListener("fullscreenchange", listener);
+  return () => document.removeEventListener("fullscreenchange", listener);
+};
+const on = (event: KeyboardEvent, selector: string) => event.target instanceof Element && event.target.closest(selector) !== null;
+
+/** O jogo inteiro: a sala 3D ao fundo e, por cima, o menu ou o que aparece durante a rodada. */
 export function AimTrainer() {
   const t = useTranslations("aim");
-  const format = useFormatter();
   const progress = useProgress();
+  const season = useSeason();
+  const skins = useSkins();
+  const night = useTheme().resolvedTheme === "dark";
+  // O iPhone não deixa um site ocupar a tela toda.
+  const canFill = useSyncExternalStore(watchFullscreen, () => document.fullscreenEnabled === true, () => false);
+  const filled = useSyncExternalStore(watchFullscreen, () => document.fullscreenElement !== null, () => false);
+  const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const engine = useRef<Engine>(null);
   const verdict = useRef<HTMLHeadingElement>(null);
   const resumeButton = useRef<HTMLButtonElement>(null);
   const hitMark = useRef<SVGSVGElement>(null);
-  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const [failed, setFailed] = useState(false);
   const [now, setNow] = useState<Snapshot>(IDLE);
+  const [view, setView] = useState<View>("jogar");
+  const [trying, setTrying] = useState<SkinId | null>(null);
   const [finish, setFinish] = useState<Finish | null>(null);
   const [notice, setNotice] = useState<{ id: number; event: GameEvent } | null>(null);
+  const [radio, setRadio] = useState<{ id: number; track: Track } | null>(null);
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
+    let mounted: Engine | undefined;
     let gone = false;
     // O Three.js só é baixado aqui: nenhuma outra página paga por ele.
     Promise.all([import("@/aim/engine"), whenSettled()])
       .then(([{ mountEngine }]) => {
         if (gone) return;
-        engine.current = mountEngine(element, readProgress(), {
-          onChange: setNow,
+        mounted = mountEngine(element, { ...readProgress(), season: readSeason(), night: document.documentElement.classList.contains("dark") }, {
+          onTrack: (track) => setRadio((before) => ({ id: (before?.id ?? 0) + 1, track })),
+          onChange(next) {
+            setNow(next);
+            // Começou, pausou ou acabou: o menu volta para a aba Jogar.
+            if (next.phase !== "idle") setView((before) => (next.phase === "paused" && before !== "jogar" ? before : "jogar"));
+          },
           onFrame: saveFrame,
           onHit: () => hitMark.current?.animate([{ opacity: 1, scale: 0.7 }, { opacity: 0, scale: 1.15 }], { duration: 220, easing: "ease-out" }),
           onEvent(event) {
@@ -47,34 +79,42 @@ export function AimTrainer() {
             let outcome: Finish | undefined;
             updateProgress((before) => {
               const { progress: after, won, record } = finishRound(before, result);
-              outcome = { result, won, record };
+              const [score, old] = [scoreOf(result), before.records[result.gun]];
+              const promoted = record && score !== null && old !== undefined && rankOf(result.gun, score).level > rankOf(result.gun, old).level;
+              outcome = { result, won, record, promoted };
               return after;
             });
             if (outcome) setFinish(outcome);
           },
         });
-        Object.assign(element, { engine: engine.current });
-        setState("ready");
+        Object.assign(element, { engine: mounted });
+        setEngine(mounted);
       })
       .catch(() => {
-        if (!gone) setState("failed");
+        if (!gone) setFailed(true);
       });
     return () => {
       gone = true;
-      engine.current?.dispose();
-      engine.current = null;
+      mounted?.dispose();
+      setEngine(null);
     };
   }, []);
 
-  const { gun, world, skin, sound, sensitivity } = progress;
+  const { gun, world, skin, sound, music, soundVolume, musicVolume, sensitivity, crosshair } = progress;
   useEffect(() => {
-    if (state !== "ready") return;
-    engine.current?.setGun(gun);
-    engine.current?.setWorld(world);
-    engine.current?.setSkin(skin);
-    engine.current?.setSound(sound);
-    engine.current?.setSensitivity(sensitivity);
-  }, [state, gun, world, skin, sound, sensitivity]);
+    engine?.setGun(gun);
+    engine?.setWorld(world);
+    engine?.setSkin(trying ?? skin);
+    engine?.setSeason(season);
+    engine?.setNight(night);
+    engine?.setView(view);
+  }, [engine, gun, world, skin, trying, season, night, view]);
+  useEffect(() => {
+    engine?.setSound(sound);
+    engine?.setMusic(music);
+    engine?.setVolume(soundVolume, musicVolume);
+    engine?.setSensitivity(sensitivity);
+  }, [engine, sound, music, soundVolume, musicVolume, sensitivity]);
 
   useEffect(() => {
     if (now.phase === "end") verdict.current?.focus();
@@ -87,176 +127,140 @@ export function AimTrainer() {
     const timer = setTimeout(() => setNotice(null), 4500);
     return () => clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    if (!radio) return;
+    const timer = setTimeout(() => setRadio(null), 4500);
+    return () => clearTimeout(timer);
+  }, [radio]);
 
+  const go = (next: View) => {
+    engine?.tick();
+    setTrying(null);
+    setView(next);
+  };
   const start = () => {
     setNotice(null);
+    setTrying(null);
+    setView("jogar");
     canvas.current?.focus();
-    engine.current?.start();
+    engine?.start();
   };
   const resume = () => {
     canvas.current?.focus();
-    engine.current?.resume();
+    engine?.resume();
+  };
+  const fill = () => {
+    // Se o navegador negar, tudo segue no tamanho normal.
+    void (document.fullscreenElement ? document.exitFullscreen() : stage.current?.requestFullscreen())?.catch(() => {});
   };
 
   const playing = now.phase === "play";
   const paused = now.phase === "paused";
-  const ended = now.phase === "end" && finish;
-  const lost = ended && wasted(finish.result);
-  const percent = (value: number) => format.number(value, { style: "percent" });
-  const startButton = (label: string) => (
-    <button type="button" onClick={start} className="button button-primary pointer-events-auto min-h-14 px-7.5">
-      {label}
-    </button>
-  );
+  const ended = now.phase === "end" ? finish : null;
+  const state = failed ? "failed" : engine ? "ready" : "loading";
 
-  const title = ({ won, record }: Finish) => {
-    const items = [
-      ...won.guns.map((id) => t(`guns.${id}.name`)),
-      ...won.worlds.map((id) => t(`world.${id}.name`)),
-      ...won.skins.map((id) => t(`skin.${id}.name`)),
-    ];
-    if (lost) return t("wasted");
-    if (items.length) return t("won", { items: format.list(items) });
-    return t(record ? "record" : "done");
-  };
-  const numbers = ({ gun, accuracy, avg, best }: RoundResult): [string, string][] => {
-    const ms = (time: number | null) => (time === null ? "–" : t("ms", { time: Math.round(time) }));
-    if (timed(gun)) return [[ms(avg), t("avg")], [ms(best), t("best")], [percent(accuracy), t("accuracy")]];
-    if (gun === "smg") return [[percent(accuracy), t("onTarget")], [t("seconds", { time: format.number(best ?? 0, { maximumFractionDigits: 1 }) }), t("streak")]];
-    return [[percent(accuracy), t("bullets")], [t("of20", { count: best ?? 0 }), t("mag")]];
-  };
+  const keys = useRef<string[]>([]);
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || document.querySelector("dialog[open]") || on(event, "input:not([type=checkbox], [type=radio]), textarea, select")) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    keys.current = [...keys.current, key].slice(-10);
+    if (keys.current.join() === KONAMI) engine?.reveal("konami");
+    if (key === "f" && canFill) return fill();
+    if (playing) return;
+    const step = { q: -1, e: 1 }[key];
+    if (step) go(VIEWS[(VIEWS.indexOf(view) + step + VIEWS.length) % VIEWS.length]);
+    if (key === "Enter" && view === "jogar" && engine && !on(event, "a, button, input")) (paused ? resume : start)();
+  });
+  useEffect(() => {
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  const total = GUN_IDS.length + WORLD_IDS.length + skins.length;
+  const owned = progress.guns.length + progress.worlds.length + progress.open.length;
 
   return (
-    <div className="flex flex-1 flex-col gap-4.5">
-      <div className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2 pr-14">
-        <h1 className="mr-auto text-2xl sm:text-[1.75rem]">{t("title")}</h1>
-        <label className="hidden items-center gap-3 text-[0.9375rem] pointer-fine:flex">
-          {t("sensitivity")}
-          <input
-            type="range"
-            min={0.2}
-            max={3}
-            step={0.1}
-            value={sensitivity}
-            aria-valuetext={format.number(sensitivity)}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              updateProgress((before) => ({ ...before, sensitivity: value }));
-            }}
-            className="h-11 w-28 accent-accent max-sm:w-20"
-          />
-          <output className="w-7 tabular-nums text-soft">{format.number(sensitivity, { minimumFractionDigits: 1 })}</output>
-        </label>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem]">
-          <input
-            type="checkbox"
-            checked={sound}
-            onChange={(event) => {
-              const value = event.target.checked;
-              updateProgress((before) => ({ ...before, sound: value }));
-            }}
-            className="size-4.5 accent-accent"
-          />
-          {t("sound")}
-        </label>
-      </div>
-
-      {/* O palco é escuro nos dois temas. */}
-      <div className="dark relative min-h-[30rem] flex-1 overflow-hidden rounded-[1.25rem] bg-[#101318] text-ink">
-        <AimFrame sizes="100vw" />
-        <canvas
-          ref={canvas}
-          tabIndex={-1}
-          role="img"
-          aria-label={t("stage")}
-          className={cn(
-            "absolute inset-0 size-full outline-none transition-[opacity,filter] duration-500",
-            state !== "ready" && "opacity-0",
-            playing && "cursor-none touch-none",
-            lost && "grayscale duration-1500",
-          )}
-        />
-        {playing && (
-          <>
-            {now.scoped ? (
-              // Luneta: um furo redondo no preto, com a cruz fina.
-              <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full overflow-visible stroke-black">
-                <path fillRule="evenodd" fill="#050608" stroke="none" d="M-900-900h1900v1900h-1900zM4 50a46 46 0 1 0 92 0a46 46 0 1 0-92 0" />
-                <circle cx="50" cy="50" r="46" fill="none" strokeOpacity="0.45" strokeWidth="1.6" />
-                <path strokeWidth="0.18" d="M4 50h92M50 4v92" />
-                <path strokeWidth="0.7" d="M4 50h30M66 50h30M50 66v30" />
-              </svg>
-            ) : (
-              <svg aria-hidden viewBox="0 0 30 30" className="pointer-events-none absolute left-1/2 top-1/2 size-7.5 -translate-1/2 stroke-white stroke-2 mix-blend-difference pointer-coarse:hidden">
-                <path d="M15 3v7M15 20v7M3 15h7M20 15h7" />
-              </svg>
-            )}
-            <svg ref={hitMark} aria-hidden viewBox="0 0 30 30" className="pointer-events-none absolute left-1/2 top-1/2 size-9 -translate-1/2 stroke-white stroke-[2.5] opacity-0 pointer-coarse:hidden">
-              <path d="M5 5l6 6M25 5l-6 6M5 25l6-6M25 25l-6-6" />
-            </svg>
-          </>
+    <div ref={stage} data-playing={playing || undefined} className="dark relative flex h-full flex-col overflow-hidden bg-[#0b0d11] text-ink">
+      <AimFrame sizes="100vw" />
+      <canvas
+        ref={canvas}
+        tabIndex={-1}
+        role="img"
+        aria-label={t("stage")}
+        className={cn(
+          "absolute inset-0 size-full outline-none transition-[opacity,filter] duration-500",
+          !engine && "opacity-0",
+          playing && "cursor-none touch-none",
+          !playing && view === "arsenal" && "cursor-grab touch-none active:cursor-grabbing",
+          ended && wasted(ended.result) && "grayscale duration-1500",
         )}
-        {(playing || paused) && (
-          <p className="pointer-events-none absolute left-4 top-4 rounded-full bg-[#0c0e12cc] px-4 py-2 text-[0.9375rem] tabular-nums sm:left-6 sm:top-6">
-            {t(`status.${gun}`, { hits: now.hits, misses: now.misses, left: now.left })}
+      />
+      {playing ? (
+        <>
+          <h1 className="sr-only">{t("title")}</h1>
+          <Hud gun={gun} now={now} look={crosshair} hitMark={hitMark} onPause={() => engine?.pause()} />
+        </>
+      ) : (
+        <>
+          <div aria-hidden data-view={view} className="game-shade pointer-events-none absolute inset-0" />
+          <div className="pointer-events-none relative flex min-h-0 flex-1 flex-col">
+            <header className="flex min-h-16 items-center gap-5 pl-5 pr-16 sm:pl-8 sm:pr-20 wide:border-b wide:border-white/10 wide:bg-[#0b0d11b3]">
+              <h1 className="flex-1 whitespace-nowrap text-lg tracking-[-0.02em] sm:text-xl">{t("title")}</h1>
+              <div className="pointer-events-auto flex items-center gap-3 tall:hidden">
+                <Key>Q</Key>
+                <Tabs view={view} onChange={go} />
+                <Key>E</Key>
+              </div>
+              <div className="pointer-events-auto flex flex-1 items-center justify-end gap-4">
+                <div className="flex items-center gap-3 max-sm:hidden wide:max-[72rem]:hidden">
+                  <span id="colecao" className="whitespace-nowrap text-[0.9375rem] text-soft">
+                    {owned === total ? t("collectionDone") : t("collection", { owned, total })}
+                  </span>
+                  <div role="progressbar" aria-labelledby="colecao" aria-valuemin={0} aria-valuemax={total} aria-valuenow={owned} className="h-1.5 w-24 overflow-hidden rounded-full bg-white/15 xl:w-36">
+                    <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out-expo", owned === total ? "bg-[#ffd24a]" : "bg-accent")} style={{ width: `${(owned / total) * 100}%` }} />
+                  </div>
+                </div>
+                {canFill && (
+                  <button type="button" onClick={fill} aria-keyshortcuts="F" title={`${t(filled ? "shrink" : "fill")} (F)`} className="icon-button hover:bg-white/10!">
+                    {filled ? <Minimize aria-hidden className="size-4.5" /> : <Maximize aria-hidden className="size-4.5" />}
+                    <span className="sr-only">{t(filled ? "shrink" : "fill")}</span>
+                  </button>
+                )}
+              </div>
+            </header>
+
+            <div
+              key={view}
+              id="menu-do-jogo"
+              role="tabpanel"
+              aria-label={t(`menu.${view}`)}
+              className="game-enter flex min-h-0 flex-1 gap-5 px-4 pb-4 pt-3 tall:flex-col tall:gap-3 sm:px-8 sm:pb-8 sm:pt-6"
+            >
+              {view === "jogar" && <PlayView engine={engine} state={state} finish={ended} paused={paused} verdict={verdict} resumeButton={resumeButton} onStart={start} onResume={resume} onView={go} />}
+              {view === "arsenal" && <Arsenal engine={engine} trying={trying} onTry={setTrying} />}
+              {view === "cenarios" && <Maps engine={engine} />}
+              {view === "ajustes" && <Settings fullscreen={canFill ? { on: filled, toggle: fill } : null} />}
+            </div>
+
+            <div className="pointer-events-auto flex border-t border-white/10 bg-[#0b0d11eb] pb-[env(safe-area-inset-bottom)] wide:hidden">
+              <Tabs view={view} onChange={go} />
+            </div>
+          </div>
+        </>
+      )}
+      {radio && (
+        <p key={radio.id} className={cn("notice pointer-events-none absolute flex items-center gap-2.5 rounded-lg bg-[#0b0d11e0] px-4 py-2.5 text-[0.9375rem]", playing ? "bottom-16 left-6 max-sm:bottom-6 max-sm:left-4" : "right-5 top-20 sm:right-8")}>
+          <Radio aria-hidden className="size-4.5 text-accent" />
+          {t(`radio.${radio.track}`)}
+        </p>
+      )}
+      <div role="status" className={cn("pointer-events-none absolute inset-x-4 top-32 flex justify-center sm:top-24", ended && "max-sm:hidden")}>
+        {notice && (
+          <p key={notice.id} className="notice max-w-[26rem] rounded-lg bg-ink px-5 py-3 text-center font-medium leading-snug text-page">
+            {t(`event.${notice.event}`)}
           </p>
         )}
-        {!playing && (
-          <>
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#0c0e12f2] via-[#0c0e12b0] to-transparent sm:bg-linear-to-r sm:via-40% sm:to-65%" />
-            <div className="pointer-events-none absolute inset-x-5 bottom-5 max-w-[30rem] sm:inset-x-12 sm:bottom-12">
-              {paused ? (
-                <>
-                  <h2 className="text-[clamp(2rem,3.4vw,2.875rem)] tracking-[-0.04em]">{t("paused")}</h2>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <button ref={resumeButton} type="button" onClick={resume} className="button button-primary pointer-events-auto min-h-14 px-7.5">
-                      {t("resume")}
-                    </button>
-                    <button type="button" onClick={start} className="button button-quiet pointer-events-auto min-h-14 px-7.5">
-                      {t("restart")}
-                    </button>
-                  </div>
-                </>
-              ) : ended ? (
-                <>
-                  <h2 ref={verdict} tabIndex={-1} className={cn("text-[2rem] outline-none", lost && "wasted")}>
-                    {title(finish)}
-                  </h2>
-                  <dl className="mb-6 mt-5 flex flex-wrap gap-x-9 gap-y-4">
-                    {numbers(finish.result).map(([value, label]) => (
-                      <div key={label} className="flex flex-col-reverse">
-                        <dt className="text-[0.9375rem] text-soft">{label}</dt>
-                        <dd className="text-4xl font-medium tracking-tight">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {startButton(t("again"))}
-                </>
-              ) : (
-                <>
-                  <h2 className="text-[clamp(2rem,3.4vw,2.875rem)] tracking-[-0.04em]">{t(`guns.${gun}.headline`)}</h2>
-                  <p className="mb-6 mt-3.5 text-[#d3dae6]">
-                    {t(`guns.${gun}.body`)}{" "}
-                    <span className="pointer-coarse:hidden">
-                      {gun === "sniper" && t("guns.sniper.scope")} {t("escape")}
-                    </span>
-                  </p>
-                  {state === "ready" ? startButton(t("start")) : <p role="status">{t(state)}</p>}
-                </>
-              )}
-            </div>
-          </>
-        )}
-        <div role="status" className="pointer-events-none absolute inset-x-4 top-18 flex justify-center sm:top-6">
-          {notice && (
-            <p key={notice.id} className="notice max-w-[26rem] rounded-2xl bg-ink px-5 py-3 text-center text-[0.9375rem] font-medium leading-snug text-page">
-              {t(`event.${notice.event}`)}
-            </p>
-          )}
-        </div>
       </div>
-
-      <Loadout />
     </div>
   );
 }

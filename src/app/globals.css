@@ -2,6 +2,23 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* O menu do jogo lado a lado, ou empilhado. Celular deitado é baixo demais para empilhar: conta como largo. */
+@custom-variant wide {
+  @media ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem))) {
+    @slot;
+  }
+}
+@custom-variant tall {
+  @media (not ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem)))) {
+    @slot;
+  }
+}
+@custom-variant short {
+  @media (height < 43rem) {
+    @slot;
+  }
+}
+
 /* Fundo neutro e um azul só. Todo par de texto e fundo passa de 4,5:1 nos dois
    temas (o axe confere em `e2e/`). */
 :root {
@@ -171,6 +188,122 @@
 
   .icon-button:hover {
     background: var(--surface);
+  }
+
+  .slider {
+    appearance: none;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: linear-gradient(var(--accent) 0 0) no-repeat 0 / calc(0.625rem + var(--fill) * (100% - 1.25rem)) 100% color-mix(in oklab, var(--quiet), transparent 62%);
+  }
+
+  .slider::-moz-range-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--quiet), transparent 62%);
+  }
+
+  .slider::-moz-range-progress {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.4375rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 2px 6px rgb(0 0 0 / 0.28);
+    transition: scale 200ms var(--ease-spring);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 2px 6px rgb(0 0 0 / 0.28);
+  }
+
+  .slider:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .slider:active::-webkit-slider-thumb {
+    scale: 1.2;
+  }
+
+  .slider:focus-visible {
+    outline: none;
+  }
+
+  .slider:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .slider:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.625rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--quiet);
+    cursor: pointer;
+    transition: background-color 180ms;
+  }
+
+  .switch::before {
+    position: absolute;
+    inset: 0.1875rem auto auto 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    content: "";
+    transition:
+      translate 320ms var(--ease-spring),
+      width 160ms;
+  }
+
+  .switch:checked {
+    background: var(--accent);
+  }
+
+  .switch:checked::before {
+    translate: 1.125rem 0;
+  }
+
+  /* Estica para o lado aonde vai, enquanto o dedo está em cima. */
+  .switch:active::before {
+    width: 1.375rem;
+  }
+
+  .switch:checked:active::before {
+    translate: 0.875rem 0;
   }
 
   .field {
@@ -406,6 +539,12 @@
   scrollbar-gutter: stable both-edges;
 }
 
+/* Parado de ponta a ponta, o jogo usa também o espaço da barra. */
+:root:has([data-full]:not([data-moving], [data-closing])) {
+  scrollbar-gutter: auto;
+  background: #0b0d11;
+}
+
 :root:has([data-panel]:not([data-closing])) {
   overflow: hidden;
 }
@@ -476,6 +615,15 @@ dialog.console[open] {
 }
 
 @media (forced-colors: active) {
+  .slider,
+  .switch {
+    appearance: auto;
+  }
+
+  .switch::before {
+    content: none;
+  }
+
   .button,
   .icon-button,
   .field {
@@ -507,6 +655,173 @@ dialog.console[open] {
     transform: none;
   }
   100% {
+    opacity: 0;
+  }
+}
+
+/* Durante a rodada, o X sai da frente: quem quer sair pausa antes. */
+[data-panel]:has([data-playing]) > * > header {
+  visibility: hidden;
+}
+
+/* Escurece só onde a aba aberta tem texto, para a cena continuar à vista. */
+.game-shade[data-view="jogar"] {
+  background:
+    linear-gradient(to top, rgb(11 13 17 / 0.82), transparent 55%),
+    linear-gradient(to right, rgb(11 13 17 / 0.88), rgb(11 13 17 / 0.55) 38%, transparent 62%);
+}
+
+.game-shade[data-view="arsenal"] {
+  background:
+    linear-gradient(to top, rgb(11 13 17 / 0.85), transparent 45%),
+    rgb(11 13 17 / 0.35);
+}
+
+.game-shade[data-view="cenarios"] {
+  background: linear-gradient(to top, rgb(11 13 17 / 0.9), transparent 60%);
+}
+
+.game-shade[data-view="ajustes"] {
+  background: rgb(11 13 17 / 0.55);
+}
+
+/* Numa camada, para as classes do Tailwind poderem ajustar cada caso. */
+@layer components {
+  .game-tab::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--accent);
+    content: "";
+    scale: 0 1;
+    transition: scale 260ms var(--ease-out-expo);
+  }
+
+  .game-tab[aria-selected="true"]::after {
+    scale: 1 1;
+  }
+
+  @media (not ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem)))) {
+    .game-tab::after {
+      inset: 0 1.25rem auto;
+    }
+  }
+
+  .game-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    background: rgb(11 13 17 / 0.78);
+    padding: 1rem;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  }
+
+  @media ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem))) {
+    .game-panel {
+      align-self: flex-start;
+      max-height: 100%;
+    }
+  }
+
+  .game-title {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .game-slot {
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 0.5rem;
+    background-color: rgb(20 23 29 / 0.85);
+    pointer-events: auto;
+    transition:
+      border-color 150ms,
+      background-color 150ms;
+  }
+
+  .game-slot:hover {
+    border-color: rgb(255 255 255 / 0.4);
+    background-color: rgb(34 39 49 / 0.9);
+  }
+
+  .game-slot[aria-pressed="true"] {
+    border-color: var(--accent);
+    background-color: color-mix(in oklab, var(--accent), rgb(20 23 29) 84%);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .game-slot[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* A faixa embaixo diz a raridade, como nas caixas de CS. O nome dela vai junto, por escrito. */
+  .game-skin {
+    border-bottom: 3px solid var(--tone);
+  }
+
+  .game-skin[data-trying] {
+    border-color: var(--tone);
+    box-shadow: inset 0 0 0 1px var(--tone);
+  }
+
+  .game-option {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 0.5rem;
+    background: rgb(20 23 29 / 0.85);
+  }
+
+  .game-option:hover {
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  .game-option:has(:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .game-option:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .game-enter {
+    transition:
+      opacity 220ms,
+      translate 380ms var(--ease-out-expo);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+}
+
+/* As barras do resultado sobem uma depois da outra. */
+.bar {
+  animation: bar 500ms var(--ease-out-expo) backwards;
+  transform-origin: 50% 100%;
+  transition: opacity 120ms;
+}
+
+@keyframes bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.pop-star {
+  animation: pop-star 420ms var(--ease-spring);
+}
+
+@keyframes pop-star {
+  from {
+    transform: scale(2.2);
     opacity: 0;
   }
 }

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export type MorphName = "photo" | "contact" | "react-menu" | "experience" | "recibo" | "tech" | "aim";
 
 /** Toda página que não é a home: um cartão do tamanho da janela, por cima dela, que fecha no X ou no Esc. */
-export function Panel({ name, label, className, children }: { name?: MorphName; label?: string; className?: string; children: ReactNode }) {
+export function Panel({ name, label, full, className, children }: { name?: MorphName; label?: string; /** De ponta a ponta e sempre escuro: o jogo. */ full?: boolean; className?: string; children: ReactNode }) {
   const t = useTranslations("nav");
   const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
@@ -49,10 +49,15 @@ export function Panel({ name, label, className, children }: { name?: MorphName; 
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40 overflow-clip">
-      <div ref={panel} data-panel className="rise pointer-events-auto absolute inset-3 overflow-hidden rounded-[2rem] border bg-raised sm:inset-7">
+      <div
+        ref={panel}
+        data-panel
+        data-full={full || undefined}
+        className={cn("rise pointer-events-auto absolute overflow-hidden", full ? "dark inset-0 bg-[#0b0d11] text-ink" : "inset-3 rounded-[2rem] border bg-raised sm:inset-7")}
+      >
         <div className="flex h-full flex-col">
-          <header className="absolute right-4 top-4 z-2 sm:right-6 sm:top-6">
-            <Link href="/" onClick={onClose} aria-keyshortcuts="Escape" className="icon-button bg-page">
+          <header className={cn("absolute z-2", full ? "right-3 top-2.5 sm:right-6" : "right-4 top-4 sm:right-6 sm:top-6")}>
+            <Link href="/" onClick={onClose} aria-keyshortcuts="Escape" className={cn("icon-button", full ? "hover:bg-white/10" : "bg-page")}>
               <X aria-hidden className="size-5" />
               <span className="sr-only">{t("close")}</span>
             </Link>

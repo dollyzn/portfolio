@@ -1,15 +1,19 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { Season } from "@/lib/season";
 import { DOOR, startDrill, type Drill } from "./drills";
 import { BUILD_GUN, type Gun } from "./guns";
 import { SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
 import { paint } from "./skins";
+import { createMusic, type Track } from "./music";
 import { createSound } from "./sound";
 import { BUILD_WORLD, disposeTree, type World, type WorldEvent } from "./worlds";
 
 export type Phase = "idle" | "play" | "paused" | "end";
-export type Snapshot = { phase: Phase; hits: number; misses: number; left: number; scoped: boolean };
-export type GameEvent = WorldEvent | "ace" | "sem-luneta";
+/** A aba do menu: muda onde a arma fica e para onde a câmera olha. */
+export type View = "jogar" | "arsenal" | "cenarios" | "ajustes";
+export type Snapshot = { phase: Phase; hits: number; misses: number; left: number; scoped: boolean; stars: number };
+export type GameEvent = WorldEvent | "ace" | "sem-luneta" | "konami";
 export type Engine = ReturnType<typeof mountEngine>;
 
 type Callbacks = {
@@ -18,8 +22,10 @@ type Callbacks = {
   onFrame(image: string): void;
   onHit(): void;
   onEvent(event: GameEvent): void;
+  /** Uma música começou a tocar. */
+  onTrack(track: Track): void;
 };
-type Loadout = { gun: GunId; world: WorldId; skin: SkinId };
+type Loadout = { gun: GunId; world: WorldId; skin: SkinId; season: Season | null; night: boolean };
 
 const EYE = 1.65;
 /** Até onde a câmera gira, em radianos: mantém o cenário sempre no quadro. */
@@ -31,6 +37,10 @@ const SCOPE = 0.27;
 const AUTO: Partial<Record<GunId, number>> = { smg: 72, rifle: 100 };
 /** Cinco acertos seguidos neste tempo. */
 const ACE = 3300;
+/** As fotos do arsenal, em pixels, e o fundo delas: o mesmo dos quadros da interface. */
+const PHOTO = { width: 320, height: 176, color: 0x14171d };
+/** Com a interface empilhada, a arma fica um pouco mais longe, no alto. */
+const STACKED = { z: -0.5 };
 const BOARD = { width: 2.5, height: 2.3 };
 const { clamp, lerp, randFloat } = T.MathUtils;
 
@@ -38,11 +48,12 @@ const { clamp, lerp, randFloat } = T.MathUtils;
  * Treino em primeira pessoa. Com mouse, prende o cursor (como num FPS) e, se o
  * navegador negar, a mira segue a posição dele. No toque, o tiro vai onde o dedo está.
  */
-export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onChange, onEnd, onFrame, onHit, onEvent }: Callbacks) {
+export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onChange, onEnd, onFrame, onHit, onEvent, onTrack }: Callbacks) {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
   if (!context) throw new Error("Sem WebGL 2");
   const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
 
   const scene = new T.Scene();
   const background = new T.Color();
@@ -71,6 +82,43 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     scene.add(mesh);
     return { mesh, speed: new T.Vector3() };
   });
+
+  // O halo do alvo: parece que ele ilumina o ar em volta.
+  const halo = new T.Sprite(
+    new T.SpriteMaterial({
+      map: paint(128, 128, (g, w, h) => {
+        const glow = g.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, w / 2);
+        glow.addColorStop(0, "rgba(255,255,255,.6)");
+        glow.addColorStop(0.45, "rgba(255,255,255,.16)");
+        glow.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = glow;
+        g.fillRect(0, 0, w, h);
+      }),
+      blending: T.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
+  // Só enfeite: o tiro passa.
+  halo.raycast = () => {};
+  halo.visible = false;
+  scene.add(halo);
+
+  // Cápsulas que a arma cospe, e o rastro das automáticas.
+  const brass = new T.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.9, roughness: 0.3 });
+  const shell = new T.CylinderGeometry(0.0055, 0.0055, 0.024, 8);
+  const casings = Array.from({ length: 12 }, () => {
+    const mesh = new T.Mesh(shell, brass);
+    mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, speed: new T.Vector3(), life: 0 };
+  });
+  let nextCasing = 0;
+  const tracer = new T.Mesh(new T.BoxGeometry(0.012, 0.012, 1), new T.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+  tracer.visible = false;
+  scene.add(tracer);
+  let tracerLife = 0;
 
   // Rifle: um quadro que guarda a marca de cada bala, para o desenho do recuo aparecer.
   const sheet = paint(512, 470, (g, w, h) => {
@@ -106,11 +154,12 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const sound = createSound();
+  const music = createMusic(sound.mix, onTrack);
   const raycaster = new T.Raycaster();
   /** Onde o tiro sai, de -1 a 1: o centro com mouse, o dedo no toque. */
   const point = new T.Vector2();
 
-  let { gun: gunId, skin } = loadout;
+  let { gun: gunId, skin, season, night } = loadout;
   let phase: Phase = "idle";
   let drill: Drill | null = null;
   let pausedAt = 0;
@@ -126,6 +175,21 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   let spin = 0.55;
   /** 0 = na mão, 1 = exposta de lado. */
   let display = 1;
+  let view: View = "jogar";
+  /** Onde a arma está na vitrine; anda até o lugar da aba aberta. */
+  const shelf = { x: 0.17, y: 0.035, z: -0.44, zoom: 1 };
+  /** O mesmo corte de `wide` no CSS: painéis lado a lado, ou empilhados. */
+  const sideBySide = matchMedia("((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem)))");
+  /** A arma girada com o mouse no arsenal. `held` congela o balanço de vitrine. */
+  const turn = { yaw: 0, pitch: 0, speed: 0, held: 0, dragging: false, x: 0, y: 0 };
+  /** No menu a câmera passeia um pouco. Em jogo, nunca. */
+  const pan = new T.Vector2();
+  const pointer = new T.Vector2();
+  /** 1 = acabou de trocar de arma, ainda fora do quadro. */
+  let draw = 0;
+  /** O corpo demora um pouco a acompanhar a mira. */
+  const sway = new T.Vector2();
+  const before = new T.Vector2();
   let locked = false;
   let firing = false;
   let nextShot = 0;
@@ -144,10 +208,11 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   /** Relógio do jogo: não anda com a pausa. */
   const clock = () => performance.now() - pausedFor;
   const report = () => {
-    const now: Snapshot = { phase, hits: drill?.hits ?? 0, misses: drill?.misses ?? 0, left: drill?.left ?? 0, scoped };
+    const now: Snapshot = { phase, hits: drill?.hits ?? 0, misses: drill?.misses ?? 0, left: drill?.left ?? 0, scoped, stars: world.stars?.() ?? 0 };
     const text = JSON.stringify(now);
     if (text === reported) return;
     reported = text;
+    music.setLevel(phase === "play" || phase === "paused" ? phase : "menu");
     onChange(now);
   };
   const release = () => {
@@ -166,11 +231,24 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   let gun: Gun;
+  /** Comprimento da arma na mão, na medida em que foi desenhada. */
+  let length = 1;
   const guns: Partial<Record<GunId, Gun>> = {};
+  const lengths: Partial<Record<GunId, number>> = {};
+  function lengthOf({ root, flash }: Gun) {
+    const parent = flash.parent;
+    // O clarão está apagado, mas contaria na medida.
+    flash.removeFromParent();
+    const { z } = new T.Box3().setFromObject(root).getSize(new T.Vector3());
+    parent?.add(flash);
+    return z;
+  }
   function hold(id: GunId) {
     gun?.root.removeFromParent();
     gunId = id;
+    draw = 1;
     gun = guns[id] ??= BUILD_GUN[id]();
+    length = (lengths[id] ??= lengthOf(gun));
     gun.setSkin(skin);
     camera.add(gun.root);
   }
@@ -186,6 +264,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     }
     worldId = id;
     world = BUILD_WORLD[id]({
+      season,
+      night,
       sound,
       burst,
       emit(event) {
@@ -204,6 +284,17 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     scene.environmentIntensity = world.reflections;
     for (const door of doors) door.material = world.door;
     scene.add(world.group, world.target);
+    halo.material.color.set(world.shard);
+    // A sala entra no clima das festas; os outros cenários ficam com a música deles.
+    music.setTrack(id === "sala" && season ? season : id);
+  }
+  /** Mudou a época ou o tema do site: refaz o cenário, sem derrubar a rodada. */
+  function rebuild() {
+    enter(worldId);
+    place();
+    report();
+    if (phase === "paused") renderer.render(scene, camera);
+    else wake();
   }
   hold(gunId);
   enter(loadout.world);
@@ -212,7 +303,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   const aim = () => {
     // O tranco da automática não pode mexer na mira: só o recuo de verdade mexe.
     const jolt = reduced.matches ? 0 : recoil * (AUTO[gunId] ? 0 : 0.012 * zoom()) + Math.sin(seconds * 70) * shake * 0.02;
-    camera.rotation.set(pitch + kickPitch + jolt, yaw + kickYaw, 0);
+    camera.rotation.set(pitch + kickPitch + jolt + pan.y, yaw + kickYaw + pan.x, 0);
   };
 
   /** Põe o alvo do treino na cena. */
@@ -223,7 +314,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     world.target.visible = shown && !rifle;
     board.visible = shown && rifle;
     for (const door of doors) door.visible = gunId === "sniper" && (phase === "play" || phase === "paused");
+    halo.visible = world.target.visible;
     if (!target) return;
+    halo.position.set(target.x, target.y, target.z);
+    halo.scale.setScalar(target.r * 5.4);
     if (rifle && (board.position.x !== target.x || board.position.y !== target.y)) marks.count = 0;
     (rifle ? board : world.target).position.set(target.x, target.y, target.z);
     if (!rifle) world.target.scale.setScalar(target.r);
@@ -270,6 +364,9 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   function start() {
+    music.begin();
+    pan.set(0, 0);
+    turn.dragging = false;
     phase = "play";
     pausedFor = 0;
     yaw = pitch = kickYaw = kickPitch = 0;
@@ -335,12 +432,34 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     wake();
   }
 
+  function eject(to: T.Vector3 | undefined) {
+    if (reduced.matches || scoped) return;
+    const from = gun.root.getWorldPosition(new T.Vector3());
+    const right = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const casing = casings[nextCasing++ % casings.length];
+    casing.life = 0.7;
+    casing.mesh.visible = true;
+    casing.mesh.position.copy(from).addScaledVector(right, 0.012).add(new T.Vector3(0, 0.03, -0.02));
+    casing.speed.copy(right).multiplyScalar(randFloat(0.8, 1.3)).add(new T.Vector3(0, randFloat(1, 1.5), randFloat(0, 0.3)));
+    if (!AUTO[gunId]) setTimeout(() => !disposed && sound.shell(), 420);
+    if (!AUTO[gunId]) return;
+    const start = gun.flash.getWorldPosition(new T.Vector3());
+    const end = to ?? raycaster.ray.at(40, new T.Vector3());
+    tracer.position.lerpVectors(start, end, 0.5);
+    tracer.lookAt(end);
+    tracer.scale.z = start.distanceTo(end);
+    tracer.visible = true;
+    tracerLife = 1;
+  }
+
   function shoot() {
     const now = clock();
     if (phase !== "play" || !drill?.ready(now)) return;
     aim();
     const seen = look();
     sound.shot(gunId);
+    world.noise?.();
+    eject(seen?.at);
     recoil = 1;
     lastShot = now;
     if (!reduced.matches) {
@@ -383,6 +502,13 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   };
 
   function onMove(event: PointerEvent) {
+    if (turn.dragging) {
+      turn.speed = (event.clientX - turn.x) * 0.011;
+      turn.yaw += turn.speed;
+      turn.pitch = clamp(turn.pitch + (event.clientY - turn.y) * 0.008, -0.7, 0.7);
+      Object.assign(turn, { x: event.clientX, y: event.clientY });
+      return wake();
+    }
     if (phase !== "play") return;
     if (event.pointerType === "touch") return void point.set(...normalized(event));
     if (locked) {
@@ -397,6 +523,12 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   function onDown(event: PointerEvent) {
+    if (phase !== "play" && view === "arsenal") {
+      turn.dragging = true;
+      Object.assign(turn, { held: 1, speed: 0, x: event.clientX, y: event.clientY });
+      canvas.setPointerCapture(event.pointerId);
+      return;
+    }
     if (phase !== "play") return;
     if (event.button === 2 && gunId === "sniper") {
       zoomTo(!scoped);
@@ -418,7 +550,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   }
 
   const onUp = () => {
-    firing = false;
+    firing = turn.dragging = false;
   };
 
   const onLock = () => {
@@ -447,23 +579,89 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     }
   }
 
+  function animateCasings(delta: number) {
+    for (const casing of casings) {
+      if (!casing.mesh.visible) continue;
+      casing.life -= delta;
+      casing.speed.y -= delta * 9;
+      casing.mesh.position.addScaledVector(casing.speed, delta);
+      casing.mesh.rotation.x += delta * 22;
+      casing.mesh.rotation.z += delta * 15;
+      casing.mesh.visible = casing.life > 0;
+    }
+    if (!tracer.visible) return;
+    tracerLife -= delta * 18;
+    tracer.material.opacity = Math.max(0, tracerLife) * 0.7;
+    tracer.visible = tracerLife > 0;
+  }
+
+  /** Onde a arma fica no menu, e de que tamanho: o que couber no espaço que a interface deixa livre. */
+  function shelfSpot() {
+    const { show } = gun;
+    const away = view === "cenarios" || view === "ajustes";
+    const { clientWidth: width } = canvas;
+    /** Largura visível na distância da arma, na medida da cena. */
+    const across = 2 * Math.abs(sideBySide.matches ? show.z : STACKED.z) * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const fits = (part: number, most: number) => Math.min(most, (part * across) / (length * show.scale));
+    if (!sideBySide.matches) return { x: 0, y: away ? -0.9 : view === "arsenal" ? 0.172 : 0.17, z: STACKED.z, zoom: fits(view === "arsenal" ? 0.7 : 0.86, view === "arsenal" ? 0.55 : 0.75) };
+    if (view !== "arsenal") {
+      const zoom = fits(0.46, 1);
+      // À direita do texto, sem passar da borda.
+      return { x: Math.min(show.x, across * 0.24), y: away ? -0.75 : show.y, z: show.z, zoom };
+    }
+    // As mesmas larguras dos painéis em `arsenal.tsx`.
+    const [left, right] = width >= 1280 ? [336, 432] : width >= 1024 ? [304, 368] : [256, 288];
+    const free = (width - left - right - 104) / width;
+    return { x: ((left - right) / 2 / width) * across, y: show.y, z: show.z, zoom: fits(free * 0.94, 0.88) };
+  }
+
   function placeGun(delta: number) {
-    const goal = phase === "play" || phase === "paused" ? 0 : 1;
+    // Pausado, a arma só sai da mão para ser vista no arsenal.
+    const goal = phase === "play" || (phase === "paused" && view === "jogar") ? 0 : 1;
     display = reduced.matches ? goal : display + (goal - display) * Math.min(1, delta * 9);
     if (goal === 1 && !reduced.matches) spin += delta * 0.35;
-    const kick = reduced.matches ? 0 : recoil;
+    const still = reduced.matches;
+    draw = still ? 0 : Math.max(0, draw - delta * 3.2);
+    const rise = draw ** 3;
+    const follow = Math.min(1, delta * 12);
+    sway.x += (clamp((yaw - before.x) * 1.4, -0.05, 0.05) - sway.x) * follow;
+    sway.y += (clamp((pitch - before.y) * 1.4, -0.05, 0.05) - sway.y) * follow;
+    before.set(yaw, pitch);
+    const breath = still ? 0 : (1 - display) * 0.0022;
+    const [swayX, swayY] = still ? [0, 0] : [sway.x * (1 - display), sway.y * (1 - display)];
+    const kick = still ? 0 : recoil;
     const narrow = camera.aspect < 1;
     const { hold: hand, show, root, slide, travel } = gun;
+    const spot = shelfSpot();
+    const pull = still ? 1 : Math.min(1, delta * 8);
+    let moved = 0;
+    for (const axis of ["x", "y", "z", "zoom"] as const) {
+      const step = (spot[axis] - shelf[axis]) * pull;
+      shelf[axis] += step;
+      moved += Math.abs(step);
+    }
+    if (view === "arsenal" && goal === 1) {
+      if (!turn.dragging) {
+        turn.yaw += turn.speed;
+        turn.speed *= Math.exp(-delta * 3.5);
+      }
+    } else {
+      // Desfaz a volta pelo caminho mais curto.
+      turn.yaw = Math.atan2(Math.sin(turn.yaw), Math.cos(turn.yaw)) * (1 - pull);
+      turn.pitch *= 1 - pull;
+      turn.held *= 1 - pull;
+      turn.speed = 0;
+    }
     root.visible = !scoped;
-    root.scale.setScalar(lerp(hand.scale, show.scale * (narrow ? 0.8 : 1), display));
+    root.scale.setScalar(lerp(hand.scale, show.scale * shelf.zoom, display));
     root.position.set(
-      lerp(narrow ? hand.x * 0.55 : hand.x, narrow ? 0 : show.x, display),
-      lerp(hand.y, narrow ? 0.12 : show.y, display),
-      lerp(hand.z, narrow ? -0.5 : show.z, display) + kick * 0.035,
+      lerp(narrow ? hand.x * 0.55 : hand.x, shelf.x, display) + swayX + Math.sin(seconds * 1.1) * breath,
+      lerp(hand.y, shelf.y, display) - swayY - rise * 0.22 + Math.sin(seconds * 2.2) * breath,
+      lerp(hand.z, shelf.z, display) + kick * 0.035,
     );
-    root.rotation.set(lerp(0.02, 0.06, display) + kick * (AUTO[gunId] ? 0.045 : 0.13), lerp(0.05, -Math.PI / 2 + Math.sin(spin) * 0.5, display), 0);
+    root.rotation.set(turn.pitch * display + lerp(0.02, 0.06, display) + kick * (AUTO[gunId] ? 0.045 : 0.13) - swayY * 1.5 - rise * 0.9, swayX * 2 + lerp(0.05, -Math.PI / 2 + Math.sin(spin) * 0.5 * (1 - turn.held) + turn.yaw, display), swayX * 1.5);
     slide.position.x = -kick * travel;
-    return Math.abs(display - goal) < 0.001;
+    return Math.abs(display - goal) < 0.001 && draw === 0 && moved < 0.0004;
   }
 
   /** O treino anda e, com o gatilho preso, a automática atira no ritmo dela. */
@@ -502,14 +700,19 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       pitch *= 0.9;
       kickYaw *= 0.9;
       kickPitch *= 0.9;
+      const slow = Math.min(1, delta * 2.5);
+      const [side, up] = reduced.matches ? [0, 0] : view === "cenarios" ? [Math.sin(seconds * 0.28) * 0.3, 0.03] : [-pointer.x * 0.035, pointer.y * 0.02];
+      pan.x += (side - pan.x) * slow;
+      pan.y += (up - pan.y) * slow;
     }
     if (phase !== "paused") world.update?.(seconds, delta, phase === "play");
     if (phase === "play") play(delta);
     aim();
     const settled = placeGun(delta);
     animateShards(delta);
+    animateCasings(delta);
     renderer.render(scene, camera);
-    if (onScreen && (phase === "play" || (phase !== "paused" && !reduced.matches) || !settled)) wake();
+    if (onScreen && (phase === "play" || ((phase !== "paused" || view !== "jogar") && !reduced.matches) || !settled)) wake();
   }
 
   function wake() {
@@ -523,6 +726,60 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const wide = width < height ? 74 : 58;
     camera.fov = scoped ? T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(wide / 2)) * SCOPE)) : wide;
     camera.updateProjectionMatrix();
+  }
+
+  // Fotos das armas para o arsenal: a mesma placa de vídeo, num canto do quadro que ninguém chega a ver.
+  const photos = new Map<string, string>();
+  const models: Partial<Record<GunId, Gun>> = {};
+  const booth = new T.Scene();
+  booth.background = new T.Color(PHOTO.color);
+  booth.environment = scene.environment;
+  const flashlight = new T.DirectionalLight(0xffffff, 2.2);
+  flashlight.position.set(-1, 2, 3);
+  booth.add(flashlight);
+  const lens = new T.PerspectiveCamera(20, PHOTO.width / PHOTO.height, 0.01, 10);
+  const film = document.createElement("canvas");
+  film.width = PHOTO.width;
+  film.height = PHOTO.height;
+
+  /** A arma com a skin, de lado, numa imagem pequena. Uma vez tirada, fica guardada. */
+  function portrait(id: GunId, skin: SkinId) {
+    const name = `${id} ${skin}`;
+    const kept = photos.get(name);
+    if (kept) return kept;
+    if (disposed || phase === "play" || canvas.width < PHOTO.width || canvas.height < PHOTO.height) return null;
+    let model = models[id];
+    if (!model) {
+      model = models[id] = BUILD_GUN[id]();
+      // O clarão do tiro está apagado, mas contaria no enquadramento.
+      model.flash.removeFromParent();
+    }
+    model.setSkin(skin);
+    model.root.rotation.set(0.12, -Math.PI / 2 + 0.32, 0);
+    booth.add(model.root);
+    const box = new T.Box3().setFromObject(model.root);
+    const size = box.getSize(new T.Vector3());
+    const middle = box.getCenter(new T.Vector3());
+    const half = Math.tan(T.MathUtils.degToRad(lens.fov / 2));
+    const far = Math.max(size.y / 2 / half, size.x / 2 / half / lens.aspect) * 1.12 + size.z / 2;
+    lens.near = far / 50;
+    lens.far = far * 4;
+    lens.position.set(middle.x, middle.y, middle.z + far);
+    lens.updateProjectionMatrix();
+    const ratio = renderer.getPixelRatio();
+    const before = renderer.toneMappingExposure;
+    renderer.toneMappingExposure = 1.05;
+    renderer.setViewport(0, 0, PHOTO.width / ratio, PHOTO.height / ratio);
+    renderer.render(booth, lens);
+    film.getContext("2d")?.drawImage(canvas, 0, canvas.height - PHOTO.height, PHOTO.width, PHOTO.height, 0, 0, PHOTO.width, PHOTO.height);
+    renderer.toneMappingExposure = before;
+    renderer.setViewport(0, 0, canvas.width / ratio, canvas.height / ratio);
+    // No mesmo instante a cena volta para o lugar: a tela só é mostrada depois disso.
+    renderer.render(scene, camera);
+    model.root.removeFromParent();
+    const image = film.toDataURL("image/webp", 0.86);
+    photos.set(name, image);
+    return image;
   }
 
   const resize = new ResizeObserver(() => {
@@ -543,6 +800,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   const events = new AbortController();
   const { signal } = events;
   canvas.addEventListener("pointermove", onMove, { signal });
+  window.addEventListener("pointermove", (event) => event.pointerType === "mouse" && pointer.set(...normalized(event)), { signal, passive: true });
   canvas.addEventListener("pointerdown", onDown, { signal });
   window.addEventListener("pointerup", onUp, { signal });
   window.addEventListener("pointercancel", onUp, { signal });
@@ -572,17 +830,40 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       wake();
     },
     setSound: sound.setEnabled,
+    setVolume: sound.setVolume,
+    tick: sound.tick,
+    setView(value: View) {
+      view = value;
+      wake();
+    },
+    portrait,
+    setMusic: music.setEnabled,
+    setSeason(value: Season | null) {
+      if (value === season) return;
+      season = value;
+      rebuild();
+    },
+    setNight(value: boolean) {
+      if (value === night) return;
+      night = value;
+      if (worldId === "blocos") rebuild();
+    },
+    /** Um segredo que não está no cenário, como um código no teclado. */
+    reveal(event: "konami") {
+      sound.secret();
+      onEvent(event);
+    },
     setSensitivity(value: number) {
       sensitivity = value;
     },
-    /** Onde pôr o cursor solto para mirar no alvo ou no primeiro segredo visível, de -1 a 1. Só os testes usam. */
-    cursor(what: "alvo" | "segredo" = "alvo") {
+    /** Onde pôr o cursor solto para mirar no alvo ou num segredo visível, de -1 a 1. Só os testes usam. */
+    cursor(what: "alvo" | "segredo" = "alvo", index = 0) {
       const at = new T.Vector3();
       if (what === "alvo") {
         if (!drill?.target.visible) return null;
         at.set(drill.target.x, drill.target.y, drill.target.z);
       } else {
-        const prop = world.props.find(({ object }) => object.visible);
+        const prop = world.props.filter(({ object }) => object.visible)[index];
         if (!prop) return null;
         new T.Box3().setFromObject(prop.object).getCenter(at);
       }
@@ -598,9 +879,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       events.abort();
       resize.disconnect();
       visibility.disconnect();
+      music.dispose();
       sound.dispose();
       scene.environment?.dispose();
-      for (const spare of Object.values(guns)) disposeTree(spare.root);
+      for (const spare of [...Object.values(guns), ...Object.values(models)]) disposeTree(spare.root);
       disposeTree(scene);
       renderer.dispose();
     },

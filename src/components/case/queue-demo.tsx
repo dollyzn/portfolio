@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { Slider } from "@/components/ui/slider";
 import { buildProductionQueue, MAX_KITCHEN_LOOKAHEAD, type PendingUnit } from "@/lib/kitchen/production-queue";
 
 const FLAVORS = ["carne", "queijo", "frango", "calabresa"] as const;
@@ -61,15 +62,14 @@ export function QueueDemo() {
           <label htmlFor={id} className="font-semibold">
             {t("lookahead")} <output htmlFor={id}>{t("orders", { count: lookahead })}</output>
           </label>
-          <input
+          <Slider
             id={id}
-            type="range"
             min={0}
             max={MAX_KITCHEN_LOOKAHEAD}
             value={lookahead}
             aria-valuetext={t("orders", { count: lookahead })}
-            onChange={(event) => setLookahead(Number(event.target.value))}
-            className="mt-2 h-8 w-full accent-accent"
+            onChange={setLookahead}
+            className="mt-1 w-full"
           />
         </div>
         <button type="button" className="button button-quiet" onClick={() => setTickets(shuffled())}>

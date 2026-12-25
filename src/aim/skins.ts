@@ -168,5 +168,54 @@ export const SKINS: Record<SkinId, Skin> = {
       g.strokeStyle = 'rgba(70,240,255,.6)'; g.lineWidth = 6;
       for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(i * 90, h); g.quadraticCurveTo(i * 90 + 34, h * 0.6, i * 90 + 6, h * 0.3); g.stroke(); }
     },
+  },  ovni: {
+    slide: { metalness: 0.85, roughness: 0.22 }, frame: 0x1c2430, accent: 0x7dff9a,
+    map: (g, w, h) => {
+      const l = g.createLinearGradient(0, 0, 0, h);
+      l.addColorStop(0, '#d5deea'); l.addColorStop(0.5, '#7f8ca3'); l.addColorStop(1, '#3d4760');
+      g.fillStyle = l; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(20,28,44,.75)'; g.lineWidth = 4;
+      for (let x = 0; x < w; x += 170) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 34, h * 0.45); g.lineTo(x, h); g.stroke(); }
+      // Escrita que ninguém traduziu ainda.
+      const r = seeded(51);
+      g.strokeStyle = '#7dff9a'; g.shadowColor = '#2dff9a'; g.shadowBlur = 14; g.lineWidth = 6; g.lineCap = 'round';
+      for (let x = 40; x < w; x += 62) {
+        g.beginPath(); g.arc(x, h * 0.5, 15 + r() * 8, r() * 6, 3 + r() * 6); g.stroke();
+        g.beginPath(); g.moveTo(x - 14 + r() * 28, h * 0.5 - 34); g.lineTo(x - 14 + r() * 28, h * 0.5 + 34 * r()); g.stroke();
+      }
+    },
+  },
+  ouro: {
+    slide: { metalness: 0.92, roughness: 0.2 }, frame: 0x2a2115, accent: 0xfff0b0,
+    map: (g, w, h) => {
+      g.fillStyle = '#e2b03c'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(120,76,8,.6)'; g.lineWidth = 3;
+      for (let x = -h; x < w + h; x += 44) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + h, h); g.moveTo(x + h, 0); g.lineTo(x, h); g.stroke(); }
+      g.fillStyle = '#ffe9a6';
+      for (let y = 0, row = 0; y <= h; y += 22, row++) for (let x = row % 2 ? 22 : 0; x < w; x += 44) { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); }
+    },
+  },
+  natal: {
+    slide: { metalness: 0.1, roughness: 0.28 }, frame: 0x14512f, accent: 0xffe27a,
+    map: (g, w, h) => {
+      g.fillStyle = '#f7f8fb'; g.fillRect(0, 0, w, h);
+      for (let x = -h; x < w + h; x += 128) {
+        g.strokeStyle = '#cf1f2e'; g.lineWidth = 42; g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke();
+        g.strokeStyle = '#1f7a45'; g.lineWidth = 8; g.beginPath(); g.moveTo(x + 46, h); g.lineTo(x + 46 + h, 0); g.stroke();
+      }
+    },
+  },
+  reveillon: {
+    slide: { metalness: 0.55, roughness: 0.24 }, frame: 0x0b0c12, accent: 0xffd66e,
+    map: (g, w, h) => {
+      const r = seeded(2027);
+      g.fillStyle = '#0d0f18'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 9; i++) {
+        const x = r() * w, y = r() * h, s = 40 + r() * 70;
+        g.strokeStyle = ['#ffd66e', '#fff4d0', '#ff8fb8'][i % 3]; g.lineWidth = 3;
+        for (let a = 0; a < 18; a++) { const at = a / 18 * Math.PI * 2; g.beginPath(); g.moveTo(x + Math.cos(at) * s * 0.3, y + Math.sin(at) * s * 0.3); g.lineTo(x + Math.cos(at) * s, y + Math.sin(at) * s); g.stroke(); }
+      }
+      for (let i = 0; i < 420; i++) { g.fillStyle = ['#ffd66e', '#e8b23c', '#fff4d0'][Math.floor(r() * 3)]; g.save(); g.translate(r() * w, r() * h); g.rotate(r() * 3); g.fillRect(-4, -2, 5 + r() * 6, 4); g.restore(); }
+    },
   },
 };

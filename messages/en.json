@@ -196,17 +196,13 @@
     "again": "Play again",
     "loading": "Loading the range",
     "failed": "This browser could not open the 3D view.",
-    "sound": "Sound",
     "sensitivity": "Sensitivity",
-    "inUse": "In use",
-    "unlocked": "Unlocked",
     "locked": "locked",
     "paused": "Paused",
     "resume": "Resume",
     "restart": "Restart",
-    "metaDescription": "A 3D aim trainer in the browser: four weapons, three maps, skins to unlock and a few secrets.",
+    "metaDescription": "A 3D aim trainer in the browser: four weapons, four maps, an original soundtrack, skins to unlock and a few secrets.",
     "stage": "3D training map",
-    "escape": "Esc pauses.",
     "status": {
       "pistol": "{hits} of 20, {misses, plural, =0 {no misses} one {# miss} other {# misses}}",
       "smg": "{left} s, {hits}% on target",
@@ -230,8 +226,6 @@
     "weapons": "Weapons",
     "worlds": "Maps",
     "skins": "Skins",
-    "recordMs": "Record: {time} ms",
-    "recordPercent": "Record: {value}",
     "guns": {
       "pistol": {
         "name": "Pistol",
@@ -275,6 +269,10 @@
       "blocos": {
         "name": "Block world",
         "how": "One block in the range is out of place"
+      },
+      "cidade": {
+        "name": "Neon seafront",
+        "how": "The chickens in the range know the way"
       }
     },
     "skin": {
@@ -321,6 +319,22 @@
       "abissal": {
         "name": "Abyssal",
         "how": "Something big lives on the seabed"
+      },
+      "ovni": {
+        "name": "Extraterrestrial",
+        "how": "Watch the sky over the seafront"
+      },
+      "ouro": {
+        "name": "24k Gold",
+        "how": "Up, up, down, down…"
+      },
+      "natal": {
+        "name": "Candy cane",
+        "how": "December 1 to 27: open the present in the range"
+      },
+      "reveillon": {
+        "name": "Countdown",
+        "how": "December 28 to January 6: light the fireworks in the range"
       }
     },
     "event": {
@@ -330,7 +344,104 @@
       "leviata-perto": "Multiple leviathans in the area. Are you sure this is worth it?",
       "explosao": "That was the neighbor. It hisses before it blows up.",
       "ace": "ACE! Five in a row.",
-      "sem-luneta": "No scope. Respect."
+      "sem-luneta": "No scope. Respect.",
+      "pastel": "One cheese pastel, coming up. This one is on the house.",
+      "ovni": "You shot down the UFO and kept the Extraterrestrial skin.",
+      "fuga": "Wanted by three chickens. Your escape route is the Neon seafront, in the maps.",
+      "konami": "30 lives is too much. But the 24k Gold skin is yours.",
+      "presente": "Merry Christmas! The Candy cane skin is yours.",
+      "fogos": "Happy new year! The Countdown skin is yours."
+    },
+    "effects": "Effects",
+    "music": "Music",
+    "fill": "Full screen",
+    "shrink": "Exit full screen",
+    "wanted": "Wanted: {count} of 3 stars",
+    "promoted": "You made {rank}",
+    "nextMs": "The next rank takes {value} ms",
+    "nextPercent": "The next rank takes {value}",
+    "collection": "Collection: {owned} of {total}",
+    "collectionDone": "Collection complete. You found everything.",
+    "rank": {
+      "recruta": "Recruit",
+      "soldado": "Soldier",
+      "atirador": "Marksman",
+      "elite": "Elite",
+      "lenda": "Legend"
+    },
+    "radio": {
+      "sala": "Recoil FM",
+      "mar": "Abyss FM",
+      "blocos": "Cube FM",
+      "cidade": "Sea Breeze FM",
+      "natal": "Fruitcake FM",
+      "ano-novo": "Midnight FM"
+    },
+    "chart": {
+      "average": "average {value}",
+      "lost": "got away",
+      "pistol": {
+        "title": "Time per target",
+        "item": "Target {number}"
+      },
+      "smg": {
+        "title": "On target, second by second",
+        "item": "Second {number}"
+      },
+      "rifle": {
+        "title": "On target, by round in the mag",
+        "item": "Round {number}"
+      },
+      "sniper": {
+        "title": "Time per target",
+        "item": "Target {number}"
+      }
+    },
+    "pause": "Pause",
+    "weapon": "Weapon",
+    "worldNow": "Map in use",
+    "openArsenal": "See it in the arsenal",
+    "trying": "Just trying it on.",
+    "spin": "Drag to rotate",
+    "count": "{owned} of {total}",
+    "secrets": "{known, plural, =0 {{total, plural, one {One secret to find} other {# secrets to find}}} other {{known} of {total} {total, plural, one {secret found} other {secrets found}}}}",
+    "menu": {
+      "label": "Game menu",
+      "jogar": "Play",
+      "arsenal": "Arsenal",
+      "cenarios": "Maps",
+      "ajustes": "Settings"
+    },
+    "rarity": {
+      "comum": "Common",
+      "rara": "Rare",
+      "epica": "Epic",
+      "secreta": "Secret",
+      "limitada": "Limited edition"
+    },
+    "settings": {
+      "aim": "Aim",
+      "shape": "Crosshair shape",
+      "color": "Crosshair color",
+      "size": "Crosshair size",
+      "touch": "On touch screens, you shoot where your finger lands.",
+      "sound": "Sound",
+      "screen": "Screen",
+      "volume": "Volume: {name}",
+      "shapes": {
+        "cruz": "Cross",
+        "cruz-ponto": "Cross with dot",
+        "ponto": "Dot",
+        "circulo": "Circle"
+      },
+      "colors": {
+        "contraste": "Automatic contrast",
+        "branco": "White",
+        "verde": "Green",
+        "ciano": "Cyan",
+        "amarelo": "Yellow",
+        "rosa": "Pink"
+      }
     }
   },
   "console": {
@@ -368,7 +479,17 @@
     "night": "Night has fallen.",
     "day": "The sun is up.",
     "hesoyam": "Full health and armor, plus $250,000. Not valid for paying bills.",
-    "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer."
+    "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer.",
+    "konami": "30 lives is too much. But the 24k Gold skin is unlocked in the aim trainer.",
+    "pastel": "One cheese pastel, coming up. Pick it up at the cart on the Neon seafront, in the aim trainer.",
+    "rush": "Don't stop. But mind the sniper at the door.",
+    "christmas": "Merry Christmas! There is a present waiting in the aim trainer.",
+    "newYear": "Happy new year! There is a box of fireworks in the aim trainer.",
+    "offSeason": "Not the season yet. Come back in December.",
+    "hint": {
+      "natal": "Until December 27 only: type merry christmas.",
+      "ano-novo": "Until January 6 only: type happy new year."
+    }
   },
   "demos": {
     "queue": {

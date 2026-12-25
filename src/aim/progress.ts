@@ -2,19 +2,37 @@
 export const GUN_IDS = ["pistol", "smg", "rifle", "sniper"] as const;
 export type GunId = (typeof GUN_IDS)[number];
 
-export const WORLD_IDS = ["sala", "mar", "blocos"] as const;
+export const WORLD_IDS = ["sala", "mar", "blocos", "cidade"] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
 
 export const SKIN_IDS = [
-  "grafite", "eletrico", "precisao", "mar", "pastel", "neon", "camuflagem", "dragao", "terminal", "diamante", "abissal",
+  "grafite", "eletrico", "precisao", "mar", "pastel", "neon", "camuflagem", "dragao", "terminal", "diamante", "abissal", "ovni", "ouro", "natal", "reveillon",
 ] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
+
+/** Do mais fácil ao mais difícil de achar. */
+export const RARITY = {
+  grafite: "comum", eletrico: "comum", precisao: "rara", mar: "rara", neon: "rara", camuflagem: "rara", pastel: "epica", dragao: "epica",
+  terminal: "secreta", diamante: "secreta", abissal: "secreta", ovni: "secreta", ouro: "secreta", natal: "limitada", reveillon: "limitada",
+} as const satisfies Record<SkinId, string>;
+export type Rarity = (typeof RARITY)[SkinId];
+
+export const CROSSHAIR = {
+  shapes: ["cruz", "cruz-ponto", "ponto", "circulo"],
+  colors: ["contraste", "branco", "verde", "ciano", "amarelo", "rosa"],
+} as const;
+export type Crosshair = { shape: (typeof CROSSHAIR.shapes)[number]; color: (typeof CROSSHAIR.colors)[number]; size: number };
 
 /** O que está escondido nos cenários e o que cada um dá. */
 export const SECRETS = {
   bloco: { worlds: ["blocos"], skins: [] },
   criatura: { worlds: [], skins: ["diamante"] },
   leviata: { worlds: [], skins: ["abissal"] },
+  fuga: { worlds: ["cidade"], skins: [] },
+  ovni: { worlds: [], skins: ["ovni"] },
+  konami: { worlds: [], skins: ["ouro"] },
+  presente: { worlds: [], skins: ["natal"] },
+  fogos: { worlds: [], skins: ["reveillon"] },
 } as const satisfies Record<string, { worlds: readonly WorldId[]; skins: readonly SkinId[] }>;
 export type SecretId = keyof typeof SECRETS;
 
@@ -28,6 +46,8 @@ export type RoundResult = {
   avg: number | null;
   /** O melhor momento: ms no alvo mais rápido, segundos seguidos no alvo ou acertos no melhor pente. */
   best: number | null;
+  /** A rodada em pedaços, na ordem: ms por alvo (vazio = perdeu), ou parte acertada por segundo ou por bala do pente. */
+  series: (number | null)[];
 };
 
 export type Progress = {
@@ -40,7 +60,12 @@ export type Progress = {
   /** Recorde por arma: ms na pistola e na sniper, precisão nas outras duas. */
   records: Partial<Record<GunId, number>>;
   sound: boolean;
+  music: boolean;
+  /** De 0 a 1. */
+  soundVolume: number;
+  musicVolume: number;
   sensitivity: number;
+  crosshair: Crosshair;
 };
 
 export const START: Progress = {
@@ -52,7 +77,11 @@ export const START: Progress = {
   open: ["grafite"],
   records: {},
   sound: true,
+  music: true,
+  soundVolume: 1,
+  musicVolume: 1,
   sensitivity: 1,
+  crosshair: { shape: "cruz", color: "contraste", size: 1 },
 };
 
 /** Metas. Tempos em milissegundos, precisão de 0 a 1. */
@@ -61,6 +90,21 @@ export const GOALS = { smg: 0.9, rifle: 0.45, sniper: 0.5, mar: 700, pastel: 550
 /** Nestas, menos é melhor. */
 export const timed = (gun: GunId) => gun === "pistol" || gun === "sniper";
 export const scoreOf = (result: RoundResult) => (timed(result.gun) ? result.avg : result.accuracy);
+
+/** As patentes, da segunda em diante: o recorde que cada uma pede. */
+const RANKS: Record<GunId, readonly number[]> = {
+  pistol: [900, 700, 550, 430],
+  smg: [0.3, 0.45, 0.6, 0.75],
+  rifle: [0.35, 0.5, 0.65, 0.8],
+  sniper: [700, 550, 450, 350],
+};
+export const RANK_IDS = ["recruta", "soldado", "atirador", "elite", "lenda"] as const;
+
+/** A patente de um resultado e quanto falta para a próxima (`null` no topo). */
+export function rankOf(gun: GunId, score: number) {
+  const level = RANKS[gun].filter((goal) => (timed(gun) ? score <= goal : score >= goal)).length;
+  return { level, id: RANK_IDS[level], next: RANKS[gun][level] ?? null };
+}
 
 export type Won = { guns: GunId[]; worlds: WorldId[]; skins: SkinId[] };
 
@@ -123,6 +167,8 @@ export const wasted = ({ accuracy }: RoundResult) => accuracy < 0.25;
 const known = <Id extends string>(all: readonly Id[], first: Id, saved: unknown) =>
   all.filter((id) => id === first || (Array.isArray(saved) && saved.includes(id)));
 
+const within = (value: unknown, low: number, high: number, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : fallback);
+
 /** O que veio do navegador pode ser de outra versão, ou editado à mão. */
 export function parseProgress(raw: string | null): Progress {
   try {
@@ -147,7 +193,15 @@ export function parseProgress(raw: string | null): Progress {
       open,
       records,
       sound: saved.sound !== false,
-      sensitivity: typeof saved.sensitivity === "number" ? Math.min(3, Math.max(0.2, saved.sensitivity)) : 1,
+      music: saved.music !== false,
+      soundVolume: within(saved.soundVolume, 0, 1, 1),
+      musicVolume: within(saved.musicVolume, 0, 1, 1),
+      sensitivity: within(saved.sensitivity, 0.2, 3, 1),
+      crosshair: {
+        shape: CROSSHAIR.shapes.find((id) => id === saved.crosshair?.shape) ?? "cruz",
+        color: CROSSHAIR.colors.find((id) => id === saved.crosshair?.color) ?? "contraste",
+        size: within(saved.crosshair?.size, 0.5, 2, 1),
+      },
     };
   } catch {
     return START;

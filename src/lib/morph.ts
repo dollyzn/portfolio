@@ -9,7 +9,6 @@ type Box = { x: number; y: number; w: number; h: number; r: number };
 
 /** Rapidez da mola, sem balanço: chega em uns 600 ms. */
 const SPEED = 11;
-const PANEL_RADIUS = 32;
 
 let name: string | undefined;
 let panel: HTMLElement | null = null;
@@ -122,10 +121,12 @@ function prepare() {
   card = name ? (home?.querySelector<HTMLElement>(`[data-morph="${name}"]`) ?? null) : null;
   clear(home, "transform");
   lower();
+  // Já conta como em movimento: a margem da barra de rolagem volta antes de medir.
+  if (panel) panel.dataset.moving = "";
   scrolled = scrollY;
   width = innerWidth;
   from = card && boxOf(card);
-  to = panel && boxOf(panel, PANEL_RADIUS);
+  to = panel && boxOf(panel);
   if (home) {
     const area = home.getBoundingClientRect();
     home.style.transformOrigin = from ? `${from.x + from.w / 2 - (area.x - edge())}px ${from.y + from.h / 2 - area.y}px` : `50% ${innerHeight / 2 - area.y}px`;

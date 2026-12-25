@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 
 export default function AimPage() {
   return (
-    <Panel name="aim" className="flex flex-col p-4 sm:p-6">
+    <Panel name="aim" full className="overflow-hidden">
       <AimTrainer />
     </Panel>
   );
