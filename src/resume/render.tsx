@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { Document, Font, Link, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -6,15 +5,15 @@ import { TECH_GROUP_IDS, TECH_GROUPS } from "@/components/tech/groups";
 import { TECHS } from "@/components/tech/logos";
 import { getContent } from "@/content";
 import type { AppLocale } from "@/i18n/routing";
+import { fontPath } from "@/fonts/path";
 import { urlOf } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
-const font = (name: string) => join(process.cwd(), "src/resume/fonts", `Geist-${name}.ttf`);
 Font.register({
   family: "Geist",
   fonts: [
-    { src: font("Regular"), fontWeight: 400 },
-    { src: font("Medium"), fontWeight: 500 },
+    { src: fontPath("Regular"), fontWeight: 400 },
+    { src: fontPath("Medium"), fontWeight: 500 },
   ],
 });
 // Palavra cortada no fim da linha atrapalha a leitura, e mais ainda os robôs de triagem.

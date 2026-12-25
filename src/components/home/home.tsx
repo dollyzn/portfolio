@@ -4,11 +4,10 @@ import { getTranslations } from "next-intl/server";
 import { AimFrame } from "@/components/home/aim-frame";
 import { Expand, SwapIcon } from "@/components/home/expand";
 import { GithubMap } from "@/components/home/github-map";
+import { MenuTabs } from "@/components/home/menu-tabs";
 import { MotionButton } from "@/components/home/motion-button";
 import { TechCard } from "@/components/home/tech-card";
-import { PipoCard } from "@/components/pipo/pipo-card";
 import { ReciboCard } from "@/components/recibo/recibo-card";
-import { ScreenTabs } from "@/components/screen-tabs";
 import { ConsoleButton } from "@/components/site/console";
 import { LocaleLink } from "@/components/site/locale-link";
 import { ThemeButton } from "@/components/site/theme-button";
@@ -24,7 +23,7 @@ const at = (index: number) => ({ "--at": index }) as React.CSSProperties;
 const turn = (index: number) => ({ "--i": index }) as React.CSSProperties;
 
 export async function Home({ locale }: { locale: AppLocale }) {
-  const { jobs, screens } = getContent(locale);
+  const { jobs } = getContent(locale);
   const t = await getTranslations({ locale, namespace: "home" });
   const nav = await getTranslations({ locale, namespace: "nav" });
   const words = t.raw("words") as string[];
@@ -108,7 +107,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
                 </div>
                 <SwapIcon icon={ArrowUpRight} className="size-11 bg-ink text-page" />
               </div>
-              <ScreenTabs first={{ tab: "Pipo", panel: <PipoCard /> }} screens={screens.slice(0, 4)} label={t("reactMenu.tabs")} />
+              <MenuTabs label={t("reactMenu.tabs")} />
             </article>
 
             <article data-morph="experience" className="card group rise flex flex-col justify-between gap-3 px-4.5 py-4 sm:px-5.5 sm:py-4.5" style={turn(6)}>

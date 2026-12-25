@@ -140,7 +140,14 @@
     "console": "abrir console",
     "reactMenu": {
       "body": "O sistema da JJ Pastéis, o carrinho da minha família, com uma IA que só age com aprovação.",
-      "tabs": "Telas do react-menu"
+      "tabs": "Telas do react-menu",
+      "tab": {
+        "pipo": "Pipo",
+        "menu": "Cardápio",
+        "counter": "Balcão",
+        "queue": "Pedidos",
+        "kitchen": "Cozinha"
+      }
     },
     "experience": {
       "title": "Experiência",
@@ -206,7 +213,7 @@
     "paused": "Pausado",
     "resume": "Continuar",
     "restart": "Recomeçar",
-    "metaDescription": "Um treino de mira em 3D no navegador: quatro armas, quatro cenários, trilha própria, skins para liberar e alguns segredos.",
+    "metaDescription": "Um treino de mira em 3D no navegador: quatro armas, cinco cenários, trilha própria, skins para liberar e alguns segredos.",
     "stage": "Cenário de treino em 3D",
     "status": {
       "pistol": "{hits} de 20, {misses, plural, =0 {nenhum erro} one {# erro} other {# erros}}",

@@ -2,6 +2,9 @@ import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
+// O endereço sem idioma segue o do navegador.
+test.use({ locale: "pt-BR" });
+
 async function download(page: Page, act: () => Promise<void>) {
   const event = page.waitForEvent("download");
   await act();
