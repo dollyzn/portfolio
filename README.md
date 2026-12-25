@@ -45,6 +45,8 @@ Os testes no navegador abrem cada página em português e inglês, claro e escur
 | `src/{lib,components}/recibo`    | o Recibo Livre: a leitura do comprovante, o cartão e o exemplo da página |
 | `src/{lib,components}/pipo`      | o Pipo, o assistente de IA do react-menu: cartão, passeio do pedido e perguntas |
 | `src/components/tech/`           | as tecnologias e os logos                                                |
+| `src/resume/`                    | o currículo em PDF, gerado no build com os textos das páginas            |
+| `src/share/`                     | a imagem que aparece quando alguém compartilha uma página                |
 
 ## Licença
 
