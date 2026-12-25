@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useTheme } from "@wrksz/themes/client";
 import { GUN_IDS, grant } from "@/aim/progress";
 import { updateProgress } from "@/aim/store";
 import { Modal } from "@/components/ui/modal";
@@ -12,6 +11,7 @@ import { findCommand, GO_TO, LISTED, nameOf } from "@/lib/console/commands";
 import { flag } from "@/lib/flag";
 import { celebrate } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
+import { useThemeFade } from "@/lib/use-theme-fade";
 import { cn } from "@/lib/utils";
 
 type Line = { id: number; text: string; typed?: boolean };
@@ -40,7 +40,7 @@ export function Console() {
   const router = useRouter();
   const pathname = usePathname();
   const season = useSeason();
-  const { resolvedTheme, setTheme } = useTheme();
+  const setTheme = useThemeFade();
   const keyEnabled = useSyncExternalStore(backquote.subscribe, backquote.read, () => true);
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -89,7 +89,7 @@ export function Console() {
         return [...LISTED.map((name) => nameOf(name, locale).padEnd(width) + t(`help.${name}`)), t("secret"), t("shortcut")];
       }
       case "theme":
-        setTheme(resolvedTheme === "dark" ? "light" : "dark");
+        setTheme("other");
         return [];
       case "language":
         dialog.current?.close();

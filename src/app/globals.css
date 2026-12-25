@@ -555,6 +555,35 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 
+/* A troca de tema: a tela inteira de uma vez, sem segurar o clique. */
+::view-transition {
+  pointer-events: none;
+  /* A foto não cobre a reserva da barra de rolagem: o fundo acompanha por baixo. */
+  background: var(--page);
+  animation: from-dark 240ms;
+}
+
+.dark::view-transition {
+  animation-name: from-light;
+}
+
+@keyframes from-dark {
+  from {
+    background: #0e0e10;
+  }
+}
+
+@keyframes from-light {
+  from {
+    background: #f3f3f1;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+
 dialog::backdrop {
   background: rgb(5 5 8 / 0.6);
 }

@@ -57,6 +57,30 @@ test("idioma e tema", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
+test("a troca de tema muda todas as cores no mesmo instante", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/react-menu");
+  await page.getByRole("button", { name: "Fazer o pedido" }).waitFor();
+  // Transições de cor em andamento logo depois de a classe mudar, na página toda.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      const look = (left: number) => {
+        for (const animation of document.getAnimations()) if (animation instanceof CSSTransition && /color|fill|stroke|shadow/.test(animation.transitionProperty)) seen.push(animation.transitionProperty);
+        if (left) requestAnimationFrame(() => look(left - 1));
+      };
+      look(10);
+    }).observe(document.documentElement, { attributeFilter: ["class"] });
+  });
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("tema");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});
+
 test("o botão pausa as animações e a escolha fica", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -80,8 +104,13 @@ test("o mapa do GitHub mostra o dia em um balão que segue o cursor", async ({ p
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const map = (await page.getByRole("img", { name: /^Mapa/ }).boundingBox())!;
-  await page.mouse.move(map.x + map.width - 6, map.y + 6);
   const date = page.getByText(/^\d+ de \p{L}+ de 20\d\d$/u);
+  // Antes de a página acordar, o cursor não é ouvido.
+  await expect(async () => {
+    await page.mouse.move(10, 10);
+    await page.mouse.move(map.x + map.width - 6, map.y + 6);
+    await expect(date).toBeVisible({ timeout: 500 });
+  }).toPass();
   const first = await date.textContent();
   await page.mouse.move(map.x + map.width - 6 - 14, map.y + 6);
   await expect(date).not.toHaveText(first!);
