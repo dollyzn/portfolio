@@ -20,7 +20,7 @@ export type Decision = {
   adrNumber: string;
 };
 
-export type Screen = { image: string; tab: string; title: string; body: string; alt: string };
+export type Screen = { image: string; tab: string; alt: string };
 
 export type LocaleContent = {
   jobs: Job[];

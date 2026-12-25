@@ -1,48 +1,23 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ArrowRight, ChartColumn, Check, LoaderCircle, MessageCircle, Package } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { WALK, Walker } from "@/components/pipo/walker";
 import type { Beat, Place } from "@/lib/pipo/story";
 import { cn } from "@/lib/utils";
-
-/** O mesmo desenho do react-menu. Só existe no navegador e só baixa onde o Pipo aparece. */
-const RobotHead = dynamic(() => import("robot-heads").then((library) => library.RobotHead), { ssr: false });
-const COLORS = { color: "#c2661f", trimColor: "#e3b48f", screenColor: "#fff6ec" };
-
-const WALK = 1100;
-/** Quantos pulinhos ele dá até chegar. */
-const STEPS = 4;
 
 const ICONS = { stock: Package, sales: ChartColumn, chats: MessageCircle };
 
 /**
  * O palco: os lugares da loja em cima e o Pipo embaixo, que anda até o lugar em
- * que está mexendo. No celular os lugares ficam em duas colunas, e ele vai de
- * uma à outra.
+ * que está mexendo.
  */
-export function PipoStage({ beat, places, awake, compact = false, onAnswer }: { beat: Beat; places: Place[]; awake: boolean; compact?: boolean; onAnswer?: (approved: boolean) => void }) {
+export function PipoStage({ beat, places, awake, compact = false }: { beat: Beat; places: Place[]; awake: boolean; compact?: boolean }) {
   const t = useTranslations("demos.pipo");
   const wide = places.indexOf(beat.at) / (places.length - 1);
   const left = wide < 0.5;
-  const size = compact ? 68 : 112;
-
-  const body = useRef<HTMLDivElement>(null);
-  const before = useRef(wide);
-  useEffect(() => {
-    const way = Math.sign(wide - before.current);
-    before.current = wide;
-    if (!way || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Ele se inclina para onde vai e dá uns pulinhos.
-    const hops = Array.from({ length: STEPS * 2 + 1 }, (_, at) => ({
-      transform: at === 0 || at === STEPS * 2 ? "none" : `translateY(${at % 2 ? -7 : 0}px) rotate(${way * (at % 2 ? 9 : 5)}deg)`,
-      easing: at % 2 ? "ease-in" : "ease-out",
-    }));
-    body.current?.animate(hops, { duration: WALK });
-  }, [wide]);
-
   const values: Record<Place, ReactNode> = {
     stock: (
       <span key={String(beat.stocked)} className={cn("pop-in block truncate", !beat.stocked && "text-danger")}>
@@ -61,9 +36,9 @@ export function PipoStage({ beat, places, awake, compact = false, onAnswer }: { 
   return (
     <div
       className={cn("@container isolate flex h-full flex-col", compact ? "[--size:4.25rem]" : "[--size:4.5rem] md:[--size:7rem]")}
-      style={{ "--x": Math.round(wide), "--wide": wide } as React.CSSProperties}
+      style={{ "--x": wide } as React.CSSProperties}
     >
-      <ul className={cn("grid", compact ? "grid-cols-2 gap-2.5" : "grid-flow-col grid-cols-2 grid-rows-2 gap-2.5 md:grid-cols-4 md:grid-rows-1")}>
+      <ul className="grid grid-cols-2 gap-2.5">
         {places.map((place) => {
           const Icon = place !== "menu" && ICONS[place];
           return (
@@ -91,73 +66,45 @@ export function PipoStage({ beat, places, awake, compact = false, onAnswer }: { 
         })}
       </ul>
 
-      <div className={cn("relative flex-1", compact ? "min-h-24" : "mt-3 min-h-52 sm:min-h-44", !compact && "md:[--x:var(--wide)]")}>
+      <div className={cn("relative flex-1", compact ? "min-h-24" : "mt-3 min-h-52 sm:min-h-44")}>
         <div
           className={cn("absolute inset-y-0 z-1 flex items-center", left ? "right-0" : "left-0", left === (beat.who !== "person") ? "justify-start" : "justify-end")}
           style={left ? { left: "calc(var(--x) * (100cqw - var(--size)) + var(--size) + 0.75rem)" } : { right: "calc((1 - var(--x)) * (100cqw - var(--size)) + var(--size) + 0.75rem)" }}
         >
-          <Bubble key={`${beat.at}${beat.line}${Boolean(beat.ask)}`} beat={beat} left={left} compact={compact} onAnswer={onAnswer} />
+          <Bubble key={`${beat.at}${beat.line}${Boolean(beat.ask)}`} beat={beat} left={left} compact={compact} />
         </div>
-        <div
-          aria-hidden
-          className={cn("absolute left-0 z-2 size-(--size) transition-transform ease-in-out", compact ? "bottom-2.5" : "bottom-[calc(50%-var(--size)/2)]")}
-          style={{ transform: "translateX(calc(var(--x) * (100cqw - var(--size))))", transitionDuration: `${WALK}ms` }}
-        >
-          <div ref={body} className="origin-bottom">
-            {/* Um desenho só, encolhido no celular. */}
-            <div className={compact ? undefined : "origin-top-left scale-[calc(4.5/7)] md:scale-100"}>
-              <RobotHead state={beat.mood} size={size} paused={!awake} {...COLORS} />
-            </div>
-          </div>
-        </div>
+        <Walker
+          left="calc(var(--x) * (100cqw - var(--size)))"
+          spot={wide}
+          mood={beat.mood}
+          awake={awake}
+          size={compact ? 68 : 112}
+          scale={compact ? undefined : "scale-[calc(4.5/7)] md:scale-100"}
+          className={cn("absolute left-0", compact ? "bottom-2.5" : "bottom-[calc(50%-var(--size)/2)]")}
+        />
       </div>
     </div>
   );
 }
 
-function Bubble({ beat, left, compact, onAnswer }: { beat: Beat; left: boolean; compact: boolean; onAnswer?: (approved: boolean) => void }) {
+function Bubble({ beat, left, compact }: { beat: Beat; left: boolean; compact: boolean }) {
   const t = useTranslations("demos.pipo");
   // Ele ainda está a caminho: a fala espera.
   const late = beat.walks ? { transitionDelay: `${WALK * 0.75}ms` } : undefined;
   const text = compact ? "text-sm" : "text-[0.9375rem] md:text-base";
 
+  // O pedido de aprovação do cartão da home é só a cena: quem clica abre a página.
   if (beat.ask) {
-    const choice = cn("inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 font-medium transition @max-xs:px-2.5", compact ? "h-8 text-[0.8125rem]" : "min-h-11 text-[0.9375rem]");
-    const pressed = beat.ask === "tap";
-    const answers = [
-      { approved: false, name: t("decline"), className: cn("border hover:border-quiet", compact && "@max-[16rem]:hidden") },
-      { approved: true, name: t("approve"), className: cn("bg-ink text-page", pressed && "scale-92 opacity-80") },
-    ];
+    const choice = "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-medium transition @max-xs:px-2.5";
     return (
-      <div role={onAnswer && "group"} aria-label={onAnswer && t("asking")} className={cn("pop-in rounded-2xl border bg-raised", compact ? "p-2.5" : "p-3 sm:p-3.5")}>
-        <p className={cn("flex flex-wrap items-center gap-x-2 leading-tight", text)}>
-          <span className="font-medium">{t("change.title")}</span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums text-soft">
-            {t("change.before")}
-            <ArrowRight aria-hidden className="size-3.5" />
-            <span className="sr-only">{t("change.to")}</span>
-            <span className="font-medium text-ok">{t("change.after")}</span>
+      <div className="pop-in rounded-2xl border bg-raised p-2.5">
+        <Change className={text} />
+        <div className="mt-2.5 flex gap-2">
+          <span className={cn(choice, "border @max-[16rem]:hidden")}>{t("decline")}</span>
+          <span className={cn(choice, "bg-ink text-page", beat.ask === "tap" && "scale-92 opacity-80")}>
+            <Check aria-hidden className="size-3.5 @max-xs:hidden" />
+            {t("approve")}
           </span>
-        </p>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {answers.map(({ approved, name, className }) => {
-            const content = (
-              <>
-                {approved && <Check aria-hidden className="size-3.5 @max-xs:hidden" />}
-                {name}
-              </>
-            );
-            // No cartão da home é só a cena: quem clica abre a página.
-            return onAnswer ? (
-              <button key={name} type="button" onClick={() => onAnswer(approved)} className={cn(choice, className)}>
-                {content}
-              </button>
-            ) : (
-              <span key={name} className={cn(choice, className)}>
-                {content}
-              </span>
-            );
-          })}
         </div>
       </div>
     );
@@ -181,6 +128,22 @@ function Bubble({ beat, left, compact, onAnswer }: { beat: Beat; left: boolean; 
       style={late}
     >
       {t(`lines.${beat.line}`)}
+    </p>
+  );
+}
+
+/** O que vai mudar: o antes e o depois. */
+export function Change({ className }: { className?: string }) {
+  const t = useTranslations("demos.pipo.change");
+  return (
+    <p className={cn("flex flex-wrap items-center gap-x-2 leading-tight", className)}>
+      <span className="font-medium">{t("title")}</span>
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums text-soft">
+        {t("before")}
+        <ArrowRight aria-hidden className="size-3.5" />
+        <span className="sr-only">{t("to")}</span>
+        <span className="font-medium text-ok">{t("after")}</span>
+      </span>
     </p>
   );
 }

@@ -10,7 +10,7 @@
     "title": "react-menu",
     "metaDescription": "Como fiz o sistema que toca o carrinho de pastel dos meus pais: decisões, alternativas descartadas e o que cada uma custou.",
     "headline": "Siga um pedido no react-menu",
-    "lead": "Na praia tem fila, sol e sinal ruim. O sistema da JJ Pastéis leva o pedido do celular do cliente até a cozinha e não duplica nada quando a internet cai.",
+    "lead": "Na praia tem fila, sol e sinal ruim. Monte um pedido e o Pipo mostra o caminho dele, do celular do cliente até o estoque.",
     "photo": "O carrinho da JJ Pastéis na areia: toldo vermelho, tenda e guarda-sóis pretos com o logo, cadeiras de praia e o mar ao fundo.",
     "decisionsTitle": "Cinco decisões e o que elas custaram",
     "decisionsBody": "Escolhi as que mais mudaram o dia a dia. As outras estão nos registros de decisão do repositório.",
@@ -48,14 +48,13 @@
       }
     ],
     "code": "Ver o código",
-    "steps": "Etapas do pedido",
     "project": "Falar sobre um projeto",
     "proof": "Código aberto, com mais de 740 testes de API, 179 de ponta a ponta e 31 decisões de arquitetura documentadas.",
     "placeTitle": "Onde ele roda",
     "placeBody": "A JJ Pastéis é o carrinho dos meus pais. Lá tem sol na tela, mão engordurada e um sinal de celular que some. Até novembro de 2026, tinham passado mais de 900 pedidos de verdade pelo sistema.",
     "allDecisions": "Ler as 31 decisões",
-    "pipoTitle": "Pipo, o assistente de IA",
-    "pipoBody": "Ele responde com os dados da loja e propõe o que mudar, mas a mudança só acontece quando alguém aprova. Cada loja usa a própria chave da Anthropic, da OpenAI ou do Google.",
+    "pipoTitle": "O que mais o Pipo faz",
+    "pipoBody": "Além de cuidar do estoque, ele responde com os dados da loja e ajuda nas conversas. Cada loja usa a própria chave da Anthropic, da OpenAI ou do Google.",
     "pipoCredit": "O rosto dele vem da biblioteca <lib>robot-heads</lib>."
   },
   "colophon": {
@@ -616,16 +615,14 @@
         "to": "para",
         "after": "5 kg"
       },
-      "asking": "O Pipo espera a sua aprovação: entrada de queijo, de 0 para 5 kg.",
       "approve": "Aprovar",
       "decline": "Recusar",
       "questions": {
-        "stock": "Por que o pastel de queijo esgotou?",
         "sales": "Como foi o sábado?",
         "chats": "Resumir a conversa da Marina"
       },
       "lines": {
-        "hello": "Oi, eu sou o Pipo. Escolha uma pergunta aqui embaixo.",
+        "hello": "Quer saber mais? Escolha uma pergunta aqui embaixo.",
         "whySoldOut": "Por que o pastel de queijo esgotou?",
         "readingStock": "Consultando o estoque",
         "outOfCheese": "Acabou o queijo. Chegou compra?",
@@ -641,6 +638,80 @@
         "chatReply": "Sugestão: “Posso trocar, sim!” Alguém da equipe lê antes de enviar."
       },
       "note": "Demonstração com respostas prontas e dados de exemplo."
+    },
+    "tour": {
+      "name": "Um pedido, do celular ao estoque",
+      "steps": "Etapas do pedido",
+      "stop": {
+        "phone": "Celular",
+        "counter": "Balcão",
+        "queue": "Fila",
+        "kitchen": "Cozinha",
+        "stock": "Estoque"
+      },
+      "flavor": {
+        "carne": "Carne",
+        "queijo": "Queijo"
+      },
+      "say": {
+        "phone": "Oi, eu sou o Pipo. Este é o pedido 12: monte como quiser, sem cadastro.",
+        "due": "O valor já vai certo para a maquininha. Ninguém digita de novo.",
+        "paying": "Esperando a maquininha…",
+        "paid": "Aprovado! E o pagamento volta sozinho para o pedido.",
+        "queue": "Caiu na fila de todos os aparelhos na mesma hora.",
+        "kitchen": "A cozinha junta os iguais dos pedidos próximos: menos fritadas, e ninguém espera demais.",
+        "stock": "A receita saiu do estoque, e o queijo acabou. Chegaram 5 kg: posso lançar?",
+        "approved": "Pronto! O pastel de queijo voltou ao cardápio.",
+        "declined": "Tudo bem, não mudei nada. O pastel de queijo segue esgotado."
+      },
+      "do": {
+        "phone": "Fazer o pedido",
+        "due": "Cobrar",
+        "paying": "Cobrando",
+        "paid": "Pôr na fila",
+        "queue": "Preparar",
+        "kitchen": "Fiz todos",
+        "stock": "Aprovar",
+        "again": "Fazer outro pedido"
+      },
+      "back": "Voltar",
+      "decline": "Recusar",
+      "order": "Pedido {number}",
+      "mine": "seu",
+      "status": {
+        "phone": "Montando",
+        "due": "Falta pagar",
+        "paid": "Pago",
+        "queue": "Na fila",
+        "kitchen": "Em preparo",
+        "stock": "Pronto"
+      },
+      "total": "Total",
+      "more": "Mais um pastel de {flavor}",
+      "less": "Menos um pastel de {flavor}",
+      "open": "Aberto agora",
+      "charge": "Cobrança",
+      "card": "Cartão na maquininha",
+      "tap": "Aproxime o cartão",
+      "approved": "Aprovado",
+      "ready": "Aguardando",
+      "board": {
+        "title": "Pedidos",
+        "queued": "Na fila",
+        "making": "Em preparo",
+        "done": "Prontos"
+      },
+      "now": "Fazer agora",
+      "next": "Depois",
+      "inventory": "Estoque",
+      "out": "Acabou",
+      "left": "{amount} g",
+      "menu": "Cardápio",
+      "on": "À venda",
+      "off": "Esgotado",
+      "real": "Ver a tela real",
+      "close": "Fechar",
+      "note": "Demonstração em código, com dados de exemplo. A conta da cozinha é a mesma do sistema."
     }
   },
   "tech": {
