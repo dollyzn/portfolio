@@ -26,6 +26,7 @@ for (const [path, button, name, lang] of [
     expect(file.pdf).toMatch(/\/Type \/Pages\s*\/Count 1\s/);
     expect(file.pdf).toContain(`/Lang (${lang})`);
     expect(file.pdf).toContain("/URI (mailto:contato@nsantos.dev)");
+    expect(file.pdf).toContain("/URI (tel:+5522996172040)");
   });
 
 test("o console também baixa o currículo", async ({ page }) => {

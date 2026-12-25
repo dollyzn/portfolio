@@ -32,7 +32,8 @@ const style = StyleSheet.create({
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   name: { fontSize: 27, fontWeight: 500, letterSpacing: -1, lineHeight: 1.1 },
   role: { fontSize: 13, color: ACCENT, marginTop: 3, letterSpacing: -0.2 },
-  contact: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, marginTop: 9, color: SOFT },
+  // Os seis contatos cabem em uma linha só.
+  contact: { flexDirection: "row", flexWrap: "wrap", columnGap: 10, marginTop: 9, fontSize: 8.4, color: SOFT },
   link: { color: INK, textDecoration: "none" },
   row: { flexDirection: "row" },
   side: { width: SIDE, paddingRight: 14, flexShrink: 0, color: SOFT },
@@ -72,6 +73,9 @@ const Points = ({ items }: { items: string[] }) =>
     </View>
   ));
 
+/** Só no currículo: nas páginas, o contato é o formulário e o e-mail. */
+const PHONE = { pt: "(22) 99617-2040", en: "+55 22 99617-2040", href: "tel:+5522996172040" };
+
 const bare = (url: string) => url.replace(/^https:\/\//, "");
 
 export async function renderResume(locale: AppLocale) {
@@ -83,6 +87,7 @@ export async function renderResume(locale: AppLocale) {
   ]);
   const home = urlOf(locale, "/");
   const contacts = [
+    { text: PHONE[locale], href: PHONE.href },
     { text: site.email, href: `mailto:${site.email}` },
     { text: bare(home), href: home },
     { text: bare(site.github), href: site.github },
