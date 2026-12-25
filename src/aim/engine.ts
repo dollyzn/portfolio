@@ -204,7 +204,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   let scoped = false;
   let vibration = true;
   let touching = false;
-  /** Vibra o celular de quem joga no toque. Cada chamada troca a anterior: a última, mais forte, é a que fica. */
+  /** Vibra o celular de quem joga no toque. Abaixo de uns 20 ms, muito motor nem sai do lugar. Cada chamada troca a anterior: a última, mais forte, é a que fica. */
   const buzz = (pattern: number | number[]) => {
     if (vibration && touching) navigator.vibrate?.(pattern);
   };
@@ -305,7 +305,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       emit(event) {
         if (event in SECRETS) {
           sound.secret();
-          buzz([25, 50, 25, 50, 60]);
+          buzz([40, 50, 40, 50, 90]);
         }
         onEvent(event);
       },
@@ -626,7 +626,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     const seen = look();
     inspecting = null;
     sound.shot(gunId);
-    buzz(AUTO[gunId] ? 8 : gunId === "sniper" ? 30 : 12);
+    buzz(AUTO[gunId] ? 20 : gunId === "sniper" ? 60 : 28);
     world.noise?.();
     eject(seen?.at);
     recoil = 1;
@@ -651,7 +651,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       if (hit) {
         streak.push(now);
         sound.hit(gunId === "pistol" ? streak.length - 1 : 0);
-        buzz(AUTO[gunId] ? 18 : 40);
+        buzz(AUTO[gunId] ? 35 : 70);
         onHit();
         if (!AUTO[gunId]) burst(new T.Vector3(x, y, z), world.shard);
         if (gunId === "sniper" && !scoped) onEvent("sem-luneta");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Panel } from "@/components/site/panel";
 import { getContent } from "@/content";
+import { Link } from "@/i18n/navigation";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -27,9 +28,14 @@ export default async function ColophonPage({ params }: LocaleParams) {
           </section>
         ))}
       </div>
-      <a href={site.repo} className="button button-primary mt-12">
-        {t("source")}
-      </a>
+      <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href={site.repo} className="button button-primary">
+          {t("source")}
+        </a>
+        <Link href="/mira/como-foi-feito" className="link py-2">
+          {t("making")}
+        </Link>
+      </div>
     </Panel>
   );
 }

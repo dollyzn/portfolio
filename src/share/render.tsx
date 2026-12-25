@@ -18,12 +18,13 @@ const TEXTS = {
   "/experiencia": "experience",
   "/tecnologias": "tech",
   "/mira": "aim",
+  "/mira/como-foi-feito": "making",
   "/contato": "contact",
   "/colofao": "colophon",
 } as const satisfies Record<Exclude<AppPath, "/">, string>;
 
 /** Fotos das próprias telas. O gerador não lê webp. */
-const PICTURES: Partial<Record<AppPath, string>> = { "/sobre": "sobre", "/react-menu": "react-menu", "/recibo-livre": "recibo-livre", "/mira": "mira" };
+const PICTURES: Partial<Record<AppPath, string>> = { "/sobre": "sobre", "/react-menu": "react-menu", "/recibo-livre": "recibo-livre", "/mira": "mira", "/mira/como-foi-feito": "como-foi-feito" };
 
 const INK = "#f2f2ef";
 const SOFT = "#b4b4ae";
@@ -58,7 +59,7 @@ export async function renderShare(locale: AppLocale, path: AppPath) {
   /* eslint-disable @next/next/no-img-element, jsx-a11y/alt-text -- isto vira uma imagem, não uma página */
   const layout = !image ? (
     frame(<Words title={title} body={body} width={940} />)
-  ) : path === "/mira" ? (
+  ) : path.startsWith("/mira") ? (
     frame(
       <>
         <img src={image} width={1200} height={630} style={{ position: "absolute", left: 0, top: 0 }} />

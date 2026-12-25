@@ -13,6 +13,7 @@ import { Charts } from "@/components/aim/round-chart";
 import { Share } from "@/components/aim/share";
 import { Key } from "@/components/aim/tabs";
 import { Portrait } from "@/components/aim/portrait";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export type Finish = { result: RoundResult; won: Won; record: boolean; promoted: boolean };
@@ -98,6 +99,9 @@ function Invite({ state, today, dare, onStart }: Props) {
           {t(state)}
         </p>
       )}
+      <Link href="/mira/como-foi-feito" className="link pointer-events-auto mt-4 inline-block py-2 text-[0.9375rem] text-[#d3dae6]">
+        {t("making")}
+      </Link>
     </>
   );
 }

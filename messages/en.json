@@ -77,7 +77,8 @@
     "title": "How this site was made",
     "metaDescription": "The choices behind the portfolio: few dependencies, 3D in code, accessibility and tests.",
     "lead": "The choices I made here, and the reason for each.",
-    "source": "The code is on GitHub"
+    "source": "The code is on GitHub",
+    "making": "How the aim trainer was made"
   },
   "notFound": {
     "title": "Page not found",
@@ -496,6 +497,7 @@
     },
     "settings": {
       "vibration": "Vibration",
+      "vibrationHelp": "Can't feel it? Take the phone off silent and turn on touch feedback in its settings.",
       "aim": "Aim",
       "sensFrom": "Which game the sensitivity comes from",
       "games": {
@@ -556,7 +558,8 @@
       "now": "now {value}",
       "item": "Round {number}: {value}"
     },
-    "noSecrets": "Only headshots count"
+    "noSecrets": "Only headshots count",
+    "making": "How it was made"
   },
   "console": {
     "title": "Console",
@@ -866,5 +869,119 @@
     "appTitle": "The real app",
     "appBody": "It works with slips from Nubank and Banco do Brasil, and it is in Portuguese. The file and the data never leave your browser.",
     "loading": "Opening the app…"
+  },
+  "making": {
+    "title": "How the aim trainer was made",
+    "metaDescription": "The game's guns, skins and sounds are code. Take the gun apart, turn the paint on layer by layer and watch every brushstroke.",
+    "lead": "The game's guns, skins and sounds are code. Nothing was modeled in another program or downloaded as an image. Here you can take the gun apart and see every bit.",
+    "back": "Back to the trainer",
+    "stage": "The game's gun in 3D. Drag to spin it.",
+    "loading": "Putting the gun together",
+    "failed": "This browser could not open the 3D view. The text is still here.",
+    "previous": "Previous skin",
+    "next": "Next skin",
+    "parts": {
+      "title": "The gun is a pile of simple parts",
+      "body": "Each part is an outline drawn with points and stretched, a box or a tube.",
+      "count": "{gun}: {pieces} parts, counting every groove, and {triangles} triangles.",
+      "open": "Take the gun apart",
+      "mesh": "Show only the triangles"
+    },
+    "layers": {
+      "title": "The paint goes on in layers",
+      "body": "Color alone looks like a sticker. The rest is what makes it look like metal, scales or wood.",
+      "label": "Paint layers",
+      "forma": {
+        "name": "Shape",
+        "note": "The parts, with no paint at all.",
+        "sheet": "No paint yet"
+      },
+      "cor": {
+        "name": "Color",
+        "note": "The artwork, on a single sheet folded over the whole gun.",
+        "sheet": "The color sheet"
+      },
+      "relevo": {
+        "name": "Relief",
+        "note": "Says which way each point leans. The shape stays smooth: light is what fools the eye.",
+        "sheet": "The relief sheet"
+      },
+      "metal": {
+        "name": "Shine and metal",
+        "note": "What reflects the room and what stays matte.",
+        "sheet": "The shine and metal sheet"
+      },
+      "luz": {
+        "name": "Own light",
+        "note": "What glows even in the dark, like the Dragon's eye.",
+        "sheet": "The light sheet"
+      },
+      "verniz": {
+        "name": "Varnish",
+        "note": "A glossy coat over everything, stronger on some skins than on others.",
+        "sheet": "The color sheet, now varnished"
+      },
+      "dark": "This skin has no light of its own"
+    },
+    "brush": {
+      "title": "One brush, three canvases",
+      "body": "Every stroke sets color, height and light at once. So a scratch in the paint is also a scratch in the metal, in the same spot.",
+      "film": "Painting film",
+      "strokes": "{count} of {total} strokes",
+      "play": "Paint again",
+      "stop": "Stop",
+      "code": "The Dragon's pupil is this line. Almost black and very smooth, so it shines like a wet eye:",
+      "codeLabel": "Code for the Dragon's pupil",
+      "color": "Color",
+      "relief": "Relief",
+      "glow": "Light"
+    },
+    "guns": {
+      "title": "The same artwork fits all four guns",
+      "body": "The artwork is measured by the height of the gun, so nothing stretches. And each gun says where no part covers the paint: that is where the eye, the sun or the display goes.",
+      "label": "Gun",
+      "sheet": "One side, the top and the other side",
+      "painted": "Since you opened this page, your device has painted {count, plural, one {# skin, in {ms} ms} other {# skins, in {ms} ms each}}."
+    },
+    "weight": {
+      "title": "{skins} skins in 12 KB",
+      "body": "That is {skins} skins on 4 guns: {total} combinations. If they were all images, visitors would have up to 18 MB to download.",
+      "images": "As images, in WebP",
+      "code": "As code, compressed"
+    },
+    "light": {
+      "title": "What keeps it light on phones",
+      "size": {
+        "name": "The paint shrinks",
+        "note": "On a computer the sheet is 2,048 pixels wide. On a phone it is 1,024, which looks the same on a small screen and takes a quarter of the memory."
+      },
+      "pace": {
+        "name": "Sharpness adjusts itself",
+        "note": "The game times its frames. If the graphics chip falls behind, it lowers the sharpness bit by bit, and steps back if that does not help."
+      },
+      "kept": {
+        "name": "Only three skins in memory",
+        "note": "Each gun keeps the last three you used. The others go away, and are painted again if you return to them."
+      },
+      "photos": {
+        "name": "Arsenal photos are taken on the spot",
+        "note": "The thumbnails are the gun itself, photographed in a studio nobody sees. One per frame, so the menu never stalls."
+      }
+    },
+    "sounds": {
+      "title": "The sounds are code too",
+      "body": "Each shot is filtered noise with a low note underneath, put together on the spot. No audio files.",
+      "label": "Game sounds",
+      "chicken": "Chicken",
+      "ufo": "Flying saucer",
+      "bomb": "Bomb defused",
+      "secret": "Secret found"
+    },
+    "tests": {
+      "title": "A robot does the checking",
+      "body": "Before each release, some of the tests redo the game's math: goals, records and sensitivity. The others open the browser and play: one goes through a whole round and checks that the right skins were unlocked.",
+      "play": "Play the trainer",
+      "source": "See the code on GitHub"
+    }
   }
 }

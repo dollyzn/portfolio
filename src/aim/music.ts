@@ -265,6 +265,9 @@ const SCORES: Record<Track, Score> = {
   },
 };
 
+/** Quanto da música já fica marcado, em segundos: uma travada do jogo menor que isto não se ouve. */
+const AHEAD = 0.7;
+
 /** Toca sozinha e sem fim: agenda as notas um pouco antes da hora, para não depender do ritmo dos quadros. */
 export function createMusic(mix: () => Mix, onTrack: (track: Track) => void) {
   let track: Track = "sala";
@@ -283,7 +286,7 @@ export function createMusic(mix: () => Mix, onTrack: (track: Track) => void) {
     const { bpm, play } = SCORES[track];
     const seconds = 60 / bpm / 4;
     if (next < now) next = now + 0.06;
-    while (next < now + 0.3) {
+    while (next < now + AHEAD) {
       play(band, { step: step % STEPS, bar: Math.floor(step / STEPS), at: next, seconds, playing: level === "play" });
       next += seconds;
       step++;

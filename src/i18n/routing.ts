@@ -12,6 +12,7 @@ export const routing = defineRouting({
     "/experiencia": { en: "/experience" },
     "/tecnologias": { en: "/technologies" },
     "/mira": { en: "/aim" },
+    "/mira/como-foi-feito": { en: "/aim/making-of" },
     "/contato": { en: "/contact" },
     "/colofao": { en: "/colophon" },
   },
