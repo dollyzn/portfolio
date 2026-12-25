@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Panel } from "@/components/site/panel";
+import { ResumeLink } from "@/components/site/resume-link";
 import { getContent } from "@/content";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { pageMetadata } from "@/lib/metadata";
@@ -19,6 +20,7 @@ export default async function ExperiencePage({ params }: LocaleParams) {
     <Panel name="experience" className="px-6 pb-12 pt-16 sm:p-12">
       <h1 className="text-[2.5rem] sm:pr-16">{t("title")}</h1>
       <p className="mt-2 text-lg text-soft">{t("lead")}</p>
+      <ResumeLink locale={locale} className="button button-primary mt-6 w-fit" />
       <ol className="mt-10">
         {jobs.map((job) => (
           <li key={job.company} className="grid gap-x-10 gap-y-1 border-t py-6 md:grid-cols-[16rem_1fr]">

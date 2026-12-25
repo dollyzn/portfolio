@@ -510,7 +510,9 @@
     "prompt": "Comando",
     "welcome": "Digite ajuda para ver os comandos.",
     "unknown": "Comando desconhecido: {input}. Digite ajuda.",
+    "resume": "Baixando o currículo.",
     "help": {
+      "resume": "baixa meu currículo em PDF",
       "about": "quem eu sou",
       "reactMenu": "o sistema do carrinho dos meus pais",
       "aim": "treino de mira",
@@ -772,6 +774,7 @@
     "title": "Experiência",
     "metaDescription": "Por onde Natã Santos passou: do suporte de TI ao desenvolvimento full stack.",
     "lead": "Do suporte de TI ao full stack.",
+    "resume": "Baixar currículo (PDF)",
     "education": "Formação"
   },
   "recibo": {

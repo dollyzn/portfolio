@@ -510,7 +510,9 @@
     "prompt": "Command",
     "welcome": "Type help to see the commands.",
     "unknown": "Unknown command: {input}. Type help.",
+    "resume": "Downloading the resume.",
     "help": {
+      "resume": "downloads my resume as a PDF",
       "about": "who I am",
       "reactMenu": "the system behind my parents' cart",
       "aim": "aim trainer",
@@ -772,6 +774,7 @@
     "title": "Experience",
     "metaDescription": "Where Natã Santos has worked: from IT support to full stack development.",
     "lead": "From IT support to full stack.",
+    "resume": "Download resume (PDF)",
     "education": "Education"
   },
   "recibo": {

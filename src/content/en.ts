@@ -1,3 +1,4 @@
+import { projects, site } from "@/lib/site";
 import type { LocaleContent } from "./types";
 
 export const en: LocaleContent = {
@@ -24,6 +25,7 @@ export const en: LocaleContent = {
       summary: "Websites and landing pages, from the first client call to maintenance.",
       highlights: [
         "Responsive pages in React and WordPress themes.",
+        "Page metrics analysis to find what to improve.",
         "Internal automations that took repetitive work off the team.",
       ],
     },
@@ -41,6 +43,44 @@ export const en: LocaleContent = {
     { course: "Software Engineering", school: "Universidade Cruzeiro do Sul", period: "2025 to 2029" },
     { course: "IT technical degree", school: "Instituto Federal Fluminense", period: "2021 to 2023" },
   ],
+  resume: {
+    title: "resume",
+    place: "Brasília, Brazil",
+    summary:
+      "Full stack developer, on the web since 2022. I work with React, Node.js, TypeScript and SQL, from the interface to business rules and integrations. I created react-menu, an ordering system in use at my family's pastel cart, with charges sent straight to the card machine.",
+    projectsTitle: "Projects",
+    projects: [
+      {
+        name: "react-menu",
+        what: "Menu, orders, kitchen, inventory and payments for restaurants",
+        points: [
+          "In use at JJ Pastéis, a beach food cart, with payments integrated with the card machine.",
+          "The kitchen batches identical pastries without leaving the oldest order behind.",
+          "A bad connection never duplicates an order: every write carries an idempotency key.",
+          "On WhatsApp, the AI fills the cart, the API sets the price and only the customer confirms.",
+        ],
+        stack: "TypeScript, Next.js, AdonisJS, PostgreSQL, Redis and Docker",
+        href: projects.reactMenu,
+      },
+      {
+        name: "Recibo Livre",
+        what: "Turns a PDF proof of payment into a receipt ready to sign",
+        points: ["Reads the PDF in the browser itself, with nothing sent to a server."],
+        stack: "TypeScript and Next.js",
+        href: projects.recibo.repo,
+      },
+      {
+        name: "nsantos.dev",
+        what: "My portfolio, with a 3D aim trainer",
+        points: ["Automated tests in both languages and both themes, with accessibility checks."],
+        stack: "TypeScript, Next.js, Three.js and Playwright",
+        href: site.repo,
+      },
+    ],
+    educationTitle: "Education and languages",
+    languagesTitle: "Languages",
+    languages: "Native Portuguese. Intermediate to advanced English.",
+  },
   screens: [
     {
       image: "menu",
