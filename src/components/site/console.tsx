@@ -122,6 +122,7 @@ export function Console() {
       case "christmas":
       case "newYear":
         return [t(celebrate(command === "christmas" ? "natal" : "ano-novo") ? command : "offSeason")];
+      case "bomb":
       case "pastel":
       case "rush":
       case "hesoyam":

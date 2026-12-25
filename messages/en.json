@@ -64,7 +64,10 @@
   "notFound": {
     "title": "Page not found",
     "body": "The address doesn't exist or has moved.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "targets": "404, ready to be hit",
+    "shoot": "Hit the {digit}, {number} of 3",
+    "cleared": "404 taken down in {time} ms. The page still does not exist."
   },
   "contact": {
     "name": "Name",
@@ -273,6 +276,10 @@
       "cidade": {
         "name": "Neon seafront",
         "how": "The chickens in the range know the way"
+      },
+      "pista": {
+        "name": "Robot range",
+        "how": "Finish a session with the rifle"
       }
     },
     "skin": {
@@ -328,6 +335,14 @@
         "name": "24k Gold",
         "how": "Up, up, down, down…"
       },
+      "desarme": {
+        "name": "Package",
+        "how": "Someone plants a bomb in the room. The code is a classic"
+      },
+      "horizonte": {
+        "name": "Horizon",
+        "how": "Sniper: hit the balloon beyond the boardwalk. Bullets drop and wind pushes"
+      },
       "natal": {
         "name": "Candy cane",
         "how": "December 1 to 27: open the present in the range"
@@ -350,7 +365,11 @@
       "fuga": "Wanted by three chickens. Your escape route is the Neon seafront, in the maps.",
       "konami": "30 lives is too much. But the 24k Gold skin is yours.",
       "presente": "Merry Christmas! The Candy cane skin is yours.",
-      "fogos": "Happy new year! The Countdown skin is yours."
+      "fogos": "Happy new year! The Countdown skin is yours.",
+      "bomba": "Bomb defused. The Package skin is yours.",
+      "longe": "64 meters, with drop and wind. The Horizon skin is yours.",
+      "bomba-plantada": "The bomb has been planted. Type the code, or shoot the keys.",
+      "bomba-explodiu": "Out of time. The chickens send their regards."
     },
     "effects": "Effects",
     "music": "Music",
@@ -374,6 +393,7 @@
       "mar": "Abyss FM",
       "blocos": "Cube FM",
       "cidade": "Sea Breeze FM",
+      "pista": "Radio Workbench",
       "natal": "Fruitcake FM",
       "ano-novo": "Midnight FM"
     },
@@ -442,7 +462,36 @@
         "amarelo": "Yellow",
         "rosa": "Pink"
       }
-    }
+    },
+    "daily": "Daily challenge",
+    "dare": {
+      "headline": "You were challenged: beat {time} ms.",
+      "open": "You were invited to a challenge.",
+      "body": "The same 20 targets, in the same order, with the pistol. Average time per target counts.",
+      "accept": "Accept",
+      "free": "Free training",
+      "won": "You won by {time} ms",
+      "lost": "You were {time} ms short",
+      "tie": "Exact tie"
+    },
+    "share": {
+      "button": "Share",
+      "dareButton": "Challenge someone",
+      "text": "I got {score} in aim training.",
+      "dare": "I got {score} in the daily challenge. Can you beat it?",
+      "saved": "Image saved and link copied.",
+      "failed": "Could not copy the link. Try again."
+    },
+    "history": {
+      "label": "What the chart shows",
+      "round": "This round",
+      "last": "Last {count}",
+      "less": "Lower is better",
+      "more": "Higher is better",
+      "now": "now {value}",
+      "item": "Round {number}: {value}"
+    },
+    "noSecrets": "Only headshots count"
   },
   "console": {
     "title": "Console",
@@ -481,6 +530,7 @@
     "hesoyam": "Full health and armor, plus $250,000. Not valid for paying bills.",
     "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer.",
     "konami": "30 lives is too much. But the 24k Gold skin is unlocked in the aim trainer.",
+    "bomb": "Bomb defused. The real one shows up in the aim training room.",
     "pastel": "One cheese pastel, coming up. Pick it up at the cart on the Neon seafront, in the aim trainer.",
     "rush": "Don't stop. But mind the sniper at the door.",
     "christmas": "Merry Christmas! There is a present waiting in the aim trainer.",

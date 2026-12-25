@@ -4,9 +4,9 @@ import { fairyLights, fireworks, santaHat } from "./festive";
 import { orb, type World, type WorldContext } from "./world";
 
 /** Orla à noite, com um sol que não se põe. O carrinho do canto é de verdade. */
-export function buildCity({ sound, emit, burst, season }: WorldContext): World {
+export function buildCity({ sound, emit, burst, side, season }: WorldContext): World {
   const group = new T.Group();
-  const add = (geometry: T.BufferGeometry, material: T.Material | T.Material[], x: number, y: number, z: number, parent: T.Object3D = group) => {
+  const add = <M extends T.Material | T.Material[]>(geometry: T.BufferGeometry, material: M, x: number, y: number, z: number, parent: T.Object3D = group) => {
     const mesh = new T.Mesh(geometry, material);
     mesh.position.set(x, y, z);
     parent.add(mesh);
@@ -203,6 +203,28 @@ export function buildCity({ sound, emit, burst, season }: WorldContext): World {
   ship.visible = false;
   group.add(ship);
 
+  // Bem longe, por cima do mar: a bala demora, cai e o vento empurra.
+  const balloon = new T.Group();
+  const stripes = paint(256, 64, (g, w, h) => {
+    for (let at = 0; at < 8; at++) {
+      g.fillStyle = at % 2 ? "#f4e6c8" : "#ff3fb4";
+      g.fillRect((at * w) / 8, 0, w / 8 + 1, h);
+    }
+  });
+  add(new T.SphereGeometry(1.15, 28, 18), new T.MeshStandardMaterial({ map: stripes, roughness: 0.6, emissive: 0x5a1f4a, fog: false }), 0, 0, 0, balloon).scale.y = 1.12;
+  add(new T.BoxGeometry(0.42, 0.34, 0.42), new T.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.9, fog: false }), 0, -2, 0, balloon);
+  for (const x of [-0.18, 0.18]) add(new T.CylinderGeometry(0.015, 0.015, 0.8, 4), lit(0xf4e6c8), x, -1.5, 0, balloon);
+  // A bandeirola aponta para onde o vento vai, e estica quando ele é forte.
+  const flag = add(new T.PlaneGeometry(1, 0.22).translate(0.5, 0, 0), new T.MeshBasicMaterial({ color: 0xffe27a, side: T.DoubleSide, fog: false, toneMapped: false }), 0, -2.4, 0, balloon);
+  group.add(balloon);
+  const puff = add(new T.SphereGeometry(0.32, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, fog: false, toneMapped: false }), 0, 0, 0);
+  puff.visible = false;
+  let smoke = 0;
+  let wind = 0;
+  let popped = false;
+  let flying: { left: number; at: T.Vector3; hit: boolean } | null = null;
+  const DROP = 1.9;
+
   const lights = season
     ? fairyLights(Array.from({ length: 60 }, (_, at) => new T.Vector3(-14 + (at / 59) * 28, 4.4 - Math.sin((((at / 59) * 5) % 1) * Math.PI) * 0.7, -13.2)), 0.09)
     : null;
@@ -225,6 +247,10 @@ export function buildCity({ sound, emit, burst, season }: WorldContext): World {
   let blink = 0;
   let nextShow = 0;
   const reset = () => {
+    popped = false;
+    flying = null;
+    wind = (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 1.1);
+    flag.scale.x = Math.sign(wind) * (0.5 + Math.abs(wind) * 0.7);
     played = 0;
     arrives = 3 + Math.random() * 5;
     from = Math.random() < 0.5 ? -1 : 1;
@@ -244,7 +270,7 @@ export function buildCity({ sound, emit, burst, season }: WorldContext): World {
       {
         object: cart,
         hit() {
-          sound.order();
+          sound.order(side(cart.position));
           blink = 0.9;
           if (served) return;
           served = true;
@@ -263,7 +289,35 @@ export function buildCity({ sound, emit, burst, season }: WorldContext): World {
       },
     ],
     reset,
+    long(from, way) {
+      if (popped || flying) return false;
+      const far = (balloon.position.z - from.z) / way.z;
+      const at = from.clone().addScaledVector(way, far).add(new T.Vector3(wind, -DROP, 0));
+      const off = Math.hypot(at.x - balloon.position.x, at.y - balloon.position.y);
+      // Longe demais do balão, foi só um tiro perdido.
+      if (off > 7) return false;
+      flying = { left: 0.35, at, hit: off < 1.35 };
+      return true;
+    },
     update(seconds, delta, playing) {
+      balloon.visible = !popped;
+      balloon.position.set(5.5 + Math.sin(seconds * 0.23) * 1.2, 19 + Math.sin(seconds * 0.5) * 0.4, -64);
+      flag.rotation.z = Math.sin(seconds * 6) * 0.08;
+      if (flying && (flying.left -= delta) <= 0) {
+        puff.position.copy(flying.at);
+        puff.visible = true;
+        smoke = 1;
+        if (flying.hit) {
+          popped = true;
+          sound.pop(side(balloon.position));
+          emit("longe");
+        }
+        flying = null;
+      }
+      smoke = Math.max(0, smoke - delta * 0.9);
+      puff.visible = smoke > 0;
+      puff.scale.setScalar(1 + (1 - smoke) * (popped ? 5 : 1.6));
+      puff.material.opacity = smoke;
       for (const { car, way, speed } of cars) {
         car.position.x += way * speed * delta;
         if (Math.abs(car.position.x) > 34) car.position.x = -way * 34;
@@ -286,7 +340,7 @@ export function buildCity({ sound, emit, burst, season }: WorldContext): World {
       if (!ship.visible) return;
       if (!heard) {
         heard = true;
-        sound.warble();
+        sound.warble(from);
       }
       ship.position.set(from * T.MathUtils.lerp(-17, 17, part), 7.4 + Math.sin(played * 2.2) * 0.7, -24);
       ship.rotation.z = Math.sin(played * 2.2 + 1) * 0.16;

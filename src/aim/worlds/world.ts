@@ -4,7 +4,7 @@ import type { SecretId } from "../progress";
 import type { Sound } from "../sound";
 
 /** O que um cenário conta para o jogo. Os segredos liberam coisas; o resto é só recado. */
-export type WorldEvent = SecretId | "leviata-perto" | "explosao" | "pastel";
+export type WorldEvent = SecretId | "leviata-perto" | "explosao" | "pastel" | "bomba-plantada" | "bomba-explodiu";
 
 export type WorldContext = {
   /** A festa do momento, se houver. */
@@ -15,6 +15,8 @@ export type WorldContext = {
   emit(event: WorldEvent): void;
   burst(at: T.Vector3, color: number): void;
   shake(): void;
+  /** De que lado da mira está um ponto, de -1 a 1: o som sai de lá. */
+  side(at: T.Vector3): number;
 };
 
 /** Algo que dá para acertar além do alvo. Não conta como erro. */
@@ -33,6 +35,12 @@ export type World = {
   props: Prop[];
   /** Nível de procurado, de 0 a 3. */
   stars?(): number;
+  /** O corpo do alvo, onde os alvos são robôs. Só a cabeça conta. */
+  body?: T.Object3D;
+  /** Um número apertado no teclado, em jogo. */
+  press?(key: string): void;
+  /** Tiro de luneta que não achou nada por perto. Diz se foi numa coisa lá longe: aí não conta como erro. */
+  long?(from: T.Vector3, way: T.Vector3): boolean;
   /** Alguém atirou, em qualquer lugar. */
   noise?(): void;
   /** Começa uma rodada: o que estava no meio do caminho volta para o lugar. */

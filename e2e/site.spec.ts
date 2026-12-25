@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, MISSING, test } from "./fixtures";
 
 // O movimento tem os próprios testes, em `morph.spec.ts`.
 test.use({ locale: "pt-BR", contextOptions: { reducedMotion: "reduce" } });
@@ -185,4 +185,12 @@ test("a festa do console só existe na época", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByText("Volte em dezembro.")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("o 404 é um alvo, e continua sendo um 404", async ({ page }) => {
+  const answer = await page.goto(MISSING);
+  expect(answer?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+  for (const number of [1, 2, 3]) await page.getByRole("button", { name: new RegExp(`${number} de 3`) }).click();
+  await expect(page.getByText(/404 derrubado em \d+ ms/)).toBeVisible();
 });

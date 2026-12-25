@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "@wrksz/themes/client";
 import { Maximize, Minimize, Radio } from "lucide-react";
 import type { Engine, GameEvent, Snapshot, View } from "@/aim/engine";
 import type { Track } from "@/aim/music";
 import { finishRound, grant, GUN_IDS, rankOf, scoreOf, SECRETS, wasted, WORLD_IDS, type SecretId, type SkinId } from "@/aim/progress";
+import { dayOf, parseDare } from "@/aim/challenge";
 import { readProgress, saveFrame, updateProgress, useProgress } from "@/aim/store";
 import { Arsenal, useSkins } from "@/components/aim/arsenal";
 import { Hud } from "@/components/aim/hud";
@@ -29,6 +30,9 @@ const watchFullscreen = (listener: () => void) => {
 };
 const on = (event: KeyboardEvent, selector: string) => event.target instanceof Element && event.target.closest(selector) !== null;
 
+/** Para o que não muda enquanto a página está aberta. */
+const untouched = () => () => {};
+
 /** O jogo inteiro: a sala 3D ao fundo e, por cima, o menu ou o que aparece durante a rodada. */
 export function AimTrainer() {
   const t = useTranslations("aim");
@@ -39,6 +43,11 @@ export function AimTrainer() {
   // O iPhone não deixa um site ocupar a tela toda.
   const canFill = useSyncExternalStore(watchFullscreen, () => document.fullscreenEnabled === true, () => false);
   const filled = useSyncExternalStore(watchFullscreen, () => document.fullscreenElement !== null, () => false);
+  const today = useSyncExternalStore(untouched, () => dayOf(new Date()), () => null);
+  const query = useSyncExternalStore(untouched, () => location.search, () => "");
+  const dare = useMemo(() => parseDare(query), [query]);
+  /** O desafio que está sendo jogado, para o "de novo" repetir o mesmo. */
+  const round = useRef<string | undefined>(undefined);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const verdict = useRef<HTMLHeadingElement>(null);
@@ -140,13 +149,17 @@ export function AimTrainer() {
     setTrying(null);
     setView(next);
   };
-  const start = () => {
+  const start = (day?: string) => {
+    round.current = day;
     setNotice(null);
     setTrying(null);
     setView("jogar");
     canvas.current?.focus();
-    engine?.start();
+    engine?.start(day);
+    // O desafio do dia é sempre com a pistola, a única arma que todo mundo tem.
+    if (day) updateProgress((before) => ({ ...before, gun: "pistol" }));
   };
+  const restart = () => start(round.current);
   const resume = () => {
     canvas.current?.focus();
     engine?.resume();
@@ -168,10 +181,10 @@ export function AimTrainer() {
     keys.current = [...keys.current, key].slice(-10);
     if (keys.current.join() === KONAMI) engine?.reveal("konami");
     if (key === "f" && canFill) return fill();
-    if (playing) return;
+    if (playing) return void (/^\d$/.test(key) && engine?.press(key));
     const step = { q: -1, e: 1 }[key];
     if (step) go(VIEWS[(VIEWS.indexOf(view) + step + VIEWS.length) % VIEWS.length]);
-    if (key === "Enter" && view === "jogar" && engine && !on(event, "a, button, input")) (paused ? resume : start)();
+    if (key === "Enter" && view === "jogar" && engine && !on(event, "a, button, input")) (paused ? resume : ended ? restart : () => start(dare?.day))();
   });
   useEffect(() => {
     document.addEventListener("keydown", onKey);
@@ -238,7 +251,7 @@ export function AimTrainer() {
               aria-label={t(`menu.${view}`)}
               className="game-enter flex min-h-0 flex-1 gap-5 px-4 pb-4 pt-3 tall:flex-col tall:gap-3 sm:px-8 sm:pb-8 sm:pt-6"
             >
-              {view === "jogar" && <PlayView engine={engine} state={state} finish={ended} paused={paused} verdict={verdict} resumeButton={resumeButton} onStart={start} onResume={resume} onView={go} />}
+              {view === "jogar" && <PlayView engine={engine} state={state} finish={ended} paused={paused} verdict={verdict} resumeButton={resumeButton} today={today} dare={dare} onStart={start} onRestart={restart} onResume={resume} onView={go} />}
               {view === "arsenal" && <Arsenal engine={engine} trying={trying} onTry={setTrying} />}
               {view === "cenarios" && <Maps engine={engine} />}
               {view === "ajustes" && <Settings fullscreen={canFill ? { on: filled, toggle: fill } : null} />}

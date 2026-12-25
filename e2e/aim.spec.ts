@@ -212,3 +212,46 @@ test("o Three.js só é baixado na página do jogo", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   expect(heavy).toEqual([]);
 });
+
+test("o link de desafio leva aos mesmos alvos e diz quem ganhou", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  await page.goto("/mira?desafio=2026-12-25&tempo=9999");
+  await expect(page.getByRole("heading", { name: "Te desafiaram: bata 9999 ms." })).toBeVisible();
+  await page.getByRole("button", { name: "Aceitar" }).click();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  for (let hit = 0; hit < 20; hit++) await shoot(page);
+  await expect(page.getByRole("heading", { level: 2, name: /Você venceu por \d+ ms/ })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Desafiar alguém" }).click();
+  expect((await download).suggestedFilename()).toBe("treino-de-mira.png");
+  // Uma rodada só ainda não é histórico.
+  await expect(page.getByRole("button", { name: /^Últimas/ })).toHaveCount(0);
+});
+
+test("a bomba aparece na segunda rodada e o código desarma", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  await page.goto("/mira");
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Recomeçar" }).click();
+  // O relógio do jogo anda no máximo 0,05 s por quadro: a 2 quadros por segundo, os até 5,5 s viram mais de um minuto.
+  await expect(page.getByText("A bomba foi plantada.")).toBeVisible({ timeout: 150_000 });
+  for (const key of "7355608") await page.keyboard.press(key);
+  await expect(page.getByText("Bomba desarmada. A skin Pacote é sua.")).toBeVisible();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+});
+
+test("na pista dos robôs, a cabeça conta e o corpo não", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  await page.addInitScript(() => localStorage.setItem("nsantos:mira", JSON.stringify({ world: "pista", worlds: ["pista"] })));
+  await page.goto("/mira");
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  // O robô anda: um ou outro tiro pode passar do lado.
+  for (let shot = 0; shot < 12; shot++) await shoot(page);
+  await expect(page.getByText(/^([3-9]|1[0-2]) de 20/)).toBeVisible();
+});

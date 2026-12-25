@@ -24,7 +24,13 @@ export type Drill = {
 };
 
 type Random = () => number;
-type Options = { now: number; reach: number; random?: Random };
+type Options = {
+  now: number;
+  reach: number;
+  random?: Random;
+  /** Os alvos são robôs em pé: só a cabeça conta, sempre na mesma altura, e eles não param quietos. */
+  bots?: boolean;
+};
 
 export const PISTOL_TARGETS = 20;
 export const SMG_SECONDS = 20;
@@ -33,6 +39,8 @@ export const MAG_SIZE = 20;
 export const CROSSINGS = 8;
 /** O vão da porta da sniper: distância e meia largura, em metros. */
 export const DOOR = { z: -9.3, half: 0.85, behind: -12 } as const;
+/** A cabeça de um robô: altura e raio. */
+export const HEAD = { y: 1.72, r: 0.23 } as const;
 /** Quem pega o jeito do recuo gasta o pente em 2 s. Quem atira de um em um não dá tempo. */
 const MAG_TIME = 2900;
 const MAG_PAUSE = 550;
@@ -42,10 +50,14 @@ const between = (random: Random, low: number, high: number) => low + (high - low
 const mean = (values: number[]) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
 const still = [0, 0] as const;
 
-function pistol({ now, reach, random = Math.random }: Options): Drill {
+function pistol({ now, reach, random = Math.random, bots = false }: Options): Drill {
   const times: number[] = [];
   let misses = 0;
   let born = now;
+  let last = now;
+  /** O robô anda de lado, para de repente e volta: a hora de atirar é quando ele para. */
+  let speed = 0;
+  let turn = 0;
   const target: Target = { x: 0, y: 1.8, z: -10, r: 0.34, visible: true };
   const place = (at: number) => {
     const { x, y, z } = target;
@@ -55,6 +67,11 @@ function pistol({ now, reach, random = Math.random }: Options): Drill {
       target.z = between(random, -12.5, -9);
     } while (Math.hypot(target.x - x, target.y - y, target.z - z) < 1.6);
     target.r = between(random, 0.26, 0.42);
+    if (bots) {
+      Object.assign(target, HEAD);
+      speed = 0;
+      turn = at + between(random, 250, 700);
+    }
     born = at;
   };
   place(now);
@@ -65,7 +82,16 @@ function pistol({ now, reach, random = Math.random }: Options): Drill {
     get left() { return PISTOL_TARGETS - times.length; },
     get done() { return times.length === PISTOL_TARGETS; },
     ready: () => true,
-    step: () => {},
+    step(at) {
+      const delta = at - last;
+      last = at;
+      if (!bots) return;
+      if (at >= turn) {
+        speed = speed ? 0 : between(random, 1.4, 2.4) * (target.x > reach * 0.6 || (target.x > -reach * 0.6 && random() < 0.5) ? -1 : 1);
+        turn = at + between(random, 350, 800);
+      }
+      target.x = Math.min(reach, Math.max(-reach, target.x + (speed * delta) / 1000));
+    },
     shoot(at, hit) {
       if (!hit) return void misses++;
       times.push(at - born);
@@ -77,9 +103,9 @@ function pistol({ now, reach, random = Math.random }: Options): Drill {
   };
 }
 
-function smg({ now, reach, random = Math.random }: Options): Drill {
+function smg({ now, reach, random = Math.random, bots = false }: Options): Drill {
   const total = SMG_SECONDS * 1000;
-  const target: Target = { x: 0, y: 2, z: -10, r: 0.42, visible: true };
+  const target: Target = { x: 0, y: 2, z: -10, r: 0.42, visible: true, ...(bots && HEAD) };
   let last = now;
   let elapsed = 0;
   let on = 0;
@@ -110,7 +136,7 @@ function smg({ now, reach, random = Math.random }: Options): Drill {
       if (at >= turn) {
         turn = at + between(random, 450, 1300);
         speedX = between(random, 1.5, 3.4) * (random() < 0.5 ? -1 : 1);
-        speedY = between(random, -0.9, 0.9);
+        speedY = bots ? 0 : between(random, -0.9, 0.9);
       }
       target.x += (speedX * delta) / 1000;
       target.y += (speedY * delta) / 1000;
@@ -180,10 +206,10 @@ function rifle({ reach, random = Math.random }: Options): Drill {
   };
 }
 
-function sniper({ now, random = Math.random }: Options): Drill {
+function sniper({ now, random = Math.random, bots = false }: Options): Drill {
   const times: number[] = [];
   const series: (number | null)[] = [];
-  const target: Target = { x: -9, y: 1.7, z: DOOR.behind, r: 0.34, visible: false };
+  const target: Target = { x: -9, y: 1.7, z: DOOR.behind, r: bots ? HEAD.r : 0.34, visible: false };
   /** Até onde dá para ver atrás da porta. */
   const edge = (DOOR.half * DOOR.behind) / DOOR.z;
   let misses = 0;
@@ -196,7 +222,7 @@ function sniper({ now, random = Math.random }: Options): Drill {
     target.visible = false;
     start = at + between(random, 800, 2600);
     speed = between(random, 3.6, 5.2) * (random() < 0.5 ? -1 : 1);
-    target.y = between(random, 1.4, 2.1);
+    target.y = bots ? HEAD.y : between(random, 1.4, 2.1);
     target.x = -Math.sign(speed) * (edge + 2);
     seen = start + ((2 - target.r) / Math.abs(speed)) * 1000;
   };

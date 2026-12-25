@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Season } from "@/lib/season";
+import { dice } from "./challenge";
 import { DOOR, startDrill, type Drill } from "./drills";
 import { BUILD_GUN, type Gun } from "./guns";
 import { GUN_IDS, SECRETS, type GunId, type RoundResult, type SkinId, type WorldId } from "./progress";
@@ -258,8 +259,17 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     camera.add(gun.root);
   }
 
+  /** De que lado da mira está um ponto, para o som sair de lá. */
+  const side = (at: T.Vector3) => {
+    const turned = Math.atan2(-at.x, -at.z) - yaw - kickYaw;
+    return -Math.sin(turned) * 0.9;
+  };
   let world: World;
   let worldId: WorldId;
+  /** O dia do desafio, se a rodada for um. */
+  let day: string | undefined;
+  /** Dois tamanhos de tela veem os mesmos alvos no desafio. */
+  const DAILY_REACH = 2.4;
   function enter(id: WorldId) {
     if (world) {
       scene.remove(world.group, world.target);
@@ -280,6 +290,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       shake: () => {
         if (!reduced.matches) shake = 1;
       },
+      side,
     });
     world.target.visible = false;
     background.set(world.sky);
@@ -405,6 +416,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     camera.rotation.set(pitch + kickPitch + jolt + pan.y, yaw + kickYaw + pan.x, 0);
   };
 
+  /** Onde o alvo estava no quadro anterior. */
+  const born = new T.Vector3();
   /** Põe o alvo do treino na cena. */
   function place() {
     const target = drill?.target;
@@ -420,6 +433,15 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (rifle && (board.position.x !== target.x || board.position.y !== target.y)) marks.count = 0;
     (rifle ? board : world.target).position.set(target.x, target.y, target.z);
     if (!rifle) world.target.scale.setScalar(target.r);
+    // Alvo novo: um toque baixinho do lado onde ele nasceu.
+    if (phase === "play" && gunId === "pistol" && born.distanceTo(world.target.position) > 1) sound.spawn(side(world.target.position));
+    born.copy(world.target.position);
+  }
+
+  /** O alvo e o que está preso nele, como o visor do robô. O corpo, não. */
+  function onTarget(object: T.Object3D | null): boolean {
+    if (!object || object === world.body) return false;
+    return object === world.target || onTarget(object.parent);
   }
 
   /** O que está na mira agora: o alvo, um segredo, a porta ou nada. */
@@ -438,7 +460,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       return false;
     });
     if (prop) return { prop, hit: false, at: first.point };
-    const hit = first.object === board ? Math.hypot(first.point.x - board.position.x, first.point.y - board.position.y) <= drill.target.r : first.object === world.target;
+    const hit = first.object === board ? Math.hypot(first.point.x - board.position.x, first.point.y - board.position.y) <= drill.target.r : onTarget(first.object);
     return { prop: null, hit, at: first.point, board: first.object === board };
   }
 
@@ -472,7 +494,9 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     fit();
   }
 
-  function start() {
+  function start(daily?: string) {
+    day = daily;
+    if (day && gunId !== "pistol") hold("pistol");
     music.begin();
     pan.set(0, 0);
     turn.dragging = false;
@@ -483,7 +507,11 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     aced = firing = false;
     nextShot = 0;
     point.set(0, 0);
-    drill = startDrill(gunId, { now: clock(), reach: clamp(camera.aspect * 2.6, 1.5, 4.8) });
+    const bots = Boolean(world.body) && !day;
+    if (world.body) world.body.visible = bots;
+    const reach = clamp(camera.aspect * 2.6, 1.5, 4.8);
+    drill = startDrill(gunId, day ? { now: clock(), reach: DAILY_REACH, random: dice(day) } : { now: clock(), reach, bots });
+    born.set(0, 0, 0);
     marks.count = 0;
     world.reset?.();
     zoomTo(gunId === "sniper");
@@ -514,7 +542,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
 
   function finish() {
     if (!drill) return;
-    const result = drill.result();
+    const result: RoundResult = { ...drill.result(), day };
     firing = false;
     world.target.visible = false;
     zoomTo(false);
@@ -575,8 +603,9 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       gun.flash.visible = true;
       muzzle.intensity = 3;
     }
+    const far = gunId === "sniper" && !seen && world.long?.(camera.getWorldPosition(new T.Vector3()), raycaster.ray.direction);
     if (seen?.prop) seen.prop.hit();
-    else {
+    else if (!far) {
       const hit = seen?.hit ?? false;
       const [x, y, z] = [drill.target.x, drill.target.y, drill.target.z];
       if (seen && "board" in seen && seen.board && marks.count < 20) {
@@ -988,6 +1017,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       wake();
     },
     portrait,
+    /** Um número apertado durante a rodada. */
+    press: (key: string) => world.press?.(key),
     setMusic: music.setEnabled,
     setSeason(value: Season | null) {
       if (value === season) return;

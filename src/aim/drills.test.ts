@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CROSSINGS, DOOR, MAG_SIZE, MAGS, SMG_SECONDS, startDrill } from "./drills.ts";
+import { CROSSINGS, DOOR, HEAD, MAG_SIZE, MAGS, SMG_SECONDS, startDrill } from "./drills.ts";
 
 /** Sorteio previsível. */
 const seeded = (n: number) => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
@@ -79,4 +79,21 @@ test("sniper: quem não atira perde todos e a rodada acaba", () => {
   for (let now = 0; !drill.done && now < 60_000; now += 16) drill.step(now, false, false);
   assert.ok(drill.done);
   assert.deepEqual(drill.result(), { gun: "sniper", hits: 0, misses: CROSSINGS, accuracy: 0, avg: null, best: null, series: Array(CROSSINGS).fill(null) });
+});
+
+test("robôs: a cabeça fica na mesma altura, dentro da pista, e às vezes para", () => {
+  for (const gun of ["pistol", "smg", "sniper"] as const) {
+    const drill = startDrill(gun, { ...options(), bots: true });
+    let still = 0;
+    let last = drill.target.x;
+    for (let now = 0; now < 15_000 && !drill.done; now += 16) {
+      drill.step(now, false, false);
+      const { x, y, r } = drill.target;
+      assert.ok(y === HEAD.y && r === HEAD.r, gun);
+      if (gun !== "sniper") assert.ok(Math.abs(x) <= 4.8);
+      if (x === last) still++;
+      last = x;
+    }
+    if (gun === "pistol") assert.ok(still > 100 && still < 800, String(still));
+  }
 });
