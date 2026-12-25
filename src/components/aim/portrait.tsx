@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import type { Engine } from "@/aim/engine";
-import type { GunId, SkinId } from "@/aim/progress";
+import type { HeldId, SkinId } from "@/aim/progress";
 
 /** A foto da arma com a skin, tirada na hora pelo motor do jogo. */
-export function Portrait({ engine, gun, skin, className }: { engine: Engine | null; gun: GunId; skin: SkinId; className?: string }) {
+export function Portrait({ engine, gun, skin, className }: { engine: Engine | null; gun: HeldId; skin: SkinId; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(

@@ -136,7 +136,7 @@ function Result({ finish, verdict, dare, onRestart, onView }: Props & { finish: 
   const rank = rankOf(gun, score ?? 0);
   const percent = (value: number) => format.number(value, { style: "percent" });
   const ms = (time: number | null) => (time === null ? "–" : t("ms", { time: Math.round(time) }));
-  const items = [...won.guns.map((id) => t(`guns.${id}.name`)), ...won.worlds.map((id) => t(`world.${id}.name`)), ...won.skins.map((id) => t(`skin.${id}.name`))];
+  const items = [...won.guns.map((id) => t(`guns.${id}.name`)), ...won.worlds.map((id) => t(`world.${id}.name`)), ...won.skins.map((id) => t(`skin.${id}.name`)), ...(won.knife ? [t("knife.name")] : [])];
 
   const title = lost
     ? t("wasted")
@@ -181,7 +181,7 @@ function Result({ finish, verdict, dare, onRestart, onView }: Props & { finish: 
         <button type="button" onClick={onRestart} className={BIG}>
           {t("again")}
         </button>
-        {won.skins.length + won.guns.length > 0 && (
+        {won.skins.length + won.guns.length + Number(won.knife) > 0 && (
           <button type="button" onClick={() => onView("arsenal")} className="button button-quiet pointer-events-auto min-h-14 px-7.5">
             {t("openArsenal")}
           </button>

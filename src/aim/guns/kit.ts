@@ -14,6 +14,12 @@ export type Gun = {
   flash: T.Object3D;
   hold: Pose;
   show: Pose;
+  /** O que gira em volta do zero da arma: é a argola da faca. */
+  body: T.Object3D;
+  /** O meio da arma, quando não é perto do zero. */
+  center?: Point;
+  /** Como ela descansa na mão, se não for apontando para a frente. `tilt` levanta a ponta. */
+  rest?: { pitch: number; yaw: number; tilt: number };
   /** As medidas da pintura: a faixa do desenho e o ponto livre de peças. */
   bounds: Bounds;
   /** Veste a skin. `true` se ela foi pintada agora, e `false` se já estava guardada. */
@@ -115,16 +121,21 @@ export function createKit(band: [number, number], focus: number, detail: Detail 
     return bounds;
   }
 
-  function finish(muzzle: Point, parts: { slide: T.Object3D; travel: number; hold: Pose; show: Pose }): Gun {
+  /** Sem `muzzle`, não tem cano nem clarão. */
+  function finish(muzzle: Point | null, parts: Pick<Gun, "slide" | "travel" | "hold" | "show" | "center" | "rest">): Gun {
     const bounds = wrap();
-    const bore = new T.Mesh(new T.CircleGeometry(0.42, 24), black);
-    bore.rotation.y = Math.PI / 2;
-    bore.position.set(muzzle[0] + 0.02, muzzle[1], 0);
-    const flash = new T.Mesh(new T.SphereGeometry(0.9, 12, 8), new T.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0.9 }));
-    flash.position.set(muzzle[0] + 1, muzzle[1], 0);
-    flash.scale.set(1.7, 0.8, 0.8);
+    let flash = new T.Object3D();
+    if (muzzle) {
+      const bore = new T.Mesh(new T.CircleGeometry(0.42, 24), black);
+      bore.rotation.y = Math.PI / 2;
+      bore.position.set(muzzle[0] + 0.02, muzzle[1], 0);
+      flash = new T.Mesh(new T.SphereGeometry(0.9, 12, 8), new T.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0.9 }));
+      flash.position.set(muzzle[0] + 1, muzzle[1], 0);
+      flash.scale.set(1.7, 0.8, 0.8);
+      body.add(bore);
+    }
     flash.visible = false;
-    body.add(bore, flash);
+    body.add(flash);
     body.rotation.y = Math.PI / 2;
     const root = new T.Group();
     root.add(body);
@@ -132,6 +143,7 @@ export function createKit(band: [number, number], focus: number, detail: Detail 
     const kept = new Map<SkinId, [body: Cloth, grip: Cloth]>();
     return {
       root,
+      body,
       flash,
       bounds,
       ...parts,

@@ -293,6 +293,12 @@
         "scope": "O botão direito abre e fecha a luneta."
       }
     },
+    "knife": {
+      "name": "Faca",
+      "note": "Tecla 3 na rodada",
+      "noteTouch": "Tem um botão na rodada",
+      "how": "Elite nas quatro armas: {count} de 4"
+    },
     "world": {
       "sala": {
         "name": "Sala de treino",

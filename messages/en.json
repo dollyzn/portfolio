@@ -293,6 +293,12 @@
         "scope": "Right click opens and closes the scope."
       }
     },
+    "knife": {
+      "name": "Knife",
+      "note": "Press 3 in a round",
+      "noteTouch": "There is a button in the round",
+      "how": "Elite with all four guns: {count} of 4"
+    },
     "world": {
       "sala": {
         "name": "Training range",

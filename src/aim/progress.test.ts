@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishRound, grant, parseProgress, SECRETS, rankOf, START, wasted, type GunId, type RoundResult } from "./progress.ts";
+import { finishRound, grant, parseProgress, SECRETS, rankOf, knifeSteps, START, wasted, type GunId, type RoundResult } from "./progress.ts";
 
 const pistol = (avg: number, misses = 0): RoundResult => ({ gun: "pistol", hits: 20, misses, accuracy: 20 / (20 + misses), avg, best: avg, series: [] });
 const spray = (gun: GunId, accuracy: number): RoundResult => ({ gun, hits: 1, misses: 1, accuracy, avg: null, best: 3, series: [] });
 
 test("terminar já libera uma skin, e só uma vez", () => {
   const first = finishRound(START, pistol(900, 5));
-  assert.deepEqual(first.won, { guns: [], worlds: [], skins: ["eletrico"] });
+  assert.deepEqual(first.won, { guns: [], worlds: [], skins: ["eletrico"], knife: false });
   assert.deepEqual(finishRound(first.progress, pistol(900, 5)).won.skins, []);
 });
 
 test("não acertar nada não libera nada", () => {
   const nothing: RoundResult = { gun: "sniper", hits: 0, misses: 8, accuracy: 0, avg: null, best: null, series: [] };
   const { won, progress } = finishRound(START, nothing);
-  assert.deepEqual(won, { guns: [], worlds: [], skins: [] });
+  assert.deepEqual(won, { guns: [], worlds: [], skins: [], knife: false });
   assert.deepEqual(progress.records, {});
   assert.ok(wasted(nothing));
 });
@@ -105,4 +105,19 @@ test("mira e volume fora do lugar voltam para o padrão ou para o limite", () =>
 test("a vibração vem ligada, e quem desligou continua sem", () => {
   assert.equal(parseProgress("{}").vibration, true);
   assert.equal(parseProgress(JSON.stringify({ vibration: false })).vibration, false);
+});
+
+test("a faca só sai com Elite nas quatro armas, e fica para sempre", () => {
+  const almost = { ...START, records: { smg: 0.6, rifle: 0.65, sniper: 450 } };
+  assert.equal(knifeSteps(almost.records), 3);
+  assert.equal(finishRound(almost, pistol(560)).won.knife, false);
+  const last = finishRound(almost, pistol(550));
+  assert.equal(last.won.knife, true);
+  assert.equal(last.progress.knife, true);
+  // Uma rodada ruim depois não tira, nem anuncia de novo.
+  const after = finishRound(last.progress, pistol(2000, 9));
+  assert.equal(after.won.knife, false);
+  assert.equal(after.progress.knife, true);
+  assert.equal(parseProgress(JSON.stringify(after.progress)).knife, true);
+  assert.equal(parseProgress('{"knife":"sim"}').knife, false);
 });

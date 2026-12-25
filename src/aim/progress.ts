@@ -3,6 +3,8 @@ import { SENS_GAMES, SENS_LIMITS, type SensGame } from "./sens.ts";
 /** Regras do treino: o que cada rodada e cada segredo liberam. Sem DOM, para dar para testar. */
 export const GUN_IDS = ["pistol", "smg", "rifle", "sniper"] as const;
 export type GunId = (typeof GUN_IDS)[number];
+/** O que dá para ter na mão. A faca vai junto com qualquer arma: não tem treino nem recorde. */
+export type HeldId = GunId | "knife";
 
 export const WORLD_IDS = ["sala", "mar", "blocos", "cidade", "pista"] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
@@ -64,6 +66,8 @@ export type Progress = {
   worlds: WorldId[];
   skin: SkinId;
   open: SkinId[];
+  /** O prêmio mais difícil: a faca. */
+  knife: boolean;
   /** Recorde por arma: ms na pistola e na sniper, precisão nas outras duas. */
   records: Partial<Record<GunId, number>>;
   /** As últimas rodadas de cada arma, da mais antiga à mais nova, na mesma medida do recorde. */
@@ -93,6 +97,7 @@ export const START: Progress = {
   worlds: ["sala"],
   skin: "grafite",
   open: ["grafite"],
+  knife: false,
   records: {},
   history: {},
   daily: null,
@@ -108,7 +113,7 @@ export const START: Progress = {
 };
 
 /** Metas. Tempos em milissegundos, precisão de 0 a 1. */
-export const GOALS = { smg: 0.9, rifle: 0.45, sniper: 0.5, mar: 700, pastel: 550, neon: 0.65, camuflagem: 0.75, dragao: 450 } as const;
+export const GOALS = { smg: 0.9, rifle: 0.45, sniper: 0.5, mar: 700, pastel: 550, neon: 0.65, camuflagem: 0.75, dragao: 450, knife: 3 } as const;
 
 /** Quantas rodadas o histórico guarda. */
 export const KEEP = 20;
@@ -132,10 +137,13 @@ export function rankOf(gun: GunId, score: number) {
   return { level, id: RANK_IDS[level], next: RANKS[gun][level] ?? null };
 }
 
-export type Won = { guns: GunId[]; worlds: WorldId[]; skins: SkinId[] };
+/** Em quantas armas a pessoa já tem a patente que a faca pede. */
+export const knifeSteps = (records: Progress["records"]) => GUN_IDS.filter((id) => records[id] !== undefined && rankOf(id, records[id]).level >= GOALS.knife).length;
+
+export type Won = { guns: GunId[]; worlds: WorldId[]; skins: SkinId[]; knife: boolean };
 
 function earned({ gun, hits, misses, accuracy, avg }: RoundResult): Won {
-  const won: Won = { guns: [], worlds: [], skins: hits > 0 ? ["eletrico"] : [] };
+  const won: Won = { guns: [], worlds: [], skins: hits > 0 ? ["eletrico"] : [], knife: false };
   const clean = misses === 0 && hits > 0;
   if (gun === "pistol") {
     if (accuracy >= GOALS.smg) won.guns.push("smg");
@@ -163,6 +171,7 @@ export function grant(progress: Progress, gift: { guns?: readonly GunId[]; world
     guns: (gift.guns ?? []).filter((id) => !progress.guns.includes(id)),
     worlds: (gift.worlds ?? []).filter((id) => !progress.worlds.includes(id)),
     skins: (gift.skins ?? []).filter((id) => !progress.open.includes(id)),
+    knife: false,
   };
   return {
     won,
@@ -187,11 +196,13 @@ export function finishRound(progress: Progress, result: RoundResult): { progress
     daily: day && score !== null && (progress.daily?.day !== day || score < progress.daily.time) ? { day, time: score } : progress.daily,
   };
   const record = score !== null && score > 0 && (before === undefined || (timed(result.gun) ? score < before : score > before));
+  const records = record ? { ...progress.records, [result.gun]: score } : progress.records;
+  const knife = progress.knife || knifeSteps(records) === GUN_IDS.length;
   return {
-    won: next.won,
+    won: { ...next.won, knife: knife && !progress.knife },
     // A primeira rodada não bate recorde de ninguém.
     record: record && before !== undefined,
-    progress: record ? { ...kept, records: { ...progress.records, [result.gun]: score } } : kept,
+    progress: { ...kept, records, knife },
   };
 }
 
@@ -233,6 +244,7 @@ export function parseProgress(raw: string | null): Progress {
       worlds,
       skin: open.find((id) => id === saved.skin) ?? "grafite",
       open,
+      knife: saved.knife === true,
       records,
       history,
       daily: typeof day === "string" && typeof time === "number" && time > 0 ? { day, time } : null,

@@ -24,7 +24,7 @@ import { readSeason } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
 import { cn } from "@/lib/utils";
 
-const IDLE: Snapshot = { phase: "idle", hits: 0, misses: 0, left: 0, scoped: false, stars: 0 };
+const IDLE: Snapshot = { phase: "idle", hits: 0, misses: 0, left: 0, scoped: false, stars: 0, blade: false };
 const KONAMI = "ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a";
 
 const watchFullscreen = (listener: () => void) => {
@@ -62,6 +62,8 @@ export function AimTrainer() {
   const [now, setNow] = useState<Snapshot>(IDLE);
   const [view, setView] = useState<View>("jogar");
   const [trying, setTrying] = useState<SkinId | null>(null);
+  /** O arsenal mostra a faca no lugar da arma. */
+  const [knife, setKnife] = useState(false);
   const [finish, setFinish] = useState<Finish | null>(null);
   const [notice, setNotice] = useState<{ id: number; event: GameEvent } | null>(null);
   const [radio, setRadio] = useState<{ id: number; track: Track } | null>(null);
@@ -115,7 +117,7 @@ export function AimTrainer() {
     };
   }, []);
 
-  const { gun, world, skin, sound, music, soundVolume, musicVolume, vibration, sensitivity, sensGame, sameLens, crosshair } = progress;
+  const { gun, world, skin, knife: owned, sound, music, soundVolume, musicVolume, vibration, sensitivity, sensGame, sameLens, crosshair } = progress;
   const lens = sameLens && sensGame !== "treino" ? LENS[sensGame] : null;
   useEffect(() => {
     engine?.setGun(gun);
@@ -123,8 +125,9 @@ export function AimTrainer() {
     engine?.setSkin(trying ?? skin);
     engine?.setSeason(season);
     engine?.setNight(night);
-    engine?.setView(view);
-  }, [engine, gun, world, skin, trying, season, night, view]);
+    engine?.setKnife(owned);
+    engine?.setView(view, knife);
+  }, [engine, gun, world, skin, trying, season, night, view, knife, owned]);
   useEffect(() => {
     engine?.setSound(sound);
     engine?.setMusic(music);
@@ -153,12 +156,14 @@ export function AimTrainer() {
   const go = (next: View) => {
     engine?.tick();
     setTrying(null);
+    setKnife(false);
     setView(next);
   };
   const start = (day?: string) => {
     round.current = day;
     setNotice(null);
     setTrying(null);
+    setKnife(false);
     setView("jogar");
     canvas.current?.focus();
     engine?.start(day);
@@ -200,8 +205,9 @@ export function AimTrainer() {
   }, []);
 
   const look = notice && lookOf(notice.event);
-  const total = GUN_IDS.length + WORLD_IDS.length + skins.length;
-  const owned = progress.guns.length + progress.worlds.length + progress.open.length;
+  // Mais a faca.
+  const total = GUN_IDS.length + WORLD_IDS.length + skins.length + 1;
+  const collected = progress.guns.length + progress.worlds.length + progress.open.length + Number(owned);
 
   return (
     <div ref={stage} data-playing={playing || undefined} className="dark relative flex h-full flex-col overflow-hidden bg-[#0b0d11] text-ink">
@@ -222,7 +228,7 @@ export function AimTrainer() {
       {playing ? (
         <>
           <h1 className="sr-only">{t("title")}</h1>
-          <Hud gun={gun} now={now} look={crosshair} hitMark={hitMark} onPause={() => engine?.pause()} onInspect={() => engine?.inspect()} />
+          <Hud gun={gun} now={now} look={crosshair} hitMark={hitMark} onPause={() => engine?.pause()} onInspect={() => engine?.inspect()} onKnife={owned ? () => engine?.toggleKnife() : null} />
         </>
       ) : (
         <>
@@ -238,10 +244,10 @@ export function AimTrainer() {
               <div className="pointer-events-auto flex flex-1 items-center justify-end gap-4">
                 <div className="flex items-center gap-3 max-sm:hidden wide:max-[72rem]:hidden">
                   <span id="colecao" className="whitespace-nowrap text-[0.9375rem] text-soft">
-                    {owned === total ? t("collectionDone") : t("collection", { owned, total })}
+                    {collected === total ? t("collectionDone") : t("collection", { owned: collected, total })}
                   </span>
-                  <div role="progressbar" aria-labelledby="colecao" aria-valuemin={0} aria-valuemax={total} aria-valuenow={owned} className="h-1.5 w-24 overflow-hidden rounded-full bg-white/15 xl:w-36">
-                    <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out-expo", owned === total ? "bg-[#ffd24a]" : "bg-accent")} style={{ width: `${(owned / total) * 100}%` }} />
+                  <div role="progressbar" aria-labelledby="colecao" aria-valuemin={0} aria-valuemax={total} aria-valuenow={collected} className="h-1.5 w-24 overflow-hidden rounded-full bg-white/15 xl:w-36">
+                    <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out-expo", collected === total ? "bg-[#ffd24a]" : "bg-accent")} style={{ width: `${(collected / total) * 100}%` }} />
                   </div>
                 </div>
                 {canFill && (
@@ -261,7 +267,7 @@ export function AimTrainer() {
               className="game-enter flex min-h-0 flex-1 gap-5 px-4 pb-4 pt-3 tall:flex-col tall:gap-3 sm:px-8 sm:pb-8 sm:pt-6"
             >
               {view === "jogar" && <PlayView engine={engine} state={state} finish={ended} paused={paused} verdict={verdict} resumeButton={resumeButton} today={today} dare={dare} onStart={start} onRestart={restart} onResume={resume} onView={go} />}
-              {view === "arsenal" && <Arsenal engine={engine} trying={trying} onTry={setTrying} />}
+              {view === "arsenal" && <Arsenal engine={engine} trying={trying} onTry={setTrying} knife={knife} onKnife={setKnife} />}
               {view === "cenarios" && <Maps engine={engine} />}
               {view === "ajustes" && <Settings fullscreen={canFill ? { on: filled, toggle: fill } : null} />}
             </div>

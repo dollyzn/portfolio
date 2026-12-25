@@ -3,17 +3,17 @@
 import { useTranslations } from "next-intl";
 import { Check, Lock } from "lucide-react";
 import type { Engine } from "@/aim/engine";
-import { GUN_IDS, rankOf, RARITY, type SkinId } from "@/aim/progress";
+import { GUN_IDS, knifeSteps, rankOf, RARITY, type SkinId } from "@/aim/progress";
 import { updateProgress, useProgress } from "@/aim/store";
 import { RankBadge } from "@/components/aim/rank";
 import { Portrait } from "@/components/aim/portrait";
 import { TONE, useRecord, useSkins } from "@/components/aim/collection";
 import { cn } from "@/lib/utils";
 
-type Props = { engine: Engine | null; trying: SkinId | null; onTry(skin: SkinId | null): void };
+type Props = { engine: Engine | null; trying: SkinId | null; onTry(skin: SkinId | null): void; /** A faca está no lugar da arma. */ knife: boolean; onKnife(show: boolean): void };
 
 /** Armas de um lado, skins do outro, e a arma de verdade no meio, para girar. */
-export function Arsenal({ engine, trying, onTry }: Props) {
+export function Arsenal({ engine, trying, onTry, knife, onKnife }: Props) {
   const t = useTranslations("aim");
   const progress = useProgress();
   const skins = useSkins();
@@ -34,11 +34,12 @@ export function Arsenal({ engine, trying, onTry }: Props) {
               <li key={id} className="tall:w-36 tall:flex-none">
                 <button
                   type="button"
-                  aria-pressed={id === progress.gun}
+                  aria-pressed={id === progress.gun && !knife}
                   aria-disabled={!open}
                   onClick={() => {
                     if (!open) return;
                     engine?.tick();
+                    onKnife(false);
                     updateProgress((before) => ({ ...before, gun: id }));
                   }}
                   className="game-slot flex h-full w-full items-center gap-3 p-2.5 text-left tall:flex-col tall:items-start tall:justify-start tall:gap-1.5 tall:p-2"
@@ -59,6 +60,37 @@ export function Arsenal({ engine, trying, onTry }: Props) {
               </li>
             );
           })}
+          <li className="tall:w-36 tall:flex-none">
+            {/* Bloqueada também dá para ver: é para dar vontade. */}
+            <button
+              type="button"
+              aria-pressed={knife}
+              onClick={() => {
+                engine?.tick();
+                onKnife(true);
+              }}
+              className="game-slot flex h-full w-full items-center gap-3 p-2.5 text-left tall:flex-col tall:items-start tall:justify-start tall:gap-1.5 tall:p-2"
+            >
+              <span aria-hidden className="relative block aspect-[20/11] w-16 flex-none overflow-hidden rounded bg-[#14171d] tall:aspect-[20/9] tall:w-full xl:w-24">
+                <Portrait engine={engine} gun="knife" skin={progress.skin} className={cn("size-full object-cover", !progress.knife && "opacity-30 grayscale")} />
+                {!progress.knife && <Lock className="absolute inset-0 m-auto size-4.5" />}
+              </span>
+              <span className="min-w-0 leading-snug">
+                <span className="block font-medium tall:text-[0.9375rem]">
+                  {t("knife.name")}
+                  {!progress.knife && <span className="sr-only">{t("locked")}</span>}
+                </span>
+                <span className="block text-sm text-soft">{progress.knife ? (
+                    <>
+                      <span className="pointer-coarse:hidden">{t("knife.note")}</span>
+                      <span className="pointer-fine:hidden">{t("knife.noteTouch")}</span>
+                    </>
+                  ) : (
+                    t("knife.how", { count: knifeSteps(progress.records) })
+                  )}</span>
+              </span>
+            </button>
+          </li>
         </ul>
       </section>
 
@@ -101,7 +133,7 @@ export function Arsenal({ engine, trying, onTry }: Props) {
                   className="game-slot game-skin flex h-full w-full flex-col items-stretch justify-start overflow-hidden text-left"
                 >
                   <span aria-hidden className="relative block aspect-[20/11] bg-[#14171d]">
-                    <Portrait engine={engine} gun={progress.gun} skin={id} className={cn("size-full object-cover", !open && "opacity-55")} />
+                    <Portrait engine={engine} gun={knife ? "knife" : progress.gun} skin={id} className={cn("size-full object-cover", !open && "opacity-55")} />
                     {!open && <Lock className="absolute right-1.5 top-1.5 size-3.5 text-soft" />}
                     {id === progress.skin && <Check className="absolute right-1.5 top-1.5 size-4 text-accent" />}
                   </span>
