@@ -1,36 +1,15 @@
-import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
-import { SiteChrome } from "@/components/layout/site-chrome";
-import { Hero } from "@/components/sections/hero";
-import { About } from "@/components/sections/about";
-import { Stack } from "@/components/sections/stack";
-import { ExperienceSection } from "@/components/sections/experience";
-import { Projects } from "@/components/sections/projects";
-import { Principles } from "@/components/sections/principles";
-import { Education } from "@/components/sections/education";
-import { Contact } from "@/components/sections/contact";
-import { routing } from "@/i18n/routing";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { localeOf, type LocaleParams } from "@/i18n/locale";
+import { pageMetadata } from "@/lib/metadata";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await localeOf(params);
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return pageMetadata(locale, "/", t("titleDefault"), t("description"));
+}
 
-export default async function Home({ params }: Props) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-
-  return (
-    <SiteChrome showRail>
-      <main id="conteudo" className="flex-1">
-        <Hero />
-        <About />
-        <Stack />
-        <ExperienceSection />
-        <Projects />
-        <Principles />
-        <Education />
-        <Contact />
-      </main>
-    </SiteChrome>
-  );
+/** A home mora no layout, atrás das outras telas (`HomeLayer`). */
+export default function HomePage() {
+  return null;
 }

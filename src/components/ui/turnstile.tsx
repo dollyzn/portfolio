@@ -1,6 +1,6 @@
 "use client";
 
-import type { Ref } from "react";
+import { useSyncExternalStore, type Ref } from "react";
 import {
   Turnstile as TurnstileWidget,
   type TurnstileInstance,
@@ -24,6 +24,8 @@ export function ContactTurnstile({
 }) {
   const { resolvedTheme } = useTheme();
   const locale = useLocale();
+  // O tamanho flexível pede 300 px, e não cabe em celular estreito.
+  const narrow = useSyncExternalStore(() => () => {}, () => window.innerWidth < 380, () => false);
 
   return (
     <TurnstileWidget
@@ -35,12 +37,13 @@ export function ContactTurnstile({
       options={{
         action: TURNSTILE_ACTION,
         theme: resolvedTheme === "light" ? "light" : "dark",
-        size: "flexible",
+        size: narrow ? "compact" : "flexible",
         appearance: "always",
         language: locale === "pt" ? "pt-br" : "en",
         refreshExpired: "auto",
       }}
-      className={cn("min-h-16 w-full", className)}
+      // Até o JavaScript escolher o tamanho, o HTML vem com 300 px de mínimo.
+      className={cn("min-h-16 w-full max-[380px]:min-w-0!", className)}
     />
   );
 }

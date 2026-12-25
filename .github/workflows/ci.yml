@@ -15,7 +15,7 @@ env:
 
 jobs:
   validate:
-    name: Lint and build
+    name: Lint, test and build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,10 +37,19 @@ jobs:
         run: pnpm lint
 
       - name: Typecheck
-        run: pnpm exec tsc --noEmit
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
 
       - name: Build
         run: pnpm build
         env:
           NEXT_PUBLIC_SITE_URL: https://nsantos.dev
           NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm test:e2e

@@ -1,47 +1,49 @@
 # Meu portfólio
 
-Meu site pessoal - sou desenvolvedor full stack em Brasília.
-One-page com dark/light mode, globo 3D interativo, intro animada e seções de experiência, stack, projetos e contato.
+Meu site pessoal. Sou desenvolvedor full stack em Brasília.
 
 **Site:** [nsantos.dev](https://nsantos.dev) · **Contato:** [contato@nsantos.dev](mailto:contato@nsantos.dev)
 
+A home cabe em uma tela, e cada cartão abre a própria página: o [react-menu](https://github.com/dollyzn/react-menu), minha experiência, as tecnologias que uso, um treino de mira em 3D, com quatro armas, quatro cenários e trilha própria, e um pouco sobre mim. Tem também um console, como nos FPS: `Ctrl K`, ou a tecla à esquerda do 1.
+
 ## Stack
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Motion · Three.js · `next-themes`
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · next-intl · Three.js, só no treino de mira
 
 ## Como rodar
 
-Pré-requisitos: Node.js 20+ e [pnpm](https://pnpm.io) 9+.
+Precisa de Node.js 24+ e [pnpm](https://pnpm.io) 9.
 
 ```bash
 pnpm install
+cp .env.example .env
 pnpm dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+| Comando         | O que faz                                                    |
+| --------------- | ------------------------------------------------------------ |
+| `pnpm dev`      | desenvolvimento, em [localhost:3000](http://localhost:3000)   |
+| `pnpm build`    | build de produção                                            |
+| `pnpm check`    | lint, tipos e testes de unidade                              |
+| `pnpm test:e2e` | testes no navegador; precisa do `pnpm build` antes           |
 
-| Comando      | Descrição          |
-| ------------ | ------------------ |
-| `pnpm dev`   | desenvolvimento    |
-| `pnpm build` | build de produção  |
-| `pnpm start` | sobe o build local |
-| `pnpm lint`  | ESLint             |
+Os testes no navegador abrem cada página em português e inglês, claro e escuro, no computador e no celular. Eles conferem acessibilidade com o axe e falham com qualquer aviso no console. Na primeira vez, rode `pnpm exec playwright install chromium`.
 
-### Variáveis de ambiente
+`NEXT_PUBLIC_SITE_URL` entra no build (endereço canônico, sitemap e Open Graph).
 
-```bash
-cp .env.example .env
-```
+## Onde fica cada coisa
 
-`NEXT_PUBLIC_SITE_URL` entra no build (canonical, sitemap, Open Graph).
-
-## Conteúdo
-
-| Arquivo              | O quê                                              |
-| -------------------- | -------------------------------------------------- |
-| `src/lib/site.ts`    | nome, e-mail, GitHub, URL, navbar                  |
-| `src/lib/content.ts` | experiência, stack, projetos, princípios, formação |
+| Caminho                          | O quê                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `src/content/`                   | experiência, telas e decisões do react-menu, nos dois idiomas            |
+| `messages/`                      | textos da interface, nos dois idiomas                                    |
+| `src/lib/site.ts`                | nome, e-mail e links                                                     |
+| `src/aim/`                       | o treino de mira: sala, pistola, skins, som e progresso                  |
+| `src/lib/console/`               | comandos do console                                                      |
+| `src/lib/github/`                | mapa de contribuições, lido uma vez por dia da página pública do perfil  |
+| `src/lib/{kitchen,network}`      | a lógica das demonstrações, a mesma do react-menu                        |
+| `src/components/tech/`           | as tecnologias e os logos                                                |
 
 ## Licença
 
-MIT - veja [LICENSE](./LICENSE).
+MIT. Veja [LICENSE](./LICENSE).

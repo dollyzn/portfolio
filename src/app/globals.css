@@ -2,401 +2,826 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
-  Tokens semânticos: light em :root, dark em .dark.
-  Azul mais profundo no light para contraste; cyan/elétrico
-  mais luminosos no dark para o glow característico.
-*/
+/* O menu do jogo lado a lado, ou empilhado. Celular deitado é baixo demais para empilhar: conta como largo. */
+@custom-variant wide {
+  @media ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem))) {
+    @slot;
+  }
+}
+@custom-variant tall {
+  @media (not ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem)))) {
+    @slot;
+  }
+}
+@custom-variant short {
+  @media (height < 43rem) {
+    @slot;
+  }
+}
+
+/* Fundo neutro e um azul só. Todo par de texto e fundo passa de 4,5:1 nos dois
+   temas (o axe confere em `e2e/`). */
 :root {
-  --void: #f2f5fb;
-  --abyss: #e6ecf7;
-  --panel: #ffffff;
-  --navy-950: #d7e4f8;
-  --navy-900: #c0d4f4;
-  --navy-800: #8eb0e8;
-  --blue-600: #1d4ed8;
-  --blue-500: #2563eb;
-  --electric: #1558d6;
-  --cyan-bright: #0a7ea4;
-  --paper: #0a1220;
-  --mist: #2f3f56;
-  --slate-blue: #4a5d78;
-  --dim: #6b7c94;
-  --hairline: rgba(28, 70, 140, 0.14);
-  --surface: rgba(18, 48, 100, 0.045);
-  --surface-2: rgba(18, 48, 100, 0.08);
-  --line: rgba(28, 70, 140, 0.12);
-  --line-strong: rgba(28, 70, 140, 0.2);
-  --input: #cfd9ea;
-  --primary-foreground: #f7faff;
-  --glow-navy: rgba(37, 99, 235, 0.18);
-  --glow-deep: rgba(21, 88, 214, 0.14);
-  --selection-fg: #0a1220;
-  --scrollbar-track: var(--void);
-  --scrollbar-thumb: #c5d0e4;
-  --scrollbar-thumb-hover: #a8b6d0;
-  --grid-line: rgba(37, 99, 235, 0.08);
-  --noise-opacity: 0.03;
-  --noise-blend: multiply;
-  --gradient-accent-a: #0b6bb8;
-  --gradient-accent-b: var(--cyan-bright);
-  --gradient-accent-c: var(--electric);
-  /* Contraste no botão paper: no light o fundo é escuro, no dark é claro. */
-  --shimmer-on-cta: #72defe;
+  color-scheme: light;
+  --page: #f3f3f1;
+  --raised: #ffffff;
+  --surface: #ececea;
+  --ink: #141416;
+  --soft: #5a5a55;
+  --quiet: #75756f;
+  --line: #dcdcd7;
+  --accent: #1a5bd0;
+  --danger: #b3211a;
+  --ok: #0c6e4f;
 }
 
 .dark {
-  --void: #02040a;
-  --abyss: #04060f;
-  --panel: #070b16;
-  --navy-950: #030826;
-  --navy-900: #050c3a;
-  --navy-800: #061e6d;
-  --blue-600: #2563eb;
-  --blue-500: #3772cc;
-  --electric: #4cb1fc;
-  --cyan-bright: #72defe;
-  --paper: #eef3fb;
-  --mist: #b6c4da;
-  --slate-blue: #7f8fa8;
-  --dim: #5a6880;
-  --hairline: rgba(120, 160, 220, 0.12);
-  --surface: rgba(255, 255, 255, 0.014);
-  --surface-2: rgba(255, 255, 255, 0.04);
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.12);
-  --input: #1a2438;
-  --primary-foreground: #02040a;
-  --glow-navy: rgba(6, 30, 109, 0.5);
-  --glow-deep: rgba(37, 99, 235, 0.14);
-  --selection-fg: #fff;
-  --scrollbar-track: var(--void);
-  --scrollbar-thumb: #131c30;
-  --scrollbar-thumb-hover: #1d2b48;
-  --grid-line: rgba(120, 170, 240, 0.055);
-  --noise-opacity: 0.045;
-  --noise-blend: soft-light;
-  --gradient-accent-a: #9ad9ff;
-  --gradient-accent-b: var(--cyan-bright);
-  --gradient-accent-c: var(--electric);
-  --shimmer-on-cta: #1d4ed8;
+  color-scheme: dark;
+  --page: #0e0e10;
+  --raised: #18181a;
+  --surface: #242428;
+  --ink: #f2f2ef;
+  --soft: #b4b4ae;
+  --quiet: #96968f;
+  --line: #2b2b2f;
+  --accent: #7db0ff;
+  --danger: #ff938a;
+  --ok: #6fdcb1;
 }
 
-@theme {
-  --color-void: var(--void);
-  --color-abyss: var(--abyss);
-  --color-panel: var(--panel);
-  --color-navy-950: var(--navy-950);
-  --color-navy-900: var(--navy-900);
-  --color-navy-800: var(--navy-800);
-  --color-blue-600: var(--blue-600);
-  --color-blue-500: var(--blue-500);
-  --color-electric: var(--electric);
-  --color-cyan-bright: var(--cyan-bright);
-  --color-paper: var(--paper);
-  --color-mist: var(--mist);
-  --color-slate-blue: var(--slate-blue);
-  --color-dim: var(--dim);
-  --color-hairline: var(--hairline);
+@theme inline {
+  --color-page: var(--page);
+  --color-raised: var(--raised);
   --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-quiet: var(--quiet);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-input: var(--input);
-  --color-primary: var(--electric);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-background: var(--void);
-  --color-foreground: var(--paper);
-  --color-ring: var(--electric);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  --animate-shimmer-slide: shimmer-slide var(--speed, 3s) ease-in-out infinite
-    alternate;
-  --animate-spin-around: spin-around calc(var(--speed, 3s) * 2) infinite linear;
-
-  @keyframes shimmer-slide {
-    to {
-      transform: translate(calc(100cqw - 100%), 0);
-    }
-  }
-
-  @keyframes spin-around {
-    0% {
-      transform: translateZ(0) rotate(0);
-    }
-    15%,
-    35% {
-      transform: translateZ(0) rotate(90deg);
-    }
-    65%,
-    85% {
-      transform: translateZ(0) rotate(270deg);
-    }
-    100% {
-      transform: translateZ(0) rotate(360deg);
-    }
-  }
+  --ease-reel: cubic-bezier(0.1, 0.85, 0.15, 1);
+  --ease-spring: linear(0, 0.35 12%, 0.78 26%, 1.03 40%, 1.07 50%, 1.03 64%, 0.995 80%, 1);
 }
 
 @layer base {
   * {
-    border-color: var(--color-hairline);
+    border-color: var(--line);
   }
 
   html {
-    scroll-behavior: smooth;
+    background: var(--page);
     -webkit-tap-highlight-color: transparent;
-    /* Reserva a faixa do scrollbar mesmo com overflow:hidden na intro
-       - evita o “empurrão” quando a barra volta a aparecer. */
-    scrollbar-gutter: stable;
-  }
-
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: none !important;
   }
 
   body {
-    background-color: var(--color-void);
-    color: var(--color-mist);
+    background: var(--page);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
-    overflow-x: clip;
-    transition:
-      background-color 0.35s var(--ease-soft),
-      color 0.35s var(--ease-soft);
-  }
-
-  ::selection {
-    background: color-mix(in oklab, var(--color-electric) 32%, transparent);
-    color: var(--selection-fg);
+    font-size: 1.0625rem;
+    line-height: 1.55;
   }
 
   h1,
   h2,
-  h3,
-  h4 {
-    color: var(--color-paper);
-    text-wrap: balance;
+  h3 {
+    font-weight: 500;
+    line-height: 1.14;
     letter-spacing: -0.03em;
+    text-wrap: balance;
   }
 
-  p {
+  p,
+  li,
+  dd {
     text-wrap: pretty;
   }
 
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-electric);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+  ::selection {
+    background: color-mix(in oklab, var(--accent), transparent 65%);
   }
-  ::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
+
+  [id] {
+    scroll-margin-top: 1.5rem;
   }
-  ::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border: 3px solid var(--scrollbar-track);
+}
+
+@layer components {
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--quiet);
+    text-underline-offset: 0.4em;
+    transition: color 150ms;
+  }
+
+  .link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 1.375rem;
     border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--scrollbar-thumb-hover);
-  }
-}
-
-@layer utilities {
-  .bg-tech-grid {
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 72px 72px;
+    font-weight: 500;
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      transform 150ms;
   }
 
-  .text-gradient-accent {
-    background: linear-gradient(
-      100deg,
-      var(--gradient-accent-a) 0%,
-      var(--gradient-accent-b) 42%,
-      var(--gradient-accent-c) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .button:active {
+    transform: scale(0.98);
   }
 
-  .text-gradient-blue {
-    background: linear-gradient(
-      100deg,
-      var(--color-paper) 0%,
-      var(--color-paper) 38%,
-      var(--color-cyan-bright) 72%,
-      var(--color-electric) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .button-primary {
+    background: var(--ink);
+    color: var(--page);
   }
 
-  .noise-overlay::after {
-    content: "";
+  .button-primary:hover {
+    background: color-mix(in oklab, var(--ink), var(--page) 16%);
+  }
+
+  .button-quiet {
+    border: 1px solid var(--line);
+    background: var(--raised);
+  }
+
+  .button-quiet:hover {
+    border-color: var(--quiet);
+  }
+
+  .button[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    transition: background-color 150ms;
+  }
+
+  .icon-button:hover {
+    background: var(--surface);
+  }
+
+  .slider {
+    appearance: none;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: linear-gradient(var(--accent) 0 0) no-repeat 0 / calc(0.625rem + var(--fill) * (100% - 1.25rem)) 100% color-mix(in oklab, var(--quiet), transparent 62%);
+  }
+
+  .slider::-moz-range-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--quiet), transparent 62%);
+  }
+
+  .slider::-moz-range-progress {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.4375rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 2px 6px rgb(0 0 0 / 0.28);
+    transition: scale 200ms var(--ease-spring);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 2px 6px rgb(0 0 0 / 0.28);
+  }
+
+  .slider:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .slider:active::-webkit-slider-thumb {
+    scale: 1.2;
+  }
+
+  .slider:focus-visible {
+    outline: none;
+  }
+
+  .slider:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .slider:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.625rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--quiet);
+    cursor: pointer;
+    transition: background-color 180ms;
+  }
+
+  .switch::before {
     position: absolute;
+    inset: 0.1875rem auto auto 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    content: "";
+    transition:
+      translate 320ms var(--ease-spring),
+      width 160ms;
+  }
+
+  .switch:checked {
+    background: var(--accent);
+  }
+
+  .switch:checked::before {
+    translate: 1.125rem 0;
+  }
+
+  /* Estica para o lado aonde vai, enquanto o dedo está em cima. */
+  .switch:active::before {
+    width: 1.375rem;
+  }
+
+  .switch:checked:active::before {
+    translate: 0.875rem 0;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--quiet);
+    border-radius: 0.875rem;
+    background: var(--raised);
+    padding: 0.65rem 0.875rem;
+    color: var(--ink);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 1.75rem;
+    background: var(--raised);
+    transition:
+      border-color 200ms,
+      box-shadow 300ms,
+      translate 400ms var(--ease-out-expo);
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      translate: 0 -0.25rem;
+      border-color: color-mix(in oklab, var(--quiet), transparent 35%);
+      box-shadow: 0 1.25rem 2.5rem -1.5rem rgb(0 0 0 / 0.45);
+    }
+  }
+
+  /* O link do título cobre o cartão inteiro: um alvo só, com nome curto. */
+  .card-link::after {
+    position: absolute;
+    /* Acima de tudo que se mexe no cartão, para o clique valer em qualquer ponto. */
+    z-index: 1;
     inset: 0;
-    pointer-events: none;
-    opacity: var(--noise-opacity);
-    mix-blend-mode: var(--noise-blend);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+    border-radius: inherit;
+    content: "";
   }
 
-  .mask-fade-b {
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  .card:has(.card-link:focus-visible:not([data-quiet])) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
-  .shine-sweep {
-    background: linear-gradient(
-      110deg,
-      transparent 25%,
-      color-mix(in oklab, var(--color-cyan-bright) 16%, transparent) 48%,
-      transparent 62%
-    );
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  .panel-body {
+    border-radius: inherit;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  [data-quiet]:focus-visible {
+    outline: none !important;
+  }
+
+  /* Contorno em volta da tela inteira só atrapalha: quem chega pelo Tab vê a barra de rolagem mais clara. */
+  .panel-body:focus-visible {
+    outline: none;
+    scrollbar-color: var(--quiet) transparent;
+  }
+
+  .theme-dark,
+  .dark .theme-light {
+    display: none;
+  }
+
+  .dark .theme-dark {
+    display: block;
   }
 }
 
-/* ── Intro ──────────────────────────────────────────────────────
-   O header permanece no fluxo (destino do layoutId da marca).
-   O conteúdo da página só entra em "revealing" / "done".
-   Sem JavaScript, o <noscript> do layout libera tudo. */
+/* ── Home ─────────────────────────────────────────────────────── */
 
-#conteudo,
-body > footer,
-body > nav:not(header nav) {
-  transition: opacity 500ms var(--ease-out-expo);
+.bento {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(11rem, auto);
 }
 
-html:not([data-intro="done"]):not([data-intro="revealing"])
-  body:not(:has(#conteudo[data-ready])) {
+.bento-big,
+.bento-wide {
+  grid-column: 1 / -1;
+}
+
+@media (width >= 60rem) {
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 11.125rem);
+    grid-auto-rows: auto;
+  }
+
+  .bento-big {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+}
+
+/* Quatro palavras no mesmo lugar, uma de cada vez. Sem animação, fica a primeira. */
+.words {
+  display: inline-grid;
+}
+
+.words > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.words > * + * {
+  opacity: 0;
+}
+
+/* O nome só aparece quando a esteira já quase parou. */
+.tech-name {
+  transition:
+    opacity 300ms 1.5s,
+    translate 500ms 1.5s var(--ease-out-expo);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+/* Mola curta: passa um pouco do ponto e volta. */
+.tip-move {
+  transition: translate 340ms var(--ease-spring);
+}
+
+.tip {
+  transition:
+    opacity 160ms,
+    scale 300ms var(--ease-spring);
+  transform-origin: 50% 100%;
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .words > * {
+    animation: word 10.4s calc(var(--at) * 2.6s) infinite backwards;
+  }
+
+  .words > :first-child {
+    animation-delay: -0.8s;
+  }
+
+  .words > * + * {
+    animation-delay: calc(var(--at) * 2.6s - 0.8s);
+  }
+
+  [data-motion="off"] .words > * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes word {
+  0% {
+    opacity: 0;
+    transform: translateY(60%);
+    filter: blur(7px);
+    animation-timing-function: var(--ease-out-expo);
+  }
+  6%,
+  25% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation-timing-function: ease-in-out;
+  }
+  29%,
+  100% {
+    opacity: 0;
+    transform: translateY(-60%);
+    filter: blur(7px);
+  }
+}
+
+/* ── Entrada: só ao abrir o site (`IntroGate`) ─────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro] .rise {
+    animation: rise 900ms calc(var(--i, 0) * 65ms) var(--ease-out-expo) backwards;
+  }
+
+  /* O mapa sobe do chão, semana por semana. */
+  [data-intro] .week {
+    animation: grow 800ms calc(650ms + var(--week) * 16ms) var(--ease-out-expo) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem) scale(0.985);
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(100% 0 0);
+    transform: translateY(45%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ── Home atrás da tela aberta (o movimento está em `lib/morph`) ── */
+
+[data-home="behind"] {
+  visibility: hidden;
+}
+
+/* Um site inteiro rodando dentro da tela pesa no movimento: enquanto isso, fica a imagem dele. */
+[data-moving] iframe {
+  visibility: hidden;
+}
+
+/* A barra some com a tela aberta: o espaço dela fica reservado, igual dos dois lados, para nada pular. */
+:root {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Parado de ponta a ponta, o jogo usa também o espaço da barra. */
+:root:has([data-full]:not([data-moving], [data-closing])) {
+  scrollbar-gutter: auto;
+  background: #0b0d11;
+}
+
+:root:has([data-panel]:not([data-closing])) {
   overflow: hidden;
 }
 
-html:not([data-intro="done"]):not([data-intro="revealing"])
-  #conteudo:not([data-ready]),
-html:not([data-intro="done"]):not([data-intro="revealing"]) body > footer {
+/* ── Diálogos ─────────────────────────────────────────────────── */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(5 5 8 / 0.6);
+}
+
+dialog {
   opacity: 0;
-  pointer-events: none;
+  translate: 0 0.75rem;
+  transition:
+    opacity 180ms,
+    translate 220ms var(--ease-out-expo),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+/* Desce do topo, como o console de um FPS. Escuro nos dois temas. */
+dialog.console {
+  opacity: 1;
+  translate: 0 -100%;
+}
+
+dialog.console[open] {
+  translate: 0 0;
+
+  @starting-style {
+    translate: 0 -100%;
+  }
+}
+
+.pop-in {
+  transition:
+    opacity 260ms,
+    translate 260ms var(--ease-out-expo);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-intro="done"]) #conteudo,
-  html:not([data-intro="done"]) body > footer {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  html:not([data-intro="done"]) body {
-    overflow: visible;
-  }
-}
-
-@keyframes marquee-x {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee {
-  animation: marquee-x 64s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
-  }
-}
-
-.glow-follow {
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in oklab, var(--color-electric) 14%, transparent),
-    transparent 70%
-  );
-}
-
-/* Dentro de um iframe o cursor da página não recebe eventos e congelaria na borda. */
-html[data-cursor-hidden] [data-custom-cursor] {
-  opacity: 0;
-}
-
-[data-globe] canvas {
-  touch-action: none !important;
-}
-
-/* ── Modo leve ──────────────────────────────────────────────────
-   Sem aceleração de hardware o navegador rasteriza blur, filtros e
-   mix-blend-mode na CPU a cada paint - um glow de 80px custa mais que
-   a página inteira. Aqui esses efeitos saem de cena, as animações
-   infinitas param e o layout continua o mesmo. */
-html[data-perf="lite"] *,
-html[data-perf="lite"] *::before,
-html[data-perf="lite"] *::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
-  mix-blend-mode: normal !important;
-}
-
-/* Camadas que só existem por causa do blur: sem ele virariam manchas duras. */
-html[data-perf="lite"] [data-decor],
-html[data-perf="lite"] .noise-overlay::after {
-  display: none !important;
-}
-
-/* Sem backdrop-filter uma barra translúcida deixa o conteúdo passar por baixo. */
-html[data-perf="lite"] [data-lite-solid] {
-  background-color: var(--void);
-}
-
-html[data-perf="lite"] .animate-marquee,
-html[data-perf="lite"] .animate-ping,
-html[data-perf="lite"] .animate-pulse,
-html[data-perf="lite"] .animate-shimmer-slide,
-html[data-perf="lite"] .animate-spin-around {
-  animation: none !important;
-  will-change: auto !important;
-}
-
-/* Rolagem suave em repaint de CPU vira travamento. */
-html[data-perf="lite"],
-html[data-perf="lite"] body {
-  scroll-behavior: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .slider,
+  .switch {
+    appearance: auto;
+  }
+
+  .switch::before {
+    content: none;
+  }
+
+  .button,
+  .icon-button,
+  .field {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* ── Treino de mira ───────────────────────────────────────────── */
+
+.wasted {
+  color: #ff5d62;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  letter-spacing: -0.03em;
+}
+
+.notice {
+  animation: notice 4.5s both;
+}
+
+@keyframes notice {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.96);
+    animation-timing-function: var(--ease-out-expo);
+  }
+  8%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Durante a rodada, o X sai da frente: quem quer sair pausa antes. */
+[data-panel]:has([data-playing]) > * > header {
+  visibility: hidden;
+}
+
+/* Escurece só onde a aba aberta tem texto, para a cena continuar à vista. */
+.game-shade[data-view="jogar"] {
+  background:
+    linear-gradient(to top, rgb(11 13 17 / 0.82), transparent 55%),
+    linear-gradient(to right, rgb(11 13 17 / 0.88), rgb(11 13 17 / 0.55) 38%, transparent 62%);
+}
+
+.game-shade[data-view="arsenal"] {
+  background:
+    linear-gradient(to top, rgb(11 13 17 / 0.85), transparent 45%),
+    rgb(11 13 17 / 0.35);
+}
+
+.game-shade[data-view="cenarios"] {
+  background: linear-gradient(to top, rgb(11 13 17 / 0.9), transparent 60%);
+}
+
+.game-shade[data-view="ajustes"] {
+  background: rgb(11 13 17 / 0.55);
+}
+
+/* Numa camada, para as classes do Tailwind poderem ajustar cada caso. */
+@layer components {
+  .game-tab::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--accent);
+    content: "";
+    scale: 0 1;
+    transition: scale 260ms var(--ease-out-expo);
+  }
+
+  .game-tab[aria-selected="true"]::after {
+    scale: 1 1;
+  }
+
+  @media (not ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem)))) {
+    .game-tab::after {
+      inset: 0 1.25rem auto;
+    }
+  }
+
+  .game-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    background: rgb(11 13 17 / 0.78);
+    padding: 1rem;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  }
+
+  @media ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem) and (height < 34rem))) {
+    .game-panel {
+      align-self: flex-start;
+      max-height: 100%;
+    }
+  }
+
+  .game-title {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .game-slot {
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 0.5rem;
+    background-color: rgb(20 23 29 / 0.85);
+    pointer-events: auto;
+    transition:
+      border-color 150ms,
+      background-color 150ms;
+  }
+
+  .game-slot:hover {
+    border-color: rgb(255 255 255 / 0.4);
+    background-color: rgb(34 39 49 / 0.9);
+  }
+
+  .game-slot[aria-pressed="true"] {
+    border-color: var(--accent);
+    background-color: color-mix(in oklab, var(--accent), rgb(20 23 29) 84%);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .game-slot[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* A faixa embaixo diz a raridade, como nas caixas de CS. O nome dela vai junto, por escrito. */
+  .game-skin {
+    border-bottom: 3px solid var(--tone);
+  }
+
+  .game-skin[data-trying] {
+    border-color: var(--tone);
+    box-shadow: inset 0 0 0 1px var(--tone);
+  }
+
+  .game-option {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 0.5rem;
+    background: rgb(20 23 29 / 0.85);
+  }
+
+  .game-option:hover {
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  .game-option:has(:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .game-option:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .game-enter {
+    transition:
+      opacity 220ms,
+      translate 380ms var(--ease-out-expo);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+}
+
+/* As barras do resultado sobem uma depois da outra. */
+.bar {
+  animation: bar 500ms var(--ease-out-expo) backwards;
+  transform-origin: 50% 100%;
+  transition: opacity 120ms;
+}
+
+@keyframes bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.pop-star {
+  animation: pop-star 420ms var(--ease-spring);
+}
+
+@keyframes pop-star {
+  from {
+    transform: scale(2.2);
+    opacity: 0;
   }
 }

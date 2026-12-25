@@ -1,0 +1,188 @@
+import { expect, test } from "./fixtures";
+
+// O movimento tem os próprios testes, em `morph.spec.ts`.
+test.use({ locale: "pt-BR", contextOptions: { reducedMotion: "reduce" } });
+
+test("a home cabe em uma tela", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+});
+
+test("as telas do react-menu trocam pelo teclado", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Cardápio" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Balcão" })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Balcão" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Cardápio" })).toBeHidden();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("tab", { name: "Cozinha" })).toBeFocused();
+});
+
+test("cada cartão abre a própria página e o X volta", async ({ page }) => {
+  await page.goto("/");
+  for (const [link, url, title] of [
+    ["react-menu", "/react-menu", "Siga um pedido no react-menu"],
+    ["Recibo Livre", "/recibo-livre", "Recibo Livre"],
+    ["Experiência", "/experiencia", "Experiência"],
+    ["Tecnologias", "/tecnologias", "Tecnologias"],
+    ["Treino de mira", "/mira", "Treino de mira"],
+    ["Falar comigo", "/contato", "Vamos conversar"],
+  ]) {
+    await page.getByRole("link", { name: link, exact: true }).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.getByRole("main")).toBeFocused();
+    await page.getByRole("link", { name: "Fechar e voltar para o início" }).click();
+    await expect(page).toHaveURL("/");
+  }
+});
+
+test("a foto abre o Sobre", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("heading", { level: 1 }).getByRole("link", { name: "Sobre mim" }).click();
+  await expect(page).toHaveURL("/sobre");
+});
+
+test("idioma e tema", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Usar tema escuro" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hi, I'm Natã Santos.");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("o botão pausa as animações e a escolha fica", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const running = () => page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running" && (animation as CSSAnimation).animationName !== undefined).length);
+  await expect.poll(running).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Pausar animações" }).click();
+  await expect.poll(running).toBe(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Ligar animações" })).toBeVisible();
+  await expect.poll(running).toBe(0);
+});
+
+test("com movimento reduzido nada anima", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Pausar animações" })).toBeHidden();
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 1000 }).toBe(0);
+});
+
+test("o mapa do GitHub mostra o dia em um balão que segue o cursor", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const map = (await page.getByRole("img", { name: /^Mapa/ }).boundingBox())!;
+  await page.mouse.move(map.x + map.width - 6, map.y + 6);
+  const date = page.getByText(/^\d+ de \p{L}+ de 20\d\d$/u);
+  const first = await date.textContent();
+  await page.mouse.move(map.x + map.width - 6 - 14, map.y + 6);
+  await expect(date).not.toHaveText(first!);
+  await expect(page.getByText(/^(nenhuma|\d+) contribuiç\S+$/)).toBeVisible();
+  await page.mouse.move(10, 10);
+  await expect(date).toHaveCount(0);
+});
+
+test("a tela aberta rola por dentro e o X continua à vista", async ({ page }) => {
+  await page.goto("/react-menu");
+  // O foco entra na tela quando a página acorda: é ele que faz as teclas rolarem.
+  await expect(page.locator("#conteudo")).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("heading", { name: "Do que é feito" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Fechar e voltar para o início" })).toBeInViewport();
+});
+
+test("console: tecla, ajuda, histórico, skin e navegação", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("dialog", { name: "Console" });
+  const input = box.getByLabel("Comando");
+  const run = async (command: string) => {
+    await input.fill(command);
+    await input.press("Enter");
+  };
+  await page.keyboard.press("Backquote");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await run("ajuda");
+  await expect(box.getByText("o sistema do carrinho dos meus pais")).toBeVisible();
+  await run("sv_cheats 1");
+  await expect(box.getByText("Boa tentativa.")).toBeVisible();
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("sv_cheats 1");
+  await run("give skin_terminal");
+  await expect(box.getByText("Skin Terminal liberada")).toBeVisible();
+  await run("tecla");
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await page.keyboard.press("Backquote");
+  await expect(box).toBeHidden();
+  await page.keyboard.press("Control+k");
+  await expect(box).toBeVisible();
+  await run("mira");
+  await expect(page).toHaveURL("/mira");
+  await expect(box).toBeHidden();
+  await page.getByRole("tab", { name: "Arsenal" }).click();
+  await expect(page.getByRole("button", { name: "Terminal, Secreta", exact: true })).toBeVisible();
+});
+
+test("a tecla do console não atrapalha quem está escrevendo", async ({ page }) => {
+  await page.goto("/contato");
+  const message = page.getByLabel("Mensagem");
+  await message.press("Backquote");
+  await expect(page.getByRole("dialog", { name: "Console" })).toBeHidden();
+  await expect(message).toHaveValue("`");
+});
+
+test("o formulário explica o que falta e leva ao primeiro erro", async ({ page }) => {
+  await page.goto("/contato");
+  await page.getByRole("button", { name: "Enviar mensagem" }).click();
+  await expect(page.getByLabel("Nome", { exact: true })).toBeFocused();
+  await expect(page.getByText("O nome precisa ter pelo menos 2 caracteres.")).toBeVisible();
+});
+
+test("react-menu: a chave de idempotência evita o pedido em dobro", async ({ page }) => {
+  await page.goto("/react-menu");
+  const demo = page.locator("#rede");
+  await demo.getByRole("button", { name: "Enviar pedido" }).click();
+  await demo.getByRole("button", { name: "Enviar de novo" }).click();
+  await expect(demo.getByText("a cozinha recebeu 2")).toBeVisible();
+  await demo.getByLabel("Usar chave de idempotência").check();
+  await demo.getByRole("button", { name: "Enviar pedido" }).click();
+  await demo.getByRole("button", { name: "Enviar de novo" }).click();
+  await expect(demo.getByText("é um pedido só")).toBeVisible();
+});
+
+test("a festa do console só existe na época", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const input = page.getByLabel("Comando");
+  await expect(page.getByText("Só até 6 de janeiro: digite feliz ano novo.")).toBeVisible();
+  await input.fill("feliz ano novo");
+  await input.press("Enter");
+  await expect(page.getByText("Tem uma caixa de fogos")).toBeVisible();
+  // Os fogos não ficam no caminho: o console continua aceitando comando.
+  await expect(page.locator("canvas:popover-open")).toHaveCount(1);
+  await input.fill("ajuda");
+  await input.press("Enter");
+  await expect(page.getByText("treino de mira", { exact: false }).last()).toBeVisible();
+
+  await page.clock.setFixedTime(new Date(2026, 5, 10, 12));
+  await page.reload();
+  // A tecla só vale depois que a página acorda.
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(page.getByLabel("Comando")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(page.getByText("Só até")).toHaveCount(0);
+  await page.getByLabel("Comando").fill("feliz natal");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Volte em dezembro.")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});

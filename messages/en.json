@@ -1,235 +1,78 @@
 {
   "meta": {
-    "titleDefault": "Natã Santos - Full Stack Developer",
-    "titleTemplate": "%s - Natã Santos",
-    "description": "Full Stack Developer with 3+ years building web applications with React, Node.js and TypeScript - from the interface to business rules and integrations.",
-    "keywords": "Natã Santos, Full Stack Developer, React, Node.js, TypeScript, Developer Brasília, Portfolio",
-    "siteName": "Natã Santos - Portfolio",
-    "role": "Full Stack Developer",
-    "location": "Brasília, DF - Brazil",
-    "ogBadge": "PORTFOLIO",
-    "ogStack": "React · Node.js · TypeScript"
+    "titleDefault": "Natã Santos, full stack developer",
+    "titleTemplate": "%s | Natã Santos",
+    "description": "Full stack developer in Brasília, Brazil. I build interfaces, APIs and whole systems, such as react-menu, which runs the orders and the kitchen at JJ Pastéis.",
+    "role": "Full stack developer",
+    "ogBody": "Interfaces, APIs, products and systems."
   },
-  "nav": {
-    "about": "About",
-    "stack": "Stack",
-    "experience": "Experience",
-    "projects": "Projects",
-    "contact": "Contact",
-    "cta": "Get in touch",
-    "brand": "NATÃ",
-    "mobileEmail": "Send email",
-    "locale": "Language",
-    "localePt": "Portuguese",
-    "localeEn": "English",
-    "colophon": "Colophon"
-  },
-  "rail": {
-    "top": "Home",
-    "sobre": "About",
-    "stack": "Stack",
-    "experiencia": "Experience",
-    "projetos": "Projects",
-    "principios": "Principles",
-    "formacao": "Education",
-    "contato": "Contact",
-    "goto": "Go to {label} section"
-  },
-  "intro": {
-    "name": "NATÃ SANTOS",
-    "role": "Full Stack Developer",
-    "loading": "Loading"
-  },
-  "hero": {
-    "availability": "Open to new challenges",
-    "greeting": "Hi, I'm",
-    "name": "Natã.",
-    "verb": "I build",
-    "rotate": ["interfaces.", "APIs.", "products.", "systems."],
-    "role": "Full Stack Developer",
-    "stack": "React · Node.js · TypeScript",
-    "bio": "I build complete web applications - from the interface to business rules and integrations. I care about code that still makes sense months later, and products that hold up in the real world, not just the happy path.",
-    "ctaProjects": "View projects",
-    "ctaGithub": "GitHub",
-    "location": "Brasília, DF - Brazil",
-    "years": "3+ years building for the web",
-    "scroll": "Scroll"
-  },
-  "about": {
-    "label": "About me",
-    "eyebrow": "About",
-    "titleLead": "Full stack developer,",
-    "titleAccent": "curious about both sides of the app.",
-    "lead": "I like understanding how things work on both sides of the application. I might be refining a React interface one moment and modeling a business rule or backend integration the next.",
-    "p1Before": "I've spent more than three years building for the web. In that time I've worked with",
-    "p1Highlight": "React, Node.js, TypeScript and SQL",
-    "p1After": "on applications that had to work for real: authentication, third-party integrations, REST APIs and responsive interfaces that stand up to actual use.",
-    "p2": "I've shipped event management systems, payment gateways, reservation flows, registration and check-in. I've learned that the hard part is almost never writing the code - it's understanding the problem well enough not to write too much of it.",
-    "p3": "I started in support and infrastructure, and I think that left a mark: I like knowing what sits under the abstraction. Today I'm studying Software Engineering and pulling that thread toward architecture, backend and systems closer to the hardware.",
-    "studying": "Studying now",
-    "curious": [
-      "Software architecture",
-      "Backend and data modeling",
-      "Computer vision",
-      "Embedded systems"
-    ],
-    "summary": "Summary",
-    "facts": {
-      "experience": { "key": "Experience", "value": "3+ years" },
-      "base": { "key": "Based in", "value": "Brasília, DF" },
-      "role": { "key": "Focus", "value": "Full Stack" },
-      "education": { "key": "Education", "value": "Software Eng." },
-      "languages": { "key": "Languages", "value": "PT · EN" }
-    }
-  },
-  "stack": {
-    "label": "Technologies",
-    "eyebrow": "Stack",
-    "titleLead": "The tools I use",
-    "titleAccent": "almost every day.",
-    "description": "No vanity logo wall - only what I actually write, maintain or study right now.",
-    "secondary": "I also work with",
-    "topics": "And the topics behind them",
-    "categories": {
-      "Frontend": "Frontend",
-      "Backend": "Backend",
-      "Ferramentas": "Tools"
-    }
-  },
-  "experience": {
-    "label": "Work experience",
-    "eyebrow": "Experience",
-    "titleLead": "From the server rack",
-    "titleAccent": "to production deploys.",
-    "description": "A fairly straight line: I started fixing what already existed, moved into building for the web, and today I work on both ends of the application.",
-    "expandLess": "Show less",
-    "expandMore": "Show {count} more {count, plural, one {item} other {items}}"
-  },
-  "projects": {
-    "label": "Projects",
-    "eyebrow": "Projects",
-    "titleLead": "Things I built",
-    "titleAccent": "to understand better.",
-    "descriptionBefore": "These are all",
-    "descriptionEmphasis": "personal projects",
-    "descriptionAfter": "- the featured one is a real, open source product; the others are concepts I use to study architecture and test technical decisions. Professional work is covered in the experience section.",
-    "more": "More projects on GitHub",
-    "featured": "Featured",
-    "code": "Code",
-    "demo": "Live demo",
-    "soon": "Demo coming soon",
-    "soonCompact": "Soon",
-    "soonTitle": "Demo not published yet",
-    "recibo": {
-      "badge": "100% in-browser",
-      "stats": {
-        "uploads": "uploads to a server",
-        "steps": "steps from PDF to receipt",
-        "format": "PDF and PNG, ready to sign"
+  "case": {
+    "title": "react-menu",
+    "metaDescription": "How I built the system that runs my parents' pastel cart: decisions, discarded alternatives and what each one cost.",
+    "headline": "Follow an order through react-menu",
+    "lead": "The beach has queues, sun and bad signal. JJ Pastéis' system takes an order from the customer's phone to the kitchen and duplicates nothing when the internet drops.",
+    "photo": "The JJ Pastéis cart on the sand: a red awning, black tent and umbrellas with the logo, beach chairs and the sea behind.",
+    "decisionsTitle": "Five decisions and what they cost",
+    "decisionsBody": "I picked the ones that changed daily work the most. The others are in the repository's decision records.",
+    "problem": "Problem",
+    "decision": "Decision",
+    "discarded": "Discarded",
+    "cost": "Cost",
+    "adr": "Record {number}",
+    "tryIt": "Try it",
+    "builtTitle": "What it is made of",
+    "built": [
+      {
+        "term": "API",
+        "detail": "AdonisJS 7, PostgreSQL and Redis"
       },
-      "screens": "Screens",
-      "screensHint": "hover to preview",
-      "screenLanding": "Landing",
-      "screenGenerator": "Generator",
-      "screenReceipt": "A4 receipt",
-      "open": "Open app",
-      "previewOn": "View on GitHub",
-      "live": {
-        "trigger": "Try it here",
-        "title": "Recibo Livre, live",
-        "description": "The real app running inside the portfolio. Make a receipt without leaving the page.",
-        "routes": "App pages",
-        "home": "Landing",
-        "generator": "Generator",
-        "reload": "Reload",
-        "newTab": "New tab",
-        "close": "Close",
-        "loading": "Loading app",
-        "footer": "live on GitHub Pages · everything runs in your browser",
-        "tip": "Tip: drop a PDF slip or fill it in by hand (the app is in Portuguese)"
+      {
+        "term": "Web",
+        "detail": "Next.js 16, React 19, RTK Query, Base UI and Tailwind 4"
       },
-      "online": "Live",
-      "stage": {
-        "label": "Animated walkthrough of the Recibo Livre flow",
-        "localShort": "local",
-        "local": "processed locally",
-        "browser": "Your browser",
-        "browserHint": "pdf.js · 0 uploads",
-        "reading": "reading PDF",
-        "dropzone": "Drop the slip",
-        "slip": "Pix slip",
-        "slipAmount": "Amount",
-        "slipDate": "Date",
-        "slipPayer": "Payer",
-        "slipAuth": "Auth code",
-        "fieldAmount": "amount",
-        "fieldDate": "date",
-        "fieldPayer": "payer",
-        "fieldAuth": "auth code",
-        "receiptTitle": "Recibo de pagamento",
-        "receiptConfirmed": "Pagamento confirmado",
-        "receiptAmount": "Valor recebido",
-        "receiptPaidBy": "Pago por",
-        "receiptReceivedBy": "Recebido por",
-        "receiptItems": "Serviços / produtos",
-        "item1": "Landing page",
-        "item2": "Manutenção mensal",
-        "paid": "Quitado",
-        "signature": "Assinatura Gov.br",
-        "downloaded": "downloaded",
-        "pause": "Pause walkthrough",
-        "play": "Resume walkthrough",
-        "steps": {
-          "upload": "Drop",
-          "read": "Parse",
-          "fill": "Review",
-          "download": "Download"
-        }
+      {
+        "term": "Realtime",
+        "detail": "Server-Sent Events"
+      },
+      {
+        "term": "Payments",
+        "detail": "Mercado Pago, on the integrated card machine"
+      },
+      {
+        "term": "Operations",
+        "detail": "Docker on a VPS, with traces, logs and metrics in Grafana"
+      },
+      {
+        "term": "Tests",
+        "detail": "More than 740 on the API and 179 end to end, which fail on any console warning"
       }
-    }
+    ],
+    "code": "View the code",
+    "steps": "Steps of the order",
+    "project": "Talk about a project",
+    "proof": "Open source, with more than 740 API tests, 179 end-to-end tests and 31 documented architecture decisions.",
+    "placeTitle": "Where it runs",
+    "placeBody": "JJ Pastéis is my parents' cart. There is sun on the screen, greasy hands and a phone signal that comes and goes. By November 2026, more than 900 real orders had gone through the system.",
+    "allDecisions": "Read all 31 decisions"
   },
-  "principles": {
-    "eyebrow": "Principles",
-    "titleLead": "How I think about",
-    "titleAccent": "software.",
-    "sectionLabel": "How I think about software"
+  "colophon": {
+    "title": "How this site was made",
+    "metaDescription": "The choices behind the portfolio: few dependencies, 3D in code, accessibility and tests.",
+    "lead": "The choices I made here, and the reason for each.",
+    "source": "The code is on GitHub"
   },
-  "education": {
-    "label": "Education and languages",
-    "eyebrow": "Education",
-    "titleLead": "Formal foundation",
-    "titleAccent": "and continuous learning.",
-    "subtitleSchool": "Education",
-    "subtitleLanguages": "Languages",
-    "note": "I read docs, articles and code in English every day - that's where the information arrives first."
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address doesn't exist or has moved.",
+    "home": "Back to home"
   },
   "contact": {
-    "eyebrow": "Contact",
-    "title": "Got an idea in mind?",
-    "body": "I'm always interested in solid projects, technical challenges and opportunities to build products that solve something real. If that sounds like you, write me.",
-    "ctaEmail": "Send email",
-    "ctaGithub": "GitHub",
-    "ctaLinkedin": "LinkedIn",
-    "mailtoSubject": "Let's talk",
-    "sectionLabel": "Contact",
-    "intentLabel": "What is this about",
-    "intents": {
-      "project": "Project",
-      "role": "Role",
-      "collab": "Collab",
-      "other": "Other"
-    },
     "name": "Name",
-    "namePlaceholder": "What should I call you",
     "email": "Email",
-    "emailPlaceholder": "you@company.com",
     "company": "Company",
-    "companyPlaceholder": "Optional",
     "optional": "optional",
-    "required": "required",
     "honeypot": "Leave this field blank",
     "message": "Message",
-    "messagePlaceholder": "Context, timing, what you need - enough for me to reply with something useful.",
     "submit": "Send message",
     "sending": "Sending",
     "successTitle": "Got it.",
@@ -252,115 +95,480 @@
       "mail": "The email could not be delivered right now. Try again in a moment.",
       "rate": "Too many attempts. Wait a few minutes.",
       "generic": "Could not send right now. Try again in a moment."
-    }
+    },
+    "intentLabel": "What is this about",
+    "intents": {
+      "project": "Project",
+      "role": "Role",
+      "collab": "Collab",
+      "other": "Other"
+    },
+    "title": "Let's talk",
+    "metaDescription": "Send Natã Santos a message: a project, a role or a collaboration.",
+    "body": "Tell me what you need. I'll reply to the email you leave.",
+    "direct": "If you prefer, write straight to"
   },
-  "footer": {
-    "role": "Software Developer",
-    "blurb": "Built with Next.js, TypeScript and more coffee than this footer can hold.",
-    "copyright": "© {year} - Brasília, DF",
-    "colophon": "Colophon"
-  },
-  "command": {
-    "title": "Command palette",
-    "placeholder": "Go to, switch theme, copy email…",
-    "empty": "Nothing found.",
-    "open": "Open command palette",
-    "close": "Close command palette",
-    "navigate": "Navigate",
-    "actions": "Actions",
-    "theme": "Appearance",
-    "locale": "Language",
-    "colophon": "Colophon",
-    "copyEmail": "Copy email",
-    "copied": "Email copied",
-    "openGithub": "Open GitHub",
-    "openLinkedin": "Open LinkedIn",
-    "sendEmail": "Send email",
-    "themeLight": "Light mode",
-    "themeDark": "Dark mode",
-    "themeSystem": "Match system",
-    "localePt": "Português",
-    "localeEn": "English",
-    "current": "current",
-    "perfLite": "Switch to lite mode",
-    "perfFull": "Switch to full effects",
-    "perfOn": "lite mode on"
-  },
-  "colophon": {
-    "metaTitle": "Colophon",
-    "metaDescription": "How this portfolio was made - stack, intro, i18n, theme, and the decisions behind the site.",
-    "eyebrow": "Behind the scenes",
-    "titleLead": "How this site",
-    "titleAccent": "was made.",
-    "lead": "Not a changelog. A map of the decisions that matter - the ones you see and the ones that try to stay invisible.",
-    "back": "Back to home",
-    "source": "The source for this site lives at {repo} on",
-    "snippetCaption": "The intro waits for the globe. The draw starts when WebGL says so - or when the ten-second cap fires.",
-    "index": "Index",
-    "stackLabel": "What holds the site up",
-    "stack": {
-      "title": "Stack",
-      "body": "Next.js 16 (App Router), React 19, TypeScript and Tailwind v4. Motion for transitions, Three.js for the globe, next-intl for pt/en. Theming via @wrksz/themes so React 19 doesn't fight an inline script."
-    },
-    "intro": {
-      "title": "The intro",
-      "body": "The logo draws, flies to the header, then the rest comes in. The 3D globe warms up backstage - if it stalled mid-animation, you'd notice. That's why the wait happens before the draw, not during it."
-    },
-    "i18n": {
-      "title": "Two languages, one address",
-      "body": "Portuguese is the default at /. English lives at /en. Section hashes (#sobre, #projetos) stay stable so shared links don't break. On the first visit, the locale follows the browser."
-    },
-    "theme": {
-      "title": "Light and dark",
-      "body": "Semantic tokens, no flash. The theme script lands in the HTML before paint; React doesn't need to inject inline JavaScript on the client just for that."
-    },
-    "command": {
-      "title": "The palette",
-      "body": "⌘K (or Ctrl K) opens shortcuts: sections, theme, language, email, GitHub. The kind of detail I'd hope to find on someone else's site."
-    },
-    "type": {
-      "title": "Type and color",
-      "body": "Geist Sans and Geist Mono. Electric blue in dark mode, a deeper blue in light - the same system, two moods."
-    }
-  },
-  "a11y": {
+  "nav": {
     "skip": "Skip to content",
-    "navMain": "Main navigation",
-    "navMobile": "Mobile navigation",
-    "navHome": "Natã Santos - home",
-    "navGithub": "GitHub profile (opens in a new tab)",
-    "navLinkedin": "LinkedIn profile (opens in a new tab)",
-    "menuOpen": "Open menu",
-    "menuClose": "Close menu",
-    "themeLight": "Switch to light mode",
-    "themeDark": "Switch to dark mode",
-    "heroSection": "Introduction",
-    "heroScroll": "Go to About section",
-    "projectRepo": "{name} repository on GitHub (opens in a new tab)",
-    "footerGithub": "GitHub (opens in a new tab)",
-    "footerLinkedin": "LinkedIn (opens in a new tab)",
-    "footerEmail": "Send email to {email}",
-    "footerTop": "Back to top",
-    "railNav": "Section index",
-    "copyEmail": "Copy email address {email}",
-    "copyDone": "Email copied to clipboard",
-    "copyToast": "Email copied"
+    "main": "Main",
+    "home": "home",
+    "about": "About me",
+    "otherLocale": "Português",
+    "toDark": "Use dark theme",
+    "toLight": "Use light theme",
+    "close": "Close and go back home"
   },
-  "perf": {
-    "title": "Lite mode on",
-    "titleFull": "Hardware acceleration off",
-    "bodyGpu": "Your browser is drawing without hardware acceleration. I turned the 3D globe and the blur effects off so browsing stays smooth.",
-    "bodyFps": "Frames weren't holding up on this device. I turned the 3D globe and the blur effects off so browsing stays smooth.",
-    "bodyFull": "You're on the full version, with the 3D globe and the blur effects. If it starts to stutter, lite mode turns them off.",
-    "bodyLite": "You turned lite mode on: the 3D globe and the blur effects are off. The full version is one click away.",
-    "renderer": "renderer",
-    "hint": "Turning hardware acceleration back on in your browser settings restores the full version.",
-    "full": "Use the full version",
-    "lite": "Switch to lite mode",
-    "dismiss": "Got it",
-    "close": "Dismiss notice",
-    "badgeLite": "lite mode",
-    "badgeFull": "no acceleration",
-    "details": "See performance details"
+  "home": {
+    "greeting": "Hi, I'm",
+    "build": "I build",
+    "words": [
+      "interfaces.",
+      "APIs.",
+      "products.",
+      "systems."
+    ],
+    "wordsSpoken": "interfaces, APIs, products and systems.",
+    "latest": "My latest project is",
+    "contact": "Get in touch",
+    "pause": "Pause animations",
+    "play": "Turn on animations",
+    "console": "open console",
+    "reactMenu": {
+      "body": "Orders, kitchen and payments for JJ Pastéis, my family's food cart on the beach.",
+      "tabs": "react-menu screens"
+    },
+    "experience": {
+      "title": "Experience",
+      "body": "From IT support to full stack."
+    },
+    "recibo": {
+      "title": "Recibo Livre",
+      "body": "From a PDF proof of payment to a receipt, with nothing uploaded."
+    },
+    "aim": {
+      "title": "Aim trainer"
+    },
+    "github": {
+      "title": "{count, number} contributions on GitHub",
+      "year": "In the last year.",
+      "map": "Map of last year's contributions, day by day.",
+      "count": "{count, plural, =0 {no contributions} one {# contribution} other {# contributions}}"
+    },
+    "tech": {
+      "title": "Technologies"
+    }
+  },
+  "about": {
+    "title": "About me",
+    "metaDescription": "Who Natã Santos is: a full stack developer in Brasília, on the web since 2022.",
+    "hi": "Hi!",
+    "headline": "I'm Natã, a full stack developer.",
+    "photo": "Natã's profile picture",
+    "body": {
+      "start": "I started in IT in 2021, doing support and servers. The next year I moved to the web, and since 2023 I have been a full stack developer at Quaestum.",
+      "project": "I also made <case>react-menu</case>, the system that runs the orders and the kitchen of my parents' pastel cart on the beach.",
+      "games": "Away from code, I play a lot of FPS games. Hence this site's <aim>aim trainer</aim>."
+    },
+    "facts": [
+      {
+        "term": "I live in",
+        "detail": "Brasília, Brazil"
+      },
+      {
+        "term": "I work with",
+        "detail": "React, Node.js, TypeScript and SQL"
+      },
+      {
+        "term": "I study",
+        "detail": "Software Engineering, until 2029"
+      }
+    ],
+    "contact": "Get in touch",
+    "colophon": "How this site was made",
+    "worked": "I worked at",
+    "workedAt": "Quaestum, Fale Alto and CERO Imagem",
+    "seeExperience": "See experience",
+    "seeTech": "See technologies"
+  },
+  "aim": {
+    "title": "Aim trainer",
+    "start": "Start",
+    "again": "Play again",
+    "loading": "Loading the range",
+    "failed": "This browser could not open the 3D view.",
+    "sensitivity": "Sensitivity",
+    "locked": "locked",
+    "paused": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "metaDescription": "A 3D aim trainer in the browser: four weapons, four maps, an original soundtrack, skins to unlock and a few secrets.",
+    "stage": "3D training map",
+    "status": {
+      "pistol": "{hits} of 20, {misses, plural, =0 {no misses} one {# miss} other {# misses}}",
+      "smg": "{left} s, {hits}% on target",
+      "rifle": "{left, plural, =0 {Swapping mags} one {# round} other {# rounds}}, {hits} on target",
+      "sniper": "{left, plural, one {# target left} other {# targets left}}, {hits, plural, =0 {no hits} one {# hit} other {# hits}}"
+    },
+    "done": "Round finished",
+    "record": "New record",
+    "wasted": "Wasted",
+    "won": "You unlocked {items}",
+    "avg": "average per target",
+    "best": "on the fastest",
+    "accuracy": "accuracy",
+    "onTarget": "of the time on target",
+    "streak": "longest streak",
+    "bullets": "of the rounds on target",
+    "mag": "in your best mag",
+    "ms": "{time} ms",
+    "seconds": "{time} s",
+    "of20": "{count} of 20",
+    "weapons": "Weapons",
+    "worlds": "Maps",
+    "skins": "Skins",
+    "guns": {
+      "pistol": {
+        "name": "Pistol",
+        "note": "Precision, one by one",
+        "how": "Comes with the trainer",
+        "headline": "20 targets. How fast are you?",
+        "body": "Hit each target as soon as it shows up. A missed shot counts against your accuracy."
+      },
+      "smg": {
+        "name": "SMG",
+        "note": "Track the target",
+        "how": "Reach 90% with the pistol",
+        "headline": "20 seconds. Stay on target.",
+        "body": "Hold fire and follow the target. Only the time with your aim on it counts."
+      },
+      "rifle": {
+        "name": "Rifle",
+        "note": "Control the recoil",
+        "how": "Reach 45% with the SMG",
+        "headline": "3 mags. Master the recoil.",
+        "body": "Hold fire and pull against the recoil. The pattern never changes, so you can learn it. Rounds left in the mag count as misses."
+      },
+      "sniper": {
+        "name": "Sniper",
+        "note": "Reflexes at the door",
+        "how": "Reach 50% with the rifle",
+        "headline": "8 targets. Hold the door.",
+        "body": "Each one crosses the gap only once. The clock starts when it shows up.",
+        "scope": "Right click opens and closes the scope."
+      }
+    },
+    "world": {
+      "sala": {
+        "name": "Training range",
+        "how": "Comes with the trainer"
+      },
+      "mar": {
+        "name": "Seabed",
+        "how": "Finish a round with the SMG"
+      },
+      "blocos": {
+        "name": "Block world",
+        "how": "One block in the range is out of place"
+      },
+      "cidade": {
+        "name": "Neon seafront",
+        "how": "The chickens in the range know the way"
+      }
+    },
+    "skin": {
+      "grafite": {
+        "name": "Graphite",
+        "how": "Comes with the trainer"
+      },
+      "eletrico": {
+        "name": "Electric blue",
+        "how": "Finish a round"
+      },
+      "precisao": {
+        "name": "Precision",
+        "how": "Pistol: 20 targets, no misses"
+      },
+      "mar": {
+        "name": "Tide",
+        "how": "Pistol: average under 700 ms"
+      },
+      "pastel": {
+        "name": "Cheese Pastel",
+        "how": "Pistol: no misses, under 550 ms"
+      },
+      "neon": {
+        "name": "Neon",
+        "how": "SMG: 65% of the time on target"
+      },
+      "camuflagem": {
+        "name": "Camo",
+        "how": "Rifle: 75% of the rounds on target"
+      },
+      "dragao": {
+        "name": "Dragon",
+        "how": "Sniper: average under 450 ms"
+      },
+      "terminal": {
+        "name": "Terminal",
+        "how": "There is a command for it"
+      },
+      "diamante": {
+        "name": "Diamond",
+        "how": "Someone keeps it in the block world"
+      },
+      "abissal": {
+        "name": "Abyssal",
+        "how": "Something big lives on the seabed"
+      },
+      "ovni": {
+        "name": "Extraterrestrial",
+        "how": "Watch the sky over the seafront"
+      },
+      "ouro": {
+        "name": "24k Gold",
+        "how": "Up, up, down, down…"
+      },
+      "natal": {
+        "name": "Candy cane",
+        "how": "December 1 to 27: open the present in the range"
+      },
+      "reveillon": {
+        "name": "Countdown",
+        "how": "December 28 to January 6: light the fireworks in the range"
+      }
+    },
+    "event": {
+      "bloco": "You broke the block. The world it came from is now in the maps.",
+      "criatura": "The neighbor dropped the Diamond skin.",
+      "leviata": "You provoked the leviathan and earned the Abyssal skin.",
+      "leviata-perto": "Multiple leviathans in the area. Are you sure this is worth it?",
+      "explosao": "That was the neighbor. It hisses before it blows up.",
+      "ace": "ACE! Five in a row.",
+      "sem-luneta": "No scope. Respect.",
+      "pastel": "One cheese pastel, coming up. This one is on the house.",
+      "ovni": "You shot down the UFO and kept the Extraterrestrial skin.",
+      "fuga": "Wanted by three chickens. Your escape route is the Neon seafront, in the maps.",
+      "konami": "30 lives is too much. But the 24k Gold skin is yours.",
+      "presente": "Merry Christmas! The Candy cane skin is yours.",
+      "fogos": "Happy new year! The Countdown skin is yours."
+    },
+    "effects": "Effects",
+    "music": "Music",
+    "fill": "Full screen",
+    "shrink": "Exit full screen",
+    "wanted": "Wanted: {count} of 3 stars",
+    "promoted": "You made {rank}",
+    "nextMs": "The next rank takes {value} ms",
+    "nextPercent": "The next rank takes {value}",
+    "collection": "Collection: {owned} of {total}",
+    "collectionDone": "Collection complete. You found everything.",
+    "rank": {
+      "recruta": "Recruit",
+      "soldado": "Soldier",
+      "atirador": "Marksman",
+      "elite": "Elite",
+      "lenda": "Legend"
+    },
+    "radio": {
+      "sala": "Recoil FM",
+      "mar": "Abyss FM",
+      "blocos": "Cube FM",
+      "cidade": "Sea Breeze FM",
+      "natal": "Fruitcake FM",
+      "ano-novo": "Midnight FM"
+    },
+    "chart": {
+      "average": "average {value}",
+      "lost": "got away",
+      "pistol": {
+        "title": "Time per target",
+        "item": "Target {number}"
+      },
+      "smg": {
+        "title": "On target, second by second",
+        "item": "Second {number}"
+      },
+      "rifle": {
+        "title": "On target, by round in the mag",
+        "item": "Round {number}"
+      },
+      "sniper": {
+        "title": "Time per target",
+        "item": "Target {number}"
+      }
+    },
+    "pause": "Pause",
+    "weapon": "Weapon",
+    "worldNow": "Map in use",
+    "openArsenal": "See it in the arsenal",
+    "trying": "Just trying it on.",
+    "spin": "Drag to rotate",
+    "count": "{owned} of {total}",
+    "secrets": "{known, plural, =0 {{total, plural, one {One secret to find} other {# secrets to find}}} other {{known} of {total} {total, plural, one {secret found} other {secrets found}}}}",
+    "menu": {
+      "label": "Game menu",
+      "jogar": "Play",
+      "arsenal": "Arsenal",
+      "cenarios": "Maps",
+      "ajustes": "Settings"
+    },
+    "rarity": {
+      "comum": "Common",
+      "rara": "Rare",
+      "epica": "Epic",
+      "secreta": "Secret",
+      "limitada": "Limited edition"
+    },
+    "settings": {
+      "aim": "Aim",
+      "shape": "Crosshair shape",
+      "color": "Crosshair color",
+      "size": "Crosshair size",
+      "touch": "On touch screens, you shoot where your finger lands.",
+      "sound": "Sound",
+      "screen": "Screen",
+      "volume": "Volume: {name}",
+      "shapes": {
+        "cruz": "Cross",
+        "cruz-ponto": "Cross with dot",
+        "ponto": "Dot",
+        "circulo": "Circle"
+      },
+      "colors": {
+        "contraste": "Automatic contrast",
+        "branco": "White",
+        "verde": "Green",
+        "ciano": "Cyan",
+        "amarelo": "Yellow",
+        "rosa": "Pink"
+      }
+    }
+  },
+  "console": {
+    "title": "Console",
+    "close": "Close console",
+    "prompt": "Command",
+    "welcome": "Type help to see the commands.",
+    "unknown": "Unknown command: {input}. Type help.",
+    "help": {
+      "about": "who I am",
+      "reactMenu": "the system behind my parents' cart",
+      "aim": "aim trainer",
+      "contact": "get in touch",
+      "stack": "what I work with",
+      "theme": "switch light and dark",
+      "language": "mudar para português",
+      "key": "turn the key that opens the console on or off",
+      "clear": "clear the screen",
+      "quit": "close the console",
+      "experience": "where I have worked",
+      "recibo": "from a PDF proof of payment to a receipt"
+    },
+    "secret": "And one that starts with give.",
+    "shortcut": "Shortcuts: Ctrl K, or the key to the left of 1.",
+    "keyOn": "Key on: the one to the left of 1 opens the console.",
+    "keyOff": "Key off. Ctrl K still works.",
+    "give": "Usage: give skin_terminal",
+    "giveSkin": "Terminal skin unlocked in the aim trainer.",
+    "cheats": "Nice try. This server is protected by tests. Now, impulse 101...",
+    "noclip": "noclip on. Mind the wall.",
+    "god": "Only on localhost.",
+    "sudo": "You are not in the sudoers file. This incident will be reported.",
+    "impulse": "All weapons unlocked in the aim trainer.",
+    "gamemode": "Creative mode on. The block world is in the aim trainer maps.",
+    "night": "Night has fallen.",
+    "day": "The sun is up.",
+    "hesoyam": "Full health and armor, plus $250,000. Not valid for paying bills.",
+    "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer.",
+    "konami": "30 lives is too much. But the 24k Gold skin is unlocked in the aim trainer.",
+    "pastel": "One cheese pastel, coming up. Pick it up at the cart on the Neon seafront, in the aim trainer.",
+    "rush": "Don't stop. But mind the sniper at the door.",
+    "christmas": "Merry Christmas! There is a present waiting in the aim trainer.",
+    "newYear": "Happy new year! There is a box of fireworks in the aim trainer.",
+    "offSeason": "Not the season yet. Come back in December.",
+    "hint": {
+      "natal": "Until December 27 only: type merry christmas.",
+      "ano-novo": "Until January 6 only: type happy new year."
+    }
+  },
+  "demos": {
+    "queue": {
+      "lookahead": "Look up to",
+      "orders": "{count, plural, =0 {no orders ahead} one {# order ahead} other {# orders ahead}}",
+      "incoming": "Orders",
+      "batches": "Batches",
+      "summary": "{count, plural, one {# batch} other {# batches}} for {units} pastéis",
+      "shuffle": "Shuffle orders",
+      "order": "Order {number}",
+      "flavors": {
+        "carne": "Beef",
+        "queijo": "Cheese",
+        "frango": "Chicken",
+        "calabresa": "Sausage"
+      }
+    },
+    "network": {
+      "signal": "Bad signal (the response is lost)",
+      "key": "Use an idempotency key",
+      "send": "Send order",
+      "retry": "Send again",
+      "reset": "Start over",
+      "customer": "Customer's phone",
+      "server": "Server",
+      "waiting": "No order sent.",
+      "lost": "No response. Did it go through?",
+      "confirmed": "Order #{order} confirmed.",
+      "saved": "{count, plural, =0 {No orders saved} one {# order saved} other {# orders saved}}",
+      "log": {
+        "created": "Saved order #{order}",
+        "replayed": "Repeated key: returned order #{order} without saving another",
+        "lost": "The response was lost on the way",
+        "received": "The response reached the phone"
+      },
+      "duplicated": "The customer wanted one order and the kitchen got {count}.",
+      "safe": "Resend as many times as you like: it is a single order."
+    }
+  },
+  "tech": {
+    "title": "Technologies",
+    "metaDescription": "The technologies Natã Santos uses, and where each one was used.",
+    "lead": "What I use, and where I used it.",
+    "groups": {
+      "interface": "Interface",
+      "server": "Server and data",
+      "tools": "Tools"
+    },
+    "where": {
+      "react": "At work, in react-menu and on this site",
+      "next": "In react-menu, Recibo Livre and this site",
+      "typescript": "In everything new",
+      "javascript": "Since I started on the web",
+      "tailwind": "In react-menu and on this site",
+      "three": "On this site, in the aim trainer",
+      "html": "Semantic, so it works with screen readers",
+      "css": "This site's animations, with no library",
+      "node": "APIs, at work and in react-menu",
+      "adonis": "The whole react-menu API",
+      "postgres": "react-menu's database",
+      "redis": "Stops repeated orders in react-menu",
+      "docker": "Ships react-menu and this site",
+      "git": "Every day",
+      "grafana": "react-menu's logs and metrics",
+      "wordpress": "Themes for clients, at Fale Alto",
+      "python": "Scripts and studies"
+    }
+  },
+  "experience": {
+    "title": "Experience",
+    "metaDescription": "Where Natã Santos has worked: from IT support to full stack development.",
+    "lead": "From IT support to full stack.",
+    "education": "Education"
+  },
+  "recibo": {
+    "title": "Recibo Livre",
+    "metaDescription": "Turns a PDF proof of payment into a receipt ready to sign, with nothing sent to a server.",
+    "lead": "The real app, running here.",
+    "code": "View the code",
+    "open": "Open in another tab"
   }
 }

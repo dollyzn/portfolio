@@ -25,10 +25,10 @@ const RECEIPT = {
   pt: {
     htmlLang: "pt-BR",
     dateLocale: "pt-BR",
-    eyebrow: "07 — Contato",
+    eyebrow: "Contato",
     subject: (name: string) => `${name}, o sinal chegou.`,
     heading: (name: string) => `${name}, o sinal chegou.`,
-    chip: "07 · sinal recebido",
+    chip: "mensagem recebida",
     line: {
       project:
         "Projeto. Vou ler o contexto com calma antes de responder - sem chute.",
@@ -48,10 +48,10 @@ const RECEIPT = {
   en: {
     htmlLang: "en",
     dateLocale: "en-GB",
-    eyebrow: "07 — Contact",
+    eyebrow: "Contact",
     subject: (name: string) => `${name}, the signal got through.`,
     heading: (name: string) => `${name}, the signal got through.`,
-    chip: "07 · signal received",
+    chip: "message received",
     line: {
       project:
         "A project. I'll read the context carefully before I reply - no guessing.",
@@ -135,14 +135,14 @@ function emailDocument({
         background-color: transparent !important;
       }
       body { color: #1a2332; }
-      a { color: #1558d6; }
+      a { color: #1a5bd0; }
       .text { color: #1a2332 !important; }
       .muted { color: #5a6880 !important; }
-      .accent { color: #1558d6 !important; }
+      .accent { color: #1a5bd0 !important; }
       .rule { border-color: #d5dce8 !important; }
       .chip {
-        border-color: #1558d6 !important;
-        color: #1558d6 !important;
+        border-color: #1a5bd0 !important;
+        color: #1a5bd0 !important;
       }
       .btn {
         background: #1a2332 !important;
@@ -150,14 +150,14 @@ function emailDocument({
       }
       @media (prefers-color-scheme: dark) {
         body { color: #eef3fb !important; }
-        a { color: #4cb1fc !important; }
+        a { color: #7db0ff !important; }
         .text { color: #eef3fb !important; }
         .muted { color: #8b9bb3 !important; }
-        .accent { color: #4cb1fc !important; }
+        .accent { color: #7db0ff !important; }
         .rule { border-color: #2c3648 !important; }
         .chip {
-          border-color: #4cb1fc !important;
-          color: #4cb1fc !important;
+          border-color: #7db0ff !important;
+          color: #7db0ff !important;
         }
         .btn {
           background: #eef3fb !important;
@@ -183,12 +183,12 @@ function emailDocument({
 </html>`;
 }
 
-function brandHeader(eyebrow = "07 — Contato") {
+function brandHeader(eyebrow = "Contato") {
   return `<tr>
     <td style="padding:0 0 28px;font-family:${FONT};">
-      <p class="accent" style="margin:0;font-family:${MONO};font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#1558d6;">${escapeHtml(eyebrow)}</p>
+      <p class="accent" style="margin:0;font-family:${MONO};font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#1a5bd0;">${escapeHtml(eyebrow)}</p>
       <h1 class="text" style="margin:10px 0 0;font-size:26px;line-height:1.15;letter-spacing:-0.03em;font-weight:500;color:#1a2332;">
-        Natã<span class="accent" style="color:#1558d6;">.</span>
+        Natã<span class="accent" style="color:#1a5bd0;">.</span>
       </h1>
     </td>
   </tr>`;
@@ -255,11 +255,11 @@ export function contactEmailHtml(payload: ContactPayload) {
               <td style="padding:0;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td class="chip" width="2" style="width:2px;background:#1558d6;font-size:0;line-height:0;">&nbsp;</td>
+                    <td class="chip" width="2" style="width:2px;background:#1a5bd0;font-size:0;line-height:0;">&nbsp;</td>
                     <td style="padding:0 0 0 16px;">
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                         ${metaRow("Nome", name)}
-                        ${metaRow("E-mail", `<a class="accent" href="mailto:${email}" style="color:#1558d6;text-decoration:none;">${email}</a>`)}
+                        ${metaRow("E-mail", `<a class="accent" href="mailto:${email}" style="color:#1a5bd0;text-decoration:none;">${email}</a>`)}
                         ${metaRow("Empresa", company)}
                         ${metaRow("Assunto", intent)}
                         ${metaRow("Quando", `${when} · Brasília`)}
@@ -353,7 +353,7 @@ export function receiptEmailHtml(
             </tr>
             <tr>
               <td style="padding:0 0 6px;">
-                <span class="chip" style="display:inline-block;border:1px solid #1558d6;border-radius:999px;padding:6px 12px;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#1558d6;">
+                <span class="chip" style="display:inline-block;border:1px solid #1a5bd0;border-radius:999px;padding:6px 12px;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#1a5bd0;">
                   ${escapeHtml(copy.chip)}
                 </span>
               </td>
