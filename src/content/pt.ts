@@ -54,7 +54,7 @@ export const pt: LocaleContent = {
         name: "react-menu",
         what: "Cardápio, pedidos, cozinha, estoque e pagamento para restaurantes",
         points: [
-          "Em uso na JJ Pastéis, um carrinho de praia, com pagamento integrado à maquininha.",
+          "Em uso na JJ Pastéis, um carrinho de praia: mais de 1.500 pedidos em seis semanas, com pagamento integrado à maquininha.",
           "A cozinha agrupa pastéis iguais sem deixar o pedido mais antigo para trás.",
           "Rede ruim não duplica pedido: toda escrita leva uma chave de idempotência.",
           "No WhatsApp, a IA monta o carrinho, a API calcula o preço e só o cliente confirma.",
@@ -187,6 +187,10 @@ export const pt: LocaleContent = {
     {
       title: "O mapa se atualiza sozinho",
       body: "Uma vez por dia o servidor lê a página pública do meu GitHub. Se ela falhar ou mudar de formato, entra a cópia que está no repositório.",
+    },
+    {
+      title: "Visitas sem cookies",
+      body: "Conto as visitas com o Cloudflare Web Analytics, que não usa cookies nem guarda nada no seu navegador. Por isso não há aviso para fechar.",
     },
     {
       title: "Movimento é opcional",

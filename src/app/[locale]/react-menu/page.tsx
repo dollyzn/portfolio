@@ -25,6 +25,7 @@ export default async function CasePage({ params }: LocaleParams) {
   const locale = await localeOf(params);
   const { decisions, screens } = getContent(locale);
   const t = await getTranslations({ locale, namespace: "case" });
+  const numbers = t.raw("numbers") as { value: string; label: string }[];
   const built = t.raw("built") as { term: string; detail: string }[];
 
   return (
@@ -44,14 +45,28 @@ export default async function CasePage({ params }: LocaleParams) {
         <p className="max-w-[34rem] text-[0.9375rem] text-soft">{t("proof")}</p>
       </div>
 
-      <section aria-labelledby="lugar" className="mt-20 grid items-center gap-x-12 gap-y-6 lg:grid-cols-2">
-        <Image src="/jj/carrinho.webp" alt={t("photo")} width={680} height={383} sizes="(width >= 64rem) 40rem, 100vw" className="h-auto w-full rounded-2xl" />
-        <div>
-          <h2 id="lugar" className="text-3xl">
-            {t("placeTitle")}
-          </h2>
-          <p className="mt-3 max-w-[34rem] text-lg text-soft">{t("placeBody")}</p>
+      <section aria-labelledby="lugar" className="mt-20">
+        <div className="grid items-center gap-x-12 gap-y-6 lg:grid-cols-2">
+          <Image src="/jj/carrinho.webp" alt={t("photo")} width={680} height={383} sizes="(width >= 64rem) 40rem, 100vw" className="h-auto w-full rounded-2xl" />
+          <div>
+            <h2 id="lugar" className="text-3xl">
+              {t("placeTitle")}
+            </h2>
+            <p className="mt-3 max-w-[34rem] text-lg text-soft">{t("placeBody")}</p>
+            <dl className="mt-7 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2">
+              {numbers.map((item) => (
+                <div key={item.label} className="col-span-2 grid grid-cols-subgrid items-baseline">
+                  <dt className="order-2 text-balance text-soft">{item.label}</dt>
+                  <dd className="text-right text-3xl font-medium tabular-nums">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
+        <figure className="mt-10 max-w-[58rem] border-t pt-8">
+          <blockquote className="text-pretty text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">“{t("quote")}”</blockquote>
+          <figcaption className="mt-4 text-soft">{t("quoteBy")}</figcaption>
+        </figure>
       </section>
 
       <section aria-labelledby="pipo" className="mt-20">
