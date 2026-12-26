@@ -248,7 +248,7 @@ test("sem WebGL, a página explica", async ({ page }) => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto("/mira");
-  await expect(page.getByText("Este navegador não conseguiu abrir o 3D.")).toBeVisible();
+  await expect(page.getByText("O 3D não abriu.")).toBeVisible();
 });
 
 test("o Three.js só é baixado na página do jogo", async ({ page }) => {

@@ -11,6 +11,7 @@ import { useSkins } from "@/components/aim/collection";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { whenSettled } from "@/lib/morph";
+import { renew } from "@/lib/renew";
 import { cn } from "@/lib/utils";
 
 /** O filme inteiro, em segundos. */
@@ -137,7 +138,10 @@ export function Bench({ children }: { children: ReactNode }) {
         Object.assign(host.current, { making: next });
         start(next);
       })
-      .catch(() => !gone && setState("failed"));
+      .catch(async (error: unknown) => {
+        await renew(error);
+        if (!gone) setState("failed");
+      });
     const scroller = root.current?.closest("main");
     const onScroll = () => read();
     scroller?.addEventListener("scroll", onScroll, { passive: true });

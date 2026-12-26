@@ -30,6 +30,14 @@ ENV NODE_ENV=production
 
 RUN pnpm build
 
+# ── Arquivos das versões anteriores ─────────────────────────────
+# Quem está com o site aberto na hora do deploy ainda pede o JS da versão que
+# carregou. O workflow de release troca este stage pela pasta com eles; em um
+# build local, fica vazio.
+FROM cgr.dev/chainguard/node:latest-dev AS anteriores
+USER root
+RUN mkdir /static
+
 # ── Runtime ─────────────────────────────────────────────────────
 FROM cgr.dev/chainguard/node:latest AS runner
 WORKDIR /app
@@ -41,6 +49,7 @@ ENV HOSTNAME=0.0.0.0
 
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=anteriores --chown=node:node /static ./.next/static
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
 USER node

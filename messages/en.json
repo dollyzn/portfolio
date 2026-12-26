@@ -88,6 +88,14 @@
     "shoot": "Hit the {digit}, {number} of 3",
     "cleared": "404 taken down in {time} ms. The page still does not exist."
   },
+  "broken": {
+    "title": "This page didn't load",
+    "body": "Something broke on this side. Reloading usually fixes it.",
+    "missing": "A piece of it never arrived. It may have been the connection, or the site got a new version while this tab was open.",
+    "renewing": "The site has a new version. Reloading…",
+    "reload": "Reload",
+    "home": "Back to home"
+  },
   "contact": {
     "name": "Name",
     "email": "Email",
@@ -231,7 +239,7 @@
     "start": "Start",
     "again": "Play again",
     "loading": "Loading the range",
-    "failed": "This browser could not open the 3D view.",
+    "failed": "The 3D view did not open. If reloading the page doesn't help, this browser can't run it.",
     "sensitivity": "Sensitivity",
     "locked": "locked",
     "paused": "Paused",
@@ -889,7 +897,15 @@
     "groups": {
       "interface": "Interface",
       "server": "Server and data",
+      "languages": "Languages",
+      "components": "Ready-made components",
       "tools": "Tools"
+    },
+    "openSource": {
+      "title": "Open source",
+      "name": "Chatwoot",
+      "body": "I'm currently the main Brazilian Portuguese translator of Chatwoot, a customer support platform built with Rails and Vue. I also have code fixes merged into it.",
+      "link": "See my contributions on GitHub"
     },
     "where": {
       "react": "At work, in react-menu and on this site",
@@ -908,7 +924,21 @@
       "git": "Every day",
       "grafana": "react-menu's logs and metrics",
       "wordpress": "Themes for clients, at Fale Alto",
-      "python": "Scripts and studies"
+      "python": "RPA bots at Quaestum, with Selenium and PyAutoGUI",
+      "vue": "In Chatwoot and the Novo SGA panels",
+      "electron": "Novo SGA's queue display and check-in apps",
+      "rails": "In Chatwoot, where I contribute",
+      "laravel": "PHP projects",
+      "ruby": "In Chatwoot, where I contribute",
+      "php": "Many projects, and the WordPress themes",
+      "java": "The basics: college, technical course, QZ Tray and Minecraft mods",
+      "shadcn": "In react-menu and Recibo Livre",
+      "lucide": "The icons on this site and in react-menu",
+      "animate": "In react-menu's theme switch",
+      "magic": "In Recibo Livre's theme switch",
+      "bits": "Animated text and backgrounds",
+      "aceternity": "Page sections and effects",
+      "vite": "In Chatwoot and Vue projects"
     }
   },
   "experience": {
@@ -937,7 +967,7 @@
     "back": "Back to the trainer",
     "stage": "The game's gun in 3D. Drag to spin it.",
     "loading": "Putting the gun together",
-    "failed": "This browser could not open the 3D view. The text is still here.",
+    "failed": "The 3D view did not open. If reloading the page doesn't help, this browser can't run it. The text is still here.",
     "previous": "Previous skin",
     "next": "Next skin",
     "parts": {
