@@ -8,10 +8,10 @@ import { Console } from "@/components/site/console";
 import { Party } from "@/components/site/party";
 import { HomeLayer } from "@/components/site/home-layer";
 import { IntroGate } from "@/components/site/intro-gate";
+import { LookScript } from "@/components/site/look-script";
 import { Visits } from "@/components/site/visits";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
-import { LOOK_SCRIPT } from "@/lib/look";
 import { site } from "@/lib/site";
 import "../globals.css";
 
@@ -65,7 +65,7 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
       data-intro=""
     >
       <body>
-        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        <LookScript />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}

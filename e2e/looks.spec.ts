@@ -39,6 +39,21 @@ test("o tema escondido só abre com o segredo dele, fica na próxima visita e sa
   await expect(html).not.toHaveClass(/dark/);
 });
 
+test("o tema escondido continua ao trocar de idioma", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("nsantos:visual", "neon");
+    localStorage.setItem("theme", "dark");
+  });
+  await page.goto("/");
+  const html = page.locator("html");
+  for (const [link, lang] of [["English", "en"], ["Português", "pt-BR"]]) {
+    await page.getByRole("link", { name: link }).first().click();
+    await expect(html).toHaveAttribute("lang", lang);
+    await expect(html).toHaveAttribute("data-look", "neon");
+    await expect(html).toHaveClass(/dark/);
+  }
+});
+
 test.describe("sem movimento", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
   for (const look of ["cs", "blocos", "neon", "mar", "estacao"])
