@@ -33,13 +33,13 @@ export default async function AboutPage({ params }: LocaleParams) {
     <Panel name="photo" className="grid grid-cols-1 lg:grid-cols-[45fr_55fr]">
       <div className="relative lg:sticky lg:top-0 lg:h-[calc(100dvh-3.6rem)]">
           <Image
-            src="/avatar.webp"
+            src="/nata.webp"
             alt={t("photo")}
-            width={804}
-            height={804}
+            width={1600}
+            height={2000}
             preload
             sizes="(width >= 64rem) 45vw, 100vw"
-            className="h-72 w-full object-cover object-[35%_30%] sm:h-96 lg:absolute lg:inset-0 lg:h-full"
+            className="aspect-square w-full object-cover object-[50%_55%] sm:aspect-[6/5] lg:absolute lg:inset-0 lg:h-full"
           />
       </div>
       <div className="flex flex-col px-6 py-8 sm:p-12">

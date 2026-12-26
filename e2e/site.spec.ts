@@ -284,3 +284,58 @@ test("o console cabe acima do teclado do celular", async ({ page }) => {
   // Com menos de 16 px, o iPhone daria zoom na página.
   expect(await input.evaluate((field) => parseFloat(getComputedStyle(field).fontSize))).toBeGreaterThanOrEqual(16);
 });
+
+test("passar o mouse no nome mostra o rosto, em qualquer momento do giro das palavras", async ({ page }) => {
+  await page.goto("/");
+  // O fogo termina com o avatar apagado, e o rosto, que está por baixo, aparece.
+  const avatar = page.locator('h1 img[src*="avatar"]');
+  await expect(avatar).toHaveCSS("opacity", "1");
+  const name = page.locator("h1 > span").first();
+  const { x, y, width, height } = (await name.boundingBox())!;
+  // Doze olhadas, uma a cada 400 ms: pega as palavras paradas e no meio do caminho.
+  for (let look = 0; look < 12; look++) {
+    await page.mouse.move(x + width - 40 - (look % 2), y + height / 2);
+    expect(await name.evaluate((node) => node.matches(":hover"))).toBe(true);
+    await page.waitForTimeout(400);
+  }
+  await expect(avatar).toHaveCSS("opacity", "0");
+  await page.mouse.move(0, 0);
+  await expect(avatar).toHaveCSS("opacity", "1");
+});
+
+test("fechar a página Sobre com Esc devolve o avatar pelo fogo, uma vez só", async ({ page }) => {
+  await page.goto("/");
+  const avatar = page.locator('h1 img[src*="avatar"]');
+  await page.locator("h1 a[href='/sobre']").click();
+  await expect(page.getByRole("img", { name: /^Natã, de cabelo/ })).toBeVisible();
+  await expect(page.locator("[data-panel]:not([data-moving])")).toBeVisible();
+  // Aberta, o avatar já está com o rosto: é nele que a foto vai virar.
+  await expect(avatar).toHaveCSS("opacity", "0");
+  await page.mouse.move(5, 5);
+  // Anota cada troca, do fechar em diante.
+  await avatar.evaluate((image) => {
+    const seen: string[] = [];
+    new MutationObserver(() => image.style.opacity !== seen.at(-1) && seen.push(image.style.opacity)).observe(image, { attributes: true, attributeFilter: ["style"] });
+    Object.assign(window, { seen });
+  });
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
+  await expect(avatar).toHaveCSS("opacity", "1");
+  // O foco voltou para o avatar, e isso não pode acender o fogo de novo.
+  await expect(page.locator("h1 a[href='/sobre']")).toBeFocused();
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen.filter((value) => value === "").length)).toBe(1);
+  await expect(avatar).toHaveCSS("opacity", "1");
+});
+
+test("quem navega com o Tab também vê o rosto", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator("h1 a[href='/sobre']");
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused({ timeout: 50 });
+  }).toPass();
+  await expect(page.locator('h1 img[src*="avatar"]')).toHaveCSS("opacity", "0");
+  await page.keyboard.press("Tab");
+  await expect(page.locator('h1 img[src*="avatar"]')).toHaveCSS("opacity", "1");
+});

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { ArrowUpRight, Play } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { AimFrame } from "@/components/home/aim-frame";
+import { Avatar } from "@/components/home/avatar";
 import { Expand, SwapIcon } from "@/components/home/expand";
 import { GithubMap } from "@/components/home/github-map";
 import { InspectGun } from "@/components/home/inspect-gun";
@@ -53,16 +53,18 @@ export async function Home({ locale }: { locale: AppLocale }) {
       <main id="inicio" tabIndex={-1} className="flex flex-col gap-4.5 outline-none">
         <div className="flex flex-col gap-3">
           <h1 className="rise text-[clamp(1.5rem,7.6vw,2.125rem)] sm:text-[clamp(2.125rem,4vw,3.5rem)] tracking-[-0.045em] text-quiet" style={turn(1)}>
-            <span className="text-ink">
+            {/* Passar o mouse no nome mostra quem está por trás do avatar. */}
+            <span data-me className="group/me text-ink">
               {t("greeting")}{" "}
-              <Link href="/sobre" aria-label={nav("about")} className="mx-[0.06em] inline-block rounded-full align-[-0.24em] transition-transform hover:scale-106">
-                  <Image src="/avatar.webp" data-morph="photo" alt="" width={72} height={72} preload className="size-[1.12em] rounded-full object-cover" />
+              <Link href="/sobre" aria-label={nav("about")} className="mx-[0.06em] inline-block rounded-full align-[-0.24em] transition-transform duration-500 ease-out-expo group-hover/me:scale-115">
+                <Avatar />
               </Link>{" "}
               {site.name}.
             </span>
             <br />
             {t("build")} <span className="sr-only">{t("wordsSpoken")}</span>
-            <span aria-hidden className="words text-ink">
+            {/* As palavras passam por cima da linha de cima ao girar: sem isto, roubariam o mouse do nome. */}
+            <span aria-hidden className="words pointer-events-none text-ink">
               {words.map((word, index) => (
                 <span key={word} style={at(index)}>
                   {word}
