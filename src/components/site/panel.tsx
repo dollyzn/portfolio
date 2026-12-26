@@ -48,7 +48,7 @@ export function Panel({ name, label, full, className, children }: { name?: Morph
   };
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-clip">
+    <div className="pointer-events-none fixed inset-x-(--bar,0px) inset-y-0 z-40 overflow-clip">
       <div
         ref={panel}
         data-panel

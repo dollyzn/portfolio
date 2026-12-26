@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/utils";
+import { goWide } from "@/lib/wide";
 
 /**
  * `<dialog>` nativo: foco, Esc, fundo inerte e volta do foco são do navegador.
@@ -45,6 +46,27 @@ export function Modal({
     return () => {
       dialog.removeEventListener("pointerdown", down);
       dialog.removeEventListener("pointerup", up);
+    };
+  }, [ref]);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    let giveBack = () => {};
+    const watch = new MutationObserver(async () => {
+      if (dialog.open) {
+        giveBack();
+        giveBack = goWide();
+        return;
+      }
+      // Só devolve depois de a janela sair da tela.
+      await Promise.allSettled(dialog.getAnimations().map((move) => move.finished));
+      if (!dialog.open) giveBack();
+    });
+    watch.observe(dialog, { attributeFilter: ["open"] });
+    return () => {
+      watch.disconnect();
+      giveBack();
     };
   }, [ref]);
 
