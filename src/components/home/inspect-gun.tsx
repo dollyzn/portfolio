@@ -8,6 +8,7 @@ import type { Showcase } from "@/aim/showcase";
 import { readProgress, updateProgress, useProgress } from "@/aim/store";
 import { TONE, useRecord, useSkins } from "@/components/aim/collection";
 import { Link } from "@/i18n/navigation";
+import { renew } from "@/lib/renew";
 import { cn } from "@/lib/utils";
 
 // O Three.js só é baixado por quem chega perto do botão.
@@ -66,7 +67,8 @@ export function InspectGun() {
       wear(saved.gun, skinOf(saved, saved.gun));
       stage.current.enter(button.current.closest("article") ?? button.current);
       setState("open");
-    } catch {
+    } catch (error) {
+      await renew(error);
       setState("failed");
     }
   };

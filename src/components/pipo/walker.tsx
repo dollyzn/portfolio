@@ -1,13 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { RobotHeadProps } from "robot-heads";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, whenSettled } from "@/lib/morph";
 import type { Mood } from "@/lib/pipo/story";
 import { cn } from "@/lib/utils";
 
 /** O mesmo desenho do react-menu. Só existe no navegador e só baixa onde o Pipo aparece. */
-const RobotHead = dynamic(() => import("robot-heads").then((library) => library.RobotHead), { ssr: false });
+const RobotHead = dynamic<RobotHeadProps>(
+  () =>
+    import("robot-heads").then(
+      (library) => library.RobotHead,
+      // É um enfeite, e está na home: se o arquivo dele não vier, o resto do site continua de pé.
+      () => () => null,
+    ),
+  { ssr: false },
+);
 const COLORS = { color: "#c2661f", trimColor: "#e3b48f", screenColor: "#fff6ec" };
 
 export const WALK = 1100;

@@ -88,6 +88,14 @@
     "shoot": "Acertar o {digit}, {number} de 3",
     "cleared": "404 derrubado em {time} ms. A página continua não existindo."
   },
+  "broken": {
+    "title": "Esta página não carregou",
+    "body": "Algo quebrou por aqui. Recarregar costuma resolver.",
+    "missing": "Um pedaço dela não chegou. Pode ter sido a conexão, ou o site ganhou uma versão nova com esta aba aberta.",
+    "renewing": "O site ganhou uma versão nova. Recarregando…",
+    "reload": "Recarregar",
+    "home": "Voltar para o início"
+  },
   "contact": {
     "name": "Nome",
     "email": "E-mail",
@@ -231,7 +239,7 @@
     "start": "Começar",
     "again": "Jogar de novo",
     "loading": "Carregando a sala",
-    "failed": "Este navegador não conseguiu abrir o 3D.",
+    "failed": "O 3D não abriu. Se recarregar a página não resolver, este navegador não dá conta dele.",
     "sensitivity": "Sensibilidade",
     "locked": "bloqueada",
     "paused": "Pausado",
@@ -889,7 +897,15 @@
     "groups": {
       "interface": "Interface",
       "server": "Servidor e dados",
+      "languages": "Linguagens",
+      "components": "Componentes prontos",
       "tools": "Ferramentas"
+    },
+    "openSource": {
+      "title": "Código aberto",
+      "name": "Chatwoot",
+      "body": "Hoje sou o principal tradutor do Chatwoot para português do Brasil. É uma plataforma de atendimento em Rails e Vue, e também tenho correções de código aceitas nela.",
+      "link": "Ver minhas contribuições no GitHub"
     },
     "where": {
       "react": "No trabalho, no react-menu e neste site",
@@ -908,7 +924,21 @@
       "git": "Todo dia",
       "grafana": "Logs e métricas do react-menu",
       "wordpress": "Temas para clientes, na Fale Alto",
-      "python": "Scripts e estudos"
+      "python": "Robôs (RPA) na Quaestum, com Selenium e PyAutoGUI",
+      "vue": "No Chatwoot e nos painéis do Novo SGA",
+      "electron": "Painel de senhas e triagem do Novo SGA",
+      "rails": "No Chatwoot, onde contribuo",
+      "laravel": "Projetos em PHP",
+      "ruby": "No Chatwoot, onde contribuo",
+      "php": "Muitos projetos, e os temas em WordPress",
+      "java": "O básico: faculdade, curso técnico, QZ Tray e mods de Minecraft",
+      "shadcn": "No react-menu e no Recibo Livre",
+      "lucide": "Os ícones deste site e do react-menu",
+      "animate": "Na troca de tema do react-menu",
+      "magic": "Na troca de tema do Recibo Livre",
+      "bits": "Textos e fundos animados",
+      "aceternity": "Seções e efeitos para páginas",
+      "vite": "No Chatwoot e em projetos com Vue"
     }
   },
   "experience": {
@@ -937,7 +967,7 @@
     "back": "Voltar para o treino",
     "stage": "A arma do jogo em 3D. Arraste para girar.",
     "loading": "Montando a arma",
-    "failed": "Este navegador não conseguiu abrir o 3D. O texto continua aqui.",
+    "failed": "O 3D não abriu. Se recarregar a página não resolver, este navegador não dá conta dele. O texto continua aqui.",
     "previous": "Skin anterior",
     "next": "Próxima skin",
     "parts": {

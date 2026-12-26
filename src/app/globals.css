@@ -690,6 +690,17 @@ dialog.showcase::backdrop {
   background-color: color-mix(in srgb, rgb(10 10 12) calc(var(--veil) * 100%), var(--page));
 }
 
+/* Só aparece se a espera passar de um instante. */
+.late {
+  animation: late 200ms 500ms both;
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
 .pop-in {
   transition:
     opacity 260ms,

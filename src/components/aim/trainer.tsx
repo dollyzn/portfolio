@@ -21,6 +21,7 @@ import { Key, Tabs, VIEWS } from "@/components/aim/tabs";
 import { AimFrame } from "@/components/home/aim-frame";
 import { lookName, lookOf } from "@/lib/look";
 import { whenSettled } from "@/lib/morph";
+import { renew } from "@/lib/renew";
 import { readSeason } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
 import { cn } from "@/lib/utils";
@@ -110,7 +111,9 @@ export function AimTrainer() {
         Object.assign(element, { engine: mounted });
         setEngine(mounted);
       })
-      .catch(() => {
+      .catch(async (error: unknown) => {
+        // Pode ser só um arquivo da versão anterior do site: aí a página recarrega.
+        await renew(error);
         if (!gone) setFailed(true);
       });
     return () => {

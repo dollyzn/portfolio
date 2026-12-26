@@ -40,10 +40,26 @@ jobs:
             type=semver,pattern={{raw}}
             type=raw,value=latest
 
+      # A imagem no ar já traz os arquivos das versões antes dela: o que não é
+      # usado há 30 dias sai. Se falhar, o deploy segue só com os novos.
+      - name: Keep static files from previous versions
+        run: |
+          mkdir -p "$RUNNER_TEMP/anteriores/static"
+          if docker pull --quiet "$IMAGE_NAME:latest" && id=$(docker create "$IMAGE_NAME:latest"); then
+            docker cp "$id:/app/.next/static/." "$RUNNER_TEMP/anteriores/static" || echo "::warning::Sem os arquivos da versão anterior"
+            docker rm "$id" > /dev/null
+          else
+            echo "::warning::Sem a imagem da versão anterior"
+          fi
+          find "$RUNNER_TEMP/anteriores/static" -type f -mtime +30 -delete
+          echo "$(find "$RUNNER_TEMP/anteriores/static" -type f | wc -l) arquivos mantidos"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
+          build-contexts: |
+            anteriores=${{ runner.temp }}/anteriores
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

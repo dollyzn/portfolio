@@ -1,7 +1,7 @@
 import { Document, Font, Link, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { TECH_GROUP_IDS, TECH_GROUPS } from "@/components/tech/groups";
+import { RESUME_GROUPS } from "@/components/tech/groups";
 import { TECHS } from "@/components/tech/logos";
 import { getContent } from "@/content";
 import type { AppLocale } from "@/i18n/routing";
@@ -28,7 +28,7 @@ const ACCENT = "#1a5bd0";
 const SIDE = 118;
 
 const style = StyleSheet.create({
-  page: { paddingHorizontal: 44, paddingTop: 40, paddingBottom: 34, fontFamily: "Geist", fontSize: 9.2, lineHeight: 1.42, color: INK },
+  page: { paddingHorizontal: 44, paddingTop: 36, paddingBottom: 28, fontFamily: "Geist", fontSize: 9.2, lineHeight: 1.42, color: INK },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   name: { fontSize: 27, fontWeight: 500, letterSpacing: -1, lineHeight: 1.1 },
   role: { fontSize: 13, color: ACCENT, marginTop: 3, letterSpacing: -0.2 },
@@ -38,7 +38,7 @@ const style = StyleSheet.create({
   row: { flexDirection: "row" },
   side: { width: SIDE, paddingRight: 14, flexShrink: 0, color: SOFT },
   main: { flex: 1 },
-  section: { borderTopWidth: 0.75, borderTopColor: LINE, paddingTop: 9, marginTop: 11 },
+  section: { borderTopWidth: 0.75, borderTopColor: LINE, paddingTop: 8, marginTop: 10 },
   heading: { fontSize: 12.5, fontWeight: 500, letterSpacing: -0.25, lineHeight: 1.2, marginBottom: 6 },
   strong: { fontSize: 10.2, fontWeight: 500 },
   soft: { color: SOFT },
@@ -148,10 +148,10 @@ export async function renderResume(locale: AppLocale) {
         </Section>
 
         <Section title={tech("title")}>
-          {TECH_GROUP_IDS.map((group, index) => (
+          {RESUME_GROUPS.map(({ group, techs }, index) => (
             <View key={group} style={[style.row, { marginTop: index ? 2 : 0 }]}>
               <Text style={style.side}>{tech(`groups.${group}`)}</Text>
-              <Text style={style.main}>{TECH_GROUPS[group].map((id) => TECHS[id].name).join(", ")}</Text>
+              <Text style={style.main}>{techs.map((id) => TECHS[id].name).join(", ")}</Text>
             </View>
           ))}
         </Section>
