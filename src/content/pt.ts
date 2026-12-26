@@ -14,6 +14,7 @@ export const pt: LocaleContent = {
         "Sistema de gestão de eventos: reservas, inscrições e check-in.",
         "Integração com gateway de pagamento e outros serviços externos.",
         "APIs REST com autenticação e controle de acesso.",
+        "Robôs (RPA) em Python que automatizam tarefas repetitivas, com Selenium e PyAutoGUI.",
       ],
     },
     {

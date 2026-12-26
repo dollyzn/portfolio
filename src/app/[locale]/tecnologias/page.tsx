@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Panel } from "@/components/site/panel";
 import { TECH_GROUP_IDS, TECH_GROUPS } from "@/components/tech/groups";
-import { TECHS } from "@/components/tech/logos";
+import { CHATWOOT, TECHS } from "@/components/tech/logos";
 import { TechLogo } from "@/components/tech/tech-logo";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { pageMetadata } from "@/lib/metadata";
+import { projects } from "@/lib/site";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await localeOf(params);
@@ -38,6 +39,23 @@ export default async function TechPage({ params }: LocaleParams) {
             </ul>
           </section>
         ))}
+        <section aria-labelledby="codigo-aberto">
+          <h2 id="codigo-aberto" className="mb-3 text-base tracking-normal text-soft">
+            {t("openSource.title")}
+          </h2>
+          <div className="flex items-start gap-4 rounded-2xl bg-surface p-4 sm:p-5">
+            <svg viewBox="0 0 24 24" aria-hidden className="size-7 flex-none fill-[light-dark(#1476d1,#4aa8ff)]">
+              <path d={CHATWOOT} />
+            </svg>
+            <div className="max-w-[44em]">
+              <h3 className="text-base tracking-normal">{t("openSource.name")}</h3>
+              <p className="mt-1 text-soft">{t("openSource.body")}</p>
+              <a href={projects.chatwoot} className="link mt-1 inline-block py-2">
+                {t("openSource.link")}
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
     </Panel>
   );

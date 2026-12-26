@@ -14,6 +14,7 @@ export const en: LocaleContent = {
         "Event management system: bookings, registrations and check-in.",
         "Payment gateway and other third-party integrations.",
         "REST APIs with authentication and access control.",
+        "RPA bots in Python that automate repetitive tasks, with Selenium and PyAutoGUI.",
       ],
     },
     {
