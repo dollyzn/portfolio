@@ -1,8 +1,7 @@
 import { readProgress } from "@/aim/store";
+import { drawGrenade, type Grenade } from "@/lib/draw";
 import { canFlash } from "@/lib/flag";
 import { goWide } from "@/lib/wide";
-
-export type Grenade = "flash" | "smoke";
 
 /** Tempo até estourar, em ms. */
 const FUSE = 1150;
@@ -173,12 +172,30 @@ function billow(layer: HTMLElement, from: { x: number; y: number }) {
   });
 }
 
+const DRAWN = "nsantos:granadas";
+
+/** As duas últimas ficam guardadas na aba: recarregar a página não recomeça a conta. */
+function draw() {
+  let last: string[] = [];
+  try {
+    last = (sessionStorage.getItem(DRAWN) ?? "").split(" ").filter(Boolean);
+  } catch {
+    // armazenamento bloqueado: sorteio puro
+  }
+  const kind = drawGrenade(last);
+  try {
+    sessionStorage.setItem(DRAWN, [...last, kind].slice(-2).join(" "));
+  } catch {}
+  return kind;
+}
+
 let flying = false;
 
 /** Uma granada quica pela tela e estoura, uma por vez. Sem dizer qual, é no sorteio. Não prende clique nem foco. */
-export async function throwGrenade(kind: Grenade = Math.random() < 0.5 ? "flash" : "smoke") {
+export async function throwGrenade(asked?: Grenade) {
   if (flying || !canFlash()) return;
   flying = true;
+  const kind = asked ?? draw();
   const { sound, soundVolume } = readProgress();
   const layer = document.createElement("div");
   layer.popover = "manual";
