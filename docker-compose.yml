@@ -17,6 +17,8 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       CONTACT_FROM: ${CONTACT_FROM:-}
       CONTACT_TO: ${CONTACT_TO:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      INBOX_FORWARD_TO: ${INBOX_FORWARD_TO:-}
       TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-}
     healthcheck:
       # dentro do container a app escuta em 3000
