@@ -95,6 +95,46 @@ test("dá para desistir no meio, quantas vezes quiser, sem salto", async ({ page
   await expect(page.locator("[data-morph=react-menu]")).toBeVisible();
 });
 
+test("clicar de novo no mesmo link enquanto fecha reabre a tela, venha o clique de onde vier", async ({ page }) => {
+  test.slow();
+  await openHome(page);
+  // Links que não são o cartão: a foto, o menu e o nome do projeto na frase.
+  for (const [link, url] of [["h1 a[href='/sobre']", "/sobre"], ["nav a[href='/sobre']", "/sobre"], ["h1 a[href='/react-menu']", "/react-menu"]]) {
+    const target = page.locator(`[data-home] ${link}`);
+    // Desistindo no começo, no meio e quando a tela já sumiu mas o endereço ainda é o dela.
+    for (const wait of [60, 250, "sumiu"] as const) {
+      await target.click();
+      await expect(page).toHaveURL(url);
+      await atRest(page);
+      await page.keyboard.press("Escape");
+      if (wait === "sumiu") {
+        // O instante entre a tela sumir e o endereço trocar é curto demais para clicar de fora da página.
+        await target.evaluate((node: HTMLElement) => new Promise<void>((done) => {
+          const panel = document.querySelector<HTMLElement>("[data-panel]")!;
+          new MutationObserver((_, watch) => {
+            if (panel.style.visibility !== "hidden") return;
+            watch.disconnect();
+            node.click();
+            done();
+          }).observe(panel, { attributeFilter: ["style"] });
+        }));
+      } else {
+        await page.waitForTimeout(wait);
+        // A home ainda está se mexendo: o clique vai para onde o link está agora.
+        await target.dispatchEvent("click");
+      }
+      await expect(page.locator("[data-panel]:not([data-closing])")).toBeVisible();
+      await expect(page).toHaveURL(url);
+      await atRest(page);
+      await expect(page).toHaveURL(url);
+      await page.keyboard.press("Escape");
+      await expect(page).toHaveURL("/");
+      await expect(page.locator("[data-panel]")).toHaveCount(0);
+      await atRest(page);
+    }
+  }
+});
+
 test("voltar do navegador também encolhe, e entrar direto não carrega a home no HTML", async ({ page, request }) => {
   expect(await (await request.get("/tecnologias")).text()).not.toContain("data-home");
   await openHome(page);

@@ -546,6 +546,12 @@
   }
 }
 
+/* Os quadradinhos do mapa do GitHub, de 11 px a cada 14. A última coluna e a última linha não levam espaço. */
+.map-grid {
+  margin: 0 -3px -3px 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Crect width='11' height='11' rx='3'/%3E%3C/svg%3E") 0 0 / 14px 14px;
+}
+
 /* ── Home atrás da tela aberta (o movimento está em `lib/morph`) ── */
 
 [data-home="behind"] {

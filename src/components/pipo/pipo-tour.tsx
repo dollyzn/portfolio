@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { MotionButton } from "@/components/home/motion-button";
 import { Change } from "@/components/pipo/pipo-stage";
 import { BRAND, CounterScene, KitchenScene, PhoneScene, QueueScene, StockScene, useMoney } from "@/components/pipo/tour-scenes";
-import { Walker } from "@/components/pipo/walker";
+import { WALK, Walker } from "@/components/pipo/walker";
 import { Modal } from "@/components/ui/modal";
 import type { Screen } from "@/content";
 import { readingTime, type Mood } from "@/lib/pipo/story";
@@ -110,20 +110,20 @@ export function PipoTour({ screens }: { screens: Screen[] }) {
         <Walker left={spot} spot={at} mood={mood} awake={awake} size={96} scale="scale-75 md:scale-100" className="mt-1.5" />
       </div>
 
-      <ol aria-label={t("steps")} className="mt-1 grid grid-cols-5">
+      {/* O caminho até aqui: um traço só, do meio da primeira parada ao meio da última, no passo do Pipo. */}
+      <div aria-hidden className="mx-[10%] mt-1 h-0.5 bg-line">
+        <div className="h-full origin-left bg-[#c2661f] transition-transform ease-in-out" style={{ transform: `scaleX(${at / LAST})`, transitionDuration: `${WALK}ms` }} />
+      </div>
+      <ol aria-label={t("steps")} className="-mt-0.5 grid grid-cols-5">
         {STOPS.map((id, index) => (
-          <li key={id} className="relative">
-            {/* O caminho até aqui. */}
-            <span aria-hidden className={cn("absolute top-0 h-0.5 bg-line", index === 0 ? "left-1/2 right-0" : index === LAST ? "left-0 right-1/2" : "inset-x-0")} />
-            <span aria-hidden className={cn("absolute left-0 top-0 h-0.5 w-full origin-left bg-[#c2661f] transition-transform duration-700", index === 0 && "hidden", index <= at ? "scale-x-50" : "scale-x-0")} />
-            <span aria-hidden className={cn("absolute left-1/2 top-0 h-0.5 w-1/2 origin-left bg-[#c2661f] transition-transform duration-700", index < at ? "scale-x-100" : "scale-x-0")} />
+          <li key={id}>
             <button
               type="button"
               aria-current={index === at ? "step" : undefined}
               onClick={() => go(index)}
               className={cn("relative flex min-h-11 w-full flex-col items-center rounded-lg pt-3 text-xs max-[22rem]:text-[0.6875rem] max-[22rem]:tracking-tighter sm:text-[0.9375rem]", index === at ? "font-medium" : "text-soft hover:text-ink")}
             >
-              <span aria-hidden className={cn("absolute -top-[5px] size-3 rounded-full border-2 transition-colors duration-500", index <= at ? "border-[#c2661f] bg-[#c2661f]" : "border-quiet bg-surface")} />
+              <span aria-hidden className={cn("absolute -top-[5px] size-3 rounded-full border-2 transition-colors duration-500", index <= at ? "border-[#c2661f] bg-[#c2661f]" : "border-quiet bg-surface")} style={{ transitionDelay: at > 0 && index <= at ? `${(index / at) * WALK * 0.8}ms` : undefined }} />
               {t(`stop.${id}`)}
             </button>
           </li>
