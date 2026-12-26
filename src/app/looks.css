@@ -76,6 +76,24 @@
   --map-4: #b4fbf0;
 }
 
+:root.dark[data-look="estacao"] {
+  --page: #040b08;
+  --far: #0b2318;
+  --raised: #08140f;
+  --surface: #10241b;
+  --ink: #dcffea;
+  --soft: #a6d8bc;
+  --quiet: #8ac0a2;
+  --line: #20503a;
+  --accent: #5dffa0;
+  --danger: #ffa387;
+  --ok: #8dffb8;
+  --map-1: #164532;
+  --map-2: #217a51;
+  --map-3: #37c47e;
+  --map-4: #c4ffdd;
+}
+
 /* O cenário fica na raiz, parado enquanto a página rola: assim ele cobre também a reserva da barra. */
 :root.dark[data-look] {
   background: var(--page);
@@ -85,7 +103,7 @@
   }
 }
 
-:root.dark[data-look="mar"] body::after {
+:root.dark:is([data-look="mar"], [data-look="estacao"]) body::after {
   position: fixed;
   z-index: -1;
   inset: 0;
@@ -309,5 +327,62 @@
 @keyframes bubbles {
   to {
     transform: translateY(-30rem);
+  }
+}
+
+/* ── Estação: a tela verde do rastreador, varrendo de baixo ───── */
+
+:root.dark[data-look="estacao"] {
+  scrollbar-gutter: auto;
+  background:
+    repeating-linear-gradient(rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px),
+    repeating-radial-gradient(circle at 50% 108%, transparent 0 calc(22vh - 1.5px), rgb(93 255 160 / 0.16) 22vh calc(22vh + 0.5px)),
+    repeating-conic-gradient(from -90deg at 50% 108%, rgb(93 255 160 / 0.13) 0 0.12deg, transparent 0.12deg 30deg),
+    radial-gradient(circle at 50% 108%, #0f3a27, #07170f 60vh, #040b08 110vh);
+  background-attachment: fixed;
+
+  body::after {
+    /* O pulso: um anel que cresce do meio da borda de baixo até sumir. */
+    inset: auto auto -8vh 50%;
+    width: 220vh;
+    height: 220vh;
+    margin: 0 0 -110vh -110vh;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, transparent 78%, rgb(93 255 160 / 0.16) 97%, rgb(190 255 215 / 0.4) 99.6%, transparent);
+    opacity: 0;
+  }
+
+  .card {
+    box-shadow:
+      0 0 0 1px rgb(93 255 160 / 0.14),
+      0 0 1.75rem -0.75rem rgb(93 255 160 / 0.35);
+  }
+
+  h1 {
+    text-shadow: 0 0 0.7em rgb(93 255 160 / 0.4);
+  }
+
+  .button-primary {
+    background: #5dffa0;
+    color: #03140b;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.dark[data-look="estacao"]:not([data-motion="off"]) body::after {
+    animation: sweep 4.5s cubic-bezier(0.2, 0.55, 0.45, 1) infinite;
+  }
+}
+
+@keyframes sweep {
+  from {
+    opacity: 1;
+    transform: scale(0.04);
+  }
+
+  60%,
+  to {
+    opacity: 0;
+    transform: none;
   }
 }

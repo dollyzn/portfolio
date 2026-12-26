@@ -30,7 +30,7 @@ const COMMANDS = {
   gamemode: { pt: "/gamemode creative", en: "/gamemode creative", also: ["/gamemode", "gamemode"] },
   night: { pt: "/time set night", en: "/time set night", also: ["/time set midnight", "time set night"] },
   day: { pt: "/time set day", en: "/time set day", also: ["/time", "time set day"] },
-  hesoyam: { pt: "hesoyam", en: "hesoyam", also: [] },
+  hesoyam: { pt: "hesoyam", en: "hesoyam", also: ["aezakmi", "baguvix", "gta", "san andreas", "grove street", "cj"] },
   konami: { pt: "konami", en: "konami", also: ["up up down down left right left right b a", "cima cima baixo baixo esquerda direita esquerda direita b a"] },
   pastel: { pt: "pastel", en: "pastel", also: ["pastel de queijo"] },
   pipo: { pt: "pipo", en: "pipo", also: ["ai", "ia", "assistant", "assistente"] },
@@ -41,6 +41,9 @@ const COMMANDS = {
   bomb: { pt: "7355608", en: "7355608", also: ["defuse", "desarmar"] },
   christmas: { pt: "feliz natal", en: "merry christmas", also: ["natal", "christmas", "xmas", "ho ho ho"] },
   newYear: { pt: "feliz ano novo", en: "happy new year", also: ["ano novo", "reveillon", "new year"] },
+  tracker: { pt: "rastreador", en: "motion tracker", also: ["tracker", "motion", "m314"] },
+  android: { pt: "apolo", en: "apollo", also: ["seegson", "working joe", "joe", "androide", "android"] },
+  ripley: { pt: "ripley", en: "ripley", also: ["amanda", "amanda ripley", "alien", "isolation", "alien isolation", "sevastopol", "xenomorph", "xenomorfo", "nostromo"] },
   leviathan: { pt: "leviata", en: "leviathan", also: ["reaper"] },
 } as const;
 

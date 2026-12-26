@@ -5,16 +5,17 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Share2 } from "lucide-react";
 import { drawCard } from "@/aim/card";
 import { dareQuery } from "@/aim/challenge";
-import { rankOf, scoreOf, timed, type RoundResult } from "@/aim/progress";
+import { rankOf, scoreOf, skinOf, timed, type RoundResult } from "@/aim/progress";
 import { readFrame, useProgress } from "@/aim/store";
 
 /** Uma imagem do resultado e um link. No desafio do dia, o link já chama a outra pessoa para bater o tempo. */
 export function Share({ result }: { result: RoundResult }) {
   const t = useTranslations("aim");
   const format = useFormatter();
-  const { skin } = useProgress();
+  const progress = useProgress();
   const [said, setSaid] = useState<"saved" | "failed" | null>(null);
   const { gun, day } = result;
+  const skin = skinOf(progress, gun);
   const score = scoreOf(result);
   if (score === null) return null;
   const written = timed(gun) ? t("ms", { time: Math.round(score) }) : format.number(score, { style: "percent" });

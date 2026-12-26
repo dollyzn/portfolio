@@ -10,7 +10,7 @@ export const VIEWS = ["jogar", "arsenal", "cenarios", "ajustes"] as const satisf
 const ICON = { jogar: Crosshair, arsenal: SwatchBook, cenarios: Map, ajustes: SlidersHorizontal };
 
 /** As abas do menu: em cima na tela larga, embaixo no celular, ao alcance do polegar. */
-export function Tabs({ view, onChange }: { view: View; onChange(view: View): void }) {
+export function Tabs({ view, news, onChange }: { view: View; /** Tem skin nova para ver no arsenal. */ news: boolean; onChange(view: View): void }) {
   const t = useTranslations("aim.menu");
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -34,12 +34,19 @@ export function Tabs({ view, onChange }: { view: View; onChange(view: View): voi
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(id)}
             className={cn(
-              "game-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-sm transition-colors wide:min-h-16 wide:flex-none wide:px-6 wide:text-[1.0625rem]",
+              "game-tab relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-sm transition-colors wide:min-h-16 wide:flex-none wide:px-6 wide:text-[1.0625rem] wide:max-lg:px-3",
               active ? "font-medium text-ink" : "text-soft hover:text-ink",
             )}
           >
             <Icon aria-hidden className="size-5 wide:hidden" />
-            {t(id)}
+            <span className="relative">
+              {t(id)}
+              {news && id === "arsenal" && (
+                <span className="absolute -right-2.5 top-0 size-1.5 rounded-full bg-accent">
+                  <span className="sr-only">{t("news")}</span>
+                </span>
+              )}
+            </span>
           </button>
         );
       })}

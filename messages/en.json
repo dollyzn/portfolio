@@ -237,7 +237,7 @@
     "paused": "Paused",
     "resume": "Resume",
     "restart": "Restart",
-    "metaDescription": "A 3D aim trainer in the browser: four weapons, five maps, an original soundtrack, skins to unlock and a few secrets.",
+    "metaDescription": "A 3D aim trainer in the browser: four weapons, six maps, an original soundtrack, skins to unlock and a few secrets.",
     "stage": "3D training map",
     "status": {
       "pistol": "{hits} of 20, {misses, plural, =0 {no misses} one {# miss} other {# misses}}",
@@ -319,6 +319,10 @@
       "pista": {
         "name": "Robot range",
         "how": "Finish a session with the rifle"
+      },
+      "estacao": {
+        "name": "Orbital station",
+        "how": "There is a phone in the range. Complete the call"
       }
     },
     "skin": {
@@ -411,6 +415,11 @@
         "name": "Pipo",
         "how": "The cart by the sea runs out of stock. Whoever restocks it asks for approval",
         "hit": "Pipo approves"
+      },
+      "organismo": {
+        "name": "Organism",
+        "how": "Someone roams the orbital station. It only hears: hold your fire until it leaves",
+        "hit": "acid"
       }
     },
     "event": {
@@ -434,7 +443,13 @@
       "pipo": "Approved! Pipo restocked the cheese, and his skin is yours.",
       "pipo-pergunta": "The cheese ran out. Pipo found 5 kg, but only restocks with approval: shoot the ✓ or the ✕.",
       "pipo-recusado": "All right, he changed nothing. The cart is still out of cheese.",
-      "pipo-atingido": "Hey! He is just the assistant."
+      "pipo-atingido": "Hey! He is just the assistant.",
+      "telefone": "Line complete. The call comes from a station in orbit, and it is now on the maps.",
+      "organismo": "It left without hearing you. The Organism skin is yours.",
+      "estacao-perto": "Something is in the vents, and it reacts to noise. Hold your fire until it leaves.",
+      "estacao-ouviu": "It heard you.",
+      "trapaca": "Cheat activated. Weapons, skins, maps, the knife and the site themes: it is all yours.",
+      "androide": "“Please remain calm and refrain from damaging station personnel.”"
     },
     "lookOpen": "A new theme for the whole site. In the console, type {command}.",
     "lookCommand": "theme",
@@ -459,10 +474,11 @@
       "sala": "Recoil FM",
       "mar": "Abyss FM",
       "blocos": "Cube FM",
-      "cidade": "Sea Breeze FM",
-      "pista": "Radio Workbench",
-      "natal": "Fruitcake FM",
-      "ano-novo": "Midnight FM"
+      "cidade": "Marina FM",
+      "pista": "Bench FM",
+      "natal": "Reindeer FM",
+      "ano-novo": "Resolution FM",
+      "estacao": "Vacuum Radio"
     },
     "chart": {
       "average": "average {value}",
@@ -511,7 +527,8 @@
       "jogar": "Play",
       "arsenal": "Arsenal",
       "cenarios": "Maps",
-      "ajustes": "Settings"
+      "ajustes": "Settings",
+      "news": ", new skin inside"
     },
     "rarity": {
       "comum": "Common",
@@ -584,7 +601,18 @@
       "item": "Round {number}: {value}"
     },
     "noSecrets": "Only headshots count",
-    "making": "How it was made"
+    "making": "How it was made",
+    "owned": "Yours",
+    "missing": "To unlock",
+    "new": "New",
+    "fresh": "new",
+    "yourBest": "Your best: {value}",
+    "wearAll": "Use on every weapon",
+    "sort": {
+      "label": "Skin order",
+      "raridade": "By rarity",
+      "novas": "Newest first"
+    }
   },
   "console": {
     "title": "Console",
@@ -624,6 +652,7 @@
     "night": "Night has fallen.",
     "day": "The sun is up.",
     "hesoyam": "Full health and armor, plus $250,000. Not valid for paying bills.",
+    "hesoyamHint": "That one is from 2004. Ours is also typed with no text box and no delay, with three stars on your tail. Whoever listens to every radio in the aim trainer, in map order, knows how to spell it.",
     "leviathan": "Detecting several leviathan-size life forms. Look on the seabed in the aim trainer.",
     "konami": "30 lives is too much. But the 24k Gold skin is unlocked in the aim trainer.",
     "look": {
@@ -636,13 +665,15 @@
         "cs": "Go, go, go! The site is back in 1999.",
         "blocos": "The site is now made of blocks. Mind the neighbor that hisses.",
         "neon": "Sunset on the seafront. Turn on the radio.",
-        "mar": "Diving. Oxygen: 30 seconds."
+        "mar": "Diving. Oxygen: 30 seconds.",
+        "estacao": "Emergency power on. Do not run, do not shout and do not look at the vents."
       },
       "hint": {
         "bomba": "defuse the bomb in the room, in the aim trainer.",
         "criatura": "take down the green neighbor in the world of blocks.",
         "fuga": "hit all three chickens in the room, in the aim trainer.",
-        "leviata": "provoke what lives at the bottom of the sea."
+        "leviata": "provoke what lives at the bottom of the sea.",
+        "organismo": "in the orbital station, wait for it to leave without firing a shot."
       }
     },
     "flash": "Fire in the hole!",
@@ -660,7 +691,10 @@
       "natal": "Until December 27 only: type merry christmas.",
       "ano-novo": "Until January 6 only: type happy new year."
     },
-    "pipo": "Hi! I only act with approval. If the cart runs out of cheese in the aim trainer's neon seafront, I'll show up."
+    "pipo": "Hi! I only act with approval. If the cart runs out of cheese in the aim trainer's neon seafront, I'll show up.",
+    "tracker": "A signal. Eighteen metres. Twelve. Stay still and keep quiet.",
+    "android": "“Welcome to the station. Running in the corridors is dangerous, and you seem to be in a hurry.”",
+    "ripley": "There is an emergency phone on the wall of the aim training range. Someone has to complete the call."
   },
   "demos": {
     "queue": {

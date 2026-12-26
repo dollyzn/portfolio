@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, Lock, Rotate3d, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { GUN_IDS, RARITY, type GunId, type SkinId } from "@/aim/progress";
+import { GUN_IDS, RARITY, skinOf, type GunId, type SkinId } from "@/aim/progress";
 import type { Showcase } from "@/aim/showcase";
 import { readProgress, updateProgress, useProgress } from "@/aim/store";
 import { TONE, useRecord, useSkins } from "@/components/aim/collection";
@@ -18,7 +18,7 @@ export function InspectGun() {
   const t = useTranslations("aim");
   const title = useId();
   const progress = useProgress();
-  const skins = useSkins();
+  const { all: skins } = useSkins();
   const record = useRecord();
   const button = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,7 +49,7 @@ export function InspectGun() {
     if (!box || box.open) return;
     const saved = readProgress();
     setState("loading");
-    wear(saved.gun, saved.skin);
+    wear(saved.gun, skinOf(saved, saved.gun));
     box.showModal();
     // O foco começa na janela, não em um botão qualquer.
     box.focus();
@@ -63,7 +63,7 @@ export function InspectGun() {
       }
       stage.current ??= mountShowcase(host.current, spot.current);
       Object.assign(host.current, { showcase: stage.current });
-      wear(saved.gun, saved.skin);
+      wear(saved.gun, skinOf(saved, saved.gun));
       stage.current.enter(button.current.closest("article") ?? button.current);
       setState("open");
     } catch {
@@ -176,7 +176,7 @@ export function InspectGun() {
               <Link
                 href="/mira"
                 onClick={(event) => {
-                  if (free) updateProgress((before) => ({ ...before, gun, skin }));
+                  if (free) updateProgress((before) => ({ ...before, gun, outfit: { ...before.outfit, [gun]: skin } }));
                   // Abrindo em outra aba, a vitrine continua aqui.
                   if (!event.metaKey && !event.ctrlKey && !event.shiftKey) dialog.current?.close();
                 }}

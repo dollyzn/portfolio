@@ -18,6 +18,7 @@ test("atende pelo nome dos dois idiomas e pelo do jogo", () => {
   for (const look of LOOK_IDS) for (const locale of ["pt", "en"] as const) assert.equal(findLook(lookName(look, locale)), look);
   assert.equal(findLook(" Minecraft "), "blocos");
   assert.equal(findLook("subnautica"), "mar");
+  assert.equal(findLook("alien"), "estacao");
   assert.equal(findLook(""), null);
 });
 

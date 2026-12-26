@@ -30,7 +30,7 @@ export function Bench({ children }: { children: ReactNode }) {
   const aim = useTranslations("aim");
   const format = useFormatter();
   const { open: unlocked } = useProgress();
-  const seen = useSkins();
+  const seen = useSkins().all;
   // As secretas continuam secretas para quem ainda não achou.
   const skins = seen.filter((id) => RARITY[id] !== "secreta" || unlocked.includes(id));
 

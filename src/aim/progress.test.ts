@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishRound, grant, parseProgress, SECRETS, rankOf, knifeSteps, START, wasted, type GunId, type RoundResult } from "./progress.ts";
+import { finishRound, grant, grantAll, parseProgress, SECRETS, rankOf, knifeSteps, skinOf, SKIN_IDS, sortSkins, START, wasted, type GunId, type RoundResult } from "./progress.ts";
 
 const pistol = (avg: number, misses = 0): RoundResult => ({ gun: "pistol", hits: 20, misses, accuracy: 20 / (20 + misses), avg, best: avg, series: [] });
 const spray = (gun: GunId, accuracy: number): RoundResult => ({ gun, hits: 1, misses: 1, accuracy, avg: null, best: 3, series: [] });
@@ -120,4 +120,39 @@ test("a faca só sai com Elite nas quatro armas, e fica para sempre", () => {
   assert.equal(after.progress.knife, true);
   assert.equal(parseProgress(JSON.stringify(after.progress)).knife, true);
   assert.equal(parseProgress('{"knife":"sim"}').knife, false);
+});
+
+test("as suas vêm antes, da mais rara ou da mais nova, e as que faltam da mais fácil", () => {
+  let progress = finishRound(START, pistol(540)).progress;
+  progress = grant(progress, SECRETS.organismo).progress;
+  progress = grant(progress, SECRETS.criatura).progress;
+  const byRarity = sortSkins(SKIN_IDS, { ...progress, sort: "raridade" });
+  assert.deepEqual(byRarity.owned, ["diamante", "organismo", "pastel", "precisao", "mar", "grafite", "eletrico"]);
+  assert.equal(byRarity.missing[0], "neon");
+  assert.equal(byRarity.owned.length + byRarity.missing.length, SKIN_IDS.length);
+  assert.deepEqual(sortSkins(SKIN_IDS, { ...progress, sort: "novas" }).owned.slice(0, 2), ["diamante", "organismo"]);
+  // A ordem de chegada continua a mesma depois de guardar e ler.
+  assert.deepEqual(parseProgress(JSON.stringify(progress)).open, progress.open);
+});
+
+test("cada arma guarda a skin dela, e a que não tem usa a de sempre", () => {
+  const progress = parseProgress('{"skin":"mar","open":["mar","neon"],"outfit":{"smg":"neon","knife":"pastel","bazuca":"mar"}}');
+  assert.deepEqual(progress.outfit, { smg: "neon" });
+  assert.equal(skinOf(progress, "smg"), "neon");
+  assert.equal(skinOf(progress, "knife"), "mar");
+});
+
+test("o que acabou de chegar fica marcado como novo até alguém ver", () => {
+  const { progress } = finishRound(START, pistol(900, 5));
+  assert.deepEqual(progress.fresh, ["eletrico"]);
+  assert.deepEqual(finishRound(progress, pistol(900, 5)).progress.fresh, ["eletrico"]);
+  assert.deepEqual(parseProgress(JSON.stringify(progress)).fresh, ["eletrico"]);
+});
+
+test("a trapaça libera tudo, sem mexer nos recordes", () => {
+  const before = finishRound(START, pistol(800)).progress;
+  const after = grantAll(before);
+  assert.deepEqual([after.guns.length, after.worlds.length, after.open.length, after.knife], [4, 6, SKIN_IDS.length, true]);
+  assert.deepEqual(after.records, before.records);
+  assert.deepEqual(parseProgress(JSON.stringify(after)), after);
 });

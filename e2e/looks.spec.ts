@@ -41,7 +41,7 @@ test("o tema escondido só abre com o segredo dele, fica na próxima visita e sa
 
 test.describe("sem movimento", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
-  for (const look of ["cs", "blocos", "neon", "mar"])
+  for (const look of ["cs", "blocos", "neon", "mar", "estacao"])
     test(`o tema ${look} é legível e cabe na tela, no computador e no celular`, async ({ page }) => {
       test.slow();
       await page.addInitScript((name) => {

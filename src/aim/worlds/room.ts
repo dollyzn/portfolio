@@ -4,6 +4,7 @@ import { createBomb } from "./bomb";
 import { createChicken } from "./chicken";
 import { within } from "./edge";
 import { christmasTree, fairyLights, fireworks, giftBox } from "./festive";
+import { createPhone } from "./phone";
 import { cracks, dirt, grassSide, grassTop } from "./pixels";
 import { orb, type World, type WorldContext } from "./world";
 
@@ -53,6 +54,12 @@ export function buildRoom({ sound, emit, burst, shake, side, season }: WorldCont
   block.add(crack);
   scene.add(block);
   let hits = 0;
+
+  // Um telefone que ninguém instalou. Quem completar a ligação descobre de onde ele é.
+  const phone = createPhone();
+  phone.root.position.set(2.7, 1.75, -15.9);
+  scene.add(phone.root);
+  let called = false;
 
   // Três galinhas soltas no fundo. Melhor deixar em paz.
   const flock = [0, 1, 2].map(() => createChicken(season === "natal"));
@@ -160,6 +167,16 @@ export function buildRoom({ sound, emit, burst, shake, side, season }: WorldCont
           }
         },
       })),
+      {
+        object: phone.root,
+        hit() {
+          const lamp = phone.ring();
+          sound.dial(side(phone.root.position), lamp);
+          if (lamp < 3 || called) return;
+          called = true;
+          emit("telefone");
+        },
+      },
     ],
     stars: () => stars,
     noise() {
@@ -176,6 +193,7 @@ export function buildRoom({ sound, emit, burst, shake, side, season }: WorldCont
     press: (key) => bomb.press(key),
     fit(edge) {
       block.position.x = within(-6.1, block.position.z, 0.45, edge);
+      phone.root.position.x = within(2.7, phone.root.position.z, 0.3, edge);
       party.position.x = within(5.5, party.position.z, 1.2, edge);
       for (const chicken of flock) chicken.fit(edge);
     },

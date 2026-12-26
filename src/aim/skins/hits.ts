@@ -234,6 +234,13 @@ const GLYPHS = {
       g.stroke();
     }
   },
+  gota(g) {
+    g.moveTo(30, 0);
+    g.quadraticCurveTo(4, -17, -14, -14);
+    g.arc(-14, 0, 14, -Math.PI / 2, Math.PI / 2, true);
+    g.quadraticCurveTo(4, 17, 30, 0);
+    g.fill();
+  },
   enfeite(g) {
     const shine = g.createRadialGradient(-8, -6, 2, 0, 3, 24);
     shine.addColorStop(0, "#fff");
@@ -363,6 +370,12 @@ export const HITS: Record<Exclude<SkinId, "grafite">, readonly Bits[]> = {
     { glyph: "rosto", many: 3, size: [0.3, 0.42], life: [0.65, 0.85], speed: [0.9, 1.7], even: true, up: 1.7, fall: 5 },
     { glyph: "certo", many: 6, size: [0.14, 0.22], life: [0.4, 0.7], colors: ["#5fd97f"], speed: [1.2, 2.6], drag: 2.5, fall: -0.8 },
     { glyph: "pixel", many: 14, size: [0.04, 0.08], life: [0.35, 0.65], colors: ["#f08a2a", "#fff1df", "#dd6a12"], speed: [1.4, 3.4], up: 1, fall: 8 },
+  ],
+  organismo: [
+    flash("#c8ff4a", 1),
+    { glyph: "gota", many: 20, size: [0.12, 0.27], life: [0.45, 0.8], colors: ["#c8ff4a", "#9be82a", "#efffb0"], speed: [1.3, 3.8], up: 1.5, fall: 11, point: true, glow: 0.35 },
+    { glyph: "bolha", many: 7, size: [0.08, 0.18], life: [0.3, 0.6], colors: ["#d8ff7a"], from: 0.3, up: 0.4, fall: -1, sway: 0.6, glow: 0.3, wait: [0.05, 0.3] },
+    { glyph: "poeira", many: 5, size: [0.3, 0.5], life: [0.6, 1], colors: ["#cfd9b0"], speed: [0.2, 0.6], fall: -2.2, grow: 1.9, fade: 0.9, wait: [0.05, 0.2] },
   ],
   natal: [
     { glyph: "floco", many: 14, size: [0.12, 0.28], life: [0.65, 1.1], colors: ["#ffffff", "#dff1ff"], speed: [0.9, 2.8], drag: 3, fall: 1.4, sway: 0.9, spin: 2.5 },

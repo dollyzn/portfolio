@@ -23,6 +23,17 @@ export const polymer = (color: string, dot = color): Paint => (b) => {
     }
 };
 
+/** Tubos lado a lado, com anéis: cartilagem. */
+export const cartilage: Paint = (b) => {
+  b.base({ color: "#080c0e", rough: 0.4, metal: 0.4, height: 0.15 });
+  const step = b.w / 8;
+  for (let x = 0; x < 8; x++) {
+    b.rect(x * step + step * 0.12, 0, step * 0.76, b.h, { color: "#1a2226", height: 0.5, rough: 0.28, metal: 0.5 });
+    for (let y = 0; y < 24; y++) b.dome((x + 0.5) * step, ((y + (x % 2) / 2 + 0.25) * b.h) / 24, step * 0.42, 0.34);
+    b.faint(0.4, () => b.rect(x * step + step * 0.32, 0, step * 0.1, b.h, { color: "#90a7b0" }));
+  }
+};
+
 /** Fibra de carbono trançada. */
 export const carbon = (dark: string, light: string): Paint => (b) => {
   b.base({ color: dark, rough: 0.34, metal: 0.4, height: 0.4 });

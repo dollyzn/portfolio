@@ -171,7 +171,7 @@ test("efeitos e música desligam em separado, e o código antigo ainda funciona"
   await page.keyboard.press("q");
   await page.keyboard.press("q");
   await expect(page.getByRole("tab", { name: "Arsenal" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("button", { name: /^Ouro 24k, Secreta$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ouro 24k, Secreta, nova" })).toBeVisible();
 });
 
 test("F e Y inspecionam a arma durante a rodada, e não abrem a tela cheia", async ({ page }) => {
@@ -240,7 +240,7 @@ test("no Natal tem presente na sala; em junho, nem sinal", async ({ page }) => {
   }).toPass();
   await page.keyboard.press("Escape");
   await tab(page, "Arsenal");
-  await expect(page.getByRole("button", { name: "Bengala doce, Edição limitada", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bengala doce, Edição limitada, nova", exact: true })).toBeVisible();
 });
 
 test("sem WebGL, a página explica", async ({ page }) => {
@@ -328,7 +328,7 @@ test("o queijo da orla acaba, e o Pipo só repõe com aprovação", async ({ pag
   expect(await skins()).toContain("pipo");
 });
 
-for (const [world, name] of [["sala", "na sala"], ["cidade", "na orla"]]) {
+for (const [world, name] of [["sala", "na sala"], ["cidade", "na orla"], ["estacao", "na estação"]]) {
   test(`no celular em pé, todo segredo ${name} cabe na tela`, async ({ page }) => {
     test.slow();
     await denyLock(page);
@@ -353,6 +353,121 @@ for (const [world, name] of [["sala", "na sala"], ["cidade", "na orla"]]) {
     for (const at of await spread()) expect(at).toBeLessThan(0.97);
   });
 }
+
+test("com três estrelas dá para tentar a sorte, e letra errada não libera nada", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  // Fora de época, o primeiro segredo da sala é o bloco e os três seguintes são as galinhas.
+  await page.clock.setFixedTime(new Date(2026, 5, 10, 12));
+  await page.goto("/mira");
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  await expect(async () => {
+    // A cada tiro as galinhas correm: mirar e atirar no mesmo quadro, para a bala não chegar atrasada.
+    await page.locator("[data-panel] canvas").evaluate((canvas) => {
+      const at = (canvas as Stage).engine.cursor("segredo", 1);
+      const box = canvas.getBoundingClientRect();
+      const event = { bubbles: true, pointerType: "mouse", clientX: box.left + (((at?.x ?? 0) + 1) / 2) * box.width, clientY: box.top + ((1 - (at?.y ?? 0)) / 2) * box.height };
+      canvas.dispatchEvent(new PointerEvent("pointermove", { ...event, button: -1 }));
+      canvas.dispatchEvent(new PointerEvent("pointerdown", { ...event, button: 0 }));
+      window.dispatchEvent(new PointerEvent("pointerup", event));
+    });
+    await expect(page.getByText("Procurado: 3 de 3 estrelas")).toBeAttached({ timeout: 300 });
+  }).toPass({ timeout: 60_000, intervals: [50] });
+  await page.keyboard.type("hesoyam");
+  await page.keyboard.press("Escape");
+  await page.getByRole("textbox", { name: "Procurado: 3 de 3 estrelas" }).pressSequentially("aezakmi");
+  await expect(page.getByText("Trapaça ativada.")).toHaveCount(0);
+  expect((await page.evaluate(() => JSON.parse(localStorage["nsantos:mira"]))).guns).toEqual(["pistol"]);
+});
+
+test.describe("na estação", () => {
+  // O relógio do jogo anda no máximo 0,05 s por quadro, e a visita leva uns 15 s dele. Tela pequena para dar mais quadros.
+  test.use({ viewport: { width: 480, height: 400 } });
+  const near = (page: Page) => page.getByText("Tem algo na ventilação, e ela reage a barulho.");
+  test.beforeEach(async ({ page }) => {
+    test.setTimeout(300_000);
+    await denyLock(page);
+    await page.addInitScript(() => localStorage.setItem("nsantos:mira", JSON.stringify({ world: "estacao", worlds: ["estacao"] })));
+    await page.goto("/mira");
+    await page.getByRole("button", { name: "Começar" }).click();
+    await expect(near(page)).toBeVisible({ timeout: 120_000 });
+  });
+
+  test("segurar o tiro até ela ir embora dá a skin e o tema", async ({ page }) => {
+    await expect(page.getByText("A skin Organismo é sua.")).toBeVisible({ timeout: 150_000 });
+    await expect(page.getByText("No console, digite tema estacao.")).toBeVisible();
+  });
+
+  test("atirar com ela por perto chama, e a skin não vem", async ({ page }) => {
+    await expect(async () => {
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(page.getByText("Ela ouviu.")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 60_000 });
+    expect(await page.evaluate(() => JSON.parse(localStorage["nsantos:mira"]).open ?? [])).not.toContain("organismo");
+  });
+});
+
+for (const [width, height] of [[480, 320], [667, 375]])
+  test(`em ${width} por ${height}, nada do menu fica por cima do que se clica`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height });
+    await page.goto("/mira");
+    // `trial`: confere se o clique chegaria, sem clicar.
+    await page.getByRole("button", { name: "Começar" }).click({ trial: true });
+    for (const name of ["Jogar", "Arsenal", "Cenários", "Ajustes"]) await page.getByRole("tab", { name }).click({ trial: true, timeout: 10_000 });
+    await page.getByRole("link", { name: "Fechar e voltar" }).click({ trial: true, timeout: 10_000 });
+  });
+
+test("o telefone da sala completa a ligação e abre a estação", async ({ page }) => {
+  test.slow();
+  await denyLock(page);
+  await page.goto("/mira");
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
+  // O telefone é o último segredo da lista, com ou sem festa na sala.
+  const last = await page.locator("[data-panel] canvas").evaluate((canvas) => {
+    let index = 0;
+    while ((canvas as Stage).engine.cursor("segredo", index)) index++;
+    return index - 1;
+  });
+  await expect(async () => {
+    await shoot(page, "segredo", last);
+    await expect(page.getByText("Linha completa.")).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 60_000 });
+  await page.keyboard.press("Escape");
+  await tab(page, "Cenários");
+  await expect(page.getByRole("button", { name: /^Estação em órbita/ })).toHaveAttribute("aria-disabled", "false");
+});
+
+test("no arsenal, as suas vêm separadas, cada arma tem a sua skin e a nova vem marcada", async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => localStorage.getItem("nsantos:mira") ?? localStorage.setItem("nsantos:mira", JSON.stringify({ guns: ["smg"], open: ["mar", "diamante", "eletrico"], fresh: ["eletrico"], records: { pistol: 700, smg: 0.31 } })));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage["nsantos:mira"]));
+  await page.goto("/mira");
+  await page.getByRole("tab", { name: /^Arsenal/ }).click();
+  const mine = page.getByRole("list", { name: "Suas" }).getByRole("button");
+  await expect(mine).toHaveCount(4);
+  await expect(mine.first()).toHaveAccessibleName(/^Diamante/);
+  await expect(mine.last()).toHaveAccessibleName(/^Azul elétrico.*nova/);
+  await page.getByLabel("Ordem das skins").selectOption("novas");
+  await expect(mine.first()).toHaveAccessibleName(/^Azul elétrico/);
+  expect((await saved()).fresh).toEqual([]);
+
+  await page.getByRole("button", { name: /^Submetralhadora/ }).click();
+  await page.getByRole("button", { name: /^Diamante/ }).click();
+  expect(await saved()).toMatchObject({ skin: "grafite", outfit: { smg: "diamante" } });
+  await page.getByRole("button", { name: /^Pistola/ }).click();
+  await expect(page.getByRole("button", { name: /^Grafite/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Submetralhadora/ }).click();
+  await page.getByRole("button", { name: "Usar em todas as armas" }).click();
+  expect(await saved()).toMatchObject({ skin: "diamante", outfit: {} });
+  await expect(page.getByRole("button", { name: "Usar em todas as armas" })).toHaveCount(0);
+  // A trancada diz o que falta e o quanto a pessoa já chegou perto.
+  await page.getByRole("list", { name: "Bloqueadas" }).getByRole("button", { name: /^Neon/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Só experimentando.*Seu melhor: 31%/ })).toBeVisible();
+});
 
 test.describe("no toque", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });

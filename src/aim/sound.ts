@@ -52,6 +52,10 @@ const MARKS: Partial<Record<SkinId, (kit: Kit) => void>> = {
   horizonte: ({ noise }) => noise("lowpass", 800, 110, 0.7, 0.35, 2.4),
   pipo: (kit) => notes(kit, "square", [587, 784, 988], 0.03, 0.08, 0.07),
   natal: (kit) => notes(kit, "sine", [2349, 2794, 3520], 0.045, 0.4, 0.07),
+  organismo({ tone, noise }) {
+    noise("highpass", 5200, 2600, 0.28, 0.5, 1.4);
+    tone("sawtooth", 1500, 420, 0.025, 0.24);
+  },
   reveillon({ tone, noise }) {
     noise("lowpass", 3000, 260, 0.4, 0.4, 2.6);
     tone("sine", 140, 50, 0.2, 0.25);
@@ -234,6 +238,29 @@ export function createSound() {
         tone(audio, "sine", 420, 1700, 0.05, 1);
         setTimeout(() => effects?.context === audio && play(() => noise(audio, "lowpass", 2600, 200, 0.35, 0.7, 3)), 1050);
       }),
+    /** O telefone de emergência: cada luz, um apito mais alto. */
+    dial: (side: number, lamp: number) => play((audio) => tone(audio, "square", 520 * 1.26 ** lamp, 520 * 1.26 ** lamp, 0.04, 0.32), side),
+    /** O rastreador de movimento. `near` vai de 0 a 1. */
+    blip: (side: number, near: number) =>
+      play((audio) => {
+        noise(audio, "bandpass", 420, 300, 0.12, 0.05, 2);
+        tone(audio, "sine", 880 + near * 720, 860 + near * 700, 0.05 + near * 0.04, 0.12, 0.05);
+      }, side),
+    /** A tampa da ventilação. */
+    clang: (side: number) =>
+      play((audio) => {
+        noise(audio, "bandpass", 900, 240, 0.7, 0.5, 2.2);
+        tone(audio, "triangle", 196, 180, 0.12, 0.7);
+        tone(audio, "sine", 523, 498, 0.05, 0.9);
+      }, side),
+    screech: (side: number) =>
+      play((audio) => {
+        tone(audio, "sawtooth", 520, 2100, 0.07, 0.42);
+        tone(audio, "sawtooth", 557, 2230, 0.06, 0.42);
+        tone(audio, "sawtooth", 2100, 380, 0.06, 0.7, 0.3);
+        noise(audio, "bandpass", 1700, 3400, 0.5, 1, 1.4);
+        tone(audio, "sine", 70, 30, 0.4, 1.1);
+      }, side * 0.6),
     /** Achou um segredo. */
     secret: () => play((audio) => [523, 659, 784, 1047].forEach((note, at) => tone(audio, "triangle", note, note, 0.12, 0.3, at * 0.09))),
     dispose() {

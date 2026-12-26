@@ -180,7 +180,7 @@ test("console: tecla, ajuda, histórico, skin e navegação", async ({ page }) =
   await expect(page).toHaveURL("/mira");
   await expect(box).toBeHidden();
   await page.getByRole("tab", { name: "Arsenal" }).click();
-  await expect(page.getByRole("button", { name: "Terminal, Secreta", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Terminal, Secreta, nova", exact: true })).toBeVisible();
 });
 
 test("a tecla do console não atrapalha quem está escrevendo", async ({ page }) => {
