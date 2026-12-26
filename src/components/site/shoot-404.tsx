@@ -23,7 +23,7 @@ export function Shoot404() {
 
   return (
     <div className="w-full">
-      <div role="group" aria-label={t("targets")} className="flex cursor-crosshair gap-[0.06em] text-[clamp(7rem,24vw,17rem)] font-medium leading-[0.85] tracking-[-0.06em]">
+      <div role="group" aria-label={t("targets")} className="flex cursor-crosshair gap-[0.06em] text-[clamp(7rem,24*var(--vw),17rem)] font-medium leading-[0.85] tracking-[-0.06em]">
         {DIGITS.map((digit, at) => (
           <button
             key={at}

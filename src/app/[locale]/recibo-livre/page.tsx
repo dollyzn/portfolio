@@ -18,7 +18,7 @@ export default async function ReciboPage({ params }: LocaleParams) {
   const t = await getTranslations({ locale: await localeOf(params), namespace: "recibo" });
   return (
     <Panel name="recibo" label={t("title")} className="px-5 pb-12 pt-16 sm:p-10">
-      <h1 className="text-[clamp(2rem,3.2vw,2.625rem)] sm:pr-16">{t("title")}</h1>
+      <h1 className="text-[clamp(2rem,3.2*var(--vw),2.625rem)] sm:pr-16">{t("title")}</h1>
       <p className="mb-8 mt-2 max-w-[46rem] text-soft">{t("lead")}</p>
       <ReciboDemo />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-4">

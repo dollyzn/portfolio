@@ -179,7 +179,7 @@
   }
 
   [data-home] h1 {
-    font-size: clamp(1.3rem, 3.35vw, 2.9rem);
+    font-size: clamp(1.3rem, 3.35 * var(--vw), 2.9rem);
   }
 }
 
@@ -228,7 +228,7 @@
   }
 
   [data-home] h1 {
-    font-size: clamp(1.3rem, 3.35vw, 2.9rem);
+    font-size: clamp(1.3rem, 3.35 * var(--vw), 2.9rem);
   }
 
   .bento .text-sm {

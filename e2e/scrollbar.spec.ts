@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
-// O Playwright esconde a barra de rolagem; no computador de verdade ela ocupa espaço.
-test.use({ locale: "pt-BR", viewport: { width: 700, height: 800 }, launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+// O Playwright esconde a barra de rolagem; no computador de verdade ela ocupa espaço, e o `vw` do Chrome a desconta.
+test.use({ locale: "pt-BR", viewport: { width: 700, height: 800 }, launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"], args: ["--enable-experimental-web-platform-features"] } });
 
 test("abrir, fechar e desistir no meio não criam rolagem para o lado nem empurram a página", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
@@ -36,7 +36,7 @@ test("abrir, fechar e desistir no meio não criam rolagem para o lado nem empurr
   expect(seen.widths).toHaveLength(1);
 });
 
-for (const [path, width] of [["/", 700], ["/", 1440], ["/experiencia", 1440]] as const)
+for (const [path, width] of [["/", 700], ["/", 1280], ["/", 1440], ["/react-menu", 1100], ["/experiencia", 1440]] as const)
   test(`o console vai de ponta a ponta e não mexe na página: ${path} em ${width}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 1000 });
@@ -44,8 +44,8 @@ for (const [path, width] of [["/", 700], ["/", 1440], ["/experiencia", 1440]] as
     const places = () =>
       page.locator("h1, h2, article, [data-panel]").evaluateAll((all) =>
         all.filter((one) => !one.closest("dialog")).map((one) => {
-          const { x, y, width } = one.getBoundingClientRect();
-          return [x, y, width].map((value) => Math.round(value * 10) / 10).join(" ");
+          const { x, y, width, height } = one.getBoundingClientRect();
+          return [x, y, width, height].map((value) => Math.round(value * 10) / 10).join(" ");
         }),
       );
     const before = await places();
@@ -96,10 +96,12 @@ for (const kind of ["flash", "smoke"])
 
 test("na troca de tema a foto pega a página de ponta a ponta, e nada sai do lugar", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/", { waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
   const place = () => page.locator("h1").first().evaluate((one) => one.getBoundingClientRect().x);
   const before = await place();
+  const height = await page.locator("h1").first().evaluate((one) => one.getBoundingClientRect().height);
   for (const name of ["Usar tema escuro", "Usar tema claro"]) {
     const seen = await page.getByRole("button", { name }).evaluate(async (button) => {
       const start = document.startViewTransition.bind(document);
@@ -114,12 +116,13 @@ test("na troca de tema a foto pega a página de ponta a ponta, e nada sai do lug
       const { ready, finished } = await change;
       document.startViewTransition = start;
       await ready;
-      const half = { width: document.documentElement.getBoundingClientRect().width - innerWidth, x: document.querySelector("h1")!.getBoundingClientRect().x };
+      const half = { width: document.documentElement.getBoundingClientRect().width - innerWidth, x: document.querySelector("h1")!.getBoundingClientRect().x, height: document.querySelector("h1")!.getBoundingClientRect().height };
       await finished;
       return half;
     });
     expect(seen.width).toBe(0);
     expect(seen.x).toBeCloseTo(before, 1);
+    expect(seen.height).toBeCloseTo(height, 1);
     await expect(page.locator("html")).not.toHaveAttribute("data-wide");
     expect(await place()).toBeCloseTo(before, 1);
   }
