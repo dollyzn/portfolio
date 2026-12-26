@@ -22,6 +22,18 @@
 
 /* Fundo neutro e um azul só. Todo par de texto e fundo passa de 4,5:1 nos dois
    temas (o axe confere em `e2e/`). */
+/* A largura da tela para medir texto. Em `vw` puro, o Chrome desconta a reserva da barra de rolagem, e o texto
+   cresceria enquanto ela sai (`lib/wide` segura o valor). Registrada, a medida é lida já em pixels. */
+@property --vw {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  --vw: 1vw;
+}
+
 :root {
   color-scheme: light;
   --page: #f3f3f1;
@@ -767,7 +779,7 @@ dialog.showcase::backdrop {
 
 .wasted {
   color: #ff5d62;
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-size: clamp(2.75rem, 6 * var(--vw), 4.5rem);
   letter-spacing: -0.03em;
 }
 

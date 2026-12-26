@@ -52,7 +52,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
 
       <main id="inicio" tabIndex={-1} className="flex flex-col gap-4.5 outline-none">
         <div className="flex flex-col gap-3">
-          <h1 className="rise text-[clamp(1.5rem,7.6vw,2.125rem)] sm:text-[clamp(2.125rem,4vw,3.5rem)] tracking-[-0.045em] text-quiet" style={turn(1)}>
+          <h1 className="rise text-[clamp(1.5rem,7.6*var(--vw),2.125rem)] sm:text-[clamp(2.125rem,4*var(--vw),3.5rem)] tracking-[-0.045em] text-quiet" style={turn(1)}>
             {/* Passar o mouse no nome mostra quem está por trás do avatar. */}
             <span data-me className="group/me text-ink">
               {t("greeting")}{" "}

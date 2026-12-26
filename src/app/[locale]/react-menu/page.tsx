@@ -30,7 +30,7 @@ export default async function CasePage({ params }: LocaleParams) {
 
   return (
     <Panel name="react-menu" className="px-5 pb-12 pt-16 sm:p-10">
-      <h1 className="text-[clamp(2rem,3.2vw,2.625rem)] sm:pr-16">{t("headline")}</h1>
+      <h1 className="text-[clamp(2rem,3.2*var(--vw),2.625rem)] sm:pr-16">{t("headline")}</h1>
       <p className="mb-8 mt-2 max-w-[46rem] text-soft">{t("lead")}</p>
       <PipoTour screens={screens} />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
