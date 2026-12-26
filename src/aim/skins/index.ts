@@ -43,6 +43,7 @@ export const SKINS: Record<SkinId, Look> = {
   desarme: { body: body.desarme, grip: grip.polymer("#191b20", "#33363d"), accent: 0xff4030, trim: { color: 0x8a6434, metal: 0, rough: 0.75 }, varnish: 0, power: 1.8, reads: true },
   horizonte: { body: body.horizonte, grip: grip.canvas("#39402c", "#22271a"), accent: 0xff8a4d, trim: { color: 0x2b2f22, metal: 0.2, rough: 0.7 }, varnish: 0.15, power: 1.1 },
   pipo: { body: body.pipo, grip: grip.polymer("#101014", "#e0701a"), accent: 0xfff6ec, trim: { color: 0xb85310, metal: 0.1, rough: 0.35 }, varnish: 0.7, power: 1.5 },
+  organismo: { body: body.organismo, grip: grip.cartilage, accent: 0xb8ff3c, trim: { color: 0x0b1013, metal: 0.6, rough: 0.2 }, steel: { color: 0x5d6d75, metal: 1, rough: 0.16 }, varnish: 1, pearl: 0.25, power: 1.8 },
   natal: { body: body.natal, grip: grip.knit, accent: 0xffe27a, trim: { color: 0xa50f1c, metal: 0, rough: 0.25 }, steel: { color: 0xe8bd55, metal: 1, rough: 0.25 }, varnish: 0.9, power: 2.2 },
   reveillon: { body: body.reveillon, grip: grip.carbon("#08090d", "#1a1c24"), accent: 0xffd66e, trim: { color: 0xc8962e, metal: 1, rough: 0.25 }, steel: { color: 0xf0cd7a, metal: 1, rough: 0.18 }, varnish: 1, power: 2 },
 };

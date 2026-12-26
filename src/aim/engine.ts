@@ -17,7 +17,7 @@ export type Phase = "idle" | "play" | "paused" | "end";
 /** A aba do menu: muda onde a arma fica e para onde a câmera olha. */
 export type View = "jogar" | "arsenal" | "cenarios" | "ajustes";
 export type Snapshot = { phase: Phase; hits: number; misses: number; left: number; scoped: boolean; stars: number; /** A faca está na mão. */ blade: boolean };
-export type GameEvent = WorldEvent | "ace" | "sem-luneta" | "konami";
+export type GameEvent = WorldEvent | "ace" | "sem-luneta" | "konami" | "trapaca";
 export type Engine = ReturnType<typeof mountEngine>;
 
 type Callbacks = {
@@ -29,7 +29,9 @@ type Callbacks = {
   /** Uma música começou a tocar. */
   onTrack(track: Track): void;
 };
-type Loadout = { gun: GunId; world: WorldId; skin: SkinId; knife: boolean; season: Season | null; night: boolean };
+/** A skin de cada arma. */
+export type Outfit = Record<HeldId, SkinId>;
+type Loadout = { gun: GunId; world: WorldId; outfit: Outfit; knife: boolean; season: Season | null; night: boolean };
 
 const EYE = 1.65;
 /** Até onde a câmera gira, em radianos: mantém o cenário sempre no quadro. */
@@ -166,7 +168,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
   /** Onde o tiro sai, de -1 a 1: o centro com mouse, o dedo no toque. */
   const point = new T.Vector2();
 
-  let { gun: gunId, skin, season, night, knife: owned } = loadout;
+  let { gun: gunId, outfit, season, night, knife: owned } = loadout;
   /** O que está na câmera, a faca na mão durante a rodada e a faca aberta no arsenal. */
   let held: HeldId;
   let blade = false;
@@ -296,7 +298,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     slash = 0;
     gun = guns[id] ??= BUILD_GUN[id]();
     length = (lengths[id] ??= lengthOf(gun));
-    gun.setSkin(skin);
+    gun.setSkin(outfit[id]);
     camera.add(gun.root);
   }
   function hold(id: GunId) {
@@ -443,7 +445,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (!id || disposed) return;
     if (phase !== "play") {
       const spare = (guns[id] = BUILD_GUN[id]());
-      spare.setSkin(skin);
+      spare.setSkin(outfit[id]);
       void prepare(spare.root, camera, scene);
     }
     setTimeout(stock, 250);
@@ -712,10 +714,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
         sound.hit(gunId === "pistol" ? streak.length - 1 : 0);
         buzz(AUTO[gunId] ? 35 : 70);
         onHit();
-        if (AUTO[gunId]) strike(skin, seen!.at, 0.09);
+        if (AUTO[gunId]) strike(outfit[gunId], seen!.at, 0.09);
         else {
-          strike(skin, new T.Vector3(x, y, z));
-          sound.mark(skin);
+          strike(outfit[gunId], new T.Vector3(x, y, z));
+          sound.mark(outfit[gunId]);
         }
         if (gunId === "sniper" && !scoped) onEvent("sem-luneta");
         if (gunId === "pistol" && !aced && streak.length >= 5 && now - streak[streak.length - 5] < ACE) {
@@ -1143,9 +1145,10 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       void warm();
       idle();
     },
-    setSkin(id: SkinId) {
-      skin = id;
-      gun.setSkin(id);
+    /** As outras armas que já estão prontas trocam só quando forem para a mão. */
+    setOutfit(value: Outfit) {
+      outfit = value;
+      if (held) gun.setSkin(outfit[held]);
       wake();
     },
     /** Mostra no arsenal o acerto de uma skin, atrás da arma. */
@@ -1207,7 +1210,7 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
       if (worldId === "blocos") rebuild();
     },
     /** Um segredo que não está no cenário, como um código no teclado. */
-    reveal(event: "konami") {
+    reveal(event: "konami" | "trapaca") {
       sound.secret();
       onEvent(event);
     },

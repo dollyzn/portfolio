@@ -9,7 +9,7 @@ import { updateProgress, useProgress } from "@/aim/store";
 import { cn } from "@/lib/utils";
 
 /** O que se esconde em cada cenário o ano todo. Os de festa são surpresa. */
-const HIDDEN: Record<WorldId, SecretId[]> = { sala: ["bloco", "fuga", "bomba"], mar: ["leviata"], blocos: ["criatura"], cidade: ["ovni", "longe", "pipo"], pista: [] };
+const HIDDEN: Record<WorldId, SecretId[]> = { sala: ["bloco", "fuga", "bomba", "telefone"], mar: ["leviata"], blocos: ["criatura"], cidade: ["ovni", "longe", "pipo"], pista: [], estacao: ["organismo"] };
 const found = (progress: Progress, id: SecretId) => {
   const { worlds, skins } = SECRETS[id];
   return worlds.every((world) => progress.worlds.includes(world)) && skins.every((skin) => progress.open.includes(skin));
@@ -23,7 +23,7 @@ export function Maps({ engine }: { engine: Engine | null }) {
       <h2 id="cenarios" className="sr-only">
         {t("worlds")}
       </h2>
-      <ul className="grid grid-cols-2 gap-2.5 wide:grid-cols-5 wide:gap-4">
+      <ul className="grid grid-cols-2 gap-2.5 wide:grid-cols-6 wide:gap-3">
         {WORLD_IDS.map((id) => {
           const open = progress.worlds.includes(id);
           const secrets = HIDDEN[id];
@@ -46,13 +46,13 @@ export function Maps({ engine }: { engine: Engine | null }) {
                     src={`/mira/${id}.webp`}
                     alt=""
                     fill
-                    sizes="(width >= 64rem) 19vw, 48vw"
+                    sizes="(width >= 64rem) 16vw, 48vw"
                     className={cn("object-cover transition-[scale] duration-500 ease-out-expo", open ? "group-hover:scale-105" : "opacity-35 blur-[3px] grayscale")}
                   />
                   {!open && <Lock className="absolute inset-0 m-auto size-6" />}
                 </span>
-                <span className="block p-3 leading-snug wide:p-4">
-                  <span className="block font-medium wide:text-lg">
+                <span className="block p-3 leading-snug">
+                  <span className="block font-medium wide:xl:text-lg">
                     {t(`world.${id}.name`)}
                     {!open && <span className="sr-only">{t("locked")}</span>}
                   </span>

@@ -184,12 +184,16 @@ export function Console() {
       case "christmas":
       case "newYear":
         return [t(celebrate(command === "christmas" ? "natal" : "ano-novo") ? command : "offSeason")];
+      case "hesoyam":
+        return [t(command), t("hesoyamHint")];
       case "bomb":
       case "pastel":
       case "pipo":
       case "rush":
-      case "hesoyam":
       case "leviathan":
+      case "tracker":
+      case "android":
+      case "ripley":
       case "give":
       case "cheats":
       case "noclip":

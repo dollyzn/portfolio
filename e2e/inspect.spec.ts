@@ -65,7 +65,7 @@ test("a trancada diz como liberar, e a liberada vai junto para o jogo", async ({
   await box.getByRole("link", { name: "Jogar com esta" }).click();
   await expect(page).toHaveURL("/mira");
   await expect(box).toBeHidden();
-  expect(await page.evaluate(() => JSON.parse(localStorage["nsantos:mira"]))).toMatchObject({ gun: "smg", skin: "eletrico" });
+  expect(await page.evaluate(() => JSON.parse(localStorage["nsantos:mira"]))).toMatchObject({ gun: "smg", outfit: { smg: "eletrico" } });
 });
 
 test("a home não baixa o 3D antes de alguém chegar perto do botão", async ({ page }) => {

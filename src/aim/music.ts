@@ -229,6 +229,22 @@ const SCORES: Record<Track, Score> = {
       if ([0, 3, 6, 10].includes(step)) band.bass(notes[0] - 12, at, seconds * 2, 0.15);
     },
   },
+  estacao: {
+    bpm: 54,
+    gain: 1.5,
+    play(band, { step, bar, at, seconds, playing }) {
+      const notes = chord([[38, 45, 50, 53], [38, 45, 50, 52], [36, 43, 51, 55], [37, 44, 49, 52]], Math.floor(bar / 2));
+      if (step === 0 && bar % 2 === 0) band.pad(notes, at, seconds * 34, 0.05);
+      // Duas notas vizinhas, bem baixinho: incomoda sem a pessoa saber por quê.
+      if (step === 10 && bar % 4 === 1) band.pad([notes[3] + 24, notes[3] + 25], at, seconds * 12, 0.008, "sine");
+      if (step === 5 && bar % 3 === 2) band.noise(at, 0.05, 1.1, 640, 1);
+      if (step === 12 && bar % 4 === 3) band.ping(74 + (bar % 3) * 3, at, 0.035);
+      if (!playing) return;
+      // Um coração.
+      if (step === 0 || step === 2) band.kick(at, step ? 0.2 : 0.34);
+      if (step === 8 && bar % 2) band.bass(notes[0] - 12, at, seconds * 6, 0.1);
+    },
+  },
   natal: {
     bpm: 104,
     gain: 1.35,

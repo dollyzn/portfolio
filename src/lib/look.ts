@@ -1,11 +1,11 @@
 import { SECRETS, type Progress, type SecretId } from "../aim/progress.ts";
 
 /** Os temas escondidos. As cores de cada um estão em `app/looks.css`, sempre por cima do tema escuro. */
-export const LOOK_IDS = ["cs", "blocos", "neon", "mar"] as const;
+export const LOOK_IDS = ["cs", "blocos", "neon", "mar", "estacao"] as const;
 export type Look = (typeof LOOK_IDS)[number];
 
 /** O segredo do treino de mira que libera cada um. */
-export const LOOK_SECRET = { cs: "bomba", blocos: "criatura", neon: "fuga", mar: "leviata" } as const satisfies Record<Look, SecretId>;
+export const LOOK_SECRET = { cs: "bomba", blocos: "criatura", neon: "fuga", mar: "leviata", estacao: "organismo" } as const satisfies Record<Look, SecretId>;
 
 /** O primeiro nome de cada idioma é o que o console mostra. */
 const NAMES: Record<Look, { pt: string; en: string; also: string[] }> = {
@@ -13,6 +13,7 @@ const NAMES: Record<Look, { pt: string; en: string; also: string[] }> = {
   blocos: { pt: "blocos", en: "blocks", also: ["minecraft", "mine", "bloco"] },
   neon: { pt: "neon", en: "neon", also: ["gta", "vice city", "vice"] },
   mar: { pt: "mar", en: "sea", also: ["subnautica", "ocean", "oceano"] },
+  estacao: { pt: "estacao", en: "station", also: ["estação", "alien", "isolation", "alien isolation", "sevastopol"] },
 };
 
 export const lookName = (look: Look, locale: "pt" | "en") => NAMES[look][locale];

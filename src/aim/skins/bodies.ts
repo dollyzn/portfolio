@@ -15,6 +15,56 @@ const along = (b: Brush, step: number, act: (x: number, index: number) => void, 
 };
 const TAU = Math.PI * 2;
 
+/** Casca de bicho com tubos por baixo, e um furo de ácido que ainda está comendo o metal. */
+export const organismo: Paint = (b) => {
+  const { u, w, h, focus } = b;
+  const random = seeded(426);
+  b.base({ color: b.down([0, "#2a343a"], [0.4, "#12181c"], [1, "#040607"]), rough: 0.24, metal: 0.6, height: 0.35 });
+  // As costelas, em arco, uma por cima da outra.
+  along(b, 15, (x, i) => {
+    const arc = (p: Path2D) => { p.moveTo(x, h * 0.2); p.bezierCurveTo(x + 17 * u, h * 0.32, x + 17 * u, h * 0.68, x - 3 * u, h * 0.84); };
+    b.stroke(arc, 8.5 * u, { color: "#04070a", height: 0.16, rough: 0.5, metal: 0.4 });
+    b.stroke(arc, 5.6 * u, { color: i % 4 ? "#1d262b" : "#2c383e", height: 0.62, rough: 0.2, metal: 0.65 });
+    b.at(-1.3 * u, 0, 0, () => b.faint(0.6, () => b.stroke(arc, 0.9 * u, { color: "#8ba3ad", height: 0.7, rough: 0.12, metal: 0.8 })));
+  }, -10);
+  // Dois tubos correm a arma toda, com anéis.
+  for (const [y, thick] of [[0.13, 11], [0.9, 9]]) {
+    const line = (p: Path2D) => { p.moveTo(-9 * u, h * y); for (let x = 0; x < w + 60 * u; x += 60 * u) p.bezierCurveTo(x + 20 * u, h * y - 3 * u, x + 40 * u, h * y + 3 * u, x + 60 * u, h * y); };
+    b.stroke(line, (thick + 4) * u, { color: "#020304", height: 0.1, rough: 0.7 });
+    b.stroke(line, thick * u, { color: "#1a2227", height: 0.66, rough: 0.22, metal: 0.6 });
+    along(b, 5, (x) => b.rect(x, h * y - thick * 0.62 * u, 1.7 * u, thick * 1.24 * u, { color: "#070b0d", height: 0.4, rough: 0.45 }));
+    b.at(0, -thick * 0.24 * u, 0, () => b.faint(0.55, () => b.stroke(line, 1.1 * u, { color: "#a9bfc8", height: 0.8, rough: 0.1, metal: 0.8 })));
+  }
+  along(b, 30, (x) => b.dome(x + 6 * u, h * 0.5, 8 * u, 0.24));
+  /** Um buraco comido pelo ácido, com o que escorre dele. */
+  const burn = (x: number, y: number, size: number) => {
+    const s = size * u;
+    b.haze(x, y, s * 2.6, "170,255,60", 0.5, true);
+    const blob = new Path2D();
+    const bumps = Array.from({ length: 11 }, () => 0.72 + random() * 0.5);
+    for (let i = 0; i <= 44; i++) {
+      const turn = (i / 44) * TAU;
+      const at = (i / 4) % 11;
+      const [a, c] = [bumps[Math.floor(at)], bumps[(Math.floor(at) + 1) % 11]];
+      const far = s * (a + (c - a) * (0.5 - Math.cos((at % 1) * Math.PI) / 2));
+      blob.lineTo(x + Math.cos(turn) * far, y + Math.sin(turn) * far * 0.8);
+    }
+    blob.closePath();
+    for (let i = 0; i < size / 3.2; i++) {
+      const from = x + (random() - 0.5) * s * 1.5;
+      const long = s * (0.9 + random() * 1.5);
+      b.stroke((p) => { p.moveTo(from, y + s * 0.2); p.lineTo(from + (random() - 0.5) * 2 * u, y + long); }, (1.2 + random() * 2) * u, { color: "#b8ff3c", glow: "#86e01c", height: 0.75, rough: 0.05 });
+      b.fill((p) => p.arc(from, y + long, (1.6 + random() * 1.6) * u, 0, TAU), { color: "#dcff8a", glow: "#a4f52c", height: 0.85, rough: 0.05 });
+    }
+    b.stroke(blob, 5 * u, { color: "#9be82a", glow: "#7ddb16", height: 0.7, rough: 0.06 });
+    b.fill(blob, { color: "#030402", height: 0.05, rough: 0.9 });
+    b.stroke(blob, 1.4 * u, { color: "#efffc0", glow: "#d9ff84", height: 0.8, rough: 0.05 });
+    b.fill((p) => p.arc(x + s * 0.25, y + s * 0.15, s * 0.16, 0, TAU), { color: "#7ddb16", glow: "#5fae10" });
+  };
+  burn(focus, h * 0.42, 19);
+  along(b, 96, (x) => { if (Math.abs(x - focus) > 50 * u) burn(x + random() * 24 * u, h * (0.3 + random() * 0.3), 5 + random() * 6); }, 30);
+};
+
 /** Aço escovado com sulcos de usinagem e gravação a laser. */
 export const grafite: Paint = (b) => {
   const { u, w, h, focus } = b;

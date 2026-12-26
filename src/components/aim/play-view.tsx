@@ -3,10 +3,10 @@
 import type { ReactNode, RefObject } from "react";
 import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Star } from "lucide-react";
 import type { Engine, View } from "@/aim/engine";
 import type { Dare } from "@/aim/challenge";
-import { rankOf, scoreOf, timed, wasted, type RoundResult, type Won } from "@/aim/progress";
+import { rankOf, scoreOf, skinOf, timed, wasted, type RoundResult, type Won } from "@/aim/progress";
 import { useProgress } from "@/aim/store";
 import { RankBadge } from "@/components/aim/rank";
 import { Charts } from "@/components/aim/round-chart";
@@ -25,6 +25,9 @@ type Props = {
   state: "loading" | "ready" | "failed";
   finish: Finish | null;
   paused: boolean;
+  /** Três estrelas na rodada pausada. */
+  wanted: boolean;
+  onLetter(letter: string): void;
   verdict: RefObject<HTMLHeadingElement | null>;
   resumeButton: RefObject<HTMLButtonElement | null>;
   /** O dia de hoje, só no navegador, e o desafio que veio no link. */
@@ -77,11 +80,12 @@ function Invite({ state, today, dare, onStart }: Props) {
   return (
     <>
       <h2 className="text-[clamp(2.25rem,5vw,4rem)] leading-[1.05] tracking-[-0.045em]">{t(`guns.${gun}.headline`)}</h2>
-      <p className="mb-7 mt-4 max-w-[30rem] text-[#d3dae6]">
+      {/* Tela em pé e muito baixa, ou com zoom alto: some o que não é o botão de começar. */}
+      <p className="mb-7 mt-4 max-w-[30rem] text-[#d3dae6] tall:[@media(height<25rem)]:hidden">
         {t(`guns.${gun}.body`)} <span className="pointer-coarse:hidden">{gun === "sniper" && t("guns.sniper.scope")}</span>
       </p>
       {state === "ready" ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 tall:[@media(height<25rem)]:mt-4">
           <button type="button" onClick={() => onStart()} className={BIG}>
             {t("start")}
           </button>
@@ -99,18 +103,36 @@ function Invite({ state, today, dare, onStart }: Props) {
           {t(state)}
         </p>
       )}
-      <Link href="/mira/como-foi-feito" className="link pointer-events-auto mt-4 inline-block py-2 text-[0.9375rem] text-[#d3dae6]">
+      <Link href="/mira/como-foi-feito" className="link pointer-events-auto mt-4 inline-block py-2 text-[0.9375rem] text-[#d3dae6] tall:[@media(height<25rem)]:hidden">
         {t("making")}
       </Link>
     </>
   );
 }
 
-function Paused({ resumeButton, onRestart, onResume }: Props) {
+function Paused({ wanted, onLetter, resumeButton, onRestart, onResume }: Props) {
   const t = useTranslations("aim");
   return (
     <>
       <h2 className="text-[clamp(2.25rem,5vw,4rem)] tracking-[-0.045em]">{t("paused")}</h2>
+      {wanted && (
+        // Tocar nas estrelas abre o teclado do celular. Para quê, cada um que descubra.
+        <label className="pointer-events-auto relative mt-4 inline-flex gap-1.5 rounded-lg focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-white/40">
+          <span className="sr-only">{t("wanted", { count: 3 })}</span>
+          {[1, 2, 3].map((star) => (
+            <Star key={star} aria-hidden className="size-8 fill-[#ffd24a] text-[#ffd24a]" />
+          ))}
+          <input
+            type="text"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            onInput={({ currentTarget: { value } }) => value && onLetter(value.slice(-1))}
+            className="absolute inset-0 w-full cursor-pointer text-base opacity-0"
+          />
+        </label>
+      )}
       <div className="mt-7 flex flex-wrap gap-3">
         <button ref={resumeButton} type="button" onClick={onResume} className={BIG}>
           {t("resume")}
@@ -194,7 +216,9 @@ function Result({ finish, verdict, dare, onRestart, onView }: Props & { finish: 
 
 function InUse({ engine, onView }: Props) {
   const t = useTranslations("aim");
-  const { gun, skin, world } = useProgress();
+  const progress = useProgress();
+  const { gun, world } = progress;
+  const skin = skinOf(progress, gun);
   const slot = "game-slot pointer-events-auto flex-1 overflow-hidden text-left backdrop-blur-md wide:w-52 wide:flex-none";
   return (
     <div className="flex gap-3 short:hidden">

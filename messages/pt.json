@@ -237,7 +237,7 @@
     "paused": "Pausado",
     "resume": "Continuar",
     "restart": "Recomeçar",
-    "metaDescription": "Um treino de mira em 3D no navegador: quatro armas, cinco cenários, trilha própria, skins para liberar e alguns segredos.",
+    "metaDescription": "Um treino de mira em 3D no navegador: quatro armas, seis cenários, trilha própria, skins para liberar e alguns segredos.",
     "stage": "Cenário de treino em 3D",
     "status": {
       "pistol": "{hits} de 20, {misses, plural, =0 {nenhum erro} one {# erro} other {# erros}}",
@@ -319,6 +319,10 @@
       "pista": {
         "name": "Pista dos robôs",
         "how": "Termine um treino com o rifle"
+      },
+      "estacao": {
+        "name": "Estação em órbita",
+        "how": "Tem um telefone na sala. Complete a ligação"
       }
     },
     "skin": {
@@ -411,6 +415,11 @@
         "name": "Pipo",
         "how": "O estoque do carrinho da orla acaba. Quem repõe pede aprovação",
         "hit": "o Pipo aprova"
+      },
+      "organismo": {
+        "name": "Organismo",
+        "how": "Alguém ronda a estação em órbita. Ela só ouve: não atire até ela ir embora",
+        "hit": "ácido"
       }
     },
     "event": {
@@ -434,7 +443,13 @@
       "pipo": "Aprovado! O Pipo repôs o queijo, e a skin dele é sua.",
       "pipo-pergunta": "O queijo acabou. O Pipo achou 5 kg, mas só repõe com aprovação: atire no ✓ ou no ✕.",
       "pipo-recusado": "Tudo bem, ele não mudou nada. O carrinho segue sem queijo.",
-      "pipo-atingido": "Ei! Ele é só o assistente."
+      "pipo-atingido": "Ei! Ele é só o assistente.",
+      "telefone": "Linha completa. A chamada vem de uma estação em órbita, e ela já está nos cenários.",
+      "organismo": "Ela foi embora sem ouvir você. A skin Organismo é sua.",
+      "estacao-perto": "Tem algo na ventilação, e ela reage a barulho. Não atire até ela sair.",
+      "estacao-ouviu": "Ela ouviu.",
+      "trapaca": "Trapaça ativada. Armas, skins, cenários, a faca e os temas do site: é tudo seu.",
+      "androide": "“Por favor, mantenha a calma e não danifique os funcionários da estação.”"
     },
     "lookOpen": "Tema novo para o site inteiro. No console, digite {command}.",
     "lookCommand": "tema",
@@ -462,7 +477,8 @@
       "cidade": "Rádio Maresia",
       "pista": "Rádio Bancada",
       "natal": "Rádio Rabanada",
-      "ano-novo": "Rádio Sete Ondas"
+      "ano-novo": "Rádio Réveillon",
+      "estacao": "Rádio Vácuo"
     },
     "chart": {
       "average": "média {value}",
@@ -511,7 +527,8 @@
       "jogar": "Jogar",
       "arsenal": "Arsenal",
       "cenarios": "Cenários",
-      "ajustes": "Ajustes"
+      "ajustes": "Ajustes",
+      "news": ", tem skin nova"
     },
     "rarity": {
       "comum": "Comum",
@@ -584,7 +601,18 @@
       "item": "Rodada {number}: {value}"
     },
     "noSecrets": "Só a cabeça conta",
-    "making": "Como foi feito"
+    "making": "Como foi feito",
+    "owned": "Suas",
+    "missing": "Bloqueadas",
+    "new": "Nova",
+    "fresh": "nova",
+    "yourBest": "Seu melhor: {value}",
+    "wearAll": "Usar em todas as armas",
+    "sort": {
+      "label": "Ordem das skins",
+      "raridade": "Por raridade",
+      "novas": "Mais novas"
+    }
   },
   "console": {
     "title": "Console",
@@ -624,6 +652,7 @@
     "night": "Anoiteceu.",
     "day": "Amanheceu.",
     "hesoyam": "Vida e colete no máximo, e + $250.000. Só não vale para pagar boleto.",
+    "hesoyamHint": "Esse é de 2004. O daqui também se digita sem caixa de texto e sem demora, com três estrelas na cola. Quem ouve todas as rádios do treino de mira, na ordem dos cenários, sabe soletrar.",
     "leviathan": "Detectando várias formas de vida do tamanho de um leviatã. Procure no fundo do mar do treino de mira.",
     "konami": "30 vidas não dá. Mas a skin Ouro 24k está liberada no treino de mira.",
     "look": {
@@ -636,13 +665,15 @@
         "cs": "Go, go, go! O site voltou para 1999.",
         "blocos": "O site agora é feito de blocos. Cuidado com o vizinho que chia.",
         "neon": "Fim de tarde na orla. Ligue o rádio.",
-        "mar": "Mergulhando. Oxigênio: 30 segundos."
+        "mar": "Mergulhando. Oxigênio: 30 segundos.",
+        "estacao": "Energia de emergência ligada. Não corra, não grite e não olhe para a ventilação."
       },
       "hint": {
         "bomba": "desarme a bomba da sala, no treino de mira.",
         "criatura": "derrube o vizinho verde do cenário Mundo de blocos.",
         "fuga": "acerte as três galinhas da sala, no treino de mira.",
-        "leviata": "provoque o que mora no fundo do mar."
+        "leviata": "provoque o que mora no fundo do mar.",
+        "organismo": "na estação em órbita, espere ela ir embora sem dar um tiro."
       }
     },
     "flash": "Fire in the hole!",
@@ -660,7 +691,10 @@
       "natal": "Só até 27 de dezembro: digite feliz natal.",
       "ano-novo": "Só até 6 de janeiro: digite feliz ano novo."
     },
-    "pipo": "Oi! Só ajo com aprovação. Se o queijo do carrinho acabar lá na Orla neon, no treino de mira, eu apareço."
+    "pipo": "Oi! Só ajo com aprovação. Se o queijo do carrinho acabar lá na Orla neon, no treino de mira, eu apareço.",
+    "tracker": "Um sinal. Dezoito metros. Doze. Fique parado e não faça barulho.",
+    "android": "“Bem-vindo à estação. Correr nos corredores é perigoso, e você parece estar com pressa.”",
+    "ripley": "Tem um telefone de emergência na parede da sala, no treino de mira. Alguém precisa completar a ligação."
   },
   "demos": {
     "queue": {

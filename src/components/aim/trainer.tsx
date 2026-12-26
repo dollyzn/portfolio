@@ -4,9 +4,10 @@ import { useEffect, useEffectEvent, useRef, useMemo, useState, useSyncExternalSt
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "@wrksz/themes/client";
 import { Maximize, Minimize, Radio } from "lucide-react";
+import { createCheat } from "@/aim/cheat";
 import type { Engine, GameEvent, Snapshot, View } from "@/aim/engine";
 import type { Track } from "@/aim/music";
-import { finishRound, grant, GUN_IDS, rankOf, scoreOf, SECRETS, wasted, WORLD_IDS, type SecretId, type SkinId } from "@/aim/progress";
+import { finishRound, grant, grantAll, GUN_IDS, outfitOf, rankOf, scoreOf, SECRETS, wasted, WORLD_IDS, type SecretId, type SkinId } from "@/aim/progress";
 import { dayOf, parseDare } from "@/aim/challenge";
 import { LENS } from "@/aim/sens";
 import { readProgress, saveFrame, updateProgress, useProgress } from "@/aim/store";
@@ -25,6 +26,7 @@ import { useSeason } from "@/lib/use-season";
 import { cn } from "@/lib/utils";
 
 const IDLE: Snapshot = { phase: "idle", hits: 0, misses: 0, left: 0, scoped: false, stars: 0, blade: false };
+const cheat = createCheat();
 const KONAMI = "ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a";
 
 const watchFullscreen = (listener: () => void) => {
@@ -42,7 +44,7 @@ export function AimTrainer() {
   const locale = useLocale();
   const progress = useProgress();
   const season = useSeason();
-  const skins = useSkins();
+  const { all: skins } = useSkins();
   const night = useTheme().resolvedTheme === "dark";
   // O iPhone não deixa um site ocupar a tela toda.
   const canFill = useSyncExternalStore(watchFullscreen, () => document.fullscreenEnabled === true, () => false);
@@ -77,7 +79,7 @@ export function AimTrainer() {
     Promise.all([import("@/aim/engine"), whenSettled()])
       .then(async ([{ mountEngine }]) => {
         if (gone) return;
-        mounted = mountEngine(element, { ...readProgress(), season: readSeason(), night: document.documentElement.classList.contains("dark") }, {
+        mounted = mountEngine(element, { ...readProgress(), outfit: outfitOf(readProgress()), season: readSeason(), night: document.documentElement.classList.contains("dark") }, {
           onTrack: (track) => setRadio((before) => ({ id: (before?.id ?? 0) + 1, track })),
           onChange(next) {
             setNow(next);
@@ -87,6 +89,7 @@ export function AimTrainer() {
           onFrame: saveFrame,
           onHit: () => hitMark.current?.animate([{ opacity: 1, scale: 0.7 }, { opacity: 0, scale: 1.15 }], { duration: 220, easing: "ease-out" }),
           onEvent(event) {
+            if (event === "trapaca") updateProgress(grantAll);
             if (event in SECRETS) updateProgress((before) => grant(before, SECRETS[event as SecretId]).progress);
             setNotice((before) => ({ id: (before?.id ?? 0) + 1, event }));
           },
@@ -117,17 +120,19 @@ export function AimTrainer() {
     };
   }, []);
 
-  const { gun, world, skin, knife: owned, sound, music, soundVolume, musicVolume, vibration, sensitivity, sensGame, sameLens, crosshair } = progress;
+  const { gun, world, skin, outfit: worn, knife: owned, sound, music, soundVolume, musicVolume, vibration, sensitivity, sensGame, sameLens, crosshair } = progress;
+  const outfit = useMemo(() => outfitOf({ skin, outfit: worn }), [skin, worn]);
   const lens = sameLens && sensGame !== "treino" ? LENS[sensGame] : null;
   useEffect(() => {
     engine?.setGun(gun);
     engine?.setWorld(world);
-    engine?.setSkin(trying ?? skin);
+    // A que está sendo provada só aparece na arma aberta no arsenal.
+    engine?.setOutfit({ ...outfit, ...(trying && { [knife ? "knife" : gun]: trying }) });
     engine?.setSeason(season);
     engine?.setNight(night);
     engine?.setKnife(owned);
     engine?.setView(view, knife);
-  }, [engine, gun, world, skin, trying, season, night, view, knife, owned]);
+  }, [engine, gun, world, outfit, trying, season, night, view, knife, owned]);
   useEffect(() => {
     engine?.setSound(sound);
     engine?.setMusic(music);
@@ -185,12 +190,17 @@ export function AimTrainer() {
   const ended = now.phase === "end" ? finish : null;
   const state = failed ? "failed" : engine ? "ready" : "loading";
 
+  /** Um código para quem está sendo procurado. */
+  const whisper = (letter: string) => {
+    if (now.stars === 3 && (playing || paused) && cheat(letter, performance.now())) engine?.reveal("trapaca");
+  };
   const keys = useRef<string[]>([]);
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || document.querySelector("dialog[open]") || on(event, "input:not([type=checkbox], [type=radio]), textarea, select")) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     keys.current = [...keys.current, key].slice(-10);
     if (keys.current.join() === KONAMI) engine?.reveal("konami");
+    if (key.length === 1) whisper(key);
     // F no CS2, Y no Valorant. Fora da rodada, F é a tela cheia.
     if (playing && (key === "f" || key === "y")) return engine?.inspect();
     if (key === "f" && canFill) return fill();
@@ -236,9 +246,9 @@ export function AimTrainer() {
           <div className="pointer-events-none relative flex min-h-0 flex-1 flex-col">
             <header className="flex min-h-16 items-center gap-5 pl-5 pr-16 sm:pl-8 sm:pr-20 wide:border-b wide:border-white/10 wide:bg-[#0b0d11b3]">
               <h1 className="flex-1 whitespace-nowrap text-lg tracking-[-0.02em] sm:text-xl">{t("title")}</h1>
-              <div className="pointer-events-auto flex items-center gap-3 tall:hidden">
+              <div className="pointer-events-auto flex items-center gap-3 tall:hidden wide:max-lg:[&>kbd]:hidden">
                 <Key>Q</Key>
-                <Tabs view={view} onChange={go} />
+                <Tabs view={view} news={progress.fresh.length > 0} onChange={go} />
                 <Key>E</Key>
               </div>
               <div className="pointer-events-auto flex flex-1 items-center justify-end gap-4">
@@ -266,14 +276,14 @@ export function AimTrainer() {
               aria-label={t(`menu.${view}`)}
               className="game-enter flex min-h-0 flex-1 gap-5 px-4 pb-4 pt-3 tall:flex-col tall:gap-3 sm:px-8 sm:pb-8 sm:pt-6"
             >
-              {view === "jogar" && <PlayView engine={engine} state={state} finish={ended} paused={paused} verdict={verdict} resumeButton={resumeButton} today={today} dare={dare} onStart={start} onRestart={restart} onResume={resume} onView={go} />}
+              {view === "jogar" && <PlayView engine={engine} state={state} finish={ended} paused={paused} wanted={now.stars === 3} onLetter={whisper} verdict={verdict} resumeButton={resumeButton} today={today} dare={dare} onStart={start} onRestart={restart} onResume={resume} onView={go} />}
               {view === "arsenal" && <Arsenal engine={engine} trying={trying} onTry={setTrying} knife={knife} onKnife={setKnife} />}
               {view === "cenarios" && <Maps engine={engine} />}
               {view === "ajustes" && <Settings fullscreen={canFill ? { on: filled, toggle: fill } : null} />}
             </div>
 
             <div className="pointer-events-auto flex border-t border-white/10 bg-[#0b0d11eb] pb-[env(safe-area-inset-bottom)] wide:hidden">
-              <Tabs view={view} onChange={go} />
+              <Tabs view={view} news={progress.fresh.length > 0} onChange={go} />
             </div>
           </div>
         </>
@@ -284,7 +294,7 @@ export function AimTrainer() {
           {t(`radio.${radio.track}`)}
         </p>
       )}
-      <div role="status" className={cn("pointer-events-none absolute inset-x-4 top-32 flex justify-center sm:top-24", ended && "max-sm:hidden")}>
+      <div role="status" className={cn("pointer-events-none absolute inset-x-4 top-32 flex justify-center", now.stars > 0 ? "sm:top-30" : "sm:top-24", ended && "max-sm:hidden")}>
         {notice && (
           <p key={notice.id} className="notice max-w-[26rem] rounded-lg bg-ink px-5 py-3 text-center font-medium leading-snug text-page">
             {t(`event.${notice.event}`)}
