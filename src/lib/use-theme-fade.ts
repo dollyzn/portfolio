@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useTheme } from "@wrksz/themes/client";
 import { LOOK_IDS, wearLook, type Look } from "@/lib/look";
+import { goWide } from "@/lib/wide";
 
 /** O quanto a troca espera as imagens do outro tema, que só agora vão carregar. */
 const PATIENCE = 300;
@@ -48,10 +49,17 @@ export function useThemeFade() {
         setTheme(isLook(to) ? "dark" : to === "other" ? (document.documentElement.classList.contains("dark") ? "light" : "dark") : to);
       };
       if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+      // A foto não pega a reserva da barra de rolagem, e aquelas faixas trocariam de cor em outro ritmo.
+      let giveBack = goWide();
       const fade = document.startViewTransition(() => {
         change();
+        // Cada tema escondido cuida da própria barra: pergunta de novo.
+        giveBack();
+        giveBack = goWide();
         return imagesReady();
       });
+      const done = () => giveBack();
+      fade.finished.then(done, done);
       // Clicou de novo no meio: a anterior é pulada, e isso não é erro.
       fade.ready.catch(() => {});
     },

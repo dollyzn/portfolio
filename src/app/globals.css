@@ -580,6 +580,20 @@
 
 /* ── Diálogos ─────────────────────────────────────────────────── */
 
+/* De ponta a ponta (`lib/wide`): a reserva da barra vira margem. A tela aberta usa a mesma medida em `site/panel`. */
+:root[data-wide] {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+
+  & body {
+    padding-inline: var(--bar);
+  }
+
+  &:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -587,7 +601,7 @@ dialog:modal {
 /* A troca de tema: a tela inteira de uma vez, sem segurar o clique. */
 ::view-transition {
   pointer-events: none;
-  /* A foto não cobre a reserva da barra de rolagem: o fundo acompanha por baixo. */
+  /* Onde a barra continua à vista (temas escondidos), a foto não chega: o fundo acompanha. */
   background: var(--page);
   animation: from-dark 240ms;
 }
@@ -606,6 +620,16 @@ dialog:modal {
   from {
     background: #f3f3f1;
   }
+}
+
+/* A granada fica por cima, ao vivo: na foto da página ela pararia onde a página acaba. */
+::view-transition-old(granada) {
+  display: none;
+}
+
+::view-transition-new(granada) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(root),

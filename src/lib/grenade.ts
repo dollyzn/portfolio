@@ -1,5 +1,6 @@
 import { readProgress } from "@/aim/store";
 import { canFlash } from "@/lib/flag";
+import { goWide } from "@/lib/wide";
 
 export type Grenade = "flash" | "smoke";
 
@@ -172,19 +173,6 @@ function billow(layer: HTMLElement, from: { x: number; y: number }) {
   });
 }
 
-/**
- * O espaço guardado para a barra de rolagem fica fora do alcance da camada, e só aceita uma cor lisa: a do fundo do site.
- * Ele muda de cor junto, com o fundo de sempre pintado por cima no resto da página.
- */
-function edges(color: string, timing: KeyframeAnimationOptions, parts: readonly number[]) {
-  const root = document.documentElement;
-  const { scrollbarGutter, backgroundColor: page, backgroundImage } = getComputedStyle(root);
-  if (scrollbarGutter === "auto" || backgroundImage !== "none") return;
-  const paper = getComputedStyle(document.body).backgroundColor;
-  const base = page === "rgba(0, 0, 0, 0)" ? paper : page;
-  root.animate(parts.map((offset, at) => ({ offset, easing: "cubic-bezier(0.45, 0, 0.6, 1)", backgroundImage: `linear-gradient(${base}, ${base})`, backgroundColor: at === 0 || at === parts.length - 1 ? base : color })), timing);
-}
-
 let flying = false;
 
 /** Uma granada quica pela tela e estoura, uma por vez. Sem dizer qual, é no sorteio. Não prende clique nem foco. */
@@ -196,10 +184,11 @@ export async function throwGrenade(kind: Grenade = Math.random() < 0.5 ? "flash"
   layer.popover = "manual";
   layer.ariaHidden = "true";
   layer.dataset.grenade = kind;
-  Object.assign(layer.style, { position: "fixed", inset: "0", width: "100%", height: "100%", maxWidth: "none", maxHeight: "none", margin: "0", padding: "0", border: "0", background: "transparent", overflow: "hidden", pointerEvents: "none" });
+  Object.assign(layer.style, { position: "fixed", inset: "0", width: "100%", height: "100%", maxWidth: "none", maxHeight: "none", margin: "0", padding: "0", border: "0", background: "transparent", overflow: "hidden", pointerEvents: "none", viewTransitionName: "granada" });
   // De fora para dentro: o caminho de lado, a altura dos quiques e o giro.
   layer.innerHTML = `<div style="position:absolute;left:0;top:0"><div><div style="width:40px">${drawing(kind)}</div></div></div>`;
   document.body.append(layer);
+  let giveBack = () => {};
   try {
     layer.showPopover?.();
     if (sound) play(kind, soundVolume);
@@ -215,20 +204,20 @@ export async function throwGrenade(kind: Grenade = Math.random() < 0.5 ? "flash"
     const [fall, rise] = ["cubic-bezier(0.5, 0, 0.9, 0.6)", "cubic-bezier(0.1, 0.4, 0.5, 1)"];
     up.animate([at(0, floor * 0.35, fall), at(0.37, floor, rise), at(0.53, floor * 0.76, fall), at(0.69, floor, rise), at(0.78, floor * 0.93, fall), at(0.87, floor, rise), at(1, floor, rise)], { duration: FUSE, fill: "forwards" });
     await spin.animate({ rotate: left ? ["-40deg", "630deg"] : ["40deg", "-630deg"] }, { duration: FUSE, easing: "cubic-bezier(0.2, 0.6, 0.5, 1)", fill: "forwards" }).finished;
+    giveBack = goWide();
     layer.dataset.burst = "";
     if (kind === "smoke") {
       // Ela fica no chão soltando fumaça, até sumir dentro dela.
       across.animate({ opacity: [1, 0] }, { duration: 300, delay: 600, fill: "forwards" });
-      edges("#24282f", { duration: SMOKE_TIME }, [0.04, SMOKE.grow / SMOKE_TIME, (SMOKE.grow + SMOKE.hold) / SMOKE_TIME, 0.85]);
       await billow(layer, { x: spot, y: floor + 36 });
     } else {
       across.remove();
       layer.style.background = "#fff";
-      edges("#fff", { duration: FLASH.hold + FLASH.fade }, [0, 0.001, FLASH.hold / (FLASH.hold + FLASH.fade), 1]);
       await layer.animate({ opacity: [1, 0] }, { duration: FLASH.fade, delay: FLASH.hold, easing: "cubic-bezier(0.45, 0, 0.6, 1)", fill: "both" }).finished;
     }
   } finally {
     layer.remove();
+    giveBack();
     flying = false;
   }
 }
