@@ -36,6 +36,15 @@ const KEY = "nsantos:visual";
 /** Roda antes da primeira pintura: sem isto, a página abriria no tema comum e piscaria. */
 export const LOOK_SCRIPT = `try{var l=localStorage.getItem("${KEY}");if(/^(${LOOK_IDS.join("|")})$/.test(l))document.documentElement.dataset.look=l}catch(e){}`;
 
+export function restoreLook() {
+  try {
+    const look = LOOK_IDS.find((id) => id === localStorage.getItem(KEY));
+    if (look) document.documentElement.dataset.look = look;
+  } catch {
+    // armazenamento bloqueado: fica o tema comum
+  }
+}
+
 export function wearLook(look: Look | null) {
   if (look) document.documentElement.dataset.look = look;
   else delete document.documentElement.dataset.look;
