@@ -6,11 +6,14 @@ import { useFormatter, useTranslations } from "next-intl";
 import { site } from "@/lib/site";
 import type { Contributions } from "@/lib/github/contributions";
 
-const TONES = ["bg-surface", "bg-(--map-1)", "bg-(--map-2)", "bg-(--map-3)", "bg-(--map-4)"];
+const TONES = ["var(--surface)", "var(--map-1)", "var(--map-2)", "var(--map-3)", "var(--map-4)"];
 const DAY = 86_400_000;
 /** Lado do quadradinho mais o espaço, em px. */
 const CELL = 14;
 const TIP_HALF = 92;
+
+/** A semana é uma faixa de cores e a grade recorta os quadradinhos: um elemento por dia pesava em todo movimento da página. */
+const strip = (week: string) => `linear-gradient(${[...week].map((level, row) => `${TONES[Number(level)]} ${row * CELL}px ${(row + 1) * CELL}px`).join(",")})`;
 
 type Spot = { day: number; x: number; y: number; tip: number };
 
@@ -56,13 +59,9 @@ export function GithubMap({ start, levels, counts }: Contributions) {
       </div>
       {/* Alinhado à direita: quando falta espaço, somem os meses mais antigos. */}
       <div role="img" aria-label={t("github.map")} className="flex max-w-full justify-end overflow-hidden">
-        <div ref={grid} className="flex flex-none gap-[3px]">
+        <div ref={grid} className="map-grid flex flex-none">
           {weeks.map((week, at) => (
-            <div key={at} className="week grid auto-rows-[11px] gap-[3px]" style={{ "--week": at } as React.CSSProperties}>
-              {[...week].map((level, row) => (
-                <span key={row} className={`size-[11px] rounded-[3px] ${TONES[Number(level)]}`} />
-              ))}
-            </div>
+            <div key={at} className="week w-3.5" style={{ "--week": at, height: week.length * CELL, backgroundImage: strip(week) } as React.CSSProperties} />
           ))}
         </div>
       </div>

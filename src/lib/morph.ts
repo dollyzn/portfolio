@@ -35,6 +35,19 @@ let waiting: (() => void)[] = [];
 let byKeyboard = false;
 /** Troca o endereço para a home. Só roda quando a tela termina de fechar: até lá, desistir é só inverter a mola. */
 let leave: (() => void) | undefined;
+/** Clicado com a tela já fechada e o endereço ainda trocando: navegar ali se perde, então o clique espera. */
+let again: HTMLAnchorElement | null = null;
+
+/** Uma tela está abrindo ou fechando. Quem anima dentro da página pode esperar. */
+const watchers = new Set<() => void>();
+export const motion = {
+  read: () => frame !== 0,
+  subscribe(watcher: () => void) {
+    watchers.add(watcher);
+    return () => void watchers.delete(watcher);
+  },
+};
+const announce = () => watchers.forEach((watcher) => watcher());
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const mix = (a: number, b: number, at: number) => a + (b - a) * at;
@@ -121,6 +134,8 @@ function dropGhost() {
 /** Mede o cartão de origem e põe uma cópia dele por cima da tela. */
 function prepare() {
   home = document.querySelector<HTMLElement>("[data-home]");
+  // Antes de medir: escondida e depois à mostra, a home inteira teria o estilo refeito duas vezes.
+  if (home) home.style.visibility = "visible";
   card = name ? (home?.querySelector<HTMLElement>(`[data-morph="${name}"]`) ?? null) : null;
   clear(home, "transform");
   lower();
@@ -187,6 +202,7 @@ function settle() {
     leave = undefined;
     go?.();
   }
+  announce();
 }
 
 function step(now: number) {
@@ -214,6 +230,7 @@ function run(next: 0 | 1) {
   if (frame) return;
   last = 0;
   frame = requestAnimationFrame(step);
+  announce();
 }
 
 function dissolve(copy: HTMLElement) {
@@ -279,32 +296,42 @@ export function closePanel(go?: () => void) {
   leave = go;
   document.documentElement.removeAttribute("data-intro");
   panel.dataset.closing = "";
-  if (!frame) prepare();
   if (!copied) {
     // A home já responde ao clique, mesmo antes de o endereço mudar.
     panel.style.pointerEvents = "none";
     setInert(false);
     document.addEventListener("click", regret, { capture: true });
   }
+  // Por último: é aqui que o navegador para e mede, com tudo já mudado.
+  if (!frame) prepare();
   run(0);
 }
 
 const setInert = (value: boolean) => {
-  if (home?.parentElement) home.parentElement.inert = value;
+  // A de agora: trocar de idioma monta outra home.
+  const sheet = document.querySelector("[data-home]")?.parentElement;
+  if (sheet) sheet.inert = value;
 };
 
-/** Clicou de novo no mesmo cartão enquanto ele ainda fechava: volta a abrir. */
+/** Clicou para a mesma tela enquanto ela ainda fechava: volta a abrir. */
 function regret(event: MouseEvent) {
   const link = (event.target as Element).closest("a");
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (!panel || copied || target === 1) return;
-  if (!name || link.closest<HTMLElement>("[data-morph]")?.dataset.morph !== name) {
+  // Outra aba, arquivo ou um ponto da própria página: nada disso troca de tela.
+  if (link.origin !== location.origin || link.target === "_blank" || link.hasAttribute("download") || link.hash) return;
+  // Vale qualquer link, e não só o cartão: o endereço ainda é o desta tela, e navegar para ele não faria nada.
+  if (link.pathname !== location.pathname) {
     // Foi para outra tela: a volta para a home não pode passar por cima desse clique.
-    if (link.origin === location.origin && link.target !== "_blank") leave = undefined;
+    leave = undefined;
+    again = null;
     return;
   }
-  // O endereço ainda é o desta tela: não há para onde navegar.
-  if (leave) event.preventDefault();
+  event.preventDefault();
+  if (!leave) {
+    again = link;
+    return;
+  }
   leave = undefined;
   document.removeEventListener("click", regret, { capture: true });
   delete panel.dataset.closing;
@@ -324,7 +351,10 @@ export function leavePanel(node: HTMLElement) {
   if (target === 0 && progress === 0) {
     panel = null;
     clear(home, "visibility");
-    queueMicrotask(returnFocus);
+    const link = again;
+    again = null;
+    if (link) setTimeout(() => link.click());
+    else queueMicrotask(returnFocus);
     return;
   }
   const copy = copyOf(node.parentElement!);

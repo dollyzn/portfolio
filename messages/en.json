@@ -522,7 +522,7 @@
     },
     "settings": {
       "vibration": "Vibration",
-      "vibrationHelp": "Can't feel it? Take the phone off silent and turn on touch feedback in its settings.",
+      "vibrationHelp": "Can't feel it? In your phone's settings, turn on “Vibrate on touch” (or “Touch feedback”) and take it off silent.",
       "aim": "Aim",
       "sensFrom": "Which game the sensitivity comes from",
       "games": {

@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { motion, whenSettled } from "@/lib/morph";
 import type { Mood } from "@/lib/pipo/story";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,16 @@ const STEPS = 4;
 export function Walker({ left, spot, mood, awake, size, scale, className }: { left: string; spot: number; mood: Mood; awake: boolean; size: number; scale?: string; className?: string }) {
   const body = useRef<HTMLDivElement>(null);
   const before = useRef(spot);
+  // Montar o desenho trava o primeiro quadro, e animar disputa os outros: enquanto uma tela abre ou fecha, ele espera.
+  const moving = useSyncExternalStore(motion.subscribe, motion.read, () => false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void whenSettled().then(() => gone || setReady(true));
+    return () => {
+      gone = true;
+    };
+  }, []);
   useEffect(() => {
     const way = Math.sign(spot - before.current);
     before.current = spot;
@@ -37,7 +48,11 @@ export function Walker({ left, spot, mood, awake, size, scale, className }: { le
     <div aria-hidden className={cn("z-2 size-(--size) transition-transform ease-in-out", className)} style={{ transform: `translateX(${left})`, transitionDuration: `${WALK}ms` }}>
       <div ref={body} className="origin-bottom">
         <div className={cn("origin-top-left", scale)}>
-          <RobotHead state={mood} size={size} paused={!awake} {...COLORS} />
+          {ready && (
+            <div className="pop-in">
+              <RobotHead state={mood} size={size} paused={!awake || moving} {...COLORS} />
+            </div>
+          )}
         </div>
       </div>
     </div>
