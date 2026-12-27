@@ -35,6 +35,14 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
     title: { default: t("titleDefault"), template: t("titleTemplate") },
     description: t("description"),
     authors: [{ name: site.name, url: site.github }],
+    // Por tema do navegador, não do site: é a cor da aba que decide se o símbolo aparece.
+    icons: {
+      icon: [
+        { url: "/icon-on-light.png", type: "image/png", sizes: "256x256", media: "(prefers-color-scheme: light)" },
+        { url: "/icon-on-dark.png", type: "image/png", sizes: "256x256", media: "(prefers-color-scheme: dark)" },
+      ],
+      apple: { url: "/apple-icon.png", type: "image/png", sizes: "180x180" },
+    },
   };
 }
 
