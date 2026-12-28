@@ -97,6 +97,13 @@
     "home": "Back to home"
   },
   "contact": {
+    "copyEmail": "Copy email",
+    "emailCopied": "Email copied.",
+    "letter": {
+      "from": "From",
+      "to": "To",
+      "empty": "Whatever you write shows up here."
+    },
     "name": "Name",
     "email": "Email",
     "company": "Company",
@@ -924,11 +931,11 @@
       "git": "Every day",
       "grafana": "react-menu's logs and metrics",
       "wordpress": "Themes for clients, at Fale Alto",
-      "python": "RPA bots at Quaestum, with Selenium and PyAutoGUI",
+      "python": "Bots at Quaestum: Selenium on portals, PyAutoGUI on Windows",
       "vue": "In Chatwoot and the Novo SGA panels",
       "electron": "Novo SGA's queue display and check-in apps",
       "rails": "In Chatwoot, where I contribute",
-      "laravel": "PHP projects",
+      "laravel": "Maintaining a CRM, with the Google Ads API",
       "ruby": "In Chatwoot, where I contribute",
       "php": "Many projects, and the WordPress themes",
       "java": "The basics: college, technical course, QZ Tray and Minecraft mods",

@@ -97,6 +97,13 @@
     "home": "Voltar para o início"
   },
   "contact": {
+    "copyEmail": "Copiar e-mail",
+    "emailCopied": "E-mail copiado.",
+    "letter": {
+      "from": "De",
+      "to": "Para",
+      "empty": "O que você escrever aparece aqui."
+    },
     "name": "Nome",
     "email": "E-mail",
     "company": "Empresa",
@@ -142,7 +149,7 @@
     },
     "title": "Vamos conversar",
     "metaDescription": "Mande uma mensagem para Natã Santos: projeto, vaga ou parceria.",
-    "body": "Conte o que você precisa. Eu respondo no e-mail que você deixar.",
+    "body": "Conte o que você precisa. Eu respondo no <nb>e-mail</nb> que você deixar.",
     "direct": "Se preferir, escreva direto para"
   },
   "nav": {
@@ -924,11 +931,11 @@
       "git": "Todo dia",
       "grafana": "Logs e métricas do react-menu",
       "wordpress": "Temas para clientes, na Fale Alto",
-      "python": "Robôs (RPA) na Quaestum, com Selenium e PyAutoGUI",
+      "python": "Robôs na Quaestum: Selenium nos portais, PyAutoGUI no Windows",
       "vue": "No Chatwoot e nos painéis do Novo SGA",
       "electron": "Painel de senhas e triagem do Novo SGA",
       "rails": "No Chatwoot, onde contribuo",
-      "laravel": "Projetos em PHP",
+      "laravel": "Manutenção de um CRM, com a API do Google Ads",
       "ruby": "No Chatwoot, onde contribuo",
       "php": "Muitos projetos, e os temas em WordPress",
       "java": "O básico: faculdade, curso técnico, QZ Tray e mods de Minecraft",

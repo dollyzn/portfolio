@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./looks.css"; /* os temas escondidos */
+@import "./letter.css"; /* a carta do contato */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -335,6 +336,24 @@
     background: var(--raised);
     padding: 0.65rem 0.875rem;
     color: var(--ink);
+    transition: border-color 200ms;
+  }
+
+  .reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 360ms var(--ease-out-expo),
+      opacity 200ms,
+      visibility 360ms;
+  }
+
+  .reveal[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
   }
 
   .field[aria-invalid="true"] {
@@ -531,6 +550,10 @@
 /* ── Entrada: só ao abrir o site (`IntroGate`) ─────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
+  .swap-in {
+    animation: swap-in 500ms var(--ease-out-expo) backwards;
+  }
+
   [data-intro] .rise {
     animation: rise 900ms calc(var(--i, 0) * 65ms) var(--ease-out-expo) backwards;
   }
@@ -538,6 +561,13 @@
   /* O mapa sobe do chão, semana por semana. */
   [data-intro] .week {
     animation: grow 800ms calc(650ms + var(--week) * 16ms) var(--ease-out-expo) backwards;
+  }
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
   }
 }
 
