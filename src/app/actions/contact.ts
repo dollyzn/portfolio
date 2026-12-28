@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { getLocale } from "next-intl/server";
 import { Resend } from "resend";
 import {
@@ -88,12 +89,29 @@ function read(formData: FormData, key: string) {
   return typeof value === "string" ? value : "";
 }
 
+type Mail = Parameters<Resend["emails"]["send"]>[0];
+
+/** O motivo da recusa vai para o log: é o único lugar em que dá para saber por que um e-mail não saiu. */
+async function send(resend: Resend, what: "aviso" | "confirmação", mail: Mail) {
+  try {
+    const { error } = await resend.emails.send(mail);
+    if (error) console.error(`[contact] ${what}:`, error.name, error.message);
+    return !error;
+  } catch (error) {
+    console.error(`[contact] ${what}:`, error);
+    return false;
+  }
+}
+
 async function deliver(
   payload: ContactPayload,
   locale: ReturnType<typeof mailLocale>,
 ) {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey || apiKey === "re_xxxxxxxxx") return false;
+  if (!apiKey || apiKey === "re_xxxxxxxxx") {
+    console.error("[contact] falta a RESEND_API_KEY");
+    return false;
+  }
 
   const resend = new Resend(apiKey);
   const from = envOr(
@@ -101,36 +119,29 @@ async function deliver(
     "Natã Santos <onboarding@resend.dev>",
   );
 
-  try {
-    const { error } = await resend.batch.send([
-      {
-        from,
-        to: envOr(process.env.CONTACT_TO, site.email),
-        replyTo: payload.email,
-        subject: contactEmailSubject(payload),
-        html: contactEmailHtml(payload),
-        text: contactEmailText(payload),
-      },
-      {
+  const sent = await send(resend, "aviso", {
+    from,
+    to: envOr(process.env.CONTACT_TO, site.email),
+    replyTo: payload.email,
+    subject: contactEmailSubject(payload),
+    html: contactEmailHtml(payload),
+    text: contactEmailText(payload),
+  });
+
+  // À parte, e depois da resposta: um endereço que o Resend recusa não pode levar a mensagem junto.
+  if (sent)
+    after(() =>
+      send(resend, "confirmação", {
         from,
         to: payload.email,
         replyTo: site.email,
         subject: receiptEmailSubject(payload, locale),
         html: receiptEmailHtml(payload, locale),
         text: receiptEmailText(payload, locale),
-      },
-    ]);
+      }),
+    );
 
-    if (error) {
-      console.error("[contact] resend", error.message);
-      return false;
-    }
-
-    return true;
-  } catch {
-    console.error("[contact] resend");
-    return false;
-  }
+  return sent;
 }
 
 export async function submitContact(
