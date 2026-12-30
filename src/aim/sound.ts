@@ -162,6 +162,10 @@ export function createSound() {
       Object.assign(volume, { effects: shots, music: songs });
       level();
     },
+    /** No iPhone, a saída criada fora de um toque nasce muda: chame dentro de um. */
+    wake() {
+      for (const output of [effects, music]) if (output) awake(output);
+    },
     /** Clique de menu. */
     tick: () => play((audio) => tone(audio, "triangle", 1500, 900, 0.05, 0.06)),
     setEnabled(value: boolean) {
@@ -261,6 +265,15 @@ export function createSound() {
         noise(audio, "bandpass", 1700, 3400, 0.5, 1, 1.4);
         tone(audio, "sine", 70, 30, 0.4, 1.1);
       }, side * 0.6),
+    /** Caixinha de música, para a ilha do GitHub: a altura é a de um teclado MIDI. */
+    note: (pitch: number, loud: number, side = 0, wait = 0) =>
+      play((audio) => {
+        const hertz = 440 * 2 ** ((pitch - 69) / 12);
+        tone(audio, "sine", hertz, hertz, loud, 1.1, wait);
+        tone(audio, "triangle", hertz * 2, hertz * 2, loud * 0.22, 0.35, wait);
+      }, side),
+    /** Um punhado de blocos assentando, bem de leve. */
+    settle: (side = 0) => play((audio) => noise(audio, "lowpass", 760, 170, 0.16, 0.1, 3), side),
     /** Achou um segredo. */
     secret: () => play((audio) => [523, 659, 784, 1047].forEach((note, at) => tone(audio, "triangle", note, note, 0.12, 0.3, at * 0.09))),
     dispose() {

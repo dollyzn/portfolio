@@ -1113,6 +1113,13 @@
         },
         "private": "Sua posição só serve para buscar o clima, e vai arredondada em uns 10 km.",
         "source": "Clima por Open-Meteo"
+      },
+      "sound": {
+        "button": "Som",
+        "effects": "Ilha nascendo",
+        "music": "Música",
+        "volume": "Volume: {name}",
+        "shared": "Vale também para o treino de mira."
       }
     }
   },

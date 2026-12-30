@@ -27,6 +27,56 @@ test("o cartão do GitHub abre a ilha, e o ano nasce do mar", async ({ page }) =
   await expect.poll(async () => Number(await timeline(page).inputValue())).toBeGreaterThan(day);
 });
 
+test("a ilha nasce com som, a música entra no fim, e dá para desligar", async ({ page }) => {
+  test.slow();
+  // Conta o que toca, sem depender de caixa de som.
+  await page.addInitScript(() => {
+    // O Playwright conta como toque cada vez que lê a página: aqui só vale clique de verdade.
+    let touched = false;
+    window.addEventListener("click", () => (touched = true), true);
+    Object.defineProperty(navigator, "userActivation", { get: () => ({ hasBeenActive: touched, isActive: touched }) });
+    const seen = { notes: 0, contexts: [] as AudioContext[] };
+    Object.assign(window, { seen });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...when) {
+      seen.notes++;
+      start.apply(this, when);
+    };
+    window.AudioContext = class extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        seen.contexts.push(this);
+      }
+    };
+  });
+  const seen = () => page.evaluate(() => {
+    const { notes, contexts } = (window as unknown as { seen: { notes: number; contexts: AudioContext[] } }).seen;
+    return { notes, contexts: contexts.length, open: contexts.filter(({ state }) => state !== "closed").length };
+  });
+  await page.goto("/github");
+  await expect(opener(page)).toBeEnabled({ timeout: 30_000 });
+  // Ninguém clicou em nada: silêncio.
+  expect(await seen()).toEqual({ notes: 0, contexts: 0, open: 0 });
+  // O primeiro clique acorda a música, porque a ilha já está completa.
+  await opener(page).click();
+  await expect.poll(async () => (await seen()).notes).toBeGreaterThan(3);
+
+  await page.getByRole("button", { name: "Som" }).click();
+  await page.getByRole("switch", { name: "Música" }).uncheck();
+  await expect(page.getByRole("slider", { name: "Volume: Música" })).toBeDisabled();
+  await page.waitForTimeout(1200);
+  const { notes } = await seen();
+  await page.waitForTimeout(1500);
+  expect((await seen()).notes).toBe(notes);
+  await page.keyboard.press("Escape");
+
+  // Com a música desligada, quem toca é o filme.
+  await page.getByRole("button", { name: "Ver de novo" }).click();
+  await expect.poll(async () => (await seen()).notes, { timeout: 30_000 }).toBeGreaterThan(notes);
+  await page.getByRole("link", { name: "Fechar" }).click();
+  await expect.poll(async () => (await seen()).open).toBe(0);
+});
+
 test("sem WebGL, a página avisa e continua útil", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;

@@ -7,6 +7,7 @@ const FAR = 1500;
 const CLOUDS = 170;
 /** As primeiras nuvens ficam por perto. As outras fecham o céu até o horizonte. */
 const CLOSE = 44;
+const OVER = 22;
 const SMOOTH = /* glsl */ `
   uniform vec3 uTop, uMiddle, uLow, uWarm, uSun;
   uniform float uHalo, uFlash;
@@ -133,48 +134,70 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
   const cube = new T.BoxGeometry(1, 1, 1);
   const { normal } = cube.attributes;
   cube.setAttribute("color", new T.BufferAttribute(new Float32Array(Array.from({ length: normal.count }, (_, at) => Array(3).fill(normal.getY(at) < 0 ? 0.8 : 1)).flat()), 3));
-  const cotton = new T.MeshBasicMaterial({ transparent: true, opacity: 0.88, vertexColors: true, fog: false });
   const puff = new T.Object3D();
-  /** Da primeira à última a aparecer, conforme o céu fecha. */
-  const flock = Array.from({ length: CLOUDS }, (_, index) => {
-    // As primeiras se espalham por igual; as outras preenchem os vãos.
-    const turn = ((index * 0.618) % 1) * Math.PI * 2 + random() * 0.2;
-    const far = index >= CLOSE;
-    const away = far ? 200 + Math.sqrt(random()) * 440 : 175 + random() * 235;
-    const across = random() < 0.5;
-    const parts = 3 + Math.floor(random() * 3);
+  const drift = new T.Group();
+  const bank = (length: number, spot: (index: number) => { away: number; high: number; size: number; tone: number }) => {
+    /** Da primeira à última a aparecer, conforme o céu fecha. */
+    const flock = Array.from({ length }, (_, index) => {
+      // As primeiras se espalham por igual; as outras preenchem os vãos.
+      const turn = ((index * 0.618) % 1) * Math.PI * 2 + random() * 0.2;
+      const { away, high, size, tone } = spot(index);
+      const parts = 3 + Math.floor(random() * 3);
+      return {
+        middle: new T.Vector3(Math.cos(turn) * away, high, Math.sin(turn) * away),
+        across: random() < 0.5,
+        size,
+        tone,
+        puffs: Array.from({ length: parts }, (_, part) => ({ along: (part - parts / 2) * 8, aside: (random() - 0.5) * 9, long: 9 + random() * 13, deep: 7 + random() * 9, tall: part % 2 === 1 })),
+      };
+    });
+    const cotton = new T.MeshBasicMaterial({ transparent: true, vertexColors: true, fog: false });
+    const mesh = new T.InstancedMesh(cube, cotton, flock.reduce((sum, { puffs }) => sum + puffs.length, 0));
+    mesh.frustumCulled = false;
+    // Antes do feixe do sinalizador e da fumaça: assim eles aparecem na frente do que está atrás deles.
+    mesh.renderOrder = -5;
+    flock.flatMap(({ tone, puffs }) => puffs.map(() => tone)).forEach((tone, index) => mesh.setColorAt(index, new T.Color(tone, tone, tone)));
+    drift.add(mesh);
     return {
-      middle: new T.Vector3(Math.cos(turn) * away, (far ? 58 + away * 0.07 : 40 + away * 0.13) + random() * (far ? 44 : 26), Math.sin(turn) * away),
-      across,
-      size: far ? 1.25 + random() * 0.5 : 1,
-      // Umas mais escuras que as outras: juntas, elas não viram uma mancha só.
-      tone: far ? 0.84 + random() * 0.16 : 1,
-      puffs: Array.from({ length: parts }, (_, part) => ({ along: (part - parts / 2) * 8, aside: (random() - 0.5) * 9, long: 9 + random() * 13, deep: 7 + random() * 9, tall: part % 2 === 1 })),
+      mesh,
+      cotton,
+      gather(many: number, swell: number) {
+        let at = 0;
+        flock.forEach(({ middle, across, size, puffs }, index) => {
+          const grown = Math.min(1, Math.max(0, many - index)) * swell * size;
+          for (const { along, aside, long, deep, tall } of puffs) {
+            puff.scale.set((across ? deep : long) * grown, (tall ? 4.4 : 2.6) * grown, (across ? long : deep) * grown).addScalar(0.0001);
+            puff.position.set(across ? aside : along, tall ? 0.9 : 0, across ? along : aside).multiplyScalar(grown).add(middle);
+            puff.updateMatrix();
+            mesh.setMatrixAt(at++, puff.matrix);
+          }
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      },
     };
+  };
+  const around = bank(CLOUDS, (index) => {
+    if (index < CLOSE) {
+      const away = 175 + random() * 235;
+      return { away, high: 54 + away * 0.13 + random() * 26, size: 1, tone: 1 };
+    }
+    const away = 200 + Math.sqrt(random()) * 440;
+    // Umas mais escuras que as outras: juntas, elas não viram uma mancha só.
+    return { away, high: 72 + away * 0.07 + random() * 44, size: 1.25 + random() * 0.5, tone: 0.84 + random() * 0.16 };
   });
-  const clouds = new T.InstancedMesh(cube, cotton, flock.reduce((sum, { puffs }) => sum + puffs.length, 0));
-  clouds.frustumCulled = false;
-  flock.flatMap(({ tone, puffs }) => puffs.map(() => tone)).forEach((tone, index) => clouds.setColorAt(index, new T.Color(tone, tone, tone)));
+  /** As que passam por cima da ilha. Somem quando a câmera sobe, para não tapar a vista. */
+  const over = bank(OVER, (index) => ({ away: 16 + ((index * 0.38) % 1) * 125, high: 48 + random() * 16, size: 0.62 + random() * 0.3, tone: 0.9 + random() * 0.1 }));
   let covered = -1;
+  let thick = 0.88;
   /** Quanto mais fechado, mais nuvens, e maiores. */
   const gather = (cover: number) => {
     if (Math.abs(cover - covered) < 0.004) return;
     covered = cover;
-    const many = 6 + cover ** 2 * (CLOUDS - 6);
     const swell = 0.85 + cover * 1.35;
-    let at = 0;
-    flock.forEach(({ middle, across, size, puffs }, index) => {
-      const grown = Math.min(1, Math.max(0, many - index)) * swell * size;
-      for (const { along, aside, long, deep, tall } of puffs) {
-        puff.scale.set((across ? deep : long) * grown, (tall ? 4.4 : 2.6) * grown, (across ? long : deep) * grown).addScalar(0.0001);
-        puff.position.set(across ? aside : along, tall ? 0.9 : 0, across ? along : aside).multiplyScalar(grown).add(middle);
-        puff.updateMatrix();
-        clouds.setMatrixAt(at++, puff.matrix);
-      }
-    });
-    clouds.instanceMatrix.needsUpdate = true;
+    around.gather(6 + cover ** 2 * (CLOUDS - 6), swell);
+    over.gather(1 + cover ** 1.3 * (OVER - 1), swell);
   };
-  group.add(dome, stars, sun, moon, streak, clouds);
+  group.add(dome, stars, sun, moon, streak);
 
   const spare = new T.Object3D();
   const facing = (mesh: T.Mesh, [x, y, z]: [number, number, number]) => {
@@ -188,6 +211,13 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
   return {
     group,
     stars,
+    /** As nuvens ficam no mundo, e não presas à câmera como o resto do céu. */
+    drift,
+    /** Quem olha de cima das nuvens vê a ilha, e não o topo delas. */
+    clear(height: number) {
+      over.cotton.opacity = thick * (1 - T.MathUtils.smoothstep(height, 24, 40));
+      over.mesh.visible = over.cotton.opacity > 0.01;
+    },
     /** Pinta o céu desta hora e devolve de onde vem a luz. */
     paint(hour: number, air: Air) {
       const sky = under(skyAt(hour), air);
@@ -215,14 +245,15 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
       stars.material.uniforms.uLight.value = sky.stars;
       stars.visible = sky.stars > 0.01;
       stars.rotation.set(0.3, (hour / 24) * Math.PI * 2, 0);
-      cotton.color.set(sky.cloud);
-      cotton.opacity = 0.88 - air.fog * 0.6;
+      thick = 0.88 - air.fog * 0.6;
+      for (const { cotton } of [around, over]) cotton.color.set(sky.cloud);
+      around.cotton.opacity = thick;
       gather(air.cover);
       return { sky, from: moonlit ? night : day };
     },
     update(seconds: number, delta: number, air: Air) {
       uniforms.uTime.value = seconds;
-      clouds.rotation.y += delta * (0.002 + air.wind * 0.014);
+      drift.rotation.y += delta * (0.002 + air.wind * 0.014);
       const night = stars.material.uniforms.uLight.value > 0.7;
       if (!streak.visible) {
         if (!night) meteor.next = seconds + 4;

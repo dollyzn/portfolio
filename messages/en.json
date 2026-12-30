@@ -1113,6 +1113,13 @@
         },
         "private": "Your position is only used to look up the weather, rounded to about 10 km.",
         "source": "Weather by Open-Meteo"
+      },
+      "sound": {
+        "button": "Sound",
+        "effects": "Island rising",
+        "music": "Music",
+        "volume": "Volume: {name}",
+        "shared": "Also applies to the aim trainer."
       }
     }
   },

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { buildFall, buildHeavens, buildLightning, buildSea, dust, skyUniforms } from "./heavens";
-import { planIsland, SIZE, type Block, type Kind, type Mark } from "./plan";
+import { PACE, planIsland, SIZE, type Block, type Kind, type Mark } from "./plan";
 import { gloomOf, inkOn, sunAt } from "./sky";
 import { dirt, grassSide, grassTop, TEXTURES } from "./textures";
 import type { Air } from "./weather";
@@ -18,8 +18,6 @@ type Events = {
 type Options = { counts: number[]; marks: Mark[]; /** Sem animação: tudo no lugar, e só redesenha quando algo muda. */ still(): boolean; /** Quanto os controles cobrem embaixo, em px. */ covered(): number; /** A hora de verdade, na medida do céu. */ now(): number; air: Air; on: Events };
 export type Island = ReturnType<typeof mountIsland>;
 
-/** Dia vazio passa rápido; dia cheio, devagar, para dar tempo de ver subir. Em milissegundos. */
-const PACE = { empty: 17, full: 92 };
 /** O bloco sai do mar, ou cai no lugar, neste tempo. */
 const RISE = 0.55;
 /** O giro do relógio até a hora escolhida, em segundos. */
@@ -106,7 +104,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 220 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.05;
-  scene.add(heavens.group, sea.group, rain.mesh, snow.mesh, lightning.bolt, above, sun);
+  scene.add(heavens.group, heavens.drift, sea.group, rain.mesh, snow.mesh, lightning.bolt, above, sun);
 
   const lamps = lampsOf(plan);
   const lit = new Float32Array(lamps.length);
@@ -296,6 +294,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     if (pitch < LOWEST) camera.rotateX(LOWEST - pitch);
     camera.updateMatrixWorld();
     heavens.group.position.copy(camera.position);
+    heavens.clear(camera.position.y);
   };
 
   // ── Mouse e dedo ───────────────────────────────────────────

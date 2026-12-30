@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { ChevronDown, Clock, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, LocateFixed, MapPin, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Pop } from "@/components/island/pop";
 import type { Kind } from "@/island/weather";
 import { cn } from "@/lib/utils";
 
@@ -45,18 +46,6 @@ const option = "flex min-h-14 flex-col items-center justify-center gap-1 rounded
 export function SkyMenu({ ready, time, night, temperature, kind, peek, hour, where, trouble, onHour, onPeek, onBrasilia, onHere }: Props) {
   const t = useTranslations("demos.island.sky");
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
 
   const shown = peek ?? kind;
   const Now = shown === "clear" && night ? Moon : shown ? ICONS[shown] : Clock;
@@ -64,40 +53,21 @@ export function SkyMenu({ ready, time, night, temperature, kind, peek, hour, whe
   const place = t(here ? "yours" : "brasilia");
 
   return (
-    <div
-      ref={root}
-      className="absolute left-3 top-3.5 z-2 sm:left-6 sm:top-5.5 lg:left-auto lg:right-20"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !open) return;
-        // Este Esc fecha só o menu, e não a tela.
-        event.preventDefault();
-        setOpen(false);
-        button.current?.focus();
-      }}
+    <Pop
+      ready={ready}
+      className="gap-2 px-4 text-[0.9375rem] tabular-nums max-[22.5rem]:gap-1.5 max-[22.5rem]:px-3"
+      trigger={
+        <>
+          <Now aria-hidden className="size-4.5" />
+          <span className="sr-only">{t("button")}: </span>
+          {temperature !== null && !peek && <span className="font-medium">{temperature}°</span>}
+          {shown && <span className="sr-only">{t(`kinds.${shown}`)}</span>}
+          <span className="text-soft max-sm:hidden">{place}</span>
+          <span className="text-soft">{time}</span>
+          <ChevronDown aria-hidden className="size-4 text-soft transition-transform duration-200 group-aria-expanded:rotate-180 max-[22.5rem]:hidden" />
+        </>
+      }
     >
-      <button
-        ref={button}
-        type="button"
-        disabled={!ready}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-full border bg-raised px-4 text-[0.9375rem] tabular-nums transition-colors hover:border-quiet"
-      >
-        <Now aria-hidden className="size-4.5" />
-        <span className="sr-only">{t("button")}: </span>
-        {temperature !== null && !peek && <span className="font-medium">{temperature}°</span>}
-        {shown && <span className="sr-only">{t(`kinds.${shown}`)}</span>}
-        <span className="text-soft max-sm:hidden">{place}</span>
-        <span className="text-soft">{time}</span>
-        <ChevronDown aria-hidden className={cn("size-4 text-soft transition-transform duration-200", open && "rotate-180")} />
-      </button>
-
-      <div
-        id={id}
-        hidden={!open}
-        className="island-pop absolute left-0 top-full mt-2 max-h-[calc(100svh-9rem)] w-[min(21rem,calc(100vw-5rem))] overflow-y-auto rounded-3xl border bg-raised p-3 lg:left-auto lg:right-0"
-      >
         <div role="group" aria-label={t("where")} className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1">
           <button type="button" aria-pressed={where === "brasilia"} onClick={onBrasilia} className="island-tab">
             <MapPin aria-hidden className="size-4 flex-none max-[22.5rem]:hidden" />
@@ -147,7 +117,6 @@ export function SkyMenu({ ready, time, night, temperature, kind, peek, hour, whe
             {t("source")}
           </a>
         </p>
-      </div>
-    </div>
+    </Pop>
   );
 }

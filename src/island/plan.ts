@@ -33,6 +33,15 @@ export function longestRun(counts: number[]) {
   return best;
 }
 
+/** Dia vazio passa rápido; dia cheio, devagar, para dar tempo de ver subir. Em milissegundos. */
+export const PACE = { empty: 17, full: 92 };
+/** Em que ponto do filme, de 0 a 1, cada dia está. */
+export function sharesOf(counts: number[]) {
+  let sum = 0;
+  const ends = counts.map((count) => (sum += count ? PACE.full : PACE.empty));
+  return ends.map((end) => end / sum);
+}
+
 /** Quantas construções a ilha tenta ter sempre. */
 const ENOUGH = 5;
 const ROUND = [10_000, 5_000, 2_500, 1_000, 500, 250, 100, 50];

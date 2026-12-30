@@ -3,11 +3,14 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { HOURS, SkyMenu, type HourId, type Trouble, type Where } from "@/components/island/sky-menu";
+import { SoundMenu } from "@/components/island/sound-menu";
 import { Timeline } from "@/components/island/timeline";
 import { WorkIcon } from "@/components/island/work-icon";
-import { dateOf, marksOf } from "@/island/plan";
+import { useProgress } from "@/aim/store";
+import { dateOf, marksOf, sharesOf } from "@/island/plan";
 import type { Island } from "@/island/scene";
 import { inkOn, skyAt, under } from "@/island/sky";
+import type { Song } from "@/island/song";
 import { AIRS, clockAt, coarse, toClock, toSky, type Air, type Kind, type Report } from "@/island/weather";
 import { motionFlag } from "@/lib/flag";
 import type { Contributions } from "@/lib/github/contributions";
@@ -45,11 +48,17 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
   const marks = useMemo(() => marksOf(start, counts), [start, counts]);
   const sums = useMemo(() => counts.reduce<number[]>((all, count) => [...all, (all.at(-1) ?? 0) + count], []), [counts]);
 
+  /** Quanto do filme já passou em cada dia: dia vazio passa correndo. */
+  const shares = useMemo(() => sharesOf(counts), [counts]);
+
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const balloon = useRef<HTMLDivElement>(null);
   const island = useRef<Island | null>(null);
+  const song = useRef<Song | null>(null);
+  const { sound, music, soundVolume, musicVolume } = useProgress();
+  useEffect(() => song.current?.apply({ sound, music, soundVolume, musicVolume }), [sound, music, soundVolume, musicVolume]);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [{ day, playing }, setTime] = useState({ day: last, playing: false });
   const [mark, setMark] = useState<number | null>(null);
@@ -140,8 +149,9 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
     return () => leaving.abort();
   }, []);
 
-  const mount = useEffectEvent((scene: typeof import("@/island/scene")) => {
+  const mount = useEffectEvent((scene: typeof import("@/island/scene"), { createSong }: typeof import("@/island/song")) => {
     if (!host.current) return;
+    song.current = createSong({ sound, music, soundVolume, musicVolume });
     island.current = scene.mountIsland(host.current, {
       counts,
       marks,
@@ -150,7 +160,11 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
       now,
       air: place.current.air,
       on: {
-        day: (next, running) => setTime({ day: next, playing: running }),
+        day(next, running) {
+          setTime({ day: next, playing: running });
+          if (running) song.current?.film(shares[next]);
+          else song.current?.rest(next === last);
+        },
         hour: paint,
         tip(next) {
           setTip(next?.day ?? null);
@@ -169,8 +183,8 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
     void (async () => {
       try {
         // Baixa durante a abertura, e só monta depois dela: montar trava uns quadros.
-        const [scene] = await Promise.all([import("@/island/scene"), whenSettled()]);
-        if (!left) mount(scene);
+        const [scene, song] = await Promise.all([import("@/island/scene"), import("@/island/song"), whenSettled()]);
+        if (!left) mount(scene, song);
       } catch (error) {
         await renew(error);
         if (!left) setState("failed");
@@ -180,6 +194,8 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
       left = true;
       island.current?.dispose();
       island.current = null;
+      song.current?.dispose();
+      song.current = null;
     };
   }, []);
 
@@ -254,29 +270,32 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
       </div>
 
       {state !== "failed" && (
-        <SkyMenu
-          ready={ready}
-          time={minute === null ? null : format.dateTime(new Date(Date.UTC(2026, 0, 1, 0, minute)), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })}
-          night={minute !== null && isNight(minute / 60, report ?? USUAL)}
-          temperature={report && Number.isFinite(report.temperature) ? report.temperature : null}
-          kind={report?.kind ?? null}
-          peek={peek}
-          hour={picked}
-          where={where}
-          trouble={trouble}
-          onHour={(id) => {
-            setPicked(id);
-            visit(null);
-            island.current?.setHour(HOURS.find((one) => one.id === id)!.hour);
-          }}
-          onPeek={(kind) => {
-            setPeek(kind);
-            place.current.air = kind ? AIRS[kind] : (report?.air ?? AIRS.clear);
-            island.current?.setAir(place.current.air);
-          }}
-          onBrasilia={goBrasilia}
-          onHere={goHere}
-        />
+        <div className="absolute left-3 top-3.5 z-2 flex gap-2 max-[22.5rem]:gap-1.5 sm:left-6 sm:top-5.5 lg:left-auto lg:right-20">
+          <SkyMenu
+            ready={ready}
+            time={minute === null ? null : format.dateTime(new Date(Date.UTC(2026, 0, 1, 0, minute)), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })}
+            night={minute !== null && isNight(minute / 60, report ?? USUAL)}
+            temperature={report && Number.isFinite(report.temperature) ? report.temperature : null}
+            kind={report?.kind ?? null}
+            peek={peek}
+            hour={picked}
+            where={where}
+            trouble={trouble}
+            onHour={(id) => {
+              setPicked(id);
+              visit(null);
+              island.current?.setHour(HOURS.find((one) => one.id === id)!.hour);
+            }}
+            onPeek={(kind) => {
+              setPeek(kind);
+              place.current.air = kind ? AIRS[kind] : (report?.air ?? AIRS.clear);
+              island.current?.setAir(place.current.air);
+            }}
+            onBrasilia={goBrasilia}
+            onHere={goHere}
+          />
+          <SoundMenu ready={ready} />
+        </div>
       )}
     </div>
   );

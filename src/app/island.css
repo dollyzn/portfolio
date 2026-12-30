@@ -156,12 +156,12 @@
 }
 
 /* O trilho some: quem marca o caminho são as barras do ano. */
-.island .slider::-webkit-slider-runnable-track {
+.island-time .slider::-webkit-slider-runnable-track {
   background: linear-gradient(var(--quiet) 0 0) no-repeat 0 50% / 100% 2px;
 }
 
-.island .slider::-moz-range-track,
-.island .slider::-moz-range-progress {
+.island-time .slider::-moz-range-track,
+.island-time .slider::-moz-range-progress {
   height: 2px;
   background: var(--quiet);
 }
