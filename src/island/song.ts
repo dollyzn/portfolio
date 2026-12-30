@@ -15,12 +15,19 @@ const RIPPLE = [0, 2, 1, 3];
 const ROOTS = [48, 45, 53, 55];
 /** O passo entre as notas, em segundos, seja qual for o dia ou a velocidade. */
 const BEAT = 0.12;
-/** Daqui até o fim do filme elas caem no andamento da música e vão baixando, para ela seguir sozinha. */
+/** Daqui até o fim do filme elas caem no andamento da música. */
 const SLOW = 0.55;
-/** O último respiro antes da música: um Sol quase sem força, que pede o Dó em que ela começa. Dura dois passos dela. */
-const BREATH = [[55, 0.017], [67, 0.013]] as const;
+/** Onde o ano soa mais alto: até aqui o som cresce, e daqui em diante vai baixando. */
+const CREST = 0.4;
+const swell = (part: number) => (part < CREST ? 0.016 + Math.sin((part / CREST) * (Math.PI / 2)) * 0.028 : 0.044 - Math.sin(((part - CREST) / (1 - CREST)) * (Math.PI / 2)) * 0.02);
+/**
+ * O fim da escada, em passos do tema: sobe alegre em Dó maior e volta para o Mi que abre a melodia.
+ * As notas de baixo dão os acordes de Fá e Sol, que levam ao Dó do primeiro compasso.
+ */
+const CODA = [[0, 72, 0.025], [1, 74, 0.027], [2, 76, 0.029], [3, 79, 0.031], [4, 81, 0.032], [4, 72, 0.018], [6, 79, 0.029], [6, 71, 0.017]] as const;
+const CODA_STEPS = 8;
 /** Vindo do filme, a música começa baixinho e cresce, nestes segundos. Sozinha, ela parte do silêncio. */
-const LEVEL = 0.35;
+const LEVEL = 0.36;
 const GROW = 5;
 const ARRIVE = 3;
 const LEAVE = 0.8;
@@ -34,7 +41,7 @@ const allowed = () => navigator.userActivation?.hasBeenActive ?? true;
 
 /**
  * O som da ilha é uma peça só, no mesmo piano: uma escada de notas sobe com o ano, cai no andamento
- * do tema de blocos enquanto baixa, respira, e ele segue sozinho na batida seguinte.
+ * do tema de blocos enquanto baixa, e uma volta alegre no tom dele entrega a melodia.
  */
 export function createSong(first: Taste) {
   const sound = createSound();
@@ -115,7 +122,7 @@ export function createSong(first: Taste) {
     const late = Math.min(1, Math.max(0, (part - SLOW) / (1 - SLOW)));
     while (next < now + AHEAD) {
       if (taste.sound) {
-        const loud = 0.04 * (1 - late * 0.68);
+        const loud = swell(part);
         piano.keys(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), next, loud, 1.4);
         if (count % 8 === 0 && late < 0.5) piano.keys(ROOTS[(count / 8) % ROOTS.length], next, loud * 0.9, 2.2);
       }
@@ -158,8 +165,8 @@ export function createSong(first: Taste) {
       wanted = true;
       if (!filming || !piano || !next) return enter();
       const at = Math.max(next, sound.mix().audio.currentTime + 0.05);
-      if (taste.sound) for (const [pitch, loud] of BREATH) piano.keys(pitch, at, loud, 1.8);
-      enter(at + 2 * BLOCKS_STEP);
+      if (taste.sound) for (const [step, pitch, loud] of CODA) piano.keys(pitch, at + step * BLOCKS_STEP, loud, 1.5);
+      enter(at + CODA_STEPS * BLOCKS_STEP);
     },
     dispose() {
       listening.abort();
