@@ -22,9 +22,8 @@ const CREST = 0.4;
 const swell = (part: number) => (part < CREST ? 0.016 + Math.sin((part / CREST) * (Math.PI / 2)) * 0.028 : 0.044 - Math.sin(((part - CREST) / (1 - CREST)) * (Math.PI / 2)) * 0.034);
 /** O acompanhamento da música, que já vem crescendo por baixo. Termina sempre em Sol, que pede o Dó do fim. */
 const BED = [[48, 55, 64], [45, 52, 60], [53, 60, 64], [55, 59, 62]];
-/** A última nota do filme é a mesma que abre a música. Ela soa sozinha por `PAUSE` passos, e a música começa. */
+/** Com a música desligada, a escada termina sozinha na nota que abriria o tema. */
 const LANDING = [[48, 0.042], [64, 0.02], [76, 0.044]] as const;
-const PAUSE = 6;
 /** Vindo do filme, a música começa na altura das notas dele e cresce, nestes segundos. Sozinha, ela parte do silêncio. */
 const LEVEL = 0.5;
 const GROW = 5;
@@ -40,8 +39,8 @@ const allowed = () => navigator.userActivation?.hasBeenActive ?? true;
 
 /**
  * O som da ilha é uma peça só, no mesmo piano e na mesma batida: uma escada de notas sobe com o ano
- * enquanto o acompanhamento do tema de blocos cresce por baixo. No fim, a nota que abre o tema,
- * um respiro, e ele começa.
+ * enquanto o acompanhamento do tema de blocos cresce por baixo. A última nota dela já é a
+ * primeira do tema.
  */
 export function createSong(first: Taste) {
   const sound = createSound();
@@ -128,10 +127,10 @@ export function createSong(first: Taste) {
     while (next < now + AHEAD) {
       const place = count % HALF;
       if (closing && !place) {
-        // O meio compasso fechou: a última nota e, depois do respiro, a música.
-        if (taste.sound) for (const [pitch, loud] of LANDING) piano.keys(pitch, next, loud, 3);
+        // O meio compasso fechou: a nota que viria agora é a primeira da música.
+        if (taste.sound && !taste.music) for (const [pitch, loud] of LANDING) piano.keys(pitch, next, loud, 3);
         halt();
-        return enter(next + PAUSE * BLOCKS_STEP);
+        return enter(next);
       }
       if (!place) {
         // Conta de trás para a frente: assim o Sol cai sempre por último.
