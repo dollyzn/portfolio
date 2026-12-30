@@ -43,6 +43,7 @@ test("cada cartão abre a própria página e o X volta", async ({ page }) => {
   for (const [link, url, title] of [
     ["react-menu", "/react-menu", "Siga um pedido no react-menu"],
     ["Recibo Livre", "/recibo-livre", "Recibo Livre"],
+    ["Robôs", "/robos", "Robôs que fazem a parte chata"],
     ["Experiência", "/experiencia", "Experiência"],
     ["Tecnologias", "/tecnologias", "Tecnologias"],
     ["Treino de mira", "/mira", "Treino de mira"],

@@ -9,6 +9,7 @@ import { MenuTabs } from "@/components/home/menu-tabs";
 import { MotionButton } from "@/components/home/motion-button";
 import { TechCard } from "@/components/home/tech-card";
 import { ReciboCard } from "@/components/recibo/recibo-card";
+import { RobotCard } from "@/components/robot/robot-card";
 import { ConsoleButton } from "@/components/site/console";
 import { LocaleLink } from "@/components/site/locale-link";
 import { ThemeButton } from "@/components/site/theme-button";
@@ -30,7 +31,7 @@ export async function Home({ locale }: { locale: AppLocale }) {
   const words = t.raw("words") as string[];
 
   return (
-    <div className="mx-auto flex max-w-[73rem] flex-col gap-7 px-5 pb-5 pt-4.5 sm:gap-8 sm:px-6">
+    <div className="mx-auto flex max-w-[73rem] flex-col gap-7 px-5 pb-5 pt-4.5 sm:gap-6 sm:px-6">
       <a href="#inicio" className="button button-primary fixed left-4 top-4 z-50 not-focus:sr-only">
         {nav("skip")}
       </a>
@@ -152,7 +153,20 @@ export async function Home({ locale }: { locale: AppLocale }) {
             </div>
           </article>
 
-            <TechCard title={t("tech.title")} />
+          <article data-morph="robots" className="card group rise flex flex-col justify-between" style={turn(8)}>
+            <Expand />
+            <div className="px-4.5 pb-2.5 pt-4 sm:px-5.5 sm:pt-4.5">
+              <h2 className="text-lg tracking-tight">
+                <Link href="/robos" className="card-link">
+                  {t("robots.title")}
+                </Link>
+              </h2>
+              <p className="sr-only">{t("robots.body")}</p>
+            </div>
+            <div className="isolate mx-3.5 mb-3.5 h-24 transition-transform duration-500 ease-out-expo group-hover:-translate-y-1.5 group-hover:scale-103 sm:mx-4.5 sm:mb-4">
+              <RobotCard />
+            </div>
+          </article>
 
           <article data-morph="aim" className="card group rise" style={turn(9)}>
               <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -168,6 +182,8 @@ export async function Home({ locale }: { locale: AppLocale }) {
             <SwapIcon icon={Play} className="absolute! bottom-3.5 right-3.5 size-10 bg-raised group-hover:bg-ink group-hover:text-page" />
             <InspectGun />
           </article>
+
+          <TechCard title={t("tech.title")} />
 
           <GithubMap {...await getContributions()} />
         </div>

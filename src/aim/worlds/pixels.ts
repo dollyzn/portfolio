@@ -1,4 +1,4 @@
-import { paint, seeded } from "../skins";
+import { paint, seeded } from "../skins/paint";
 
 type Pixel = (x: number, y: number, random: () => number) => string | null;
 

@@ -8,7 +8,7 @@ import { closePanel, leavePanel, openPanel } from "@/lib/morph";
 import { cn } from "@/lib/utils";
 
 /** De onde a tela cresce: o `data-morph` do cartão na home. */
-export type MorphName = "photo" | "contact" | "react-menu" | "experience" | "recibo" | "tech" | "aim";
+export type MorphName = "photo" | "contact" | "react-menu" | "experience" | "recibo" | "robots" | "github" | "tech" | "aim";
 
 /** Toda página que não é a home: um cartão do tamanho da janela, por cima dela, que fecha no X ou no Esc. */
 export function Panel({ name, label, full, className, children }: { name?: MorphName; label?: string; /** De ponta a ponta e sempre escuro: o jogo. */ full?: boolean; className?: string; children: ReactNode }) {

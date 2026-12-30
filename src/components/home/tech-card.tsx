@@ -27,14 +27,14 @@ export function TechCard({ title }: { title: string }) {
   }, []);
 
   return (
-    <article data-morph="tech" className="card group rise flex flex-col justify-between py-4" style={{ "--i": 8 } as React.CSSProperties} onPointerEnter={spin}>
+    <article data-morph="tech" className="card group bento-strip rise flex flex-col justify-between py-3.5" style={{ "--i": 10 } as React.CSSProperties} onPointerEnter={spin}>
       <Expand />
       <h2 className="px-4.5 text-lg sm:px-5.5 tracking-tight">
         <Link href="/tecnologias" className="card-link">
           {title}
         </Link>
       </h2>
-      <div aria-hidden className="relative h-20 overflow-hidden mask-x-from-70% mask-x-to-100%">
+      <div aria-hidden className="relative h-19 overflow-hidden mask-x-from-70% mask-x-to-100%">
         <div className="absolute inset-y-0 left-1/2 transition-transform duration-[2200ms] ease-reel" style={{ transform: `translateX(${-position * PITCH}px)` }}>
           {Array.from({ length: STEP + 6 }, (_, at) => position - STEP - 2 + at).map((at) => (
             <span

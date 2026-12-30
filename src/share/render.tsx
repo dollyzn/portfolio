@@ -15,6 +15,8 @@ const TEXTS = {
   "/sobre": "about",
   "/react-menu": "case",
   "/recibo-livre": "recibo",
+  "/robos": "robots",
+  "/github": "github",
   "/experiencia": "experience",
   "/tecnologias": "tech",
   "/mira": "aim",
@@ -24,7 +26,7 @@ const TEXTS = {
 } as const satisfies Record<Exclude<AppPath, "/">, string>;
 
 /** Fotos das próprias telas. O gerador não lê webp. */
-const PICTURES: Partial<Record<AppPath, string>> = { "/sobre": "sobre", "/react-menu": "react-menu", "/recibo-livre": "recibo-livre", "/mira": "mira", "/mira/como-foi-feito": "como-foi-feito" };
+const PICTURES: Partial<Record<AppPath, string>> = { "/sobre": "sobre", "/react-menu": "react-menu", "/recibo-livre": "recibo-livre", "/robos": "robos", "/github": "github", "/mira": "mira", "/mira/como-foi-feito": "como-foi-feito" };
 
 const INK = "#f2f2ef";
 const SOFT = "#b4b4ae";
