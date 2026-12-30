@@ -55,7 +55,7 @@ export const pt: LocaleContent = {
         name: "react-menu",
         what: "Cardápio, pedidos, cozinha, estoque e pagamento para restaurantes",
         points: [
-          "Em uso na JJ Pastéis, um carrinho de praia: mais de 1.500 pedidos em seis semanas, com pagamento integrado à maquininha.",
+          "Em uso na JJ Pastéis, um carrinho de praia: mais de 2.500 pedidos em um mês e meio, com pagamento integrado à maquininha.",
           "A cozinha agrupa pastéis iguais sem deixar o pedido mais antigo para trás.",
           "Rede ruim não duplica pedido: toda escrita leva uma chave de idempotência.",
           "No WhatsApp, a IA monta o carrinho, a API calcula o preço e só o cliente confirma.",

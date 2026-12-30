@@ -55,7 +55,7 @@ export const en: LocaleContent = {
         name: "react-menu",
         what: "Menu, orders, kitchen, inventory and payments for restaurants",
         points: [
-          "In use at JJ Pastéis, a beach food cart: over 1,500 orders in six weeks, with payments integrated with the card machine.",
+          "In use at JJ Pastéis, a beach food cart: over 2,500 orders in a month and a half, with payments integrated with the card machine.",
           "The kitchen batches identical pastries without leaving the oldest order behind.",
           "A bad connection never duplicates an order: every write carries an idempotency key.",
           "On WhatsApp, the AI fills the cart, the API sets the price and only the customer confirms.",
