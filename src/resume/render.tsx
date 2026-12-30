@@ -28,7 +28,8 @@ const ACCENT = "#1a5bd0";
 const SIDE = 118;
 
 const style = StyleSheet.create({
-  page: { paddingHorizontal: 44, paddingTop: 36, paddingBottom: 28, fontFamily: "Geist", fontSize: 9.2, lineHeight: 1.42, color: INK },
+  // Sem juntar "fi" e "ff" numa letra só: alguns leitores de PDF perdem uma delas ("confirma" virava "confrma").
+  page: { fontFeatureSettings: { liga: 0 }, paddingHorizontal: 44, paddingTop: 36, paddingBottom: 28, fontFamily: "Geist", fontSize: 9.2, lineHeight: 1.42, color: INK },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   name: { fontSize: 27, fontWeight: 500, letterSpacing: -1, lineHeight: 1.1 },
   role: { fontSize: 13, color: ACCENT, marginTop: 3, letterSpacing: -0.2 },
