@@ -1,4 +1,4 @@
-import { createMusic } from "@/aim/music";
+import { BLOCKS_BRIDGE, BLOCKS_STEP, createMusic } from "@/aim/music";
 import type { Progress } from "@/aim/progress";
 import { createSound } from "@/aim/sound";
 
@@ -11,12 +11,15 @@ const pitchOf = (step: number) => 55 + Math.floor(step / SCALE.length) * 12 + SC
 /** Quantos degraus o ano inteiro sobe, e a onda pequena em volta deles. Para onde a melodia da música começa. */
 const CLIMB = 7;
 const RIPPLE = [0, 2, 1, 3];
-/** O passo entre as notas, em segundos. É sempre o mesmo, seja qual for o dia ou a velocidade. */
+/** O passo entre as notas, em segundos, seja qual for o dia ou a velocidade. */
 const BEAT = 0.12;
-/** O acorde em que a música começa, desacelerando até ela. */
-const LANDING = [[72, 0.1], [67, 0.26], [64, 0.46], [60, 0.72]] as const;
+/** Daqui até o fim do filme elas desaceleram, até o andamento da música. */
+const SLOW = 0.62;
 /** A música chega aos poucos, em segundos. */
 const ARRIVE = 3;
+/** Vindo do filme, ela já entra na altura das notas dele, e cresce. */
+const LEVEL = 0.42;
+const GROW = 7;
 const LEAVE = 0.8;
 
 /** Antes de um clique o navegador não toca nada, e reclama de quem tenta. */
@@ -52,23 +55,22 @@ export function createSong(first: Taste) {
   music.setLevel("play");
   music.setEnabled(false);
 
-  const glide = (to: number, seconds: number) => {
+  const glide = (to: number, seconds: number, from = fade?.gain.value ?? 0) => {
     if (!fade) return;
     const now = fade.context.currentTime;
     fade.gain.cancelScheduledValues(now);
-    fade.gain.setValueAtTime(fade.gain.value, now);
+    fade.gain.setValueAtTime(from, now);
     fade.gain.linearRampToValueAtTime(to, now + seconds);
   };
-  const enter = () => {
+  /** `wait` é a hora da próxima nota do filme: a música continua a frase a partir dela. */
+  const enter = (wait?: number) => {
     if (inside || !wanted || !taste.music || !allowed()) return;
     inside = true;
     clearTimeout(resting);
-    // Volta ao primeiro compasso: é ele que continua o acorde do filme.
-    music.setTrack("sala");
-    music.setTrack("blocos");
-    music.setEnabled(true);
-    music.begin();
-    glide(1, ARRIVE);
+    const bridge = wait !== undefined;
+    music.enter(bridge ? Math.max(0.05, wait - sound.lag()) : 0.1, bridge);
+    if (bridge) glide(1, GROW, LEVEL);
+    else glide(1, ARRIVE);
   };
   const leave = () => {
     inside = false;
@@ -100,12 +102,12 @@ export function createSong(first: Taste) {
     if (!allowed() || document.hidden) return;
     const now = performance.now() / 1000;
     if (next < now) next = now + 0.05;
+    const late = Math.min(1, Math.max(0, (part - SLOW) / (1 - SLOW)));
     while (next < now + 0.45) {
-      const side = Math.sin(count * 0.35) * 0.45;
-      // Cresce até o meio do ano e recua no fim, para a música ter lugar.
-      sound.note(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), 0.024 + Math.sin(part * Math.PI) * 0.02, side, next - now);
+      const side = Math.sin(count * 0.35) * 0.45 * (1 - late);
+      sound.note(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), 0.026 + Math.sin(part * Math.PI * 0.6) * 0.016, side, next - now, 1.1 + late);
       if (count % 4 === 0) sound.settle(side);
-      next += BEAT;
+      next += BEAT + (BLOCKS_STEP - BEAT) * late;
       count++;
     }
   };
@@ -121,6 +123,8 @@ export function createSong(first: Taste) {
         leave();
       }
       next = 0;
+      // A saída da música leva um instante para abrir: já deixa pronta.
+      if (taste.music && allowed()) sound.mix();
       steps = setInterval(climb, 60);
     },
     /** O filme parou. Com o ano completo, a música entra. */
@@ -131,8 +135,11 @@ export function createSong(first: Taste) {
       if (!whole || wanted) return;
       wanted = true;
       count = 0;
-      if (filming && allowed()) for (const [pitch, wait] of LANDING) sound.note(pitch, 0.032, 0, wait);
-      enter();
+      if (!filming || !allowed()) return enter();
+      const wait = Math.max(0.1, next - performance.now() / 1000);
+      if (taste.music) return enter(wait);
+      // Sem a música, a mesma frase termina sozinha, em Dó.
+      for (const [step, pitch] of [...BLOCKS_BRIDGE, [16, 72], [16, 60]] as const) sound.note(pitch, 0.036, 0, wait + step * BLOCKS_STEP, 2);
     },
     dispose() {
       listening.abort();

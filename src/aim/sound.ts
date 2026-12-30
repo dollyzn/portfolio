@@ -162,6 +162,11 @@ export function createSound() {
       Object.assign(volume, { effects: shots, music: songs });
       level();
     },
+    /** Quanto a música demora a mais que os efeitos para sair na caixa, em segundos. */
+    lag() {
+      const late = (output?: Output) => output?.context.outputLatency || output?.context.baseLatency || 0;
+      return Math.min(0.3, Math.max(0, late(music) - late(effects)));
+    },
     /** No iPhone, a saída criada fora de um toque nasce muda: chame dentro de um. */
     wake() {
       for (const output of [effects, music]) if (output) awake(output);
@@ -266,10 +271,10 @@ export function createSound() {
         tone(audio, "sine", 70, 30, 0.4, 1.1);
       }, side * 0.6),
     /** Caixinha de música, para a ilha do GitHub: a altura é a de um teclado MIDI. */
-    note: (pitch: number, loud: number, side = 0, wait = 0) =>
+    note: (pitch: number, loud: number, side = 0, wait = 0, ring = 1.1) =>
       play((audio) => {
         const hertz = 440 * 2 ** ((pitch - 69) / 12);
-        tone(audio, "sine", hertz, hertz, loud, 1.1, wait);
+        tone(audio, "sine", hertz, hertz, loud, ring, wait);
         tone(audio, "triangle", hertz * 2, hertz * 2, loud * 0.15, 0.35, wait);
       }, side),
     /** Um punhado de blocos assentando, bem de leve. */
