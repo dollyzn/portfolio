@@ -72,7 +72,7 @@ function createOutput(latencyHint: AudioContextLatencyCategory, volume: number) 
   const gain = context.createGain();
   gain.gain.value = volume;
   gain.connect(limit);
-  return { context, gain };
+  return { context, gain, limit };
 }
 type Output = ReturnType<typeof createOutput>;
 
@@ -83,6 +83,8 @@ export function createSound() {
   let effects: Output | undefined;
   /** A música pode esperar um pouco: com mais folga, ela não chia quando o celular está ocupado com o 3D. */
   let music: Output | undefined;
+  /** Efeitos tocados pelos instrumentos da música: saem junto com ela, no volume dos efeitos. */
+  let aside: GainNode | undefined;
   /** Para onde vai o som que está sendo montado: o meio, ou um dos lados. */
   let out: AudioNode;
   /** Volumes de 0 a 1. A música parte de mais baixo, para o tiro aparecer. */
@@ -91,6 +93,7 @@ export function createSound() {
   const level = () => {
     effects?.gain.gain.setTargetAtTime(volume.effects, effects.context.currentTime, 0.03);
     music?.gain.gain.setTargetAtTime(volume.music * QUIET, music.context.currentTime, 0.03);
+    if (music) aside?.gain.setTargetAtTime(volume.effects * QUIET, music.context.currentTime, 0.03);
   };
 
   const awake = (output: Output) => {
@@ -101,6 +104,15 @@ export function createSound() {
   const mix = () => {
     const { context, gain } = awake((music ??= createOutput("playback", volume.music * QUIET)));
     return { audio: context, music: gain };
+  };
+  const stage = () => {
+    const { audio } = mix();
+    if (!aside) {
+      aside = audio.createGain();
+      aside.gain.value = volume.effects * QUIET;
+      aside.connect(music!.limit);
+    }
+    return { audio, music: aside };
   };
   // Trocou de aba: silêncio.
   const onHide = () => {
@@ -158,18 +170,14 @@ export function createSound() {
   return {
     /** A saída da música. Chame só depois de um clique. */
     mix,
-    setVolume(shots: number, songs: number) {
-      Object.assign(volume, { effects: shots, music: songs });
-      level();
-    },
-    /** Quanto a música demora a mais que os efeitos para sair na caixa, em segundos. */
-    lag() {
-      const late = (output?: Output) => output?.context.outputLatency || output?.context.baseLatency || 0;
-      return Math.min(0.3, Math.max(0, late(music) - late(effects)));
-    },
+    stage,
     /** No iPhone, a saída criada fora de um toque nasce muda: chame dentro de um. */
     wake() {
       for (const output of [effects, music]) if (output) awake(output);
+    },
+    setVolume(shots: number, songs: number) {
+      Object.assign(volume, { effects: shots, music: songs });
+      level();
     },
     /** Clique de menu. */
     tick: () => play((audio) => tone(audio, "triangle", 1500, 900, 0.05, 0.06)),
@@ -270,15 +278,6 @@ export function createSound() {
         noise(audio, "bandpass", 1700, 3400, 0.5, 1, 1.4);
         tone(audio, "sine", 70, 30, 0.4, 1.1);
       }, side * 0.6),
-    /** Caixinha de música, para a ilha do GitHub: a altura é a de um teclado MIDI. */
-    note: (pitch: number, loud: number, side = 0, wait = 0, ring = 1.1) =>
-      play((audio) => {
-        const hertz = 440 * 2 ** ((pitch - 69) / 12);
-        tone(audio, "sine", hertz, hertz, loud, ring, wait);
-        tone(audio, "triangle", hertz * 2, hertz * 2, loud * 0.15, 0.35, wait);
-      }, side),
-    /** Um punhado de blocos assentando, bem de leve. */
-    settle: (side = 0) => play((audio) => noise(audio, "lowpass", 760, 170, 0.16, 0.1, 3), side),
     /** Achou um segredo. */
     secret: () => play((audio) => [523, 659, 784, 1047].forEach((note, at) => tone(audio, "triangle", note, note, 0.12, 0.3, at * 0.09))),
     dispose() {

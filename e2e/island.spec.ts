@@ -14,7 +14,8 @@ test("o cartão do GitHub abre a ilha, e o ano nasce do mar", async ({ page }) =
   await page.goto("/");
   await page.getByRole("link", { name: /contribuições no GitHub$/ }).click();
   await expect(page).toHaveURL("/github");
-  await expect(page.getByRole("heading", { level: 1, name: /^\d+ contribuiç/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Tudo o que construí no último ano" })).toBeVisible();
+  await expect(island(page).getByText(/^\d+ contribuições\. Maior sequência: \d+ dias\.$/)).toBeVisible();
   // No teste não há placa de vídeo: a ilha abre pronta, e o filme começa no botão.
   await expect(opener(page)).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: "Ver de novo" }).click({ timeout: 30_000 });

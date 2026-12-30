@@ -1064,6 +1064,7 @@
       "loading": "Building the island.",
       "failed": "3D did not start on this device. The map of the year is still on the home page.",
       "total": "{count, plural, =0 {No contributions} one {# contribution} other {# contributions}}",
+      "streak": "Longest streak: {count, number} days.",
       "works": "Buildings",
       "play": "Resume",
       "pause": "Pause",
@@ -1330,9 +1331,9 @@
   },
   "github": {
     "title": "My year on GitHub, as an island",
+    "heading": "Everything I built in the last year",
     "metaDescription": "Every day with code is a piece of land, under the current sky and weather. Watch a whole year rise from the sea.",
     "lead": "Each square is a day, with today at the center. More code means higher ground.",
-    "streak": "The longest streak was {count, number} days.",
     "profile": "See the profile"
   }
 }

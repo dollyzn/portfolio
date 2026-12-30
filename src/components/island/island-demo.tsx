@@ -7,7 +7,7 @@ import { SoundMenu } from "@/components/island/sound-menu";
 import { Timeline } from "@/components/island/timeline";
 import { WorkIcon } from "@/components/island/work-icon";
 import { useProgress } from "@/aim/store";
-import { dateOf, marksOf, sharesOf } from "@/island/plan";
+import { dateOf, longestRun, marksOf, RUN, sharesOf } from "@/island/plan";
 import type { Island } from "@/island/scene";
 import { inkOn, skyAt, under } from "@/island/sky";
 import type { Song } from "@/island/song";
@@ -40,12 +40,13 @@ async function askWeather(place: { lat: number; lon: number } | null, signal?: A
 const isNight = (hour: number, { sunrise, sunset }: Pick<Report, "sunrise" | "sunset">) => hour < sunrise || hour >= sunset;
 
 /** O ano do GitHub em uma ilha de blocos, debaixo do céu e do clima de agora. */
-export function IslandDemo({ start, counts, children }: Pick<Contributions, "start" | "counts"> & { children: ReactNode }) {
+export function IslandDemo({ title, start, counts, children }: Pick<Contributions, "start" | "counts"> & { title: string; children: ReactNode }) {
   const t = useTranslations("demos.island");
   const home = useTranslations("home");
   const format = useFormatter();
   const last = counts.length - 1;
   const marks = useMemo(() => marksOf(start, counts), [start, counts]);
+  const streak = useMemo(() => longestRun(counts).length, [counts]);
   const sums = useMemo(() => counts.reduce<number[]>((all, count) => [...all, (all.at(-1) ?? 0) + count], []), [counts]);
 
   /** Quanto do filme já passou em cada dia: dia vazio passa correndo. */
@@ -225,7 +226,10 @@ export function IslandDemo({ start, counts, children }: Pick<Contributions, "sta
 
       <div className="pointer-events-none relative flex h-full min-h-76 flex-col justify-between gap-4 p-4 sm:p-7">
         <div className="island-text max-w-120 pt-13 lg:pt-0">
-          <h1 className="text-[clamp(1.75rem,3.2*var(--vw),2.625rem)] tabular-nums">{t("total", { count: sums[day] })}</h1>
+          <h1 className="text-[clamp(1.75rem,3.2*var(--vw),2.625rem)] text-balance max-[22.5rem]:text-2xl">{title}</h1>
+          <p className="mt-2.5 tabular-nums max-sm:text-[0.9375rem] [@media(height<34rem)]:hidden">
+            <strong className="font-medium">{t("total", { count: sums[day] })}</strong>. {streak >= RUN && <span className="max-[22.5rem]:hidden">{t("streak", { count: streak })}</span>}
+          </p>
           {children}
           <p role="status" className={cn("mt-2", ready && "sr-only")}>
             {state === "loading" ? t("loading") : state === "failed" ? t("failed") : ""}

@@ -1,4 +1,4 @@
-import { BLOCKS_BRIDGE, BLOCKS_STEP, createMusic } from "@/aim/music";
+import { BLOCKS_STEP, createBand, createMusic } from "@/aim/music";
 import type { Progress } from "@/aim/progress";
 import { createSound } from "@/aim/sound";
 
@@ -11,21 +11,34 @@ const pitchOf = (step: number) => 55 + Math.floor(step / SCALE.length) * 12 + SC
 /** Quantos degraus o ano inteiro sobe, e a onda pequena em volta deles. Para onde a melodia da música começa. */
 const CLIMB = 7;
 const RIPPLE = [0, 2, 1, 3];
+/** As notas graves por baixo da escada, uma a cada oito, e a que pede a volta para o Dó da música. */
+const ROOTS = [48, 45, 53, 55];
 /** O passo entre as notas, em segundos, seja qual for o dia ou a velocidade. */
 const BEAT = 0.12;
 /** Daqui até o fim do filme elas desaceleram, até o andamento da música. */
-const SLOW = 0.62;
-/** A música chega aos poucos, em segundos. */
+const SLOW = 0.6;
+/** Depois do filme a escada vira o dedilhado da música: um acorde por compasso, cada vez com menos notas. */
+const TAIL = [[72, 76, 72, 67], [71, 74, 71, 67], [69, 72, 69, 65]];
+const TAIL_STEPS = TAIL.length * 16;
+const gapAt = (step: number) => (step < 8 ? 1 : step < 24 ? 2 : 4);
+
+/** Vindo do filme, a música entra na altura das notas dele e cresce, nestes segundos. Sozinha, ela parte do silêncio. */
+const LEVEL = 0.5;
+const GROW = 6;
 const ARRIVE = 3;
-/** Vindo do filme, ela já entra na altura das notas dele, e cresce. */
-const LEVEL = 0.42;
-const GROW = 7;
 const LEAVE = 0.8;
+/** Quanto fica marcado antes da hora, em segundos: o ritmo não depende dos quadros da cena. */
+const AHEAD = 0.45;
+/** O volume próprio do tema de blocos: a escada usa o mesmo, por ser o mesmo piano. */
+const GAIN = 2;
 
 /** Antes de um clique o navegador não toca nada, e reclama de quem tenta. */
 const allowed = () => navigator.userActivation?.hasBeenActive ?? true;
 
-/** O som da ilha: uma escada de notas que sobe com o ano e, com ele completo, o tema calmo do cenário de blocos. */
+/**
+ * O som da ilha é uma peça só, no mesmo piano: uma escada de notas sobe com o ano, desacelera,
+ * vira o dedilhado do tema de blocos e some por baixo dele.
+ */
 export function createSong(first: Taste) {
   const sound = createSound();
   let taste = first;
@@ -33,11 +46,6 @@ export function createSong(first: Taste) {
   let inside = false;
   let fade: GainNode | null = null;
   let resting: ReturnType<typeof setTimeout> | undefined;
-  /** O filme: quanto do ano já passou, e a hora da próxima nota. */
-  let part = 0;
-  let count = 0;
-  let next = 0;
-  let steps: ReturnType<typeof setInterval> | undefined;
 
   const music = createMusic(
     () => {
@@ -62,14 +70,13 @@ export function createSong(first: Taste) {
     fade.gain.setValueAtTime(from, now);
     fade.gain.linearRampToValueAtTime(to, now + seconds);
   };
-  /** `wait` é a hora da próxima nota do filme: a música continua a frase a partir dela. */
-  const enter = (wait?: number) => {
+  /** `at` é a hora da próxima nota da escada: o primeiro compasso cai nela. */
+  const enter = (at?: number) => {
     if (inside || !wanted || !taste.music || !allowed()) return;
     inside = true;
     clearTimeout(resting);
-    const bridge = wait !== undefined;
-    music.enter(bridge ? Math.max(0.05, wait - sound.lag()) : 0.1, bridge);
-    if (bridge) glide(1, GROW, LEVEL);
+    music.enter(at ?? sound.mix().audio.currentTime + 0.1);
+    if (at) glide(1, GROW, LEVEL);
     else glide(1, ARRIVE);
   };
   const leave = () => {
@@ -86,6 +93,56 @@ export function createSong(first: Taste) {
   };
   for (const event of ["click", "keydown"]) document.addEventListener(event, wake, { signal: listening.signal });
 
+  // ── A escada ───────────────────────────────────────────────
+  let piano: ReturnType<typeof createBand> | null = null;
+  /** Quanto do ano já passou, quantas notas já tocaram e a hora da próxima, no relógio do som. */
+  let part = 0;
+  let count = 0;
+  let next = 0;
+  /** O passo dentro do dedilhado do fim. `null` enquanto o filme passa. */
+  let tail: number | null = null;
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  const halt = () => {
+    clearInterval(timer);
+    timer = undefined;
+    tail = null;
+  };
+  const play = () => {
+    if (!allowed()) return;
+    const { audio, music: out } = sound.stage();
+    if (audio.state !== "running") return;
+    if (!piano) {
+      piano = createBand({ audio, music: out });
+      piano.set("play", GAIN, true);
+    }
+    const now = audio.currentTime;
+    if (next < now) next = now + 0.05;
+    const late = Math.min(1, Math.max(0, (part - SLOW) / (1 - SLOW)));
+    while (next < now + AHEAD) {
+      if (tail === null) {
+        const loud = 0.026 + Math.sin(part * Math.PI * 0.6) * 0.016;
+        if (taste.sound) {
+          piano.keys(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), next, loud, 1.3 + late * 0.9);
+          if (count % 8 === 0) piano.keys(late > 0.6 ? 55 : ROOTS[(count / 8) % ROOTS.length], next, loud * 0.9, 2.6);
+        }
+        next += BEAT + (BLOCKS_STEP - BEAT) * late;
+        count++;
+        continue;
+      }
+      if (tail >= TAIL_STEPS) {
+        // Sem a música, a peça termina aqui, em Dó.
+        if (taste.sound && !taste.music) for (const pitch of [48, 60, 67]) piano.keys(pitch, next, 0.03, 3);
+        return halt();
+      }
+      const chord = TAIL[Math.floor(tail / 16)];
+      const gap = gapAt(tail);
+      if (taste.sound) piano.keys(chord[(tail / gap) % chord.length], next, 0.038 * (1 - tail / TAIL_STEPS) ** 0.8 + 0.002, 2.3);
+      next += gap * BLOCKS_STEP;
+      tail += gap;
+    }
+  };
+
   const apply = (next: Taste) => {
     const before = taste.music;
     taste = next;
@@ -97,55 +154,42 @@ export function createSong(first: Taste) {
   };
   apply(first);
 
-  /** Marca as notas um pouco antes da hora: o ritmo não depende dos quadros da cena. */
-  const climb = () => {
-    if (!allowed() || document.hidden) return;
-    const now = performance.now() / 1000;
-    if (next < now) next = now + 0.05;
-    const late = Math.min(1, Math.max(0, (part - SLOW) / (1 - SLOW)));
-    while (next < now + 0.45) {
-      const side = Math.sin(count * 0.35) * 0.45 * (1 - late);
-      sound.note(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), 0.026 + Math.sin(part * Math.PI * 0.6) * 0.016, side, next - now, 1.1 + late);
-      if (count % 4 === 0) sound.settle(side);
-      next += BEAT + (BLOCKS_STEP - BEAT) * late;
-      count++;
-    }
-  };
-
   return {
     apply,
     /** O filme está passando. `share` é quanto do tempo dele já foi, de 0 a 1. */
     film(share: number) {
       part = share;
-      if (steps) return;
+      if (timer && tail === null) return;
+      halt();
       if (wanted) {
         wanted = false;
         leave();
       }
-      next = 0;
-      // A saída da música leva um instante para abrir: já deixa pronta.
-      if (taste.music && allowed()) sound.mix();
-      steps = setInterval(climb, 60);
+      count = next = 0;
+      timer = setInterval(play, 60);
+      play();
     },
     /** O filme parou. Com o ano completo, a música entra. */
     rest(whole: boolean) {
-      const filming = Boolean(steps);
-      clearInterval(steps);
-      steps = undefined;
-      if (!whole || wanted) return;
+      const filming = timer !== undefined && tail === null;
+      if (!whole) return halt();
+      if (wanted) return;
       wanted = true;
-      count = 0;
-      if (!filming || !allowed()) return enter();
-      const wait = Math.max(0.1, next - performance.now() / 1000);
-      if (taste.music) return enter(wait);
-      // Sem a música, a mesma frase termina sozinha, em Dó.
-      for (const [step, pitch] of [...BLOCKS_BRIDGE, [16, 72], [16, 60]] as const) sound.note(pitch, 0.036, 0, wait + step * BLOCKS_STEP, 2);
+      if (!filming || !next || !allowed()) {
+        halt();
+        return enter();
+      }
+      tail = 0;
+      next = Math.max(next, sound.stage().audio.currentTime + 0.05);
+      enter(next);
+      play();
     },
     dispose() {
       listening.abort();
       clearTimeout(resting);
-      clearInterval(steps);
+      halt();
       glide(0, 0.3);
+      piano?.set("off");
       setTimeout(() => {
         music.dispose();
         sound.dispose();

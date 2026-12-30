@@ -46,7 +46,7 @@ export function sharesOf(counts: number[]) {
 const ENOUGH = 5;
 const ROUND = [10_000, 5_000, 2_500, 1_000, 500, 250, 100, 50];
 /** Sequência menor que isto não é marco. */
-const RUN = 3;
+export const RUN = 3;
 
 /** Marcos que saem dos próprios números. Cada um traz os dias em que pode ficar, do melhor para o pior. */
 function discover(start: string, counts: number[]): { id: Mark["id"]; work: Work; value: number; days: number[] }[] {

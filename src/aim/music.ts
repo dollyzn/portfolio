@@ -7,9 +7,11 @@ type Level = "menu" | "play" | "paused";
 
 const hertz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 const STEPS = 16;
+/** O passo do tema de blocos, em segundos: a ilha do GitHub chega à música neste andamento. */
+export const BLOCKS_STEP = 60 / 74 / 4;
 
 /** Instrumentos: tudo passa por um filtro, que abafa a música na pausa, e por um eco. */
-function createBand({ audio, music }: Mix) {
+export function createBand({ audio, music }: Mix) {
   const filter = audio.createBiquadFilter();
   filter.type = "lowpass";
   filter.frequency.value = 2400;
@@ -159,9 +161,6 @@ const SYNE_ROOTS = [53, 53, 48, 53, 46, 53, 48, 46, 53, 53, 48, 53, 46, 53, 48, 
 const BLOCKS_MELODY = [
   [0, 76], [6, 79], [10, 74], [16, 71], [26, 72], [32, 69], [38, 72], [42, 76], [48, 74], [64, 79], [70, 76], [74, 83], [80, 81], [90, 79], [96, 76], [104, 72], [112, 74], [120, 71],
 ];
-/** O passo do tema de blocos, em segundos, e a frase que leva o filme da ilha até o primeiro compasso dele. */
-export const BLOCKS_STEP = 60 / 74 / 4;
-export const BLOCKS_BRIDGE = [[0, 79], [2, 76], [4, 74], [6, 72], [8, 71], [8, 55], [12, 67], [12, 62]] as const;
 const chord = (chords: number[][], bar: number) => chords[bar % chords.length];
 const SCORES: Record<Track, Score> = {
   sala: {
@@ -195,10 +194,6 @@ const SCORES: Record<Track, Score> = {
     bpm: 74,
     gain: 2,
     play(band, { step, bar, at, seconds, playing }) {
-      if (bar < 0) {
-        for (const [when, note] of BLOCKS_BRIDGE) if (when === step) band.keys(note, at, note < 65 ? 0.07 : 0.11, 2.4);
-        return;
-      }
       const notes = chord([[48, 55, 64], [52, 59, 62], [53, 60, 64], [55, 62, 67], [48, 55, 64], [45, 52, 60], [53, 60, 64], [55, 59, 62]], bar);
       if (step === 0) band.keys(notes[0], at, 0.1, 3);
       if (step === 4) band.keys(notes[1], at, 0.05, 2.6);
@@ -311,7 +306,7 @@ export function createMusic(mix: () => Mix, onTrack: (track: Track) => void) {
     const seconds = 60 / bpm / 4;
     if (next < now) next = now + 0.06;
     while (next < now + AHEAD) {
-      play(band, { step: ((step % STEPS) + STEPS) % STEPS, bar: Math.floor(step / STEPS), at: next, seconds, playing: level === "play" });
+      play(band, { step: step % STEPS, bar: Math.floor(step / STEPS), at: next, seconds, playing: level === "play" });
       next += seconds;
       step++;
     }
@@ -335,14 +330,14 @@ export function createMusic(mix: () => Mix, onTrack: (track: Track) => void) {
       began = true;
       update();
     },
-    /** Começa com hora marcada, `wait` segundos daqui. Com `bridge`, um compasso antes, na frase de entrada. */
-    enter(wait: number, bridge: boolean) {
-      const { audio } = mix();
+    /** Toca do primeiro compasso, em uma hora marcada do relógio do som. */
+    enter(at: number) {
+      const parts = mix();
       clearInterval(timer);
       began = enabled = true;
-      step = bridge ? -STEPS : 0;
-      next = audio.currentTime + wait;
-      band ??= createBand(mix());
+      step = 0;
+      next = at;
+      band ??= createBand(parts);
       band.set(level, SCORES[track].gain, true);
       onTrack(track);
       schedule();
