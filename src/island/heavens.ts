@@ -1,11 +1,15 @@
 import * as T from "three";
 import { seeded } from "@/aim/skins/paint";
-import { isMoonlit, moonPhase, skyAt, sunAt } from "./sky";
+import { gloomOf, isMoonlit, moonPhase, skyAt, sunAt, under } from "./sky";
+import type { Air } from "./weather";
 
 const FAR = 1500;
+const CLOUDS = 170;
+/** As primeiras nuvens ficam por perto. As outras fecham o céu até o horizonte. */
+const CLOSE = 44;
 const SMOOTH = /* glsl */ `
   uniform vec3 uTop, uMiddle, uLow, uWarm, uSun;
-  uniform float uHalo;
+  uniform float uHalo, uFlash;
   vec3 skyColor(vec3 look) {
     float up = max(look.y, 0.0);
     // O lado do sol esquenta antes, e só perto da linha do horizonte.
@@ -14,13 +18,13 @@ const SMOOTH = /* glsl */ `
     vec3 color = mix(edge, uMiddle, smoothstep(0.0, 0.24, up));
     color = mix(color, uTop, smoothstep(0.14, 0.72, up));
     float near = max(dot(look, uSun), 0.0);
-    return color + uWarm * (pow(near, 24.0) * 0.28 + pow(near, 220.0) * 0.4) * uHalo;
+    return color + uWarm * (pow(near, 24.0) * 0.28 + pow(near, 220.0) * 0.4) * uHalo + vec3(0.5, 0.56, 0.72) * uFlash;
   }
 `;
 
 const color = () => ({ value: new T.Color() });
 /** O céu e o mar leem as mesmas cores, para o horizonte não ter emenda. */
-export const skyUniforms = () => ({ uTop: color(), uMiddle: color(), uLow: color(), uWarm: color(), uSun: { value: new T.Vector3() }, uHalo: { value: 0 }, uTime: { value: 0 } });
+export const skyUniforms = () => ({ uTop: color(), uMiddle: color(), uLow: color(), uWarm: color(), uSun: { value: new T.Vector3() }, uHalo: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uRain: { value: 0 }, uSnow: { value: 0 }, uGloom: { value: 0 } });
 export type SkyUniforms = ReturnType<typeof skyUniforms>;
 
 /** A lua de hoje, em 16 por 16: a parte escura vem da fase de verdade. */
@@ -72,7 +76,7 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
   dome.renderOrder = 10;
 
   const square = new T.PlaneGeometry(1, 1);
-  const glow = (map?: T.Texture) => new T.MeshBasicMaterial({ map: map ?? null, transparent: true, depthWrite: false });
+  const glow = (map?: T.Texture) => new T.MeshBasicMaterial({ map: map ?? null, transparent: true, depthWrite: false, fog: false });
   const sun = new T.Mesh(square, glow());
   const moon = new T.Mesh(square, glow(drawMoon(moonPhase(today))));
   sun.scale.setScalar(118);
@@ -119,7 +123,7 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
 
   // De vez em quando, uma estrela cadente.
   const TAIL = 16;
-  const streak = new T.InstancedMesh(square, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending }), TAIL);
+  const streak = new T.InstancedMesh(square, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending }), TAIL);
   streak.frustumCulled = false;
   streak.visible = false;
   streak.renderOrder = -7;
@@ -129,26 +133,47 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
   const cube = new T.BoxGeometry(1, 1, 1);
   const { normal } = cube.attributes;
   cube.setAttribute("color", new T.BufferAttribute(new Float32Array(Array.from({ length: normal.count }, (_, at) => Array(3).fill(normal.getY(at) < 0 ? 0.8 : 1)).flat()), 3));
-  const cotton = new T.MeshBasicMaterial({ transparent: true, opacity: 0.88, vertexColors: true });
-  const puffs: T.Matrix4[] = [];
+  const cotton = new T.MeshBasicMaterial({ transparent: true, opacity: 0.88, vertexColors: true, fog: false });
   const puff = new T.Object3D();
-  for (let index = 0; index < 15; index++) {
-    const turn = (index / 15) * Math.PI * 2 + random() * 0.3;
-    const away = 190 + random() * 210;
-    const middle = new T.Vector3(Math.cos(turn) * away, 44 + random() * 46, Math.sin(turn) * away);
-    const parts = 3 + Math.floor(random() * 3);
+  /** Da primeira à última a aparecer, conforme o céu fecha. */
+  const flock = Array.from({ length: CLOUDS }, (_, index) => {
+    // As primeiras se espalham por igual; as outras preenchem os vãos.
+    const turn = ((index * 0.618) % 1) * Math.PI * 2 + random() * 0.2;
+    const far = index >= CLOSE;
+    const away = far ? 200 + Math.sqrt(random()) * 440 : 175 + random() * 235;
     const across = random() < 0.5;
-    for (let part = 0; part < parts; part++) {
-      const [along, aside, long, deep] = [(part - parts / 2) * 8, (random() - 0.5) * 9, 9 + random() * 13, 7 + random() * 9];
-      puff.scale.set(across ? deep : long, part % 2 ? 4.4 : 2.6, across ? long : deep);
-      puff.position.set(across ? aside : along, part % 2 ? 0.9 : 0, across ? along : aside).add(middle);
-      puff.updateMatrix();
-      puffs.push(puff.matrix.clone());
-    }
-  }
-  const clouds = new T.InstancedMesh(cube, cotton, puffs.length);
+    const parts = 3 + Math.floor(random() * 3);
+    return {
+      middle: new T.Vector3(Math.cos(turn) * away, (far ? 58 + away * 0.07 : 40 + away * 0.13) + random() * (far ? 44 : 26), Math.sin(turn) * away),
+      across,
+      size: far ? 1.25 + random() * 0.5 : 1,
+      // Umas mais escuras que as outras: juntas, elas não viram uma mancha só.
+      tone: far ? 0.84 + random() * 0.16 : 1,
+      puffs: Array.from({ length: parts }, (_, part) => ({ along: (part - parts / 2) * 8, aside: (random() - 0.5) * 9, long: 9 + random() * 13, deep: 7 + random() * 9, tall: part % 2 === 1 })),
+    };
+  });
+  const clouds = new T.InstancedMesh(cube, cotton, flock.reduce((sum, { puffs }) => sum + puffs.length, 0));
   clouds.frustumCulled = false;
-  puffs.forEach((matrix, at) => clouds.setMatrixAt(at, matrix));
+  flock.flatMap(({ tone, puffs }) => puffs.map(() => tone)).forEach((tone, index) => clouds.setColorAt(index, new T.Color(tone, tone, tone)));
+  let covered = -1;
+  /** Quanto mais fechado, mais nuvens, e maiores. */
+  const gather = (cover: number) => {
+    if (Math.abs(cover - covered) < 0.004) return;
+    covered = cover;
+    const many = 6 + cover ** 2 * (CLOUDS - 6);
+    const swell = 0.85 + cover * 1.35;
+    let at = 0;
+    flock.forEach(({ middle, across, size, puffs }, index) => {
+      const grown = Math.min(1, Math.max(0, many - index)) * swell * size;
+      for (const { along, aside, long, deep, tall } of puffs) {
+        puff.scale.set((across ? deep : long) * grown, (tall ? 4.4 : 2.6) * grown, (across ? long : deep) * grown).addScalar(0.0001);
+        puff.position.set(across ? aside : along, tall ? 0.9 : 0, across ? along : aside).multiplyScalar(grown).add(middle);
+        puff.updateMatrix();
+        clouds.setMatrixAt(at++, puff.matrix);
+      }
+    });
+    clouds.instanceMatrix.needsUpdate = true;
+  };
   group.add(dome, stars, sun, moon, streak, clouds);
 
   const spare = new T.Object3D();
@@ -164,8 +189,9 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
     group,
     stars,
     /** Pinta o céu desta hora e devolve de onde vem a luz. */
-    paint(hour: number) {
-      const sky = skyAt(hour);
+    paint(hour: number, air: Air) {
+      const sky = under(skyAt(hour), air);
+      const gloom = gloomOf(air);
       const day = sunAt(hour);
       const night = sunAt((hour + 12) % 24);
       uniforms.uTop.value.set(sky.top);
@@ -179,18 +205,25 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
       uniforms.uHalo.value = leads === day ? T.MathUtils.smoothstep(day[1], -0.3, 0.05) * (1 - T.MathUtils.smoothstep(day[1], 0.2, 0.6) * 0.45) : T.MathUtils.smoothstep(night[1], 0.1, 0.4) * 0.9;
       facing(sun, day);
       facing(moon, night);
+      uniforms.uHalo.value *= 1 - gloom * 0.92;
+      uniforms.uGloom.value = gloom;
+      uniforms.uRain.value = air.rain;
+      uniforms.uSnow.value = air.snow;
+      sun.material.opacity *= 1 - T.MathUtils.smoothstep(gloom, 0.15, 0.7);
       sun.material.color.set(0xfffbe8).lerp(new T.Color(sky.warm), 0.32 * (1 - T.MathUtils.smoothstep(day[1], 0, 0.35)));
-      moon.material.opacity *= 0.35 + sky.stars * 0.65;
+      moon.material.opacity *= (0.35 + sky.stars * 0.65) * (1 - T.MathUtils.smoothstep(gloom, 0.2, 0.75) * 0.95);
       stars.material.uniforms.uLight.value = sky.stars;
       stars.visible = sky.stars > 0.01;
       stars.rotation.set(0.3, (hour / 24) * Math.PI * 2, 0);
       cotton.color.set(sky.cloud);
+      cotton.opacity = 0.88 - air.fog * 0.6;
+      gather(air.cover);
       return { sky, from: moonlit ? night : day };
     },
-    update(seconds: number, delta: number) {
+    update(seconds: number, delta: number, air: Air) {
       uniforms.uTime.value = seconds;
-      clouds.rotation.y += delta * 0.0045;
-      const night = stars.material.uniforms.uLight.value > 0.8;
+      clouds.rotation.y += delta * (0.002 + air.wind * 0.014);
+      const night = stars.material.uniforms.uLight.value > 0.7;
       if (!streak.visible) {
         if (!night) meteor.next = seconds + 4;
         if (seconds < meteor.next) return;
@@ -226,7 +259,7 @@ export function buildSea(uniforms: SkyUniforms) {
       .replace("#include <common>", "#include <common>\nvarying vec3 vSpot;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSpot = (modelMatrix * vec4(position, 1.0)).xyz;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vSpot;\nuniform float uTime;\n${SMOOTH}\nfloat dice(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vSpot;\nuniform float uTime, uRain, uGloom;\n${SMOOTH}\nfloat dice(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace(
         "#include <map_fragment>",
         /* glsl */ `
@@ -236,6 +269,10 @@ export function buildSea(uniforms: SkyUniforms) {
           float own = dice(cell);
           float beat = dice(cell + floor(uTime * 0.7 + own * 9.0));
           diffuseColor.rgb = mix(vec3(0.025, 0.17, 0.44), vec3(0.05, 0.28, 0.6), own * 0.55 + beat * 0.45);
+          diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * vec3(0.72, 0.95, 1.1), uGloom * 0.6);
+          // Pingos: quadradinhos que acendem e somem.
+          float drop = step(1.0 - uRain * 0.035, dice(floor(vSpot.xz * 1.6) + floor(uTime * 7.0) * 1.37));
+          diffuseColor.rgb += drop * 0.34 * (1.0 - smoothstep(60.0, 150.0, distance(vSpot, cameraPosition)));
         `,
       )
       .replace(
@@ -275,4 +312,134 @@ export function buildSea(uniforms: SkyUniforms) {
   surface.renderOrder = -1;
   group.add(bed, surface);
   return { group, surface, water, bed: bed.material.uniforms.uColor.value };
+}
+
+/**
+ * Chuva e neve: um cubo de gotas que anda com a câmera. A conta toda é feita na
+ * placa de vídeo, então cair não custa nada para a página.
+ */
+export function buildFall(uniforms: SkyUniforms, snow: boolean) {
+  const COUNT = snow ? 2600 : 3000;
+  const random = seeded(snow ? 611 : 607);
+  const geometry = new T.InstancedBufferGeometry();
+  geometry.setAttribute("position", new T.BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.setAttribute("seed", new T.InstancedBufferAttribute(new Float32Array(Array.from({ length: COUNT * 4 }, random)), 4));
+  geometry.instanceCount = 0;
+  const own = { uDrift: { value: new T.Vector3() }, uWay: { value: new T.Vector3(0, -1, 0) }, uTint: { value: new T.Color() }, uAlpha: { value: 0 } };
+  const material = new T.ShaderMaterial({
+    uniforms: { uTime: uniforms.uTime, ...own },
+    defines: snow ? { SNOW: "" } : {},
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    vertexShader: /* glsl */ `
+      attribute vec4 seed; uniform vec3 uDrift, uWay; uniform float uTime; varying float vFade;
+      const vec3 ROOM = vec3(130.0, 84.0, 130.0);
+      void main() {
+        vec3 spot = seed.xyz * ROOM + uDrift * (0.8 + seed.w * 0.4);
+        #ifdef SNOW
+          spot.xz += vec2(sin(uTime * 0.9 + seed.w * 40.0), cos(uTime * 0.7 + seed.x * 40.0)) * 1.6;
+        #endif
+        spot = mod(spot - cameraPosition, ROOM) - ROOM * 0.5 + cameraPosition;
+        vec4 view = viewMatrix * vec4(spot, 1.0);
+        // Longe da lente e fora da água.
+        vFade = smoothstep(6.0, 16.0, -view.z) * (1.0 - smoothstep(48.0, 65.0, -view.z)) * step(0.7, spot.y);
+        #ifdef SNOW
+          view.xy += position.xy * (0.26 + seed.w * 0.26);
+        #else
+          vec3 along = normalize((viewMatrix * vec4(uWay, 0.0)).xyz);
+          vec3 aside = normalize(cross(along, view.xyz));
+          view.xyz += along * position.y * (2.0 + seed.w * 1.6) + aside * position.x * 0.085;
+        #endif
+        gl_Position = projectionMatrix * view;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uTint; uniform float uAlpha; varying float vFade;
+      void main() {
+        gl_FragColor = vec4(uTint, uAlpha * vFade);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const mesh = new T.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 5;
+  mesh.visible = false;
+  return {
+    mesh,
+    paint(amount: number, low: number, night: number) {
+      geometry.instanceCount = Math.round(COUNT * Math.min(1, amount));
+      mesh.visible = geometry.instanceCount > 0;
+      own.uTint.value.set(low).lerp(new T.Color(0xffffff), snow ? 0.85 - night * 0.35 : 0.5);
+      own.uAlpha.value = snow ? 0.92 : 0.42 + amount * 0.14;
+    },
+    update(delta: number, wind: number) {
+      own.uWay.value.set(0.12 + wind * 0.42, -1, 0.05 + wind * 0.16).normalize();
+      own.uDrift.value.addScaledVector(own.uWay.value, delta * (snow ? 5.5 + wind * 9 : 66));
+    },
+  };
+}
+
+/** De tempos em tempos, um raio lá longe. Dois clarões no máximo, e sempre com um bom intervalo. */
+export function buildLightning(uniforms: SkyUniforms) {
+  const STEPS = 30;
+  const bolt = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xeef3ff, transparent: true, depthWrite: false, fog: false }), STEPS);
+  bolt.frustumCulled = false;
+  bolt.visible = false;
+  const piece = new T.Object3D();
+  let next = 0;
+  let born = -1;
+  const strike = (yaw: number) => {
+    // Sempre à frente de quem olha, mas nunca no mesmo lugar.
+    const turn = yaw + (Math.random() - 0.5) * 0.9;
+    const away = 250 + Math.random() * 90;
+    let [x, y] = [0, 92];
+    const [ex, ez] = [Math.cos(turn), -Math.sin(turn)];
+    for (let at = 0; at < STEPS; at++) {
+      const branch = at > 21;
+      if (at === 22) [x, y] = [x * 0.4, 52];
+      const tall = branch ? 3 : 4.4;
+      x += (Math.random() - 0.5) * 7 + (branch ? 3 : 0);
+      y -= tall;
+      piece.position.set(-Math.sin(turn) * away + ex * x, y, -Math.cos(turn) * away + ez * x);
+      piece.rotation.y = turn;
+      piece.scale.set(branch ? 0.9 : 1.7, tall + 0.6, 1);
+      piece.updateMatrix();
+      bolt.setMatrixAt(at, piece.matrix);
+    }
+    bolt.instanceMatrix.needsUpdate = true;
+  };
+  return {
+    bolt,
+    /** Devolve a força do clarão. */
+    update(seconds: number, storm: number, yaw: number) {
+      if (storm < 0.6) {
+        next = seconds + 1.5;
+        born = -1;
+      } else if (seconds > next) {
+        born = seconds;
+        next = seconds + 6 + Math.random() * 8;
+        strike(yaw);
+      }
+      const age = seconds - born;
+      const flash = born < 0 || age > 0.9 ? 0 : Math.max(Math.exp(-age * 9), age > 0.42 ? Math.exp(-(age - 0.42) * 7) * 0.6 : 0);
+      bolt.visible = flash > 0.12;
+      bolt.material.opacity = Math.min(1, flash * 1.6);
+      uniforms.uFlash.value = flash * 0.5;
+      return flash;
+    },
+  };
+}
+
+/** Neve que assenta: clareia só a face de cima dos blocos. */
+export function dust(material: T.MeshLambertMaterial, uniforms: SkyUniforms) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSnow = uniforms.uSnow;
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying float vTop;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTop = step(0.5, normal.y);");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vTop;\nuniform float uSnow;")
+      .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.98) + diffuseColor.g * 0.12, vTop * smoothstep(0.0, 0.5, uSnow) * 0.92);");
+  };
 }

@@ -1064,13 +1064,15 @@
       "loading": "Montando a ilha.",
       "failed": "O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.",
       "total": "{count, plural, =0 {Nenhuma contribuição} one {# contribuição} other {# contribuições}}",
-      "until": "até {date}",
       "works": "Construções",
       "play": "Continuar",
       "pause": "Pausar",
       "again": "Ver de novo",
       "timeline": "Dia do ano",
       "speed": "Velocidade: {value} vezes",
+      "onDay": "{date}, com {count}",
+      "openTimeline": "Linha do tempo",
+      "closeTimeline": "Recolher a linha do tempo",
       "marks": {
         "chatwoot": "Código no Chatwoot",
         "site": "Começa este site",
@@ -1083,12 +1085,34 @@
         "first": "O ano começa aqui"
       },
       "sky": {
-        "label": "Hora do céu",
-        "now": "Agora",
-        "sunrise": "Amanhecer",
-        "noon": "Meio-dia",
-        "sunset": "Pôr do sol",
-        "night": "Noite"
+        "button": "Clima e hora do céu",
+        "where": "Lugar",
+        "brasilia": "Brasília",
+        "here": "Onde estou",
+        "yours": "Sua região",
+        "asking": "Procurando o clima da sua região.",
+        "denied": "Seu navegador não liberou a localização. Dá para mudar isso no cadeado, ao lado do endereço.",
+        "failed": "Não consegui o clima da sua região agora. Continuo com o de Brasília.",
+        "hour": "Hora",
+        "hours": {
+          "now": "Agora",
+          "sunrise": "Nascer",
+          "noon": "Meio-dia",
+          "sunset": "Pôr",
+          "night": "Noite"
+        },
+        "weather": "Clima",
+        "kinds": {
+          "clear": "Limpo",
+          "partly": "Nuvens",
+          "cloudy": "Nublado",
+          "rain": "Chuva",
+          "storm": "Tempestade",
+          "snow": "Neve",
+          "fog": "Neblina"
+        },
+        "private": "Sua posição só serve para buscar o clima, e vai arredondada em uns 10 km.",
+        "source": "Clima por Open-Meteo"
       }
     }
   },
@@ -1299,8 +1323,9 @@
   },
   "github": {
     "title": "Meu ano no GitHub virou uma ilha",
-    "metaDescription": "Cada dia com código é um pedaço de terra, e o céu segue o seu relógio. Veja um ano inteiro nascer do mar.",
-    "lead": "Cada quadrado é um dia, com hoje no centro. Quanto mais código, mais alto. Dia sem nada é mar, e o céu segue o seu relógio.",
+    "metaDescription": "Cada dia com código é um pedaço de terra, com o céu e o clima de agora. Veja um ano inteiro nascer do mar.",
+    "lead": "Cada quadrado é um dia, com hoje no centro. Quanto mais código, mais alto.",
+    "streak": "A maior sequência foi de {count, number} dias.",
     "profile": "Ver o perfil"
   }
 }

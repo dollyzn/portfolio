@@ -1,10 +1,14 @@
 import { test as base, expect } from "@playwright/test";
+import { AIRS, type Kind, type Report } from "../src/island/weather";
 
 /** Avisos do widget da Cloudflare, dentro do iframe dela. O resto é problema nosso. */
 const theirs = (url: string) => url.includes("challenges.cloudflare.com");
 
 /** Um endereço que não existe de propósito: o navegador avisa do 404, e está certo. */
 export const MISSING = "/nao-existe";
+
+/** O tempo de um lugar inventado, com o dia das 6 às 18. */
+export const weather = (kind: Kind = "clear", more: Partial<Report> = {}): Report => ({ temperature: 27, kind, air: AIRS[kind], offset: -10_800, sunrise: 6, sunset: 18, ...more });
 
 /** Todo teste falha se a página deixar erro ou aviso no console. */
 export const test = base.extend<{ quiet: void }>({
@@ -19,6 +23,7 @@ export const test = base.extend<{ quiet: void }>({
       // Os testes não dependem de outros sites nem mandam nada para eles.
       await page.route("https://challenges.cloudflare.com/**", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
       await page.route("https://dollyzn.github.io/**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><html lang=pt-BR><title>Recibo Livre</title><main><h1>Recibo</h1></main></html>" }));
+      await page.route("**/api/clima", (route) => route.fulfill({ json: weather() }));
       await use();
       expect(noise).toEqual([]);
     },

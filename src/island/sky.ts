@@ -1,3 +1,5 @@
+import type { Air } from "./weather";
+
 /** O céu em uma hora do dia. As cores são 0xrrggbb; o resto vai de 0 a 1 ou é a força da luz. */
 export type Sky = {
   /** Alto do céu, meio e linha do horizonte. */
@@ -52,6 +54,42 @@ export function skyAt(hour: number): Sky {
   const [to, b] = MOMENTS[next];
   const part = (hour - from) / (to - from);
   return Object.fromEntries((Object.keys(a) as (keyof Sky)[]).map((key) => [key, PLAIN.has(key) ? a[key] + (b[key] - a[key]) * part : blend(a[key], b[key], part)])) as Sky;
+}
+
+const step = (value: number, from: number, to: number) => {
+  const part = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return part * part * (3 - 2 * part);
+};
+/** Quanto o céu está fechado: poucas nuvens não apagam o sol. */
+export const gloomOf = ({ cover, rain, snow, storm, fog }: Air) => Math.min(1, step(cover, 0.5, 1) * 0.86 + rain * 0.12 + snow * 0.08 + storm * 0.2 + fog * 0.14);
+
+/** O mesmo céu, com o tempo de agora: nuvem tira a cor, segura o sol e esconde as estrelas. */
+export function under(sky: Sky, air: Air): Sky {
+  const gloom = gloomOf(air);
+  const grey = (color: number, amount: number, dim: number) => {
+    const [r, g, b] = channels(color);
+    const tone = (r * 0.3 + g * 0.55 + b * 0.15) * dim;
+    return blend(color, [tone * 0.95, tone, tone * 1.07].reduce((mixed, value) => mixed * 256 + Math.min(255, Math.round(value)), 0), gloom * amount);
+  };
+  const dim = 1 - air.storm * 0.42 - air.rain * 0.12 + air.snow * 0.06;
+  const low = grey(sky.low, 0.88, dim * 0.94);
+  return {
+    top: grey(sky.top, 0.9, dim * (1 + air.fog * 0.2)),
+    // Na neblina, o horizonte sobe e toma conta.
+    middle: blend(grey(sky.middle, 0.88, dim), low, air.fog * 0.75),
+    low,
+    warm: blend(sky.warm, low, gloom * 0.85),
+    sea: grey(sky.sea, 0.6, dim),
+    cloud: grey(sky.cloud, 0.8, dim * 0.9),
+    above: grey(sky.above, 0.6, 1),
+    below: grey(sky.below, 0.5, 1),
+    fill: sky.fill * (1 - gloom * 0.1 - air.storm * 0.22),
+    light: grey(sky.light, 0.6, 1),
+    power: sky.power * (1 - gloom * 0.82),
+    stars: sky.stars * (1 - step(gloom, 0.05, 0.6)),
+    // Tempo feio, luz acesa.
+    lamps: Math.max(sky.lamps, air.storm * 0.75, gloom * 0.3),
+  };
 }
 
 /** Para onde fica o sol: nasce às 6 de um lado e se põe às 18 do outro. A lua faz o caminho oposto. */

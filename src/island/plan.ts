@@ -22,6 +22,17 @@ export type Mark = { id: (typeof MILESTONES)[number]["id"] | "busiest" | "streak
 
 export const dateOf = (start: string, day: number) => new Date(Date.parse(start) + day * DAY);
 
+/** Os dias da maior sequência com código. Em empate, a mais recente. */
+export function longestRun(counts: number[]) {
+  let best: number[] = [];
+  let run: number[] = [];
+  counts.forEach((count, day) => {
+    run = count ? [...run, day] : [];
+    if (run.length >= Math.max(1, best.length)) best = run;
+  });
+  return best;
+}
+
 /** Quantas construções a ilha tenta ter sempre. */
 const ENOUGH = 5;
 const ROUND = [10_000, 5_000, 2_500, 1_000, 500, 250, 100, 50];
@@ -31,12 +42,7 @@ const RUN = 3;
 /** Marcos que saem dos próprios números. Cada um traz os dias em que pode ficar, do melhor para o pior. */
 function discover(start: string, counts: number[]): { id: Mark["id"]; work: Work; value: number; days: number[] }[] {
   const active = counts.flatMap((count, day) => (count ? [day] : []));
-  const streak: number[] = [];
-  let run: number[] = [];
-  counts.forEach((count, day) => {
-    run = count ? [...run, day] : [];
-    if (run.length >= Math.max(RUN, streak.length)) streak.splice(0, Infinity, ...run);
-  });
+  const streak = longestRun(counts);
   let sum = 0;
   const sums = counts.map((count) => (sum += count));
   const month = (day: number) => dateOf(start, day).toISOString().slice(0, 7);
@@ -45,7 +51,7 @@ function discover(start: string, counts: number[]): { id: Mark["id"]; work: Work
   const full = [...months].sort((a, b) => b[1] - a[1])[0]?.[0];
   const [round, ...others] = ROUND.filter((goal) => goal <= sum).map((goal) => ({ id: "round" as const, work: "house" as const, value: goal, days: [sums.findIndex((total) => total >= goal)] }));
   return [
-    { id: "streak", work: "lighthouse", value: streak.length, days: streak.toReversed() },
+    ...(streak.length >= RUN ? [{ id: "streak" as const, work: "lighthouse" as const, value: streak.length, days: streak.toReversed() }] : []),
     ...(round ? [round] : []),
     { id: "month", work: "windmill", value: 0, days: active.filter((day) => month(day) === full).sort((a, b) => counts[b] - counts[a]) },
     { id: "first", work: "portal", value: 0, days: active.slice(0, 1) },

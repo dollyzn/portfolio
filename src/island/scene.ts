@@ -1,8 +1,9 @@
 import * as T from "three";
-import { buildHeavens, buildSea, skyUniforms } from "./heavens";
+import { buildFall, buildHeavens, buildLightning, buildSea, dust, skyUniforms } from "./heavens";
 import { planIsland, SIZE, type Block, type Kind, type Mark } from "./plan";
-import { hourOf, inkOn, sunAt } from "./sky";
+import { gloomOf, inkOn, sunAt } from "./sky";
 import { dirt, grassSide, grassTop, TEXTURES } from "./textures";
+import type { Air } from "./weather";
 import { buildWorks, lampsOf } from "./works";
 
 export type Tip = { day: number; x: number; y: number };
@@ -14,7 +15,7 @@ type Events = {
   tip(tip: Tip | null): void;
   lost(): void;
 };
-type Options = { counts: number[]; marks: Mark[]; /** Sem animação: tudo no lugar, e só redesenha quando algo muda. */ still(): boolean; /** Quanto os controles cobrem embaixo, em px. */ covered(): number; on: Events };
+type Options = { counts: number[]; marks: Mark[]; /** Sem animação: tudo no lugar, e só redesenha quando algo muda. */ still(): boolean; /** Quanto os controles cobrem embaixo, em px. */ covered(): number; /** A hora de verdade, na medida do céu. */ now(): number; air: Air; on: Events };
 export type Island = ReturnType<typeof mountIsland>;
 
 /** Dia vazio passa rápido; dia cheio, devagar, para dar tempo de ver subir. Em milissegundos. */
@@ -24,11 +25,17 @@ const RISE = 0.55;
 /** O giro do relógio até a hora escolhida, em segundos. */
 const LAPSE = 2.8;
 const LOWEST = 0.07;
+/** Até onde dá para olhar para o céu e para o chão. */
+const TILT = [-0.5, 1.4];
+/** A mola da câmera: presa ao dedo, solta depois da jogada, ou levada por um botão. */
+const SPRING = { held: { pull: 420, drag: 38 }, loose: { pull: 30, drag: 6.6 }, led: { pull: 7, drag: 5.3 } };
+/** Quanto da velocidade da jogada vira distância, em segundos. */
+const THROW = 0.34;
 
 const easeOut = (part: number) => (part <= 0 ? 0 : part >= 1 ? 1 : 1 - (1 - part) ** 4);
 const easeBoth = (part: number) => (part < 0.5 ? 4 * part ** 3 : 1 - (-2 * part + 2) ** 3 / 2);
 
-export function mountIsland(host: HTMLElement, { counts, marks, still, covered, on }: Options) {
+export function mountIsland(host: HTMLElement, { counts, marks, still, covered, now, air: weather, on }: Options) {
   const last = counts.length - 1;
   const plan = planIsland(counts, marks);
   // A janela pode sair da página com o canvas: a cópia que termina a animação precisa do desenho.
@@ -86,6 +93,12 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   const uniforms = skyUniforms();
   const heavens = buildHeavens(uniforms, new Date());
   const sea = buildSea(uniforms);
+  const rain = buildFall(uniforms, false);
+  const snow = buildFall(uniforms, true);
+  const lightning = buildLightning(uniforms);
+  const fog = new T.Fog(0xffffff, 300, 1000);
+  scene.fog = fog;
+  for (const one of new Set([...Object.values(materials)].flat())) if (one !== kinds.lamp && one !== kinds.window) dust(one as T.MeshLambertMaterial, uniforms);
   const above = new T.HemisphereLight();
   const sun = new T.DirectionalLight();
   sun.castShadow = true;
@@ -93,7 +106,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 220 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.05;
-  scene.add(heavens.group, sea.group, above, sun);
+  scene.add(heavens.group, sea.group, rain.mesh, snow.mesh, lightning.bolt, above, sun);
 
   const lamps = lampsOf(plan);
   const lit = new Float32Array(lamps.length);
@@ -183,17 +196,28 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
 
   // ── O relógio do céu ───────────────────────────────────────
   let wanted: number | null = null;
-  let hour = hourOf(new Date());
+  let hour = now();
   let lapse: { from: number; span: number; age: number } | null = null;
   let painted = -1;
+  const air = { ...weather };
+  let heading = weather;
+  let shifting = false;
+  let fill = 1;
   const paint = () => {
-    if (Math.abs(painted - hour) < 0.002) return;
+    if (Math.abs(painted - hour) < 0.002 && !shifting) return;
     painted = hour;
     dirty = casting = true;
-    const { sky, from } = heavens.paint(hour);
+    const { sky, from } = heavens.paint(hour, air);
     above.color.set(sky.above);
     above.groundColor.set(sky.below);
-    above.intensity = sky.fill;
+    fill = above.intensity = sky.fill;
+    // Chuva e neve também escondem o longe; a neblina esconde quase tudo.
+    const haze = Math.min(1, air.fog + air.rain * 0.3 + air.snow * 0.35 + gloomOf(air) * 0.08);
+    fog.color.set(sky.low);
+    fog.near = T.MathUtils.lerp(260, 34, haze);
+    fog.far = T.MathUtils.lerp(1000, 165, haze ** 0.6);
+    rain.paint(air.rain, sky.low, sky.stars);
+    snow.paint(air.snow, sky.low, sky.lamps);
     sun.color.set(sky.light);
     sun.intensity = sky.power;
     // A luz vem do lado certo, mas nunca tão rasteira que a ilha inteira fique na sombra.
@@ -208,7 +232,12 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
 
   // ── Câmera ─────────────────────────────────────────────────
   const eye = { yaw: 0, pitch: 0.5, far: 1, x: 0, y: 4, z: 0 };
-  const goal: { yaw: number | null; pitch: number | null; far: number; x: number; y: number; z: number } = { yaw: null, pitch: null, far: 1, x: 0, y: 4, z: 0 };
+  const goal = { ...eye };
+  /** A velocidade do giro, que a jogada herda. */
+  const speed = { yaw: 0, pitch: 0 };
+  let grip: keyof typeof SPRING = "led";
+  /** O mouse parado em um canto inclina a cena um pouquinho para lá. */
+  const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   let spinning = !still() && !weak;
   let mark: number | null = null;
   /** Vira para o lado do sol ou da lua, um pouco fora do centro: o texto fica no outro canto. */
@@ -226,6 +255,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   };
   const rest = () => {
     wide();
+    grip = "led";
     const view = faceSky(wanted ?? hour);
     Object.assign(goal, { yaw: nearest(view.yaw), pitch: view.pitch });
   };
@@ -246,16 +276,24 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     heavens.stars.material.uniforms.uRatio.value = ratio;
     halo.material.uniforms.uScale.value = (h * ratio) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
     dirty = true;
+    // Mudar o tamanho apaga o canvas: sem desenhar aqui mesmo, a tela piscava preta.
+    if (drawn) {
+      place();
+      renderer.render(scene, camera);
+    }
   };
+  let drawn = false;
   const place = () => {
-    const tilt = Math.max(LOWEST, eye.pitch);
+    const yaw = eye.yaw - lean.x * 0.1;
+    const pitch = Math.min(TILT[1], eye.pitch + lean.y * 0.05);
+    const tilt = Math.max(LOWEST, pitch);
     // Em tela estreita a ilha não cabe de lado: a câmera se afasta.
     const far = (camera.aspect > 1.1 ? 70 : 70 + (1.1 - Math.max(0.45, camera.aspect)) * 80) * eye.far;
     const flat = Math.cos(tilt) * far;
-    camera.position.set(eye.x + Math.sin(eye.yaw) * flat, eye.y + Math.sin(tilt) * far, eye.z + Math.cos(eye.yaw) * flat);
+    camera.position.set(eye.x + Math.sin(yaw) * flat, eye.y + Math.sin(tilt) * far, eye.z + Math.cos(yaw) * flat);
     camera.lookAt(eye.x, eye.y, eye.z);
     // Abaixo daí a câmera bateria na água: em vez de descer, ela olha para cima.
-    if (eye.pitch < LOWEST) camera.rotateX(LOWEST - eye.pitch);
+    if (pitch < LOWEST) camera.rotateX(LOWEST - pitch);
     camera.updateMatrixWorld();
     heavens.group.position.copy(camera.position);
   };
@@ -289,7 +327,15 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     grab = null;
     hold(event.clientX, event.clientY);
     spinning = false;
-    goal.yaw = goal.pitch = null;
+    grip = "held";
+    goal.yaw = eye.yaw;
+    goal.pitch = eye.pitch;
+  };
+  const onLean = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse" || grab || !width) return;
+    const box = host.getBoundingClientRect();
+    lean.tx = T.MathUtils.clamp(((event.clientX - box.left) / box.width) * 2 - 1, -1, 1);
+    lean.ty = T.MathUtils.clamp(((event.clientY - box.top) / box.height) * 2 - 1, -1, 1);
   };
   const onMove = (event: PointerEvent) => {
     if (!touches.has(event.pointerId)) {
@@ -305,8 +351,11 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     }
     const [dx, dy] = [event.clientX - grab.x, event.clientY - grab.y];
     grab.moved = Math.max(grab.moved, Math.hypot(dx, dy));
-    eye.yaw = grab.yaw - dx * 0.006;
-    eye.pitch = T.MathUtils.clamp(grab.pitch + dy * 0.004, -0.5, 1.4);
+    goal.yaw = grab.yaw - dx * 0.006;
+    const pitch = grab.pitch + dy * 0.004;
+    const inside = T.MathUtils.clamp(pitch, TILT[0], TILT[1]);
+    // Passou do limite: estica um pouco e, ao soltar, volta.
+    goal.pitch = inside + (pitch - inside) * 0.25;
   };
   const onUp = (event: PointerEvent) => {
     if (!touches.delete(event.pointerId)) return;
@@ -314,6 +363,11 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     if (left) return void hold(left.x, left.y);
     if (event.type === "pointerup" && grab && grab.moved < 6) look = { x: event.clientX, y: event.clientY };
     grab = null;
+    grip = "loose";
+    // A jogada continua sozinha: para mais longe quanto mais rápida, e assenta com mola.
+    goal.yaw = eye.yaw + T.MathUtils.clamp(speed.yaw, -7, 7) * THROW;
+    goal.pitch = T.MathUtils.clamp(eye.pitch + T.MathUtils.clamp(speed.pitch, -3, 3) * THROW * 0.6, TILT[0], TILT[1]);
+    dirty = true;
   };
   const onLeave = () => {
     look = null;
@@ -328,6 +382,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     event.preventDefault();
     on.lost();
   };
+  window.addEventListener("pointermove", onLean, { passive: true });
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
@@ -362,10 +417,10 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   let shade = weak ? 24 : 4;
   let tired = weak;
   let frames = 0;
-  const tick = (now: number) => {
+  const tick = (stamp: number) => {
     request = requestAnimationFrame(tick);
-    const gap = now - before;
-    before = now;
+    const gap = stamp - before;
+    before = stamp;
     // Fechando: a última imagem basta, e a animação da tela fica com a máquina só para ela.
     if (!width || host.closest("[data-closing]")) return;
     const delta = Math.min(0.25, gap / 1000);
@@ -384,7 +439,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
       } else tired = true;
     }
     // Nem assim: o filme continua, mas depois dele a cena para, e só se mexe quando alguém mexer.
-    const resting = calm || (tired && !time.playing && !rising.size && !lapse && goal.yaw === null);
+    const resting = calm || (tired && !time.playing && !rising.size && !lapse && !shifting && Math.abs(goal.yaw - eye.yaw) < 0.01);
 
     if (time.playing) {
       const then = Math.floor(time.day);
@@ -395,7 +450,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
         show(Math.floor(time.day));
         tell();
       }
-      if (!time.playing && mark === null && goal.pitch !== null) rest();
+      if (!time.playing && mark === null && grip === "led") rest();
     }
     for (const day of rising) {
       const age = calm ? 9 : clock - born[day];
@@ -408,29 +463,58 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
 
     if (lapse) {
       lapse.age += delta / LAPSE;
-      hour = (lapse.from + lapse.span * easeBoth(Math.min(1, calm ? 1 : lapse.age))) % 24;
+      hour = (lapse.from + lapse.span * easeBoth(Math.min(1, calm ? 1 : lapse.age)) + 24) % 24;
       if (calm || lapse.age >= 1) lapse = null;
-    } else hour = wanted ?? hourOf(new Date());
+    } else hour = wanted ?? now();
+    shifting = false;
+    for (const part of Object.keys(air) as (keyof Air)[]) {
+      const gap = heading[part] - air[part];
+      if (!gap) continue;
+      shifting = true;
+      air[part] = calm || Math.abs(gap) < 0.002 ? heading[part] : air[part] + gap * (1 - Math.exp(-delta * 1.9));
+    }
     paint();
 
-    const pull = calm ? 1 : 1 - Math.exp(-delta * 2.6);
-    const moved = eye.yaw + eye.pitch * 7 + eye.far * 13 + eye.x * 17 + eye.y * 19 + eye.z * 23;
+    const pull = calm ? 1 : 1 - Math.exp(-delta * 3.2);
+    const stood = eye.yaw + eye.pitch * 7 + eye.far * 13 + eye.x * 17 + eye.y * 19 + eye.z * 23 + lean.x * 3 + lean.y * 5;
+    if (spinning && !calm && !tired && !grab) goal.yaw += delta * 0.045;
     for (const axis of ["x", "y", "z", "far"] as const) eye[axis] += (goal[axis] - eye[axis]) * pull;
-    if (goal.pitch !== null) eye.pitch += (goal.pitch - eye.pitch) * pull;
-    if (goal.yaw !== null) {
-      eye.yaw += (goal.yaw - eye.yaw) * pull;
-      if (Math.abs(goal.yaw - eye.yaw) < 0.01) goal.yaw = null;
-    } else if (spinning && !calm && !tired && !grab) eye.yaw += delta * 0.045;
-    if (Math.abs(moved - (eye.yaw + eye.pitch * 7 + eye.far * 13 + eye.x * 17 + eye.y * 19 + eye.z * 23)) > (tired ? 0.004 : 1e-5)) dirty = true;
+    for (const axis of ["yaw", "pitch"] as const) {
+      if (calm) {
+        eye[axis] = goal[axis];
+        speed[axis] = 0;
+        continue;
+      }
+      const { pull: force, drag } = SPRING[grip];
+      // Passos curtos: a mola fica igual em 60 e em 144 Hz.
+      for (let left = delta; left > 0; left -= 0.004) {
+        const slice = Math.min(left, 0.004);
+        speed[axis] += (force * (goal[axis] - eye[axis]) - drag * speed[axis]) * slice;
+        eye[axis] += speed[axis] * slice;
+      }
+    }
+    if (!calm && !tired) {
+      const soft = 1 - Math.exp(-delta * 3);
+      lean.x += (lean.tx - lean.x) * soft;
+      lean.y += (lean.ty - lean.y) * soft;
+    }
+    const after = eye.yaw + eye.pitch * 7 + eye.far * 13 + eye.x * 17 + eye.y * 19 + eye.z * 23 + lean.x * 3 + lean.y * 5;
+    if (Math.abs(stood - after) > (tired ? 0.004 : 1e-5)) dirty = true;
 
     if (resting && !dirty && !look) return;
     const glow = halo.material.uniforms.uLamps.value;
-    if (!calm) heavens.update(clock, delta);
+    if (!calm) {
+      heavens.update(clock, delta, air);
+      rain.update(delta, air.wind);
+      snow.update(delta, air.wind);
+      // Quem pediu menos movimento não leva clarão na cara.
+      if (!tired) above.intensity = fill + lightning.update(clock, air.storm, eye.yaw) * 2.4;
+    }
     for (const { day, group, update } of living) {
       const up = grown[day];
       group.visible = up > 0 || group.position.lengthSq() === 0;
       if (group.position.lengthSq()) group.scale.setScalar(Math.max(0.001, up));
-      update(calm ? 1 : clock, calm ? 0 : delta, up, glow);
+      update(calm ? 1 : clock, calm ? 0 : delta, up, glow, air.wind);
     }
     lamps.forEach(({ day }, index) => (lit[index] = grown[day]));
     halo.geometry.attributes.lit.needsUpdate = true;
@@ -447,6 +531,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     if (renderer.shadowMap.needsUpdate) casting = false;
     dirty = false;
     renderer.render(scene, camera);
+    drawn = true;
     // Espera o quadro ficar pronto: sem placa de vídeo a fila cresce e a página inteira trava.
     if (weak) context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, drop);
   };
@@ -462,11 +547,11 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     for (const day of rising) raise(day, 9);
     rising.clear();
     Object.assign(eye, first);
-    Object.assign(goal, { pitch: first.pitch });
+    Object.assign(goal, first);
   } else {
     // Vista de cima enquanto a ilha nasce; no fim a câmera desce até a linha do horizonte.
     Object.assign(eye, { yaw: first.yaw + 0.55, pitch: 0.42, far: 1.12 });
-    goal.pitch = 0.42;
+    Object.assign(goal, { yaw: eye.yaw, pitch: 0.42 });
     time.day = 0;
     time.playing = true;
     show(0);
@@ -482,7 +567,8 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
         seek(0);
         wide();
         goal.pitch = 0.42;
-        spinning = true;
+        grip = "led";
+        spinning = !tired;
       }
       point(null);
       time.playing = true;
@@ -497,7 +583,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
       seek(day);
       point(day, true);
     },
-    speed(value: number) {
+    pace(value: number) {
       time.speed = value;
     },
     /** Leva a câmera até uma construção; sem nada, volta a mostrar a ilha inteira. */
@@ -514,6 +600,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
       }
       mark = site.day;
       spinning = false;
+      grip = "led";
       point(null);
       Object.assign(goal, { x: site.x, y: site.y + 4, z: site.z, far: 0.38, pitch: 0.26, yaw: nearest((site.turn * Math.PI) / 2 + 0.55) });
       dirty = true;
@@ -521,16 +608,24 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     /** `null` é a hora de verdade. O relógio corre até lá, sempre para a frente. */
     setHour(next: number | null) {
       wanted = next;
-      const target = next ?? hourOf(new Date());
-      lapse = { from: hour, span: (target - hour + 24) % 24, age: 0 };
+      const target = next ?? now();
+      const ahead = (target - hour + 24) % 24;
+      // Uns minutos para trás são uns minutos para trás, e não um dia inteiro.
+      lapse = { from: hour, span: ahead > 23 ? ahead - 24 : ahead, age: 0 };
       if (mark === null) {
+        grip = "led";
         const view = faceSky(target);
         Object.assign(goal, { yaw: nearest(view.yaw), pitch: time.playing ? goal.pitch : view.pitch });
         spinning = !still();
       }
     },
+    /** O tempo muda aos poucos, como o de verdade. */
+    setAir(next: Air) {
+      heading = next;
+    },
     dispose() {
       cancelAnimationFrame(request);
+      window.removeEventListener("pointermove", onLean);
       observer.disconnect();
       scene.traverse((object) => {
         if (!(object instanceof T.Mesh || object instanceof T.Points || object instanceof T.LineSegments)) return;
