@@ -3,7 +3,7 @@ import { rotate, type Kind, type Plan, type Site } from "./plan";
 
 export type Materials = Record<Kind, T.Material | T.Material[]>;
 /** Uma parte que se mexe. `up` vai de 0 a 1 enquanto a construção sobe; `lamps` é a noite chegando. */
-export type Living = { day: number; group: T.Object3D; update(seconds: number, delta: number, up: number, lamps: number): void };
+export type Living = { day: number; group: T.Object3D; update(seconds: number, delta: number, up: number, lamps: number, wind: number): void };
 
 const CUBE = new T.BoxGeometry(1, 1, 1);
 const FADE = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -43,7 +43,8 @@ function enliven({ work }: Site, kinds: Materials, group: T.Group): Living["upda
       hub.add(arm);
     }
     group.add(hub);
-    return (_seconds, delta) => void (hub.rotation.z -= delta * 0.7);
+    // Gira com o vento de verdade.
+    return (_seconds, delta, _up, _lamps, wind) => void (hub.rotation.z -= delta * (0.2 + wind * 3.4));
   }
   if (work === "lighthouse") {
     const lamp = new T.Group();
@@ -92,11 +93,11 @@ function enliven({ work }: Site, kinds: Materials, group: T.Group): Living["upda
     smoke.frustumCulled = false;
     const at = new T.Matrix4();
     group.add(smoke);
-    return (seconds, _delta, up) => {
+    return (seconds, _delta, up, _lamps, wind) => {
       for (let puff = 0; puff < smoke.count; puff++) {
         const age = (seconds * 0.16 + puff / smoke.count) % 1;
         const size = up < 1 ? 0 : Math.sin(age * Math.PI) * 0.95;
-        smoke.setMatrixAt(puff, at.makeScale(size, size, size).setPosition(1 + age * 1.6 + Math.sin(seconds + puff * 2) * 0.12, 8 + age * 6, -1));
+        smoke.setMatrixAt(puff, at.makeScale(size, size, size).setPosition(1 + age * (0.6 + wind * 6) + Math.sin(seconds + puff * 2) * 0.12, 8 + age * 6, -1));
       }
       smoke.instanceMatrix.needsUpdate = true;
     };
@@ -140,10 +141,10 @@ function sail(kinds: Materials): Living {
   return {
     day: 0,
     group,
-    update(seconds, delta) {
-      group.rotation.y -= delta * 0.045;
-      hull.position.y = Math.sin(seconds * 1.1) * 0.14;
-      hull.rotation.z = Math.sin(seconds * 0.9) * 0.05;
+    update(seconds, delta, _up, _lamps, wind) {
+      group.rotation.y -= delta * (0.03 + wind * 0.08);
+      hull.position.y = Math.sin(seconds * 1.1) * (0.1 + wind * 0.4);
+      hull.rotation.z = Math.sin(seconds * 0.9) * (0.03 + wind * 0.13);
     },
   };
 }

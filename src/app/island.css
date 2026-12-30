@@ -35,12 +35,31 @@
   scrollbar-width: none;
 }
 
+/* Um cartão por construção: cinco lado a lado, ou uma fila que rola. */
 .island-chip {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem;
+  padding-right: 0.875rem;
   border: 1px solid var(--line);
+  border-radius: 1.25rem;
   background: var(--raised);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
   transition:
     background-color 150ms,
+    border-color 150ms,
     color 150ms;
+}
+
+@media (width >= 88rem) {
+  .island-chip {
+    flex-basis: 0;
+  }
 }
 
 .island-chip:hover {
@@ -52,17 +71,97 @@
   color: var(--page);
 }
 
+.island-art {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.3125rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(#8fc6ee, #cfe8f6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .island-art svg {
+    transition: scale 200ms var(--ease-spring);
+    transform-origin: 50% 100%;
+  }
+
+  .island-chip:hover .island-art svg {
+    scale: 1.12;
+  }
+}
+
+.island-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  border-radius: 0.8125rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.island-tab:hover {
+  color: var(--ink);
+}
+
+.island-tab[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--page);
+}
+
+/* Fechada é um botão; aberta, a largura toda. */
+.island-time {
+  width: 13.25rem;
+  height: 3.5rem;
+}
+
+.island-time[data-open] {
+  width: 100%;
+  height: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .island-time {
+    transition:
+      width 420ms var(--ease-out-expo),
+      height 420ms var(--ease-out-expo);
+  }
+
+  .island-pop {
+    transform-origin: 0 0;
+    transition:
+      opacity 160ms,
+      scale 220ms var(--ease-out-expo);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .island-pop {
+      transform-origin: 100% 0;
+    }
+  }
+}
+
 .island-done {
   clip-path: inset(0 var(--gone) 0 0);
 }
 
 /* O trilho some: quem marca o caminho são as barras do ano. */
-.island .slider::-webkit-slider-runnable-track {
+.island-time .slider::-webkit-slider-runnable-track {
   background: linear-gradient(var(--quiet) 0 0) no-repeat 0 50% / 100% 2px;
 }
 
-.island .slider::-moz-range-track,
-.island .slider::-moz-range-progress {
+.island-time .slider::-moz-range-track,
+.island-time .slider::-moz-range-progress {
   height: 2px;
   background: var(--quiet);
 }

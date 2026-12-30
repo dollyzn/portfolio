@@ -243,7 +243,11 @@ export function mountMaking(host: HTMLElement, boards: { sheet: HTMLCanvasElemen
   canvas.addEventListener("pointerup", drop, { signal });
   canvas.addEventListener("pointercancel", drop, { signal });
   document.addEventListener("visibilitychange", wake, { signal });
-  const resize = new ResizeObserver(fit);
+  const resize = new ResizeObserver(() => {
+    fit();
+    // Mudar o tamanho apaga o canvas: desenha antes de a tela aparecer vazia.
+    if (shown) renderer.render(scene, camera);
+  });
   for (const element of [host, ...boards.strips]) resize.observe(element);
   const visibility = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;

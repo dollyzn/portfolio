@@ -45,7 +45,7 @@ Os testes no navegador abrem cada página em português e inglês, claro e escur
 | `src/lib/{kitchen,network}`      | a lógica das demonstrações, a mesma do react-menu                        |
 | `src/{lib,components}/recibo`    | o Recibo Livre: a leitura do comprovante, o cartão e o exemplo da página |
 | `src/{lib,components}/robot`     | os robôs: o que ele faz e em que ordem, a mesa, o cartão e os controles  |
-| `src/island/`, `src/components/island/` | a ilha do GitHub: o terreno, o céu de cada hora e a cena 3D |
+| `src/island/`, `src/components/island/` | a ilha do GitHub: o terreno, o céu, o clima e a cena 3D |
 | `src/{lib,components}/pipo`      | o Pipo, o assistente de IA do react-menu: cartão, passeio do pedido e perguntas |
 | `src/components/tech/`           | as tecnologias e os logos                                                |
 | `src/resume/`                    | o currículo em PDF, gerado no build com os textos das páginas            |

@@ -1064,13 +1064,16 @@
       "loading": "Building the island.",
       "failed": "3D did not start on this device. The map of the year is still on the home page.",
       "total": "{count, plural, =0 {No contributions} one {# contribution} other {# contributions}}",
-      "until": "by {date}",
+      "streak": "Longest streak: {count, number} days.",
       "works": "Buildings",
       "play": "Resume",
       "pause": "Pause",
       "again": "Watch again",
       "timeline": "Day of the year",
       "speed": "Speed: {value} times",
+      "onDay": "{date}, with {count}",
+      "openTimeline": "Timeline",
+      "closeTimeline": "Collapse the timeline",
       "marks": {
         "chatwoot": "Code in Chatwoot",
         "site": "This site begins",
@@ -1083,12 +1086,41 @@
         "first": "The year starts here"
       },
       "sky": {
-        "label": "Time of the sky",
-        "now": "Now",
-        "sunrise": "Sunrise",
-        "noon": "Noon",
-        "sunset": "Sunset",
-        "night": "Night"
+        "button": "Weather and time of the sky",
+        "where": "Place",
+        "brasilia": "Brasília",
+        "here": "Where I am",
+        "yours": "Your area",
+        "asking": "Looking up the weather in your area.",
+        "denied": "Your browser did not share the location. You can change that in the padlock next to the address.",
+        "failed": "I couldn't get the weather in your area right now. Staying with Brasília.",
+        "hour": "Time",
+        "hours": {
+          "now": "Now",
+          "sunrise": "Sunrise",
+          "noon": "Noon",
+          "sunset": "Sunset",
+          "night": "Night"
+        },
+        "weather": "Weather",
+        "kinds": {
+          "clear": "Clear",
+          "partly": "Clouds",
+          "cloudy": "Overcast",
+          "rain": "Rain",
+          "storm": "Storm",
+          "snow": "Snow",
+          "fog": "Fog"
+        },
+        "private": "Your position is only used to look up the weather, rounded to about 10 km.",
+        "source": "Weather by Open-Meteo"
+      },
+      "sound": {
+        "button": "Sound",
+        "effects": "Island rising",
+        "music": "Music",
+        "volume": "Volume: {name}",
+        "shared": "Also applies to the aim trainer."
       }
     }
   },
@@ -1299,8 +1331,9 @@
   },
   "github": {
     "title": "My year on GitHub, as an island",
-    "metaDescription": "Every day with code is a piece of land, and the sky follows your clock. Watch a whole year rise from the sea.",
-    "lead": "Each square is a day, with today at the center. More code means higher ground. Quiet days are sea, and the sky follows your clock.",
+    "heading": "Everything I built in the last year",
+    "metaDescription": "Every day with code is a piece of land, under the current sky and weather. Watch a whole year rise from the sea.",
+    "lead": "Each square is a day, with today at the center. More code means higher ground.",
     "profile": "See the profile"
   }
 }

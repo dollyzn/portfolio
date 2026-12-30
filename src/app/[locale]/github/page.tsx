@@ -21,9 +21,8 @@ export default async function GithubPage({ params }: LocaleParams) {
 
   return (
     <Panel name="github">
-      <IslandDemo start={start} counts={counts}>
-        <h1 className="text-[clamp(1.75rem,3.2*var(--vw),2.625rem)]">{t("title")}</h1>
-        <p className="mt-2.5 text-pretty max-sm:text-[0.9375rem] [@media(height<34rem)]:hidden">
+      <IslandDemo title={t("heading")} start={start} counts={counts}>
+        <p className="mt-1 text-pretty max-sm:text-[0.9375rem] [@media(height<34rem)]:hidden">
           {t("lead")}{" "}
           <a href={site.github} className="pointer-events-auto whitespace-nowrap underline underline-offset-4">
             {t("profile")}

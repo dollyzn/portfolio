@@ -72,7 +72,7 @@ function createOutput(latencyHint: AudioContextLatencyCategory, volume: number) 
   const gain = context.createGain();
   gain.gain.value = volume;
   gain.connect(limit);
-  return { context, gain };
+  return { context, gain, limit };
 }
 type Output = ReturnType<typeof createOutput>;
 
@@ -83,6 +83,8 @@ export function createSound() {
   let effects: Output | undefined;
   /** A música pode esperar um pouco: com mais folga, ela não chia quando o celular está ocupado com o 3D. */
   let music: Output | undefined;
+  /** Efeitos tocados pelos instrumentos da música: saem junto com ela, no volume dos efeitos. */
+  let aside: GainNode | undefined;
   /** Para onde vai o som que está sendo montado: o meio, ou um dos lados. */
   let out: AudioNode;
   /** Volumes de 0 a 1. A música parte de mais baixo, para o tiro aparecer. */
@@ -91,6 +93,7 @@ export function createSound() {
   const level = () => {
     effects?.gain.gain.setTargetAtTime(volume.effects, effects.context.currentTime, 0.03);
     music?.gain.gain.setTargetAtTime(volume.music * QUIET, music.context.currentTime, 0.03);
+    if (music) aside?.gain.setTargetAtTime(volume.effects * QUIET, music.context.currentTime, 0.03);
   };
 
   const awake = (output: Output) => {
@@ -101,6 +104,15 @@ export function createSound() {
   const mix = () => {
     const { context, gain } = awake((music ??= createOutput("playback", volume.music * QUIET)));
     return { audio: context, music: gain };
+  };
+  const stage = () => {
+    const { audio } = mix();
+    if (!aside) {
+      aside = audio.createGain();
+      aside.gain.value = volume.effects * QUIET;
+      aside.connect(music!.limit);
+    }
+    return { audio, music: aside };
   };
   // Trocou de aba: silêncio.
   const onHide = () => {
@@ -158,6 +170,11 @@ export function createSound() {
   return {
     /** A saída da música. Chame só depois de um clique. */
     mix,
+    stage,
+    /** No iPhone, a saída criada fora de um toque nasce muda: chame dentro de um. */
+    wake() {
+      for (const output of [effects, music]) if (output) awake(output);
+    },
     setVolume(shots: number, songs: number) {
       Object.assign(volume, { effects: shots, music: songs });
       level();

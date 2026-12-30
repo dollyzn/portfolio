@@ -1106,6 +1106,8 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     renderer.setPixelRatio(pace.ratio());
     renderer.setSize(width, height, false);
     fit();
+    // Mudar o tamanho apaga o canvas: sem desenhar aqui mesmo, a tela piscava preta.
+    if (ready) renderer.render(scene, camera);
     wake();
   });
   resize.observe(canvas);

@@ -203,7 +203,12 @@ export function mountShowcase(host: HTMLElement, spot: HTMLElement) {
   canvas.addEventListener("pointerup", drop, { signal });
   canvas.addEventListener("pointercancel", drop, { signal });
   canvas.addEventListener("webglcontextlost", () => (lost = true), { signal });
-  addEventListener("resize", () => frame && fit(), { signal });
+  addEventListener("resize", () => {
+    if (!frame) return;
+    fit();
+    // Mudar o tamanho apaga o canvas: desenha antes de a tela aparecer vazia.
+    renderer.render(scene, camera);
+  }, { signal });
 
   return {
     /** A placa de vídeo largou esta tela (o celular faz isso em segundo plano): é preciso montar outra. */
