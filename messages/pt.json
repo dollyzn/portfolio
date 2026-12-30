@@ -196,6 +196,10 @@
       "title": "Recibo Livre",
       "body": "Lê o comprovante em PDF e monta o recibo."
     },
+    "robots": {
+      "title": "Robôs",
+      "body": "Baixam a fatura e lançam a nota."
+    },
     "aim": {
       "title": "Treino de mira"
     },
@@ -650,7 +654,9 @@
       "clear": "limpa a tela",
       "quit": "fecha o console",
       "experience": "por onde eu passei",
-      "recibo": "do comprovante em PDF ao recibo"
+      "recibo": "do comprovante em PDF ao recibo",
+      "robots": "um robô trabalhando, e você atrapalhando",
+      "github": "meu ano no GitHub em uma ilha"
     },
     "secret": "E um que começa com give.",
     "shortcut": "Atalhos: Ctrl K, ou a tecla à esquerda do 1.",
@@ -895,6 +901,195 @@
         "proof": "comprovante.pdf",
         "receipt": "Recibo pronto"
       }
+    },
+    "robot": {
+      "disturb": "Atrapalhe o robô",
+      "start": "Começar",
+      "pause": "Pausar",
+      "resume": "Continuar",
+      "restart": "Começar de novo",
+      "queue": "Faturas de hoje",
+      "diary": "Diário do robô",
+      "approve": "Lançar assim",
+      "return": "Devolver",
+      "note": "Demonstração em código. Portal, fornecedores, valores e telas são inventados.",
+      "ways": {
+        "portal": {
+          "label": "Derrubar o portal",
+          "armed": "Vai cair já já"
+        },
+        "value": {
+          "label": "Mudar o valor da fatura",
+          "armed": "Valor trocado"
+        },
+        "popup": {
+          "label": "Abrir um aviso na frente",
+          "armed": "Aviso a caminho"
+        },
+        "kill": {
+          "label": "Puxar da tomada",
+          "armed": "Desligado"
+        }
+      },
+      "state": {
+        "waiting": "Na fila",
+        "doing": "Fazendo",
+        "done": "Lançada",
+        "person": "Precisa de você",
+        "returned": "Devolvida"
+      },
+      "say": {
+        "ready": "Aperte Começar para ver o robô trabalhar.",
+        "starting": "Ele está começando. Escolha um jeito de atrapalhar.",
+        "again": "Ele começou outra vez.",
+        "armed": {
+          "portal": "O portal vai cair na próxima vez que ele entrar.",
+          "value": "A próxima fatura que ele conferir vem com o valor errado.",
+          "popup": "Um aviso vai aparecer na frente dele.",
+          "kill": "Você desligou a máquina no meio do trabalho."
+        },
+        "down": "Portal fora do ar. Tentativa {attempt} de 3: ele espera {seconds} segundos e tenta de novo.",
+        "up": "O portal voltou, e ele continua de onde estava.",
+        "popup": "Tem um aviso na frente. Ele para, fecha e confere o que já tinha escrito.",
+        "differs": "O pedido diz {asked}, e a fatura {amount}. Ele não lança: separa para você decidir e segue com as outras.",
+        "resumed": "{step, select, 0 {Ele voltou e sabe onde parou: baixar a fatura de {name}. As prontas não são refeitas.} 1 {Ele voltou e sabe onde parou: ler a fatura de {name}. As prontas não são refeitas.} other {Ele voltou e sabe onde parou: lançar a nota de {name}. Antes de digitar, procura a nota no ERP.}}",
+        "approved": "Combinado: ele lança a fatura de {name} em seguida.",
+        "returned": "A fatura de {name} volta para o fornecedor, e nada foi lançado.",
+        "end": {
+          "clean": "Fila zerada: {done, plural, one {# nota lançada} other {# notas lançadas}}. Você nem tentou atrapalhar.",
+          "saved": "Fila zerada: {done, plural, one {# nota lançada} other {# notas lançadas}}, nenhuma repetida, mesmo com você atrapalhando.",
+          "waiting": "Acabou o que dava para fazer sozinho: {done, plural, one {# lançada} other {# lançadas}} e {waiting, plural, one {uma esperando} other {# esperando}} você decidir na lista."
+        }
+      },
+      "log": {
+        "login": "Entro no portal.",
+        "downloaded": "Baixei a fatura de {name}.",
+        "down": "Portal fora do ar. Tento em {seconds} s.",
+        "retry": "Tentativa {attempt} de 3.",
+        "up": "O portal voltou.",
+        "popup": "Apareceu um aviso na frente.",
+        "closed": "Fechei o aviso.",
+        "retype": "Digito o campo de novo.",
+        "differs": "Valor diferente: {amount}, e o pedido diz {asked}.",
+        "same": "Valor igual ao do pedido.",
+        "approved": "Você aprovou o valor.",
+        "saved": "Nota {number} lançada.",
+        "found": "A nota {number} já está lá. Não lanço de novo.",
+        "missing": "A nota {number} ainda não está lá.",
+        "resumed": "Voltei. Parei em: {step, select, 0 {baixar a fatura} 1 {ler a fatura} other {lançar a nota}}.",
+        "returned": "{name}: devolvida por você.",
+        "end": "Fim da fila."
+      },
+      "rulesTitle": "Um robô bom é o que sabe errar",
+      "rulesLead": "Fazer funcionar uma vez é a parte fácil. O trabalho está no dia em que o portal cai, a tela muda ou o valor não bate.",
+      "snippet": "Exemplo em Python: {rule}",
+      "rules": {
+        "portal": {
+          "title": "Insistir tem limite",
+          "body": "Portal cai toda hora. O robô espera um pouco mais a cada tentativa e, se não voltar, chama alguém em vez de ficar batendo na porta."
+        },
+        "value": {
+          "title": "Na dúvida, uma pessoa decide",
+          "body": "Se o valor não bate com o pedido, ele não lança nem adivinha. Separa a fatura, explica o motivo e segue com as outras."
+        },
+        "popup": {
+          "title": "Olhar antes de digitar",
+          "body": "Um aviso na frente faz o robô digitar no lugar errado. Por isso ele confere a janela antes de cada campo."
+        },
+        "kill": {
+          "title": "Saber onde parou",
+          "body": "Se a máquina desligar, ele volta de onde estava. E, antes de digitar, procura a nota no ERP, para nunca lançar duas vezes."
+        }
+      },
+      "screen": {
+        "robot": "robô",
+        "portal": "Portal do cliente",
+        "loginPath": "entrar",
+        "billsPath": "faturas",
+        "user": "Usuário",
+        "pass": "Senha",
+        "enter": "Entrar",
+        "bill": "Fatura de janeiro",
+        "dueOn": "Vence em {date}",
+        "download": "Baixar PDF",
+        "down": "Serviço indisponível. Tente novamente mais tarde.",
+        "file": "exemplo.pdf",
+        "paper": {
+          "cnpj": "CNPJ",
+          "number": "Número da nota",
+          "due": "Vencimento",
+          "amount": "Total a pagar"
+        },
+        "erp": "Entrada de notas",
+        "menu": {
+          "file": "Arquivo",
+          "records": "Cadastros",
+          "tax": "Fiscal",
+          "help": "Ajuda"
+        },
+        "form": {
+          "name": "Fornecedor",
+          "cnpj": "CNPJ",
+          "number": "Nota",
+          "due": "Vencimento",
+          "amount": "Valor"
+        },
+        "save": "F10 Gravar",
+        "foot": {
+          "ready": "Pronto",
+          "searching": "Procurando a nota {number}",
+          "missing": "Nota não encontrada",
+          "found": "Nota {number} já lançada",
+          "saved": "Nota {number} gravada"
+        },
+        "popup": {
+          "title": "Atualização disponível",
+          "body": "Deseja reiniciar e instalar agora?",
+          "now": "Reiniciar",
+          "later": "Agora não"
+        },
+        "app": {
+          "portal": "Portal",
+          "paper": "Fatura",
+          "erp": "ERP"
+        },
+        "power": {
+          "starting": "Ligando de novo",
+          "resuming": "Parei em: {step, select, 0 {baixar a fatura} 1 {ler a fatura} other {lançar a nota}}"
+        }
+      }
+    },
+    "island": {
+      "stage": "Ilha de blocos em 3D, feita com as contribuições do último ano.",
+      "loading": "Montando a ilha.",
+      "failed": "O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.",
+      "total": "{count, plural, =0 {Nenhuma contribuição} one {# contribuição} other {# contribuições}}",
+      "until": "até {date}",
+      "works": "Construções",
+      "play": "Continuar",
+      "pause": "Pausar",
+      "again": "Ver de novo",
+      "timeline": "Dia do ano",
+      "speed": "Velocidade: {value} vezes",
+      "marks": {
+        "chatwoot": "Código no Chatwoot",
+        "site": "Começa este site",
+        "recibo": "Recibo Livre",
+        "menu": "react-menu 1.0",
+        "busiest": "O dia mais cheio",
+        "streak": "{value, number} dias seguidos",
+        "round": "{value, number}ª contribuição",
+        "month": "O mês mais cheio",
+        "first": "O ano começa aqui"
+      },
+      "sky": {
+        "label": "Hora do céu",
+        "now": "Agora",
+        "sunrise": "Amanhecer",
+        "noon": "Meio-dia",
+        "sunset": "Pôr do sol",
+        "night": "Noite"
+      }
     }
   },
   "tech": {
@@ -966,6 +1161,27 @@
     "appTitle": "O app de verdade",
     "appBody": "Funciona com comprovantes do Nubank e do Banco do Brasil. O arquivo e os dados não saem do seu navegador.",
     "loading": "Abrindo o app…"
+  },
+  "robots": {
+    "title": "Robôs que fazem a parte chata",
+    "metaDescription": "Um robô que baixa faturas e lança notas trabalhando na sua frente. Tente atrapalhar e veja como ele se recupera.",
+    "lead": "No trabalho, faço robôs que entram em portais, baixam faturas e lançam a nota no ERP. Este aqui está trabalhando agora. Tente atrapalhar.",
+    "tools": {
+      "portals": [
+        "Portais",
+        "Python com Selenium, no navegador de verdade"
+      ],
+      "programs": [
+        "Programas",
+        "PyAutoGUI, quando o sistema é antigo e não tem API"
+      ],
+      "papers": [
+        "Documentos",
+        "Leitura do PDF, com conferência antes de lançar"
+      ]
+    },
+    "ask": "Tem uma tarefa repetitiva no seu time?",
+    "contact": "Falar sobre uma automação"
   },
   "making": {
     "title": "Como o treino de mira foi feito",
@@ -1080,5 +1296,11 @@
       "play": "Jogar o treino",
       "source": "Ver o código no GitHub"
     }
+  },
+  "github": {
+    "title": "Meu ano no GitHub virou uma ilha",
+    "metaDescription": "Cada dia com código é um pedaço de terra, e o céu segue o seu relógio. Veja um ano inteiro nascer do mar.",
+    "lead": "Cada quadrado é um dia, com hoje no centro. Quanto mais código, mais alto. Dia sem nada é mar, e o céu segue o seu relógio.",
+    "profile": "Ver o perfil"
   }
 }

@@ -1,0 +1,239 @@
+/* A mesa do robô: um portal, uma fatura e um ERP antigo. As janelas são sempre claras, como as de verdade. */
+.robot-desk {
+  --desk: #c3d3ea;
+  --desk-end: #a9bfdf;
+  --bar: #e4ebf6;
+  --bar-now: #ffffff;
+  --portal: #0b7d62;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--desk), var(--desk-end));
+  color: #15161a;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  user-select: none;
+}
+
+.dark .robot-desk {
+  --desk: #1b2a45;
+  --desk-end: #131d31;
+  --bar: #0f1728;
+  --bar-now: #2a3a5c;
+}
+
+.robot-window {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: #fff;
+  box-shadow:
+    0 14px 38px rgb(0 0 0 / 0.33),
+    0 0 0 1px rgb(0 0 0 / 0.13);
+  filter: brightness(0.8);
+  transition:
+    transform 450ms var(--ease-out-expo),
+    opacity 300ms,
+    filter 300ms;
+}
+
+.robot-window[data-front] {
+  z-index: 5;
+  filter: none;
+}
+
+.robot-window[data-closed] {
+  opacity: 0;
+  transform: translateY(1.375rem) scale(0.95);
+}
+
+.robot-portal {
+  inset: 1.25rem auto auto 4%;
+  width: 64%;
+  height: 23.25rem;
+}
+
+.robot-paper {
+  inset: 2.125rem auto auto 34%;
+  width: 42%;
+  height: 24.375rem;
+  border-radius: 0.25rem;
+  padding: 1.25rem 1.375rem;
+}
+
+.robot-erp {
+  border-radius: 0.1875rem;
+  background: #d6d3cb;
+  padding: 3px;
+  box-shadow:
+    0 14px 38px rgb(0 0 0 / 0.33),
+    inset 1px 1px #fff,
+    inset -1px -1px #77756f;
+  color: #15161a;
+  font-family: Tahoma, Verdana, Geneva, sans-serif;
+  font-size: 0.78125rem;
+  letter-spacing: normal;
+
+  & > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.3125rem 0.4375rem;
+    background: linear-gradient(90deg, #0c2a72, #4a74b6);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  & > header i {
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 0.875rem;
+    background: #d6d3cb;
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -1px #55534e;
+    color: #111;
+    font: 700 0.625rem/1 Tahoma, sans-serif;
+  }
+}
+
+.robot-desk .robot-erp {
+  inset: 3.25rem auto auto 22%;
+  width: 74%;
+  height: 23rem;
+}
+
+.robot-box {
+  display: block;
+  height: 2.0625rem;
+  overflow: hidden;
+  border: 1px solid #c3c7d0;
+  border-radius: 0.4375rem;
+  background: #fff;
+  padding: 0 0.625rem;
+  line-height: 1.9375rem;
+  white-space: nowrap;
+
+  &[data-typing] {
+    border-color: var(--portal);
+    box-shadow: 0 0 0 2px rgb(11 125 98 / 0.2);
+  }
+
+  &[data-typing]::after {
+    display: inline-block;
+    width: 1px;
+    height: 0.875rem;
+    margin-left: 1px;
+    background: #111;
+    vertical-align: -2px;
+    content: "";
+  }
+
+  .robot-erp & {
+    height: 1.625rem;
+    margin-top: 0.1875rem;
+    border: 0;
+    border-radius: 0;
+    padding: 0 0.4375rem;
+    box-shadow:
+      inset 1px 1px #6f6d67,
+      inset -1px -1px #fff;
+    font-size: 0.84375rem;
+    line-height: 1.5rem;
+  }
+
+  .robot-erp &[data-typing] {
+    background: #fffbd6;
+  }
+}
+
+.robot-action {
+  display: inline-block;
+  border-radius: 0.4375rem;
+  background: var(--portal);
+  padding: 0.4375rem 0.875rem;
+  color: #fff;
+  font-weight: 500;
+  text-align: center;
+  transition:
+    transform 120ms,
+    filter 120ms;
+
+  .robot-erp & {
+    border-radius: 0;
+    background: #d6d3cb;
+    padding: 0.4375rem 1.125rem;
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -1px #55534e;
+    color: inherit;
+    font-weight: 400;
+  }
+
+  &[data-pressed] {
+    transform: scale(0.95);
+    filter: brightness(0.82);
+  }
+}
+
+.robot-foot {
+  min-height: 1.75rem;
+  margin: 0 -3px -3px;
+  border-top: 1px solid #a9a69e;
+  padding: 0.375rem 0.75rem;
+  color: #33312d;
+
+  &[data-good] {
+    background: #1d6b3a;
+    color: #fff;
+  }
+}
+
+.robot-hand {
+  position: absolute;
+  z-index: 15;
+  inset: 0 auto auto 0;
+  width: 1.625rem;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+  transition: transform 460ms cubic-bezier(0.5, 0, 0.15, 1);
+
+  & span {
+    position: absolute;
+    top: 1.3125rem;
+    left: 1.1875rem;
+    border-radius: 999px;
+    background: #1a5bd0;
+    padding: 0.125rem 0.5rem;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+}
+
+@media (width < 40rem) {
+  .robot-portal,
+  .robot-desk .robot-erp {
+    left: 3%;
+    width: 94%;
+  }
+
+  .robot-portal {
+    height: 20.625rem;
+  }
+
+  .robot-paper {
+    left: 8%;
+    width: 84%;
+    height: 21.5rem;
+  }
+
+  .robot-desk .robot-erp {
+    top: 2.5rem;
+    height: 21.25rem;
+  }
+}

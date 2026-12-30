@@ -196,6 +196,10 @@
       "title": "Recibo Livre",
       "body": "Reads a payment slip and builds the receipt."
     },
+    "robots": {
+      "title": "Bots",
+      "body": "They download the bill and enter it."
+    },
     "aim": {
       "title": "Aim trainer"
     },
@@ -650,7 +654,9 @@
       "clear": "clear the screen",
       "quit": "close the console",
       "experience": "where I have worked",
-      "recibo": "from a PDF proof of payment to a receipt"
+      "recibo": "from a PDF proof of payment to a receipt",
+      "robots": "a bot at work, and you in its way",
+      "github": "my year on GitHub, as an island"
     },
     "secret": "And one that starts with give.",
     "shortcut": "Shortcuts: Ctrl K, or the key to the left of 1.",
@@ -895,6 +901,195 @@
         "proof": "payment-slip.pdf",
         "receipt": "Receipt ready"
       }
+    },
+    "robot": {
+      "disturb": "Get in its way",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "restart": "Start over",
+      "queue": "Today's bills",
+      "diary": "The bot's log",
+      "approve": "Enter it anyway",
+      "return": "Send it back",
+      "note": "A demo made in code. The portal, suppliers, amounts and screens are made up. CNPJ is the Brazilian company ID.",
+      "ways": {
+        "portal": {
+          "label": "Take the portal down",
+          "armed": "Going down soon"
+        },
+        "value": {
+          "label": "Change the amount",
+          "armed": "Amount changed"
+        },
+        "popup": {
+          "label": "Open a popup on top",
+          "armed": "Popup on its way"
+        },
+        "kill": {
+          "label": "Pull the plug",
+          "armed": "Powered off"
+        }
+      },
+      "state": {
+        "waiting": "In line",
+        "doing": "Working on it",
+        "done": "Entered",
+        "person": "Needs you",
+        "returned": "Sent back"
+      },
+      "say": {
+        "ready": "Press Start to watch the bot work.",
+        "starting": "It is getting started. Pick a way to disturb it.",
+        "again": "It has started over.",
+        "armed": {
+          "portal": "The portal will be down the next time it goes in.",
+          "value": "The next bill it checks will have the wrong amount.",
+          "popup": "A popup is about to open in front of it.",
+          "kill": "You turned the machine off in the middle of the job."
+        },
+        "down": "The portal is down. Attempt {attempt} of 3: it waits {seconds} seconds and tries again.",
+        "up": "The portal is back, and the bot carries on from where it was.",
+        "popup": "There is a popup in front. It stops, closes it and checks what it had already typed.",
+        "differs": "The order says {asked} and the bill says {amount}. It does not enter it: it sets the bill aside for you to decide and moves on.",
+        "resumed": "{step, select, 0 {It is back and knows where it stopped: downloading the bill from {name}. Finished ones are not redone.} 1 {It is back and knows where it stopped: reading the bill from {name}. Finished ones are not redone.} other {It is back and knows where it stopped: entering the bill from {name}. Before typing, it looks for it in the ERP.}}",
+        "approved": "Deal: the bill from {name} is entered next.",
+        "returned": "The bill from {name} goes back to the supplier, and nothing was entered.",
+        "end": {
+          "clean": "All done: {done, plural, one {# bill entered} other {# bills entered}}. You did not even try to disturb it.",
+          "saved": "All done: {done, plural, one {# bill entered} other {# bills entered}}, none of them twice, even with you in the way.",
+          "waiting": "That is all it could do alone: {done, plural, one {# entered} other {# entered}} and {waiting, plural, one {one waiting} other {# waiting}} for you to decide in the list."
+        }
+      },
+      "log": {
+        "login": "Logging in.",
+        "downloaded": "Downloaded the bill from {name}.",
+        "down": "Portal down. Trying again in {seconds} s.",
+        "retry": "Attempt {attempt} of 3.",
+        "up": "The portal is back.",
+        "popup": "A popup opened in front.",
+        "closed": "Closed the popup.",
+        "retype": "Typing the field again.",
+        "differs": "Different amount: {amount}, and the order says {asked}.",
+        "same": "Same amount as the order.",
+        "approved": "You approved the amount.",
+        "saved": "Bill {number} entered.",
+        "found": "Bill {number} is already there. Not entering it again.",
+        "missing": "Bill {number} is not there yet.",
+        "resumed": "I am back. I stopped at: {step, select, 0 {downloading the bill} 1 {reading the bill} other {entering the bill}}.",
+        "returned": "{name}: sent back by you.",
+        "end": "End of the line."
+      },
+      "rulesTitle": "A good bot knows how to fail",
+      "rulesLead": "Making it work once is the easy part. The real work is the day the portal goes down, the screen changes or the amount does not match.",
+      "snippet": "Python example: {rule}",
+      "rules": {
+        "portal": {
+          "title": "Trying again has a limit",
+          "body": "Portals go down all the time. The bot waits a little longer on each attempt and, if it does not come back, calls someone instead of knocking forever."
+        },
+        "value": {
+          "title": "When in doubt, a person decides",
+          "body": "If the amount does not match the order, it neither enters it nor guesses. It sets the bill aside, says why and moves on to the others."
+        },
+        "popup": {
+          "title": "Look before typing",
+          "body": "A popup in front makes the bot type in the wrong place. So it checks the window before every field."
+        },
+        "kill": {
+          "title": "Know where it stopped",
+          "body": "If the machine turns off, it carries on from where it was. And before typing, it looks for the bill in the ERP, so nothing is ever entered twice."
+        }
+      },
+      "screen": {
+        "robot": "bot",
+        "portal": "Customer portal",
+        "loginPath": "login",
+        "billsPath": "bills",
+        "user": "User",
+        "pass": "Password",
+        "enter": "Log in",
+        "bill": "January bill",
+        "dueOn": "Due {date}",
+        "download": "Get PDF",
+        "down": "Service unavailable. Please try again later.",
+        "file": "example.pdf",
+        "paper": {
+          "cnpj": "CNPJ",
+          "number": "Bill number",
+          "due": "Due date",
+          "amount": "Total due"
+        },
+        "erp": "Bill entry",
+        "menu": {
+          "file": "File",
+          "records": "Records",
+          "tax": "Tax",
+          "help": "Help"
+        },
+        "form": {
+          "name": "Supplier",
+          "cnpj": "CNPJ",
+          "number": "Bill",
+          "due": "Due date",
+          "amount": "Amount"
+        },
+        "save": "F10 Save",
+        "foot": {
+          "ready": "Ready",
+          "searching": "Looking for bill {number}",
+          "missing": "Bill not found",
+          "found": "Bill {number} already entered",
+          "saved": "Bill {number} saved"
+        },
+        "popup": {
+          "title": "Update available",
+          "body": "Restart and install it now?",
+          "now": "Restart",
+          "later": "Not now"
+        },
+        "app": {
+          "portal": "Portal",
+          "paper": "Bill",
+          "erp": "ERP"
+        },
+        "power": {
+          "starting": "Starting up again",
+          "resuming": "I stopped at: {step, select, 0 {downloading the bill} 1 {reading the bill} other {entering the bill}}"
+        }
+      }
+    },
+    "island": {
+      "stage": "3D island of blocks, made from last year's contributions.",
+      "loading": "Building the island.",
+      "failed": "3D did not start on this device. The map of the year is still on the home page.",
+      "total": "{count, plural, =0 {No contributions} one {# contribution} other {# contributions}}",
+      "until": "by {date}",
+      "works": "Buildings",
+      "play": "Resume",
+      "pause": "Pause",
+      "again": "Watch again",
+      "timeline": "Day of the year",
+      "speed": "Speed: {value} times",
+      "marks": {
+        "chatwoot": "Code in Chatwoot",
+        "site": "This site begins",
+        "recibo": "Recibo Livre",
+        "menu": "react-menu 1.0",
+        "busiest": "The busiest day",
+        "streak": "{value, number} days in a row",
+        "round": "Contribution no. {value, number}",
+        "month": "The busiest month",
+        "first": "The year starts here"
+      },
+      "sky": {
+        "label": "Time of the sky",
+        "now": "Now",
+        "sunrise": "Sunrise",
+        "noon": "Noon",
+        "sunset": "Sunset",
+        "night": "Night"
+      }
     }
   },
   "tech": {
@@ -966,6 +1161,27 @@
     "appTitle": "The real app",
     "appBody": "It works with slips from Nubank and Banco do Brasil, and it is in Portuguese. The file and the data never leave your browser.",
     "loading": "Opening the app…"
+  },
+  "robots": {
+    "title": "Bots that do the boring part",
+    "metaDescription": "A bot that downloads bills and enters them in the ERP, working right in front of you. Try to get in its way and see how it recovers.",
+    "lead": "At work, I build bots that log into portals, download bills and enter them in the ERP. This one is working right now. Try to get in its way.",
+    "tools": {
+      "portals": [
+        "Portals",
+        "Python with Selenium, in a real browser"
+      ],
+      "programs": [
+        "Programs",
+        "PyAutoGUI, when the system is old and has no API"
+      ],
+      "papers": [
+        "Documents",
+        "PDF reading, checked before anything is entered"
+      ]
+    },
+    "ask": "Is there a repetitive task on your team?",
+    "contact": "Talk about an automation"
   },
   "making": {
     "title": "How the aim trainer was made",
@@ -1080,5 +1296,11 @@
       "play": "Play the trainer",
       "source": "See the code on GitHub"
     }
+  },
+  "github": {
+    "title": "My year on GitHub, as an island",
+    "metaDescription": "Every day with code is a piece of land, and the sky follows your clock. Watch a whole year rise from the sea.",
+    "lead": "Each square is a day, with today at the center. More code means higher ground. Quiet days are sea, and the sky follows your clock.",
+    "profile": "See the profile"
   }
 }

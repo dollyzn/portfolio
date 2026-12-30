@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { site } from "@/lib/site";
+import { Expand } from "@/components/home/expand";
+import { Link } from "@/i18n/navigation";
 import type { Contributions } from "@/lib/github/contributions";
 
 const TONES = ["var(--surface)", "var(--map-1)", "var(--map-2)", "var(--map-3)", "var(--map-4)"];
@@ -43,22 +43,23 @@ export function GithubMap({ start, levels, counts }: Contributions) {
 
   return (
     <article
-      className="card group bento-wide rise z-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 overflow-visible! px-6 py-3.5"
-      style={{ "--i": 10 } as React.CSSProperties}
+      data-morph="github"
+      className="card group bento-wide rise z-3 flex flex-col justify-between gap-y-2 overflow-visible! px-6 py-3.5"
+      style={{ "--i": 11 } as React.CSSProperties}
       onPointerMove={onPointerMove}
       onPointerLeave={() => setSpot(null)}
     >
-      <div className="min-w-56 flex-1">
+      <Expand />
+      <div className="flex flex-wrap items-baseline gap-x-1">
         <h2 className="text-lg tracking-tight">
-          <a href={site.github} className="card-link">
+          <Link href="/github" className="card-link">
             {t("github.title", { count: total })}
-            <ArrowUpRight aria-hidden className="ml-1.5 inline size-4.5 -translate-x-1.5 translate-y-1 opacity-0 transition duration-400 ease-out-expo group-hover:translate-0 group-hover:opacity-100" />
-          </a>
+          </Link>
         </h2>
-        <p className="mt-1 text-sm text-soft">{t("github.year")}</p>
+        <p className="text-sm text-soft">{t("github.year")}</p>
       </div>
       {/* Alinhado à direita: quando falta espaço, somem os meses mais antigos. */}
-      <div role="img" aria-label={t("github.map")} className="flex max-w-full justify-end overflow-hidden">
+      <div role="img" aria-label={t("github.map")} className="flex w-fit max-w-full justify-end overflow-hidden">
         <div ref={grid} className="map-grid flex flex-none">
           {weeks.map((week, at) => (
             <div key={at} className="week w-3.5" style={{ "--week": at, height: week.length * CELL, backgroundImage: strip(week) } as React.CSSProperties} />

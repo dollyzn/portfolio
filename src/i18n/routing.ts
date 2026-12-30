@@ -9,6 +9,8 @@ export const routing = defineRouting({
     "/sobre": { en: "/about" },
     "/react-menu": "/react-menu",
     "/recibo-livre": "/recibo-livre",
+    "/robos": { en: "/robots" },
+    "/github": "/github",
     "/experiencia": { en: "/experience" },
     "/tecnologias": { en: "/technologies" },
     "/mira": { en: "/aim" },

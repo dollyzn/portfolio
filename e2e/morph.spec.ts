@@ -194,7 +194,7 @@ test.describe("no celular", () => {
 
   test("os cartões menores ficam em 2 por 2", async ({ page }) => {
     await openHome(page);
-    const boxes = await Promise.all(["experience", "recibo", "tech", "aim"].map(async (name) => (await page.locator(`[data-morph=${name}]`).boundingBox())!));
+    const boxes = await Promise.all(["experience", "recibo", "robots", "aim"].map(async (name) => (await page.locator(`[data-morph=${name}]`).boundingBox())!));
     expect(boxes[0].y).toBe(boxes[1].y);
     expect(boxes[2].y).toBe(boxes[3].y);
     expect(boxes[2].y).toBeGreaterThan(boxes[0].y);
