@@ -8,13 +8,15 @@ export type Taste = Pick<Progress, "sound" | "music" | "soundVolume" | "musicVol
 /** Escala de cinco notas, no tom do tema de blocos: qualquer uma combina com a anterior e com a música do fim. */
 const SCALE = [0, 2, 5, 7, 9];
 const pitchOf = (step: number) => 55 + Math.floor(step / SCALE.length) * 12 + SCALE[step % SCALE.length];
-/** Quantos degraus o ano inteiro sobe, e a onda pequena em volta deles. */
-const CLIMB = 13;
+/** Quantos degraus o ano inteiro sobe, e a onda pequena em volta deles. Para onde a melodia da música começa. */
+const CLIMB = 7;
 const RIPPLE = [0, 2, 1, 3];
 /** O passo entre as notas, em segundos. É sempre o mesmo, seja qual for o dia ou a velocidade. */
-const BEAT = 0.15;
+const BEAT = 0.12;
+/** O acorde em que a música começa, desacelerando até ela. */
+const LANDING = [[72, 0.1], [67, 0.26], [64, 0.46], [60, 0.72]] as const;
 /** A música chega aos poucos, em segundos. */
-const ARRIVE = 5;
+const ARRIVE = 3;
 const LEAVE = 0.8;
 
 /** Antes de um clique o navegador não toca nada, e reclama de quem tenta. */
@@ -61,6 +63,9 @@ export function createSong(first: Taste) {
     if (inside || !wanted || !taste.music || !allowed()) return;
     inside = true;
     clearTimeout(resting);
+    // Volta ao primeiro compasso: é ele que continua o acorde do filme.
+    music.setTrack("sala");
+    music.setTrack("blocos");
     music.setEnabled(true);
     music.begin();
     glide(1, ARRIVE);
@@ -97,8 +102,8 @@ export function createSong(first: Taste) {
     if (next < now) next = now + 0.05;
     while (next < now + 0.45) {
       const side = Math.sin(count * 0.35) * 0.45;
-      // Começa baixinho e cresce até o fim do ano.
-      sound.note(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), 0.035 + part * 0.03, side, next - now);
+      // Cresce até o meio do ano e recua no fim, para a música ter lugar.
+      sound.note(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), 0.024 + Math.sin(part * Math.PI) * 0.02, side, next - now);
       if (count % 4 === 0) sound.settle(side);
       next += BEAT;
       count++;
@@ -126,8 +131,7 @@ export function createSong(first: Taste) {
       if (!whole || wanted) return;
       wanted = true;
       count = 0;
-      // Os últimos degraus da escada, já virando acorde.
-      if (filming && allowed()) [79, 84, 88, 91, 96].forEach((pitch, at) => sound.note(pitch, 0.05, 0, 0.1 + at * BEAT));
+      if (filming && allowed()) for (const [pitch, wait] of LANDING) sound.note(pitch, 0.032, 0, wait);
       enter();
     },
     dispose() {

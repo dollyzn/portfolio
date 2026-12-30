@@ -34,7 +34,7 @@ export function longestRun(counts: number[]) {
 }
 
 /** Dia vazio passa rápido; dia cheio, devagar, para dar tempo de ver subir. Em milissegundos. */
-export const PACE = { empty: 17, full: 92 };
+export const PACE = { empty: 13, full: 72 };
 /** Em que ponto do filme, de 0 a 1, cada dia está. */
 export function sharesOf(counts: number[]) {
   let sum = 0;

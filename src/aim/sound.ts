@@ -270,7 +270,7 @@ export function createSound() {
       play((audio) => {
         const hertz = 440 * 2 ** ((pitch - 69) / 12);
         tone(audio, "sine", hertz, hertz, loud, 1.1, wait);
-        tone(audio, "triangle", hertz * 2, hertz * 2, loud * 0.22, 0.35, wait);
+        tone(audio, "triangle", hertz * 2, hertz * 2, loud * 0.15, 0.35, wait);
       }, side),
     /** Um punhado de blocos assentando, bem de leve. */
     settle: (side = 0) => play((audio) => noise(audio, "lowpass", 760, 170, 0.16, 0.1, 3), side),
