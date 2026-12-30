@@ -20,9 +20,9 @@ export const pt: LocaleContent = {
     {
       company: "Fale Alto",
       short: "Fale Alto",
-      years: "2022 a 2023",
+      years: "2023",
       role: "Desenvolvedor web",
-      period: "nov. 2022 a out. 2023",
+      period: "mai. a dez. 2023",
       summary: "Sites e landing pages, do levantamento com o cliente à manutenção.",
       highlights: [
         "Páginas responsivas em React e temas WordPress.",
@@ -33,10 +33,10 @@ export const pt: LocaleContent = {
     {
       company: "CERO Imagem Digital",
       short: "CERO Imagem",
-      years: "2021 a 2022",
-      role: "Estagiário de TI",
-      period: "set. 2021 a set. 2022",
-      summary: "Suporte, redes e servidores. Foi onde comecei a automatizar o que dava.",
+      years: "2021 a 2023",
+      role: "Analista de suporte técnico",
+      period: "set. 2021 a jun. 2023",
+      summary: "Entrei como estagiário. Suporte, redes, servidores e as primeiras automações.",
       highlights: [],
     },
   ],
