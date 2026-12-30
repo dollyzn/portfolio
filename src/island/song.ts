@@ -11,23 +11,22 @@ const pitchOf = (step: number) => 55 + Math.floor(step / SCALE.length) * 12 + SC
 /** Quantos degraus o ano inteiro sobe, e a onda pequena em volta deles. Para onde a melodia da música começa. */
 const CLIMB = 7;
 const RIPPLE = [0, 2, 1, 3];
-/** As notas graves por baixo da escada, uma a cada oito. */
-const ROOTS = [48, 45, 53, 55];
-/** O passo entre as notas, em segundos, seja qual for o dia ou a velocidade. */
-const BEAT = 0.12;
-/** Daqui até o fim do filme elas caem no andamento da música. */
-const SLOW = 0.55;
-/** Onde o ano soa mais alto: até aqui o som cresce, e daqui em diante vai baixando. */
+/** O filme anda no dobro da batida do tema, do primeiro dia ao último: por isso a música encaixa sem mudar de ritmo. */
+const BEAT = BLOCKS_STEP / 2;
+/** Notas da escada em meio compasso. Um acorde do acompanhamento dura isto. */
+const HALF = 16;
+/** Daqui em diante a escada toca metade das notas. */
+const THIN = 0.6;
+/** O ponto em que o ano soa mais alto: até aqui a escada cresce, e daqui em diante vai baixando. */
 const CREST = 0.4;
-const swell = (part: number) => (part < CREST ? 0.016 + Math.sin((part / CREST) * (Math.PI / 2)) * 0.028 : 0.044 - Math.sin(((part - CREST) / (1 - CREST)) * (Math.PI / 2)) * 0.02);
-/**
- * O fim da escada, em passos do tema: sobe alegre em Dó maior e volta para o Mi que abre a melodia.
- * As notas de baixo dão os acordes de Fá e Sol, que levam ao Dó do primeiro compasso.
- */
-const CODA = [[0, 72, 0.025], [1, 74, 0.027], [2, 76, 0.029], [3, 79, 0.031], [4, 81, 0.032], [4, 72, 0.018], [6, 79, 0.029], [6, 71, 0.017]] as const;
-const CODA_STEPS = 8;
-/** Vindo do filme, a música começa baixinho e cresce, nestes segundos. Sozinha, ela parte do silêncio. */
-const LEVEL = 0.36;
+const swell = (part: number) => (part < CREST ? 0.016 + Math.sin((part / CREST) * (Math.PI / 2)) * 0.028 : 0.044 - Math.sin(((part - CREST) / (1 - CREST)) * (Math.PI / 2)) * 0.034);
+/** O acompanhamento da música, que já vem crescendo por baixo. Termina sempre em Sol, que pede o Dó do fim. */
+const BED = [[48, 55, 64], [45, 52, 60], [53, 60, 64], [55, 59, 62]];
+/** A última nota do filme é a mesma que abre a música. Ela soa sozinha por `PAUSE` passos, e a música começa. */
+const LANDING = [[48, 0.042], [64, 0.02], [76, 0.044]] as const;
+const PAUSE = 6;
+/** Vindo do filme, a música começa na altura das notas dele e cresce, nestes segundos. Sozinha, ela parte do silêncio. */
+const LEVEL = 0.5;
 const GROW = 5;
 const ARRIVE = 3;
 const LEAVE = 0.8;
@@ -40,14 +39,17 @@ const GAIN = 2;
 const allowed = () => navigator.userActivation?.hasBeenActive ?? true;
 
 /**
- * O som da ilha é uma peça só, no mesmo piano: uma escada de notas sobe com o ano, cai no andamento
- * do tema de blocos enquanto baixa, e uma volta alegre no tom dele entrega a melodia.
+ * O som da ilha é uma peça só, no mesmo piano e na mesma batida: uma escada de notas sobe com o ano
+ * enquanto o acompanhamento do tema de blocos cresce por baixo. No fim, a nota que abre o tema,
+ * um respiro, e ele começa.
  */
 export function createSong(first: Taste) {
   const sound = createSound();
   let taste = first;
   let wanted = false;
   let inside = false;
+  /** O ano acabou, e a escada está terminando o meio compasso dela. */
+  let closing = false;
   let fade: GainNode | null = null;
   let resting: ReturnType<typeof setTimeout> | undefined;
 
@@ -74,9 +76,9 @@ export function createSong(first: Taste) {
     fade.gain.setValueAtTime(from, now);
     fade.gain.linearRampToValueAtTime(to, now + seconds);
   };
-  /** `at` é a hora em que viria a próxima nota da escada: o primeiro compasso cai nela. */
+  /** `at` é a hora do primeiro compasso, no relógio do som. */
   const enter = (at?: number) => {
-    if (inside || !wanted || !taste.music || !allowed()) return;
+    if (inside || closing || !wanted || !taste.music || !allowed()) return;
     inside = true;
     clearTimeout(resting);
     music.enter(at ?? sound.mix().audio.currentTime + 0.1);
@@ -99,8 +101,11 @@ export function createSong(first: Taste) {
 
   // ── A escada ───────────────────────────────────────────────
   let piano: ReturnType<typeof createBand> | null = null;
-  /** Quanto do ano já passou, quantas notas já tocaram e a hora da próxima, no relógio do som. */
+  /** Quanto do ano já passou e quantos segundos de filme faltam. */
   let part = 0;
+  let left = 0;
+  let chord = BED[0];
+  /** Quantas notas já passaram e a hora da próxima, no relógio do som. */
   let count = 0;
   let next = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -108,6 +113,7 @@ export function createSong(first: Taste) {
   const halt = () => {
     clearInterval(timer);
     timer = undefined;
+    closing = false;
   };
   const play = () => {
     if (!allowed()) return;
@@ -119,14 +125,25 @@ export function createSong(first: Taste) {
     }
     const now = audio.currentTime;
     if (next < now) next = now + 0.05;
-    const late = Math.min(1, Math.max(0, (part - SLOW) / (1 - SLOW)));
     while (next < now + AHEAD) {
-      if (taste.sound) {
-        const loud = swell(part);
-        piano.keys(pitchOf(Math.floor(part * CLIMB) + RIPPLE[count % RIPPLE.length]), next, loud, 1.4);
-        if (count % 8 === 0 && late < 0.5) piano.keys(ROOTS[(count / 8) % ROOTS.length], next, loud * 0.9, 2.2);
+      const place = count % HALF;
+      if (closing && !place) {
+        // O meio compasso fechou: a última nota e, depois do respiro, a música.
+        if (taste.sound) for (const [pitch, loud] of LANDING) piano.keys(pitch, next, loud, 3);
+        halt();
+        return enter(next + PAUSE * BLOCKS_STEP);
       }
-      next += BEAT + (BLOCKS_STEP - BEAT) * late;
+      if (!place) {
+        // Conta de trás para a frente: assim o Sol cai sempre por último.
+        const more = Math.max(1, Math.round(left / (HALF * BEAT)));
+        chord = BED[(BED.length - (more % BED.length)) % BED.length];
+      }
+      if (taste.sound) {
+        const thin = part > THIN;
+        if (!thin || place % 2 === 0) piano.keys(pitchOf(Math.floor(part * CLIMB) + RIPPLE[(thin ? count / 2 : count) % RIPPLE.length]), next, swell(part), 1.4);
+        if (place % 4 === 0 && place < 12) piano.keys(chord[place / 4], next, (0.014 + part * 0.026) * (place ? 0.7 : 1), 2.8);
+      }
+      next += BEAT;
       count++;
     }
   };
@@ -144,10 +161,11 @@ export function createSong(first: Taste) {
 
   return {
     apply,
-    /** O filme está passando. `share` é quanto do tempo dele já foi, de 0 a 1. */
-    film(share: number) {
+    /** O filme está passando. `share` é quanto dele já foi, de 0 a 1, e `rest`, quantos segundos faltam. */
+    film(share: number, rest: number) {
       part = share;
-      if (timer) return;
+      left = rest;
+      if (timer && !closing) return;
       halt();
       if (wanted) {
         wanted = false;
@@ -159,14 +177,16 @@ export function createSong(first: Taste) {
     },
     /** O filme parou. Com o ano completo, a música entra. */
     rest(whole: boolean) {
-      const filming = timer !== undefined;
-      halt();
+      if (closing) return;
+      const filming = timer !== undefined && next > 0;
+      if (!whole || !filming) halt();
       if (!whole || wanted) return;
       wanted = true;
-      if (!filming || !piano || !next) return enter();
-      const at = Math.max(next, sound.mix().audio.currentTime + 0.05);
-      if (taste.sound) for (const [step, pitch, loud] of CODA) piano.keys(pitch, at + step * BLOCKS_STEP, loud, 1.5);
-      enter(at + CODA_STEPS * BLOCKS_STEP);
+      if (!filming) return enter();
+      closing = true;
+      part = 1;
+      left = 0;
+      play();
     },
     dispose() {
       listening.abort();

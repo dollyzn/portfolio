@@ -7,7 +7,7 @@ import { SoundMenu } from "@/components/island/sound-menu";
 import { Timeline } from "@/components/island/timeline";
 import { WorkIcon } from "@/components/island/work-icon";
 import { useProgress } from "@/aim/store";
-import { dateOf, longestRun, marksOf, RUN, sharesOf } from "@/island/plan";
+import { dateOf, longestRun, marksOf, RUN, timesOf } from "@/island/plan";
 import type { Island } from "@/island/scene";
 import { inkOn, skyAt, under } from "@/island/sky";
 import type { Song } from "@/island/song";
@@ -49,8 +49,8 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
   const streak = useMemo(() => longestRun(counts).length, [counts]);
   const sums = useMemo(() => counts.reduce<number[]>((all, count) => [...all, (all.at(-1) ?? 0) + count], []), [counts]);
 
-  /** Quanto do filme já passou em cada dia: dia vazio passa correndo. */
-  const shares = useMemo(() => sharesOf(counts), [counts]);
+  const times = useMemo(() => timesOf(counts), [counts]);
+  const speed = useRef(1);
 
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -163,7 +163,7 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
       on: {
         day(next, running) {
           setTime({ day: next, playing: running });
-          if (running) song.current?.film(shares[next]);
+          if (running) song.current?.film(times[next] / times[last], (times[last] - times[next]) / speed.current);
           else song.current?.rest(next === last);
         },
         hour: paint,
@@ -254,7 +254,10 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
                 setMark(null);
                 island.current?.seek(next);
               }}
-              onPace={(value) => island.current?.pace(value)}
+              onPace={(value) => {
+                speed.current = value;
+                island.current?.pace(value);
+              }}
             />
             <div role="group" aria-label={t("works")} className="island-marks pointer-events-auto -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:-mx-7 sm:px-7">
               {marks.map(({ id, value, work, day: when }) => (

@@ -35,11 +35,10 @@ export function longestRun(counts: number[]) {
 
 /** Dia vazio passa rápido; dia cheio, devagar, para dar tempo de ver subir. Em milissegundos. */
 export const PACE = { empty: 13, full: 72 };
-/** Em que ponto do filme, de 0 a 1, cada dia está. */
-export function sharesOf(counts: number[]) {
+/** Em que segundo do filme, na velocidade normal, cada dia termina. */
+export function timesOf(counts: number[]) {
   let sum = 0;
-  const ends = counts.map((count) => (sum += count ? PACE.full : PACE.empty));
-  return ends.map((end) => end / sum);
+  return counts.map((count) => (sum += (count ? PACE.full : PACE.empty) / 1000));
 }
 
 /** Quantas construções a ilha tenta ter sempre. */
