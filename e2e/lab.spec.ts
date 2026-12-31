@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -98,6 +98,7 @@ const DENIED = [
   ["/lab/liquido", "Usar o movimento", "O sensor de movimento não foi liberado"],
   ["/lab/nao-pisque", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/camera-do-tempo", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/teatro-de-sombras", "Ligar a câmera", "A câmera não foi liberada"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -487,6 +488,26 @@ test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recus
       return red - green;
     })
     .toBeGreaterThan(100);
+});
+
+test("sem câmera, os seis bichos saem da mão, voltam em desfile e a vela acende de novo", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lab/teatro-de-sombras");
+  await ready(page);
+  const said = page.locator("p[role=status]", { hasText: "Saiu da mão" });
+  for (const [at, beast] of ["coelho", "pássaro", "boi", "cachorro", "girafa"].entries()) {
+    await page.getByRole("button", { name: `Fazer: ${beast}` }).click();
+    await expect(said).toHaveText(`Saiu da mão: ${beast}. ${at + 1} de 6.`);
+    await page.waitForTimeout(700);
+  }
+  // Um toque na parede faz o que falta.
+  await page.locator(".lab-stage").click({ position: { x: 300, y: 200 } });
+  await expect(said).toHaveText("Saiu da mão: tartaruga. 6 de 6.");
+  await page.getByRole("button", { name: "Acender a vela" }).click({ timeout: 20_000 });
+  await expect(said).toHaveCount(0);
+  await page.getByRole("button", { name: "Fazer: boi" }).click();
+  await expect(said).toHaveText("Saiu da mão: boi. 1 de 6.");
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

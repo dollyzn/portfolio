@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1187,5 +1187,103 @@
 @keyframes lab-shot {
   from {
     border-width: 2.5rem;
+  }
+}
+
+/* ── Teatro de sombras: a parede e a vela ──────────────────────── */
+
+.lab-shadows {
+  --page: #f2bd7c;
+  --raised: #fff4de;
+  --surface: #fbdfb4;
+  --ink: #331408;
+  --soft: #69391f;
+  --quiet: #7a4a2d;
+  --line: #e6bd86;
+  --accent: #a33b0f;
+}
+
+.dark .lab-shadows {
+  --page: #220a05;
+  --raised: #35130a;
+  --surface: #4c1e10;
+  --ink: #ffe3b8;
+  --soft: #dbb287;
+  --quiet: #c39a72;
+  --line: #5f2a17;
+  --accent: #ffb257;
+}
+
+.lab-shadows-stage {
+  overflow: hidden;
+  isolation: isolate;
+  cursor: none;
+}
+
+.lab-shadows-stage > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lab-shadows-cast {
+  mix-blend-mode: multiply;
+  transform-origin: 50% 80%;
+}
+
+.lab-shadows-stage > .lab-shadows-cast:not(:nth-child(3)) {
+  filter: blur(1.4px);
+}
+
+.lab-shadows-stage > .lab-shadows-candle {
+  inset: auto auto 0 calc(50% - 150px);
+  width: 300px;
+}
+
+.lab-shadows-night {
+  background: #0c0301;
+  opacity: 0;
+}
+
+.lab-shadows-pose[data-next] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.lab-shadows-end {
+  position: absolute;
+  inset: 0 0 18%;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: #ffd796;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lab-shadows-end > button {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-shadows-end {
+    animation: lab-shadows-end 1.6s 1.4s both ease-out;
+  }
+
+  :root:not([data-motion="off"]) .lab-shadows-hand {
+    transform-origin: 300px 300px;
+    animation: lab-shadows-hand 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-shadows-end {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lab-shadows-hand {
+  50% {
+    transform: rotate(9deg) translateX(14px);
   }
 }

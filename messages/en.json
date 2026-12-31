@@ -1664,6 +1664,30 @@
         "why": "With the camera, the one who bends is you. Turn slowly, or wave a hand in front.",
         "privacy": "The picture stays on this device only, for a few seconds, and is never sent.",
         "without": "You can upload a video or play with the dancer."
+      },
+      "shadows": {
+        "title": "Shadow theatre",
+        "line": "The shadow of your hand turns into an animal and walks off along the wall.",
+        "metaDescription": "A wall, a candle and the shadow of your hand. Some poses turn into animals that come alive. With a camera or with the cursor.",
+        "hint": "Click the wall or choose a pose. There are six animals, and they come back at the end.",
+        "hintTouch": "Tap the wall or choose a pose. There are six animals, and they come back at the end.",
+        "scene": "The shadow of a hand on a candlelit wall. Each pose turns into an animal that walks away.",
+        "poses": "Hand poses",
+        "make": "Make: {beast}",
+        "born": "Out of the hand: {beast}. {count} of {total}.",
+        "beasts": {
+          "rabbit": "rabbit",
+          "bird": "bird",
+          "ox": "ox",
+          "dog": "dog",
+          "giraffe": "giraffe",
+          "turtle": "turtle"
+        },
+        "end": "The end",
+        "again": "Light the candle",
+        "why": "With the camera, the shadow is your own hand. Copy the poses on the buttons and hold for a moment.",
+        "privacy": "The picture becomes points on this device and is thrown away at once. Nothing is sent.",
+        "without": "The hand on the wall follows the cursor or your finger, and the buttons make the poses."
       }
     },
     "warming": "Getting ready"

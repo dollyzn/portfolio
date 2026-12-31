@@ -1664,6 +1664,30 @@
         "why": "Com a câmera, quem se dobra é você. Gire devagar, ou passe a mão na frente.",
         "privacy": "A imagem fica só neste aparelho, por alguns segundos, e nunca é enviada.",
         "without": "Dá para enviar um vídeo ou brincar com a bailarina."
+      },
+      "shadows": {
+        "title": "Teatro de sombras",
+        "line": "A sombra da sua mão vira bicho e sai andando pela parede.",
+        "metaDescription": "Uma parede, uma vela e a sombra da sua mão. Algumas poses viram animais que ganham vida. Com câmera ou com o cursor.",
+        "hint": "Clique na parede ou escolha uma pose. São seis bichos, e eles voltam no final.",
+        "hintTouch": "Toque na parede ou escolha uma pose. São seis bichos, e eles voltam no final.",
+        "scene": "A sombra de uma mão na parede iluminada por uma vela. Cada pose vira um bicho que sai andando.",
+        "poses": "Poses da mão",
+        "make": "Fazer: {beast}",
+        "born": "Saiu da mão: {beast}. {count} de {total}.",
+        "beasts": {
+          "rabbit": "coelho",
+          "bird": "pássaro",
+          "ox": "boi",
+          "dog": "cachorro",
+          "giraffe": "girafa",
+          "turtle": "tartaruga"
+        },
+        "end": "Fim",
+        "again": "Acender a vela",
+        "why": "Com a câmera, a sombra é da sua mão. Imite as poses dos botões e segure um instante.",
+        "privacy": "A imagem vira pontos neste aparelho e é descartada na hora. Nada é enviado.",
+        "without": "A mão da parede segue o cursor ou o dedo, e os botões fazem as poses."
       }
     },
     "warming": "Preparando a leitura"

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { HandIcon } from "@/components/lab/hand-icon";
 import { BlinkScene } from "@/components/lab/blink-scene";
 import { STORY } from "@/lab/blink/story";
 import { seedsOf } from "@/lab/breath/plant";
@@ -210,4 +211,26 @@ function SlitPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview };
+/** A mão na luz da vela, com a orelha do coelho já mexendo. */
+function ShadowsPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="shadows-pool" cx="0.5" cy="0.42" r="0.68">
+          <stop offset="0" stopColor="#ffd68c" />
+          <stop offset="0.5" stopColor="#c8621f" />
+          <stop offset="1" stopColor="#2b0d06" />
+        </radialGradient>
+      </defs>
+      <rect width="600" height="380" fill="url(#shadows-pool)" />
+      <g className="lab-shadows-hand" color="#200903">
+        <path d="M262 262l76 0 34 130h-132z" fill="currentColor" />
+        <foreignObject x="150" y="20" width="300" height="270">
+          <HandIcon pose="rabbit" className="size-full" />
+        </foreignObject>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview };
