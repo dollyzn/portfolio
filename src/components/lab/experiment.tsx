@@ -23,6 +23,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   liquid: dynamic(() => import("./liquid"), { ssr: false, loading: Loading }),
   breath: dynamic(() => import("./breath"), { ssr: false, loading: Loading }),
   antipode: dynamic(() => import("./antipode"), { ssr: false, loading: Loading }),
+  pond: dynamic(() => import("./pond"), { ssr: false, loading: Loading }),
 };
 
 export function Experiment({ id }: { id: ExperimentId }) {

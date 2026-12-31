@@ -138,4 +138,35 @@ function AntipodePreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview };
+/** Dois recortes do mesmo lago, com um peixe que some em um e aparece no outro. */
+function PondPreview() {
+  const koi = (
+    <g className="lab-pond-koi">
+      <path d="M-8 0Q-34-24-52-20-40 0-52 20-34 24-8 0Z" fill="#ffe3cf" />
+      <path d="M26-14Q18-36 2-38 6-22 10-12ZM26 14Q18 36 2 38 6 22 10 12Z" fill="#ffe3cf" />
+      <path d="M64 0C54-18 20-20-14 0 20 20 54 18 64 0Z" fill="#fff8ee" />
+      <path d="M64 0C60-9 50-14 40-15 34-4 36 6 42 14 52 12 60 8 64 0ZM24-15C14-13 6-9-2-6 4 4 16 10 26 14 30 4 30-6 24-15Z" fill="#e5391b" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="var(--pond-paper)" />
+      <clipPath id="lab-panes">
+        <rect x="58" y="80" width="212" height="184" rx="18" />
+        <rect x="330" y="122" width="212" height="184" rx="18" />
+      </clipPath>
+      <g clipPath="url(#lab-panes)">
+        <rect width="600" height="380" fill="var(--pond-water)" />
+        <g fill="none" stroke="var(--pond-ring)" strokeWidth="2.5">
+          {[36, 78, 126, 180, 240, 306, 378].map((ring) => (
+            <circle key={ring} cx="196" cy="170" r={ring} opacity={1 - ring / 460} />
+          ))}
+        </g>
+        <path d="M112 226 146 218A35 35 0 1 1 134 199ZM486 176 516 166A32 32 0 1 1 504 150Z" fill="var(--pond-pad)" />
+        {koi}
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview };

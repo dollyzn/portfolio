@@ -1520,6 +1520,26 @@
         "why": "With your location, the crossing starts exactly where you are.",
         "privacy": "The maths happens on this device. Your location is only used in a request if you ask for the weather.",
         "without": "You can also pick any point on the globe without saying where you are."
+      },
+      "pond": {
+        "title": "Two windows",
+        "line": "A koi pond underneath your screen. Open another window and they swim across.",
+        "metaDescription": "A koi pond shared by two browser windows: the fish swim from one to the other.",
+        "hint": "Click the water to throw food. Move the window around: the pond stays still underneath it.",
+        "hintTouch": "Drag the windows around: the pond stays still underneath. Tap the water to throw food.",
+        "scene": "A pond seen from above, with colourful koi and lily pads. Another open window shows another part of the same pond.",
+        "sceneSplit": "Two cut-outs of the same koi pond. The arrow keys move the second one.",
+        "count": "fish here. Open another window and they will go and see it.",
+        "countBoth": "fish, here and in the other window.",
+        "countSplit": "fish, one number for each cut-out.",
+        "covered": "The other window is on top of this one. Put them side by side.",
+        "dragMe": "Drag this window next to the other one.",
+        "lost": "The other window closed, but the pond goes on.",
+        "open": "Open the second window",
+        "split": "Two on one screen",
+        "whole": "Whole pond",
+        "feed": "Throw food",
+        "blocked": "The browser did not allow another window. Here are two on the same screen."
       }
     },
     "warming": "Getting ready"

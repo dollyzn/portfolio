@@ -382,13 +382,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -534,5 +534,67 @@
 @keyframes lab-needle {
   to {
     stroke-dashoffset: -15;
+  }
+}
+
+/* ── Duas janelas: um lago de carpas ──────────────────────────── */
+
+.lab-pond {
+  --page: #f3e9d6;
+  --raised: #fffaf0;
+  --surface: #ecdfc6;
+  --ink: #1f1a17;
+  --soft: #5b4f45;
+  --quiet: #6b5e52;
+  --line: #ddceb2;
+  --accent: #b52a12;
+  --pond-paper: #f3e9d6;
+  --pond-water: #1f8a8c;
+  --pond-ring: #7fd0c0;
+  --pond-pad: #4e9d4f;
+}
+
+.dark .lab-pond {
+  --page: #100d14;
+  --raised: #1c1820;
+  --surface: #302935;
+  --ink: #fbf1e6;
+  --soft: #cdbfb8;
+  --quiet: #a99b97;
+  --line: #40363f;
+  --accent: #ff8d6b;
+  --pond-paper: #1c1820;
+  --pond-water: #0b3a52;
+  --pond-ring: #2f7590;
+  --pond-pad: #1f5c4b;
+}
+
+.lab-pond-plate {
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+/* Na segunda janela sobra só o lago: a primeira já tem o resto. */
+:root[data-lab-second] .lab-pond :is([data-lab-tools], header, .lab-dock > div:first-child) {
+  display: none;
+}
+
+.lab-pond-koi {
+  transform: translate(196px, 170px) rotate(12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-pond-koi {
+    animation: lab-koi 7s linear infinite;
+  }
+}
+
+@keyframes lab-koi {
+  from {
+    transform: translate(-20px, 110px) rotate(12deg);
+  }
+  to {
+    transform: translate(640px, 262px) rotate(14deg);
   }
 }

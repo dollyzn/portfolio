@@ -1520,6 +1520,26 @@
         "why": "Com a sua localização, a travessia começa exatamente de onde você está.",
         "privacy": "A conta é feita neste aparelho. A sua localização só é usada em uma consulta se você pedir o clima.",
         "without": "Também dá para escolher qualquer ponto no globo, sem informar onde você está."
+      },
+      "pond": {
+        "title": "Duas janelas",
+        "line": "Um lago de carpas embaixo da sua tela. Abra outra janela e elas atravessam.",
+        "metaDescription": "Um lago de carpas dividido entre duas janelas do navegador: os peixes passam de uma para a outra.",
+        "hint": "Clique na água para jogar comida. Mova a janela pela tela: o lago fica parado embaixo dela.",
+        "hintTouch": "Arraste as janelas pela tela: o lago fica parado embaixo. Toque na água para jogar comida.",
+        "scene": "Um lago visto de cima, com carpas coloridas e folhas de lótus. Outra janela aberta mostra outro pedaço do mesmo lago.",
+        "sceneSplit": "Dois recortes do mesmo lago de carpas. As setas movem o segundo recorte.",
+        "count": "peixes aqui. Abra outra janela e eles vão conhecer.",
+        "countBoth": "peixes, aqui e na outra janela.",
+        "countSplit": "peixes, um número para cada recorte.",
+        "covered": "A outra janela está em cima desta. Coloque as duas lado a lado.",
+        "dragMe": "Arraste esta janela para o lado da outra.",
+        "lost": "A outra janela fechou, mas o lago continua.",
+        "open": "Abrir a segunda janela",
+        "split": "Duas na mesma tela",
+        "whole": "Lago inteiro",
+        "feed": "Jogar comida",
+        "blocked": "O navegador não deixou abrir outra janela. Aqui vão duas na mesma tela."
       }
     },
     "warming": "Preparando a leitura"
