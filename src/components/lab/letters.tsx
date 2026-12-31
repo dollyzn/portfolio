@@ -120,7 +120,9 @@ export default function LettersLab() {
     begin();
     clearTimeout(timer.current);
     const stale = done.current && acted?.word === word;
-    const text = tidy(stale && value.length > word.length && value.startsWith(word) ? value.slice(word.length) : value);
+    // O cursor pode estar no fim ou no começo do campo.
+    const fresh = value.length > word.length && (value.startsWith(word) ? value.slice(word.length) : value.endsWith(word) && value.slice(0, -word.length));
+    const text = tidy((stale && fresh) || value);
     setWord(text);
     engine.current?.write(text);
     if (text) timer.current = window.setTimeout(() => engine.current?.act(text), traitOf(text) === "alive" ? PAUSE.other : PAUSE.known);
@@ -189,6 +191,13 @@ export default function LettersLab() {
           <input
             ref={field}
             value={word}
+            onFocus={() => {
+              // A palavra do passeio de abertura não é da pessoa: o campo começa vazio.
+              if (!touring.current) return;
+              begin();
+              clearTimeout(timer.current);
+              setWord("");
+            }}
             onChange={({ target }) => change(target.value)}
             aria-label={t("write")}
             placeholder={t("write")}

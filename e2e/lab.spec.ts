@@ -204,7 +204,7 @@ test("a câmera desliga ao trocar de aba e ao sair, e a página veste a cor que 
   await page.getByRole("button", { name: "Tentar de novo" }).click();
   await expect.poll(async () => (await media(page)).live).toBe(1);
   await page.getByRole("link", { name: /^Próximo/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Líquido");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ALL[0]);
   expect((await media(page)).live).toBe(0);
 });
 
