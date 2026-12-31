@@ -8,6 +8,7 @@ import { Timeline } from "@/components/island/timeline";
 import { WorkIcon } from "@/components/island/work-icon";
 import { useProgress } from "@/aim/store";
 import { dateOf, longestRun, marksOf, RUN, timesOf } from "@/island/plan";
+import { drawOcean } from "@/island/ocean";
 import type { Island } from "@/island/scene";
 import { inkOn, skyAt, under } from "@/island/sky";
 import type { Song } from "@/island/song";
@@ -22,7 +23,6 @@ import { cn } from "@/lib/utils";
 /** Meia largura e altura do balão, com folga: a borda da tela não corta. */
 const TIP_HALF = 118;
 const TIP_TALL = 84;
-const css = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
 
 /** Até o clima chegar: Brasília, sem horário de verão, em um dia comum. */
 const USUAL = { offset: -10_800, sunrise: 6, sunset: 18 };
@@ -83,16 +83,21 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
   }, [awake, reduced]);
 
   const now = () => toSky(clockAt(Date.now(), place.current.day.offset), place.current.day);
-  /** Antes de o 3D chegar, o fundo já é o céu desta hora. */
   const paint = (hour: number, ink?: "light" | "dark") => {
     const sky = under(skyAt(hour), place.current.air);
     const node = root.current;
     if (!node) return;
     node.dataset.ink = ink ?? inkOn(sky);
-    node.style.setProperty("--sky", `linear-gradient(${css(sky.top)}, ${css(sky.middle)} 26%, ${css(sky.low)} 44%)`);
     setMinute(Math.floor(toClock(hour, place.current.day) * 60 + 0.02) % 1440);
   };
-  const first = useEffectEvent(() => paint(now()));
+  /** Antes de o 3D chegar, o fundo já é o céu e o mar desta hora. */
+  const foresee = () => {
+    const hour = now();
+    paint(hour);
+    if (!root.current) return;
+    root.current.style.backgroundImage = drawOcean({ hour, air: place.current.air, width: root.current.clientWidth, height: root.current.clientHeight, covered: controls.current?.offsetHeight ?? 0, still: still.current });
+  };
+  const first = useEffectEvent(foresee);
   useLayoutEffect(() => first(), []);
 
   /** Leva o céu para outro lugar. O relógio corre até a hora de lá. */
@@ -100,7 +105,8 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
     place.current = { day: next, air: peek ? AIRS[peek] : next.air };
     setReport(next);
     island.current?.setAir(place.current.air);
-    if (!island.current) paint(now());
+    // No meio da abertura, desenhar o mar outra vez faria a tela engasgar.
+    if (!island.current) void whenSettled().then(() => !island.current && foresee());
     else if (travel && picked === "now") island.current.setHour(null);
   };
   const goHere = () => {
@@ -174,10 +180,10 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
           const x = Math.min(host.current.clientWidth - TIP_HALF, Math.max(TIP_HALF, next.x));
           node.style.translate = `calc(${x}px - 50%) calc(${Math.max(TIP_TALL, next.y - 14)}px - 100%)`;
         },
+        ready: () => setState("ready"),
         lost: () => setState("failed"),
       },
     });
-    setState("ready");
   });
   useEffect(() => {
     let left = false;

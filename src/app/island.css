@@ -2,7 +2,8 @@
 .island {
   --sky-ink: #0b1626;
   --sky-veil: 255 255 255;
-  background: var(--sky, linear-gradient(#3a8ae0, #7ec1f2 26%, #d4ecf8 44%));
+  /* Até o mar ser desenhado (`src/island/ocean.ts`), as cores dele ao meio-dia. */
+  background: linear-gradient(#b4dcf6, #cfe8f6 10%, #9cc4e2 24%, #4d93cc 50%, #3f87c4) 0 0 / 100% 100%;
 }
 
 .island[data-ink="light"] {

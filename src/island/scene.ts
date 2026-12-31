@@ -1,8 +1,9 @@
 import * as T from "three";
 import { buildFall, buildHeavens, buildLightning, buildSea, dust, skyUniforms } from "./heavens";
 import { PACE, planIsland, SIZE, type Block, type Kind, type Mark } from "./plan";
-import { gloomOf, inkOn, sunAt } from "./sky";
+import { gloomOf, inkOn } from "./sky";
 import { dirt, grassSide, grassTop, TEXTURES } from "./textures";
+import { awayOf, centreOf, faceSky, FOV, openingOf, RISING } from "./view";
 import type { Air } from "./weather";
 import { buildWorks, lampsOf } from "./works";
 
@@ -13,6 +14,8 @@ type Events = {
   /** A hora do céu, a cada mudança, e a cor de texto que combina com ela. */
   hour(hour: number, ink: "light" | "dark"): void;
   tip(tip: Tip | null): void;
+  /** O primeiro quadro já está na tela: antes dele, o canvas é um retângulo preto. */
+  ready(): void;
   lost(): void;
 };
 type Options = { counts: number[]; marks: Mark[]; /** Sem animação: tudo no lugar, e só redesenha quando algo muda. */ still(): boolean; /** Quanto os controles cobrem embaixo, em px. */ covered(): number; /** A hora de verdade, na medida do céu. */ now(): number; air: Air; on: Events };
@@ -52,7 +55,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   canvas.className = "block size-full";
   host.append(canvas);
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(50, 1, 1, 2200);
+  const camera = new T.PerspectiveCamera(FOV, 1, 1, 2200);
 
   // ── Terreno ────────────────────────────────────────────────
   const flat = (map: T.Texture) => new T.MeshLambertMaterial({ map });
@@ -238,14 +241,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   let spinning = !still() && !weak;
   let mark: number | null = null;
-  /** Vira para o lado do sol ou da lua, um pouco fora do centro: o texto fica no outro canto. */
-  const faceSky = (when: number) => {
-    const body = sunAt(when)[1] > -0.03 ? sunAt(when) : sunAt((when + 12) % 24);
-    const height = Math.asin(body[1]);
-    // Alto demais para aparecer: o ângulo bonito da ilha vale mais.
-    const aim = Math.atan2(-body[0], -body[2]) + (host.clientWidth > host.clientHeight ? 0.34 : 0.1);
-    return { yaw: aim, pitch: T.MathUtils.clamp(0.2 - (height - 0.16) * 0.55, 0.1, 0.2) };
-  };
+  const landscape = () => host.clientWidth > host.clientHeight;
   const nearest = (yaw: number) => yaw + Math.round((eye.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2;
   const wide = () => {
     mark = null;
@@ -254,7 +250,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   const rest = () => {
     wide();
     grip = "led";
-    const view = faceSky(wanted ?? hour);
+    const view = faceSky(wanted ?? hour, landscape());
     Object.assign(goal, { yaw: nearest(view.yaw), pitch: view.pitch });
   };
 
@@ -268,8 +264,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // A ilha fica abaixo do meio do espaço livre, para sobrar céu.
-    camera.setViewOffset(w, h, 0, h / 2 - (h - covered()) * 0.72, w, h);
+    camera.setViewOffset(w, h, 0, h / 2 - centreOf(h, covered()), w, h);
     camera.updateProjectionMatrix();
     heavens.stars.material.uniforms.uRatio.value = ratio;
     halo.material.uniforms.uScale.value = (h * ratio) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
@@ -285,8 +280,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     const yaw = eye.yaw - lean.x * 0.1;
     const pitch = Math.min(TILT[1], eye.pitch + lean.y * 0.05);
     const tilt = Math.max(LOWEST, pitch);
-    // Em tela estreita a ilha não cabe de lado: a câmera se afasta.
-    const far = (camera.aspect > 1.1 ? 70 : 70 + (1.1 - Math.max(0.45, camera.aspect)) * 80) * eye.far;
+    const far = awayOf(camera.aspect) * eye.far;
     const flat = Math.cos(tilt) * far;
     camera.position.set(eye.x + Math.sin(yaw) * flat, eye.y + Math.sin(tilt) * far, eye.z + Math.cos(yaw) * flat);
     camera.lookAt(eye.x, eye.y, eye.z);
@@ -530,6 +524,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     if (renderer.shadowMap.needsUpdate) casting = false;
     dirty = false;
     renderer.render(scene, camera);
+    if (!drawn) on.ready();
     drawn = true;
     // Espera o quadro ficar pronto: sem placa de vídeo a fila cresce e a página inteira trava.
     if (weak) context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, drop);
@@ -540,24 +535,29 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
   observer.observe(host);
   measure();
   for (let day = 0; day <= last; day++) if (counts[day]) raise(day, -1);
-  const first = faceSky(hour);
+  const first = openingOf(hour, landscape(), still() || weak);
+  Object.assign(eye, first);
+  Object.assign(goal, first);
   if (still() || weak) {
     show(last);
     for (const day of rising) raise(day, 9);
     rising.clear();
-    Object.assign(eye, first);
-    Object.assign(goal, first);
   } else {
-    // Vista de cima enquanto a ilha nasce; no fim a câmera desce até a linha do horizonte.
-    Object.assign(eye, { yaw: first.yaw + 0.55, pitch: 0.42, far: 1.12 });
-    Object.assign(goal, { yaw: eye.yaw, pitch: 0.42 });
+    goal.far = 1;
     time.day = 0;
     time.playing = true;
     show(0);
   }
-  tell();
   paint();
-  request = requestAnimationFrame(tick);
+  let gone = false;
+  // A placa prepara os materiais sem segurar a página, e o filme só começa quando dá para ver.
+  const prepared = context.getExtension("KHR_parallel_shader_compile") ? renderer.compileAsync(scene, camera) : Promise.resolve();
+  void prepared.then(() => {
+    if (gone) return;
+    before = performance.now();
+    tell();
+    request = requestAnimationFrame(tick);
+  });
 
   return {
     canvas,
@@ -565,7 +565,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
       if (time.day >= last) {
         seek(0);
         wide();
-        goal.pitch = 0.42;
+        goal.pitch = RISING.pitch;
         grip = "led";
         spinning = !tired;
       }
@@ -613,7 +613,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
       lapse = { from: hour, span: ahead > 23 ? ahead - 24 : ahead, age: 0 };
       if (mark === null) {
         grip = "led";
-        const view = faceSky(target);
+        const view = faceSky(target, landscape());
         Object.assign(goal, { yaw: nearest(view.yaw), pitch: time.playing ? goal.pitch : view.pitch });
         spinning = !still();
       }
@@ -623,6 +623,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
       heading = next;
     },
     dispose() {
+      gone = true;
       cancelAnimationFrame(request);
       window.removeEventListener("pointermove", onLean);
       observer.disconnect();

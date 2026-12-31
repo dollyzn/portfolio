@@ -56,12 +56,12 @@ export function skyAt(hour: number): Sky {
   return Object.fromEntries((Object.keys(a) as (keyof Sky)[]).map((key) => [key, PLAIN.has(key) ? a[key] + (b[key] - a[key]) * part : blend(a[key], b[key], part)])) as Sky;
 }
 
-const step = (value: number, from: number, to: number) => {
+export const smooth = (value: number, from: number, to: number) => {
   const part = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return part * part * (3 - 2 * part);
 };
 /** Quanto o céu está fechado: poucas nuvens não apagam o sol. */
-export const gloomOf = ({ cover, rain, snow, storm, fog }: Air) => Math.min(1, step(cover, 0.5, 1) * 0.86 + rain * 0.12 + snow * 0.08 + storm * 0.2 + fog * 0.14);
+export const gloomOf = ({ cover, rain, snow, storm, fog }: Air) => Math.min(1, smooth(cover, 0.5, 1) * 0.86 + rain * 0.12 + snow * 0.08 + storm * 0.2 + fog * 0.14);
 
 /** O mesmo céu, com o tempo de agora: nuvem tira a cor, segura o sol e esconde as estrelas. */
 export function under(sky: Sky, air: Air): Sky {
@@ -86,7 +86,7 @@ export function under(sky: Sky, air: Air): Sky {
     fill: sky.fill * (1 - gloom * 0.1 - air.storm * 0.22),
     light: grey(sky.light, 0.6, 1),
     power: sky.power * (1 - gloom * 0.82),
-    stars: sky.stars * (1 - step(gloom, 0.05, 0.6)),
+    stars: sky.stars * (1 - smooth(gloom, 0.05, 0.6)),
     // Tempo feio, luz acesa.
     lamps: Math.max(sky.lamps, air.storm * 0.75, gloom * 0.3),
   };
@@ -98,6 +98,15 @@ export function sunAt(hour: number): [number, number, number] {
   const height = 0.52 * Math.sin(turn);
   const flat = Math.cos(height);
   return [Math.cos(turn) * flat, Math.sin(height), -Math.sin(turn) * flat * 0.9 - 0.1];
+}
+
+/** Quem colore o céu nesta hora, e com quanta força. */
+export function glowOf(hour: number) {
+  const day = sunAt(hour);
+  const night = sunAt((hour + 12) % 24);
+  // No crepúsculo quem colore o céu ainda é o sol, já abaixo da linha.
+  const sunny = hour > 4.4 && hour < 19.8;
+  return { day, night, moonlit: isMoonlit(hour), from: sunny ? day : night, halo: sunny ? smooth(day[1], -0.3, 0.05) * (1 - smooth(day[1], 0.2, 0.6) * 0.45) : smooth(night[1], 0.1, 0.4) * 0.9 };
 }
 
 /** Quanto do ciclo da lua já passou: 0 é nova, 0,5 é cheia. */

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { seeded } from "@/aim/skins/paint";
-import { gloomOf, isMoonlit, moonPhase, skyAt, sunAt, under } from "./sky";
+import { gloomOf, glowOf, moonPhase, skyAt, under } from "./sky";
 import type { Air } from "./weather";
 
 const FAR = 1500;
@@ -222,20 +222,15 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
     paint(hour: number, air: Air) {
       const sky = under(skyAt(hour), air);
       const gloom = gloomOf(air);
-      const day = sunAt(hour);
-      const night = sunAt((hour + 12) % 24);
+      const { day, night, moonlit, from, halo } = glowOf(hour);
       uniforms.uTop.value.set(sky.top);
       uniforms.uMiddle.value.set(sky.middle);
       uniforms.uLow.value.set(sky.low);
       uniforms.uWarm.value.set(sky.warm);
-      const moonlit = isMoonlit(hour);
-      // No crepúsculo quem colore o céu ainda é o sol, já abaixo da linha.
-      const leads = hour > 4.4 && hour < 19.8 ? day : night;
-      uniforms.uSun.value.set(...leads).normalize();
-      uniforms.uHalo.value = leads === day ? T.MathUtils.smoothstep(day[1], -0.3, 0.05) * (1 - T.MathUtils.smoothstep(day[1], 0.2, 0.6) * 0.45) : T.MathUtils.smoothstep(night[1], 0.1, 0.4) * 0.9;
+      uniforms.uSun.value.set(...from).normalize();
       facing(sun, day);
       facing(moon, night);
-      uniforms.uHalo.value *= 1 - gloom * 0.92;
+      uniforms.uHalo.value = halo * (1 - gloom * 0.92);
       uniforms.uGloom.value = gloom;
       uniforms.uRain.value = air.rain;
       uniforms.uSnow.value = air.snow;
@@ -280,7 +275,7 @@ export function buildHeavens(uniforms: SkyUniforms, today: Date) {
   };
 }
 
-/** O mar: blocos de cor que cintilam, refletem o horizonte e somem nele. */
+/** O mar: blocos de cor que cintilam, refletem o horizonte e somem nele. A mesma conta está em `ocean.ts`, para a abertura. */
 export function buildSea(uniforms: SkyUniforms) {
   const group = new T.Group();
   const water = new T.MeshLambertMaterial({ transparent: true, opacity: 0.84, depthWrite: false });
