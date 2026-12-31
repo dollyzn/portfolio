@@ -1,0 +1,8 @@
+piano.mp3  Dezessete notas de piano, em duas forças, para os experimentos musicais do Lab.
+
+Obra original: Salamander Grand Piano V3, por Alexander Holm (piano Yamaha C5).
+Fonte: https://archive.org/details/SalamanderGrandPianoV3
+Arquivos usados: https://github.com/sfzinstruments/SalamanderGrandPiano
+Licença: Creative Commons Attribution 3.0 Unported (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+
+Mudanças feitas aqui: escolha de 17 notas e de duas das 16 camadas de força, conversão para um canal em 32 kHz, corte, volume nivelado entre as notas, fim suavizado e compressão em MP3.

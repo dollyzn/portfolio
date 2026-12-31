@@ -1,4 +1,5 @@
 import { createClips, playClip, type Clips, type Playing, type Sketch } from "../audio/clips";
+import { hall } from "../audio/hall";
 import { createClock } from "../audio/clock";
 import { hissOf } from "../audio/speaker";
 import { onStrain, trouble, vitals } from "../audio/vitals";
@@ -133,27 +134,6 @@ function crash(to: Out, at: number, volume: number, seconds = 2.2) {
   source.connect(filter(audio, "highpass", 4600, gain));
   source.start(at, Math.random());
   source.stop(at + seconds);
-}
-
-/** A sala: um eco longo feito de chiado que se apaga, mais escuro no fim. É a peça mais cara que sobrou ao vivo: em celular ela encurta. */
-function hall({ audio, out }: Out, seconds: number) {
-  const long = Math.floor(audio.sampleRate * seconds);
-  const echo = audio.createBuffer(2, long, audio.sampleRate);
-  for (let side = 0; side < 2; side++) {
-    const data = echo.getChannelData(side);
-    let soft = 0;
-    for (let at = 0; at < long; at++) {
-      const part = at / long;
-      soft += (Math.random() * 2 - 1 - soft) * (0.55 - part * 0.42);
-      data[at] = soft * (1 - part) ** 2.6 * (at < 400 ? at / 400 : 1);
-    }
-  }
-  const room = audio.createConvolver();
-  room.buffer = echo;
-  const wet = audio.createGain();
-  wet.gain.value = 0.55;
-  room.connect(wet).connect(out);
-  return { room, wet };
 }
 
 const sing = (to: Out, { voice, pitch, weight }: Note, at: number, seconds: number) => {
