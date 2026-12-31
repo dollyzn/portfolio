@@ -350,3 +350,57 @@
     transform: scale(1.5);
   }
 }
+
+/* ── Líquido: cartaz de tinta ─────────────────────────────────── */
+
+.lab-liquid {
+  --page: #dcd4ff;
+  --raised: #f7f4ff;
+  --surface: #e6dfff;
+  --ink: #140733;
+  --soft: #4b3c78;
+  --quiet: #5f5189;
+  --line: #c6baf5;
+  --accent: #4a22ff;
+  --liquid-word: #4a22ff;
+  --liquid-deep: #e0005e;
+  --liquid-bright: #ff6a00;
+}
+
+.dark .lab-liquid {
+  --page: #0a0714;
+  --raised: #17112b;
+  --surface: #261d42;
+  --ink: #f2f7e4;
+  --soft: #c4bedb;
+  --quiet: #a39bc2;
+  --line: #372b5c;
+  --accent: #d6ff2e;
+  --liquid-word: #5a35ff;
+  --liquid-deep: #5fae00;
+  --liquid-bright: #d6ff2e;
+}
+
+/* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
+:is(.lab-liquid) .lab-dock > div:first-child {
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+:is(.lab-liquid) :is([data-lab-tools], header > a) {
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-liquid-wave {
+    animation: lab-slosh var(--slosh) linear infinite;
+  }
+}
+
+@keyframes lab-slosh {
+  to {
+    transform: translateX(-600px);
+  }
+}

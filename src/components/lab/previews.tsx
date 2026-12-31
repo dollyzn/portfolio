@@ -71,4 +71,20 @@ function ColourPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview };
+/** Duas ondas que se cruzam na frente de uma cor chapada. */
+function LiquidPreview() {
+  const wave = "M-600 0C-500-46-400-46-300 0S-100 46 0 0 200-46 300 0 500 46 600 0 800-46 900 0 1100 46 1200 0V400H-600Z";
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <circle cx="300" cy="176" r="118" fill="var(--liquid-word)" />
+      <g transform="translate(0 168)">
+        <path className="lab-liquid-wave" d={wave} fill="var(--liquid-bright)" opacity="0.92" style={{ "--slosh": "13s" } as React.CSSProperties} />
+      </g>
+      <g transform="translate(0 204)">
+        <path className="lab-liquid-wave" d={wave} fill="var(--liquid-deep)" opacity="0.9" style={{ "--slosh": "8s" } as React.CSSProperties} />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview };

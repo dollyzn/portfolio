@@ -41,7 +41,8 @@ export default async function ExperimentPage({ params }: Params) {
         <div className="lab-dock">
           <div>
             <h1 className="text-2xl">{t(`items.${id}.title`)}</h1>
-            <p className="mt-1 max-w-[25rem] text-[0.9375rem] leading-snug">{t(`items.${id}.hint`)}</p>
+            <p className="mt-1 max-w-[25rem] text-[0.9375rem] leading-snug pointer-coarse:hidden">{t(`items.${id}.hint`)}</p>
+            <p className="mt-1 max-w-[25rem] text-[0.9375rem] leading-snug pointer-fine:hidden">{t(`items.${id}.hintTouch`)}</p>
           </div>
           <div id="lab-controls" className="lab-controls" />
         </div>

@@ -93,7 +93,7 @@ for (const [how, once] of [["recusa o 3D", "refuse"], ["derruba o 3D na abertura
       HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
         const first = kind === "webgl2" && !asked++;
         if (first && once === "refuse") return null;
-        const context = real.call(this, kind, ...(rest as [])) as WebGL2RenderingContext;
+        const context = (real as (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) => unknown).call(this, kind, ...rest) as WebGL2RenderingContext;
         if (first) setTimeout(() => context.getExtension("WEBGL_lose_context")!.loseContext());
         return context;
       } as typeof real;

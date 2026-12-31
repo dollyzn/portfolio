@@ -1397,25 +1397,27 @@
         "title": "Window",
         "line": "Move your head and the screen becomes a window into a paper theatre.",
         "metaDescription": "A cut-paper scene whose perspective follows the position of your head.",
-        "hint": "Move the cursor, a finger or the arrow keys to look from another angle. Something is written at the back.",
+        "hint": "Move the cursor or use the arrow keys to look from another angle. Something is written at the back.",
         "scene": "A layered cut-paper theatre with trees, a house, hanging clouds and birds that fly out of the screen.",
         "why": "With the camera, your head changes the angle.",
         "privacy": "The image is read on this device and is never sent or stored.",
         "without": "The cursor, a finger and the arrow keys still move the scene.",
-        "secret": "found it."
+        "secret": "found it.",
+        "hintTouch": "Slide a finger to look from another angle. Something is written at the back."
       },
       "conductor": {
         "title": "Conductor",
         "line": "One hand asks for volume, the other beats time, and the orchestra obeys.",
         "metaDescription": "Conduct an orchestra made in the browser: one hand for volume, the other for tempo.",
-        "hint": "Up for louder. Right for faster. Use the cursor, a finger or the arrow keys.",
+        "hint": "Move the cursor: up for louder, right for faster. The arrow keys work too.",
         "scene": "A staff of five strings. Notes run along it and make the strings vibrate.",
         "play": "Start the music",
         "volume": "Volume",
         "tempo": "Tempo",
         "why": "With the camera you conduct with your hands: the left one raises and lowers the volume, the right one beats time in the air.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 22 MB.",
-        "without": "The cursor, a finger and the arrow keys still conduct."
+        "without": "The cursor, a finger and the arrow keys still conduct.",
+        "hintTouch": "Slide a finger: up for louder, right for faster."
       },
       "colour": {
         "title": "World colour",
@@ -1448,7 +1450,21 @@
           "grey": "grey",
           "black": "black",
           "white": "white"
-        }
+        },
+        "hintTouch": "Show an object to the camera or upload a photo. Tap a colour to copy it."
+      },
+      "liquid": {
+        "title": "Liquid",
+        "line": "The screen becomes a glass. Tilt your phone, shake it, or stir with the cursor.",
+        "metaDescription": "A simulated liquid inside the screen that runs when the phone tilts and splashes when it shakes.",
+        "hint": "Stir with the cursor. The arrow keys tilt it, and dragging the browser window rocks it too.",
+        "scene": "The screen as a container of coloured liquid in front of one huge word.",
+        "word": "SHAKE",
+        "shake": "Shake",
+        "why": "With the motion sensor, the liquid runs wherever the device tilts.",
+        "privacy": "The sensor reading stays on this device and is never sent.",
+        "without": "The cursor, a finger and the arrow keys still move the liquid.",
+        "hintTouch": "Stir with a finger. With the sensor on, tilt and shake the phone."
       }
     },
     "warming": "Getting ready"

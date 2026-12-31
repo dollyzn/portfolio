@@ -1397,25 +1397,27 @@
         "title": "Janela",
         "line": "Mexa a cabeça e a tela vira uma janela para um teatro de papel.",
         "metaDescription": "Uma cena de papel recortado que muda de perspectiva com a posição da sua cabeça.",
-        "hint": "Mova o cursor, o dedo ou as setas para olhar por outro ângulo. Há algo escrito no fundo.",
+        "hint": "Mova o cursor ou use as setas para olhar por outro ângulo. Há algo escrito no fundo.",
         "scene": "Teatro de papel recortado em camadas, com árvores, uma casa, nuvens penduradas e pássaros que saem da tela.",
         "why": "Com a câmera, é a sua cabeça que muda o ângulo.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada.",
         "without": "O cursor, o dedo e as setas continuam mexendo a cena.",
-        "secret": "você achou."
+        "secret": "você achou.",
+        "hintTouch": "Deslize o dedo para olhar por outro ângulo. Há algo escrito no fundo."
       },
       "conductor": {
         "title": "Maestro",
         "line": "Uma mão pede o volume, a outra marca o tempo, e a orquestra obedece.",
         "metaDescription": "Reja uma orquestra feita no navegador: uma mão no volume, a outra no andamento.",
-        "hint": "Para cima, mais forte. Para a direita, mais rápido. Vale o cursor, o dedo ou as setas.",
+        "hint": "Mova o cursor: para cima, mais forte; para a direita, mais rápido. As setas também regem.",
         "scene": "Uma pauta com cinco cordas. As notas correm por ela e fazem as cordas vibrar.",
         "play": "Começar a música",
         "volume": "Volume",
         "tempo": "Andamento",
         "why": "Com a câmera, você rege com as mãos: a esquerda sobe e desce o volume, a direita marca os tempos no ar.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 22 MB.",
-        "without": "O cursor, o dedo e as setas continuam regendo."
+        "without": "O cursor, o dedo e as setas continuam regendo.",
+        "hintTouch": "Deslize o dedo: para cima, mais forte; para a direita, mais rápido."
       },
       "colour": {
         "title": "Cor do mundo",
@@ -1448,7 +1450,21 @@
           "grey": "Cinza",
           "black": "Preto",
           "white": "Branco"
-        }
+        },
+        "hintTouch": "Mostre um objeto à câmera ou envie uma foto. Toque em uma cor para copiar."
+      },
+      "liquid": {
+        "title": "Líquido",
+        "line": "A tela vira um copo. Incline o celular, sacuda, ou mexa com o cursor.",
+        "metaDescription": "Um líquido simulado dentro da tela, que escorre quando o celular inclina e espirra quando ele sacode.",
+        "hint": "Mexa com o cursor. As setas inclinam, e arrastar a janela do navegador também balança.",
+        "scene": "A tela como um recipiente com líquido colorido na frente de uma palavra enorme.",
+        "word": "AGITE",
+        "shake": "Sacudir",
+        "why": "Com o sensor de movimento, o líquido escorre para onde o aparelho inclina.",
+        "privacy": "A leitura do sensor fica neste aparelho e nunca é enviada.",
+        "without": "O cursor, o dedo e as setas continuam mexendo o líquido.",
+        "hintTouch": "Mexa com o dedo. Com o sensor ligado, incline e sacuda o celular."
       }
     },
     "warming": "Preparando a leitura"
