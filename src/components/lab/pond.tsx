@@ -113,7 +113,7 @@ export default function PondLab() {
               </>
             )}
           </p>
-          <p className="mt-1 max-w-[17rem] text-[0.9375rem] leading-snug text-soft">
+          <p className={cn("mt-1 max-w-[17rem] text-[0.9375rem] leading-snug text-soft", split && "max-sm:sr-only")}>
             {t(split ? "countSplit" : census.covered ? (second ? "dragMe" : "covered") : together ? "countBoth" : second ? "lost" : "count")}
           </p>
           {blocked && (
