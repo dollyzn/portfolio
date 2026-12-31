@@ -60,7 +60,7 @@ export function GithubMap({ start, counts }: Contributions) {
       onPointerLeave={() => setSpot(null)}
       onClick={() => setSpot(null)}
     >
-      <article data-morph="github" className="card peaks group h-full px-6 py-4.5">
+      <article data-morph="github" className="card peaks group isolate h-full px-6 py-4.5">
         <div role="img" aria-label={t("github.map")} className="peaks-view absolute inset-0 -z-1">
           <svg aria-hidden className="peaks-stars absolute inset-0 size-full">
             <pattern id={`${grain}s`} width="190" height="120" patternUnits="userSpaceOnUse">
