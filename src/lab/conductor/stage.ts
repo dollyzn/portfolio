@@ -57,6 +57,7 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
   let trace: Trace = [];
   let idle = 0;
   let flash = 0;
+  let covered = 0;
   let tense = 0;
   let burst: { x: number; y: number; since: number } | null = null;
   let wasHeld = false;
@@ -120,7 +121,8 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
 
       const narrow = width < 700;
       const top = height * (narrow ? 0.2 : 0.24);
-      const bottom = height * (narrow ? 0.66 : 0.8);
+      // Os nomes dos naipes ficam sempre acima dos botões.
+      const bottom = Math.max(height * 0.5, Math.min(height * (narrow ? 0.66 : 0.8), height * (1 - covered) - (narrow ? 42 : 60)));
       const gap = (bottom - top) / (LINES - 1);
       context.fillStyle = paint.page;
       context.fillRect(0, 0, width, height);
@@ -265,6 +267,8 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
   }
 
   return {
+    /** Quanto do pé da tela os botões cobrem, de 0 a 1. */
+    raise: (part: number) => void (covered = part),
     canvas,
     paint: (next: Colours) => (paint = next),
     /** Do primeiro compasso. Chamar dentro de um clique. */

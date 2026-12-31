@@ -6,6 +6,7 @@ import { Bodoni_Moda } from "next/font/google";
 import { useTranslations } from "next-intl";
 import { Controls } from "@/components/lab/experiment";
 import { Failed } from "@/components/lab/failed";
+import { useDock } from "@/components/lab/use-dock";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
@@ -97,6 +98,7 @@ export default function ConductorLab() {
       },
     };
   });
+  useDock(host, (part) => (engine.current ? engine.current.raise(part) : false));
   useEffect(() => void engine.current?.paint(COLOURS[tone]), [engine, tone]);
 
   useEffect(() => {

@@ -70,12 +70,12 @@ export default function BodyLab() {
   const watched = camera.state === "on";
   const felt = motion.state === "on";
 
-  const pose = useEffectEvent((seconds: number) => {
+  // O elemento vem do desenho: ao sair, a referência do React esvazia um instante antes de a animação parar.
+  const pose = useEffectEvent((seconds: number, node: HTMLElement) => {
     const [me, held, player] = [own.current, hand.current, band.current];
     const ease = (speed: number) => 1 - Math.exp(-seconds * speed);
     const beat = player?.beat ?? null;
     me.idle += (seconds * BPM) / 60 / 2;
-    const node = host.current!;
     const small = Math.min(node.clientWidth, node.clientHeight);
     let reach: Spot | null = null;
     let where = 0.5;
@@ -119,8 +119,8 @@ export default function BodyLab() {
     if (next !== mood) setMood(next);
     return { body: me.body, x: me.x, energy: me.energy, rise: rise ? rise.part : 0, beat, party: player?.party ?? 0, since };
   });
-  const frame = useRef<((seconds: number) => Look) | null>(null);
-  useEffect(() => void (frame.current = (seconds) => pose(seconds)), []);
+  const frame = useRef<((seconds: number, node: HTMLElement) => Look) | null>(null);
+  useEffect(() => void (frame.current = (seconds, node) => pose(seconds, node)), []);
 
   const { engine, failed } = useEngine(host, (node) => {
     const desk = createDesk({ volume: 1, limitAt: -8, roomy: true, room: 2.2, wet: 0.36 });
@@ -130,7 +130,7 @@ export default function BodyLab() {
         setTurned(true);
       },
     });
-    const built = mountStage(node, { paint: PAINT[tone], still, look: (seconds) => frame.current!(seconds) });
+    const built = mountStage(node, { paint: PAINT[tone], still, look: (seconds) => frame.current!(seconds, node) });
     stage.current = built;
     return {
       paint: built.paint,

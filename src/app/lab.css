@@ -1025,6 +1025,18 @@
   pointer-events: auto;
 }
 
+/* Em celular baixo, o aviso sobe para não encostar nos botões. */
+@media (width < 48rem) and (height < 44rem) {
+  .lab-blink-ask {
+    align-content: start;
+    padding-top: 4.25rem;
+  }
+
+  .lab-blink-ask > div {
+    padding: 1.125rem 1.25rem 1.25rem;
+  }
+}
+
 /* Quem chegou. Escurece a tela em vez de clarear: nada aqui é um clarão. */
 .lab-blink-fright {
   position: absolute;
@@ -2287,9 +2299,16 @@
 }
 
 @media (width >= 48rem) {
+  /* Ao lado do nome do próximo só cabe em tela larga. */
+  .lab-floor-call {
+    top: 4.5rem;
+  }
+}
+
+@media (width >= 80rem) {
   .lab-floor-call {
     top: max(1.5rem, 4svh);
-    inset-inline: 16rem;
+    inset-inline: 20rem;
   }
 }
 
@@ -2389,15 +2408,17 @@
 }
 
 @media (width >= 48rem) {
-  .lab-reply-line {
-    top: 1.25rem;
-    inset-inline: 16rem;
-  }
-
   .lab-reply .lab-controls {
     flex-flow: row wrap;
     justify-content: flex-end;
     max-width: 38rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .lab-reply-line {
+    top: 1.25rem;
+    inset-inline: 20rem;
   }
 }
 
