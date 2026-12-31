@@ -62,9 +62,17 @@
   .lab-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .lab-item[data-span="12"] {
+    grid-column: 1 / -1;
+  }
+
+  .lab-item[data-span="12"] .lab-poster {
+    height: clamp(17rem, 42cqw, 30rem);
+  }
 }
 
-/* Fileiras de 2, 3, 2 e 1, para nenhuma repetir a anterior. */
+/* As fileiras alternam: duas, três, uma inteira. Quem decide é `src/lab/rows.ts`. */
 @container (width >= 62rem) {
   .lab-gallery {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -72,20 +80,44 @@
   }
 
   .lab-item {
-    grid-column: span 4;
+    grid-column: span var(--span);
   }
 
-  .lab-item:is(:nth-child(1), :nth-child(7)) {
-    grid-column: span 7;
+  .lab-item:is([data-span="7"], [data-span="5"]) .lab-poster {
+    height: clamp(16rem, 32cqw, 24rem);
   }
+}
 
-  .lab-item:is(:nth-child(2), :nth-child(6)) {
-    grid-column: span 5;
-  }
+/* Fora da vista, a prévia descansa. */
+.lab-poster:not([data-live]) * {
+  animation-play-state: paused !important;
+}
 
-  .lab-item:nth-child(8) {
-    grid-column: 1 / -1;
-  }
+.lab-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lab-filter button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.lab-filter button:hover {
+  border-color: var(--quiet);
+}
+
+.lab-filter button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
 }
 
 .lab-poster {

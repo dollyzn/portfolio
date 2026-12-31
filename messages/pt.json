@@ -1341,7 +1341,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Experimentos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Dezesseis brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -1842,6 +1842,22 @@
         }
       }
     },
-    "warming": "Preparando a leitura"
+    "warming": "Preparando a leitura",
+    "gallery": {
+      "surprise": "Me surpreenda",
+      "filter": "Mostrar por sensor",
+      "all": "Todos",
+      "count": "{count, plural, one {# experimento} other {# experimentos}}",
+      "box": {
+        "title": "Caixa de achados",
+        "text": "Cada experimento que você usou deixou uma coisa aqui. Ela existe só neste aparelho.",
+        "whole": "A caixa está completa: tem uma lembrança de cada experimento. Ela existe só neste aparelho.",
+        "shake": "Sacudir",
+        "empty": "Esvaziar",
+        "scene": "Uma caixa com lembranças dos experimentos: {list}.",
+        "from": "Veio de {title}.",
+        "count": "{count} de {total}"
+      }
+    }
   }
 }

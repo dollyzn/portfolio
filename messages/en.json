@@ -1341,7 +1341,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Experiments built on what the browser already has: camera, microphone, motion and location. They all work without granting anything.",
+    "lead": "Sixteen toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -1842,6 +1842,22 @@
         }
       }
     },
-    "warming": "Getting ready"
+    "warming": "Getting ready",
+    "gallery": {
+      "surprise": "Surprise me",
+      "filter": "Show by sensor",
+      "all": "All",
+      "count": "{count, plural, one {# experiment} other {# experiments}}",
+      "box": {
+        "title": "Box of finds",
+        "text": "Every experiment you used left something here. It exists only on this device.",
+        "whole": "The box is complete, with a keepsake from every experiment. It exists only on this device.",
+        "shake": "Shake",
+        "empty": "Empty it",
+        "scene": "A box with keepsakes from the experiments: {list}.",
+        "from": "It came from {title}.",
+        "count": "{count} of {total}"
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Experiment } from "@/components/lab/experiment";
 import { StageTools } from "@/components/lab/stage";
+import { Trace } from "@/components/lab/trace";
 import { Panel } from "@/components/site/panel";
 import { localeOf } from "@/i18n/locale";
 import { EXPERIMENTS, experimentAt, nextOf, slugOf } from "@/lab/experiments";
@@ -36,6 +37,7 @@ export default async function ExperimentPage({ params }: Params) {
     <Panel full="themed" up={{ href: "/lab", label: t("title") }} skin={`lab-${id}`} className="relative overflow-hidden">
       {/* Só os textos deste experimento: os outros não precisam vir junto. */}
       <NextIntlClientProvider messages={{ lab: { ...lab, items: { [id]: lab.items[id] } } } as never}>
+        <Trace id={id} />
         <Experiment id={id} />
         <StageTools next={{ href: next.path, title: t(`items.${next.id}.title`) }} sound={"sound" in experiment} />
         <div className="lab-dock">

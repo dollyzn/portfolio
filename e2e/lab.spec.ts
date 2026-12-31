@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio", "Cofre", "Céu de agora", "Letras com peso"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -78,7 +78,7 @@ test("dá para percorrer todos pelo próximo, sem pedir permissão, e voltar com
     navigator.geolocation.getCurrentPosition = () => void (window as unknown as { __media: Media }).__media.asked++;
   });
   await page.goto("/lab");
-  await page.getByRole("link", { name: "Janela" }).first().click();
+  await page.getByRole("link", { name: ALL[0] }).first().click();
   for (const name of [...ALL.slice(1), ALL[0]]) {
     await ready(page);
     await page.getByRole("link", { name: `Próximo: ${name}` }).click();
@@ -87,6 +87,46 @@ test("dá para percorrer todos pelo próximo, sem pedir permissão, e voltar com
   expect((await media(page)).asked).toBe(0);
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/lab$/);
+});
+
+test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", async ({ page }) => {
+  await page.goto("/lab");
+  const titles = page.getByRole("main").getByRole("heading", { level: 2 });
+  await page.getByRole("button", { name: "Sem permissão" }).click();
+  await expect(titles).toHaveText(["Letras com peso", "Digital do teclado", "Duas janelas"]);
+  await page.getByRole("link", { name: "Letras com peso" }).click();
+  await page.getByRole("link", { name: "Lab", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Movimento" }).click();
+  await expect(titles).toHaveText(["Líquido", "Céu de agora", "Cofre"]);
+  // Só a prévia que está na tela se mexe.
+  await page.getByRole("button", { name: "Todos" }).click();
+  await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
+  await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
+});
+test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky"]);
+  await page.goto("/lab");
+  await page.getByRole("button", { name: "Me surpreenda" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");
+});
+test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ page }) => {
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("nsantos:lab") ?? "{}"));
+  await page.goto("/lab/letras-com-peso");
+  await ready(page);
+  await expect.poll(kept).toEqual({ letters: 1 });
+  await page.locator(".lab-stage").click({ position: { x: 200, y: 200 } });
+  expect(await kept()).toEqual({ letters: 2 });
+  await page.goto("/lab");
+  await expect(page.locator("#achados")).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
+  await page.reload();
+  const box = page.locator("section", { has: page.locator("#achados") });
+  await expect(box.getByText("7 de 16")).toBeVisible();
+  await box.getByRole("button", { name: "Sacudir" }).click();
+  await box.getByRole("button", { name: "Esvaziar" }).click();
+  await expect(box).toHaveCount(0);
+  expect(await kept()).toEqual({});
 });
 
 const DENIED = [
@@ -685,7 +725,7 @@ test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => 
       return kind.startsWith("webgl") ? null : (real as (...all: unknown[]) => unknown).call(this, kind, ...rest);
     } as typeof real;
   });
-  for (const path of ["/lab/liquido", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/camera-do-tempo"]) {
+  for (const path of ["/lab/liquido", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/camera-do-tempo", "/lab/janela"]) {
     await page.goto(path);
     await expect(page.getByText("precisa de gráficos 3D")).toBeVisible();
   }

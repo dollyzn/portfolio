@@ -136,7 +136,10 @@ type Options = {
 };
 
 export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readEye, onReady, onFound, onStep }: Options) {
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+  if (!context) throw new Error("webgl");
+  const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   host.append(renderer.domElement);
