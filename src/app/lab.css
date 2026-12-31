@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1489,5 +1489,72 @@
   8%,
   26% {
     transform: translate(150px, 230px) scale(0.92, 0.8);
+  }
+}
+
+/* ── Assobio: cartaz em duas tintas ────────────────────────────── */
+
+.lab-whistle {
+  --page: #ffd9d0;
+  --raised: #fff6ef;
+  --surface: #ffe2d8;
+  --ink: #1a2170;
+  --soft: #434a8c;
+  --quiet: #545a94;
+  --line: #f2bdb1;
+  --accent: #c2340c;
+}
+
+.dark .lab-whistle {
+  --page: #1a1f8f;
+  --raised: #14186c;
+  --surface: #2a2fa3;
+  --ink: #fff0ea;
+  --soft: #cfcdf5;
+  --quiet: #b6b5ea;
+  --line: #3b40ad;
+  --accent: #ff9a72;
+}
+
+.lab-whistle-call {
+  position: absolute;
+  inset: 22% 1.25rem auto;
+  color: var(--ink);
+  font-size: clamp(2.25rem, 1.4rem + 4vw, 5rem);
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.lab-whistle-call[data-on] {
+  opacity: 1;
+}
+
+.lab-whistle-note {
+  position: absolute;
+  top: 5rem;
+  right: 1.75rem;
+  color: var(--accent);
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.lab-whistle-note sub {
+  font-size: 0.45em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-whistle-swallow {
+    animation: lab-whistle-fly 5s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-whistle-fly {
+  50% {
+    transform: translate(26px, -18px) rotate(-7deg);
   }
 }

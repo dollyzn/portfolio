@@ -1724,6 +1724,23 @@
         "why": "With the microphone, the band sings with your voice, a clap, keys on a table. One second is enough.",
         "privacy": "The sound stays on this device and is never sent. The microphone turns off as soon as the sound ends.",
         "without": "The ready-made sounds make the same band."
+      },
+      "whistle": {
+        "title": "Whistle",
+        "line": "A swallow flies as high as your note. In the end, the drawing sings back.",
+        "metaDescription": "Whistle or sing: a swallow rises and falls with the note and draws a line in the sky, which becomes a mountain range and plays back.",
+        "hint": "Click the sky and move the cursor up and down. The arrow keys work too.",
+        "hintTouch": "Hold your finger on the sky and move it up and down.",
+        "scene": "A swallow draws the line of the tune in the sky. When the flight ends, the line becomes a mountain range with the sun rising behind it.",
+        "call": "Tap the sky",
+        "callMic": "Whistle",
+        "notes": "C C♯ D D♯ E F F♯ G G♯ A A♯ B",
+        "replay": "Listen again",
+        "save": "Save the picture",
+        "again": "Fly again",
+        "why": "With the microphone, your whistle is the pilot, or your voice. Every note has a height in the sky.",
+        "privacy": "The sound is measured on this device and thrown away at once. Nothing is recorded or sent.",
+        "without": "The cursor, your finger and the arrow keys fly it too."
       }
     },
     "warming": "Getting ready"

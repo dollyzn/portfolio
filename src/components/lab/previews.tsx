@@ -247,4 +247,22 @@ function BandPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview };
+/** A linha do assobio, já virando serra, com o sol e a andorinha. */
+function WhistlePreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#ffd9d0" />
+      <circle cx="402" cy="146" r="66" fill="#ff7a3d" />
+      <path d="M0 236C60 210 96 150 156 168s76 60 130 46 74-92 128-84 78 78 186 62V380H0z" fill="#b9bdf0" />
+      <path d="M0 292C50 270 74 206 126 188s70 66 116 70 62-86 104-104 62 62 104 90 78 6 150 30V380H0z" fill="#2a37b8" />
+      <path d="M0 292C50 270 74 206 126 188s70 66 116 70 62-86 104-104 62 62 104 90 78 6 150 30" fill="none" stroke="#ff5327" strokeWidth="9" strokeLinecap="round" />
+      <g className="lab-whistle-swallow" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+        <path d="M150 104Q104 46 44 40q46 30 66 68zM112 106Q70 98 20 74q34 30 58 36-32 6-62 24 52 2 100-18zM196 108q-24-20-62-12-24 4-32 14 44 26 94-2z" fill="#1a2170" />
+        <path d="M194 110q-18 14-32 8 12-10 32-8z" fill="#ff5327" />
+        <path d="M194 104l20 4-20 4z" fill="#1a2170" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview };

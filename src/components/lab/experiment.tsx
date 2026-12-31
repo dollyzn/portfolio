@@ -29,6 +29,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   slit: dynamic(() => import("./slit"), { ssr: false, loading: Loading }),
   shadows: dynamic(() => import("./shadows"), { ssr: false, loading: Loading }),
   band: dynamic(() => import("./band"), { ssr: false, loading: Loading }),
+  whistle: dynamic(() => import("./whistle"), { ssr: false, loading: Loading }),
 };
 
 export function Experiment({ id }: { id: ExperimentId }) {

@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -100,6 +100,7 @@ const DENIED = [
   ["/lab/camera-do-tempo", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/teatro-de-sombras", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/banda-de-uma-voz", "Ligar o microfone", "O microfone não foi liberado"],
+  ["/lab/assobio", "Ligar o microfone", "O microfone não foi liberado"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -532,6 +533,34 @@ test("um som vira a banda inteira, com o microfone ou sem, e baixa em áudio", a
   await page.getByRole("button", { name: "Ligar o microfone" }).click();
   await expect(page.getByRole("img", { name: "O seu som" })).toBeVisible();
   expect(await media(page)).toEqual({ asked: 1, live: 0 });
+});
+
+test("sem microfone, as setas voam até a linha virar uma serra para salvar; chiado não é assobio", async ({ page }) => {
+  test.setTimeout(60_000);
+  await fakeMedia(page);
+  await page.goto("/lab/assobio");
+  await ready(page);
+  const scene = page.locator(".lab-stage");
+  await page.getByRole("button", { name: "Ligar o microfone" }).click();
+  await expect(page.getByText("Assobie")).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(scene).toHaveAttribute("data-state", "waiting");
+  await page.getByRole("button", { name: "Desligar o microfone" }).click();
+  expect((await media(page)).live).toBe(0);
+
+  await page.keyboard.down("ArrowUp");
+  await expect(scene).toHaveAttribute("data-state", "flying");
+  await page.waitForTimeout(500);
+  await page.keyboard.up("ArrowUp");
+  // Sem som, o pássaro espera no lugar.
+  await expect(scene).toHaveAttribute("data-state", "resting");
+  await page.keyboard.down("ArrowDown");
+  await expect(scene).toHaveAttribute("data-state", "over", { timeout: 40_000 });
+  await page.keyboard.up("ArrowDown");
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Salvar a imagem" }).click()]);
+  expect(saved.suggestedFilename()).toBe("assobio.png");
+  await page.getByRole("button", { name: "Voar outra vez" }).click();
+  await expect(scene).toHaveAttribute("data-state", "waiting");
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

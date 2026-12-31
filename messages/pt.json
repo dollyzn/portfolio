@@ -1724,6 +1724,23 @@
         "why": "Com o microfone, a banda canta com a sua voz, uma palma, a chave na mesa. Basta um segundo.",
         "privacy": "O som fica só neste aparelho e nunca é enviado. O microfone desliga assim que o som termina.",
         "without": "Os sons prontos fazem a mesma banda."
+      },
+      "whistle": {
+        "title": "Assobio",
+        "line": "Uma andorinha voa na altura da sua nota. No fim, o desenho canta de volta.",
+        "metaDescription": "Assobie ou cante: uma andorinha sobe e desce com a nota e desenha uma linha no céu, que vira uma serra e toca de volta.",
+        "hint": "Clique no céu e suba e desça o cursor. As setas também servem.",
+        "hintTouch": "Segure o dedo no céu e suba e desça.",
+        "scene": "Uma andorinha desenha no céu a linha da melodia. Quando o voo termina, a linha vira uma serra com o sol nascendo atrás.",
+        "call": "Toque no céu",
+        "callMic": "Assobie",
+        "notes": "dó dó♯ ré ré♯ mi fá fá♯ sol sol♯ lá lá♯ si",
+        "replay": "Ouvir de novo",
+        "save": "Salvar a imagem",
+        "again": "Voar outra vez",
+        "why": "Com o microfone, quem pilota é o seu assobio, ou a sua voz. Cada nota tem uma altura no céu.",
+        "privacy": "O som é medido neste aparelho e descartado na hora. Nada é gravado nem enviado.",
+        "without": "O cursor, o dedo e as setas também pilotam."
       }
     },
     "warming": "Preparando a leitura"

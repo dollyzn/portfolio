@@ -30,6 +30,7 @@ export const routing = defineRouting({
     "/lab/camera-do-tempo": { en: "/lab/time-camera" },
     "/lab/teatro-de-sombras": { en: "/lab/shadow-theatre" },
     "/lab/banda-de-uma-voz": { en: "/lab/one-voice-band" },
+    "/lab/assobio": { en: "/lab/whistle" },
   },
 });
 
