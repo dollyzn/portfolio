@@ -1407,17 +1407,46 @@
       },
       "conductor": {
         "title": "Conductor",
-        "line": "One hand asks for volume, the other beats time, and the orchestra obeys.",
-        "metaDescription": "Conduct an orchestra made in the browser: one hand for volume, the other for tempo.",
-        "hint": "Move the cursor: up for louder, right for faster. The arrow keys work too.",
-        "scene": "A staff of five strings. Notes run along it and make the strings vibrate.",
-        "play": "Start the music",
-        "volume": "Volume",
-        "tempo": "Tempo",
-        "why": "With the camera you conduct with your hands: the left one raises and lowers the volume, the right one beats time in the air.",
+        "line": "Raise your hand and a whole orchestra grows with you.",
+        "metaDescription": "Conduct an orchestra made in the browser: the height of your hand is the force, and the side calls each section.",
+        "hint": "Up is louder. Sideways calls another section. Hold the click or the space bar to keep the note.",
+        "hintTouch": "Up is louder. Sideways calls another section.",
+        "scene": "Lines from side to side, like a huge staff. Each section makes its stretch ripple, and the hand pulls the lines.",
+        "ready": "The orchestra is waiting for you",
+        "play": "Begin",
+        "skip": "Skip",
+        "hold": "Hold the note",
+        "bravo": "Bravo!",
+        "again": "Conduct again",
+        "save": "Save the score",
+        "scoreLine": "Pachelbel, Canon in D. Conducted by me.",
+        "volume": "Force",
+        "groups": {
+          "low": "Basses",
+          "violins": "Violins",
+          "winds": "Winds",
+          "brass": "Brass"
+        },
+        "lessons": {
+          "raise": {
+            "camera": "Raise your hand: the orchestra grows",
+            "cursor": "Move the cursor up: the orchestra grows",
+            "touch": "Slide your finger up: the orchestra grows"
+          },
+          "aside": {
+            "camera": "Move sideways: each section steps forward",
+            "cursor": "Move sideways: each section steps forward",
+            "touch": "Move sideways: each section steps forward"
+          },
+          "hold": {
+            "camera": "Close your hand to hold the note. Open it to let go",
+            "cursor": "Hold the click to keep the note. Release and it bursts",
+            "touch": "Add another finger to keep the note. Lift it and it bursts"
+          }
+        },
+        "why": "With the camera, one hand is enough: height is force, and the side picks the section.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 22 MB.",
-        "without": "The cursor, a finger and the arrow keys still conduct.",
-        "hintTouch": "Slide a finger: up for louder, right for faster."
+        "without": "The cursor, a finger and the arrow keys conduct just as well."
       },
       "colour": {
         "title": "World colour",

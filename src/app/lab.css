@@ -179,7 +179,7 @@
 }
 
 .dark .lab-conductor {
-  --page: #17060a;
+  --page: #120408;
   --raised: #2a0e15;
   --surface: #3d1720;
   --ink: #f3e3c3;
@@ -189,29 +189,64 @@
   --accent: #f0b64e;
 }
 
-.lab-conductor-marks {
+.lab-conductor-mark {
   position: absolute;
-  inset: 4.25rem 1.25rem auto;
+  inset: 4.25rem auto auto 1.25rem;
   z-index: 1;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
   color: var(--accent);
-  font-size: clamp(2.25rem, 8cqw, 6.5rem);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 5rem);
   line-height: 1;
-  letter-spacing: -0.02em;
   pointer-events: none;
 }
 
+.lab-conductor-card,
+.lab-conductor-lesson {
+  position: absolute;
+  inset-inline: 1rem;
+  top: 43%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.lab-conductor-card > div {
+  pointer-events: auto;
+}
+
+/* A frase fica legível em cima das linhas sem tapar o desenho. */
+.lab-conductor-card > p,
+.lab-conductor-lesson > p {
+  max-width: 20em;
+  text-shadow: 0 0 0.35em var(--page), 0 0 0.35em var(--page), 0 0 0.7em var(--page), 0 0 1em var(--page);
+}
+
+.lab-conductor-lesson {
+  top: 7.75rem;
+  translate: none;
+}
+
 @media (width >= 48rem) {
-  .lab-conductor-marks {
-    inset-inline: 2rem;
+  .lab-conductor-mark {
+    left: 2rem;
+  }
+
+  .lab-conductor-lesson {
+    top: 5.5rem;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lab-conductor-marks dd {
-    animation: lab-mark 260ms var(--ease-out-expo);
+  .lab-conductor-mark > span,
+  .lab-conductor-lesson > p {
+    display: inline-block;
+    animation: lab-mark 320ms var(--ease-out-expo);
+  }
+
+  :root:not([data-motion="off"]) .lab-conductor-swell {
+    animation: lab-swell 5.5s ease-in-out infinite alternate;
   }
 }
 
@@ -222,20 +257,12 @@
   }
 }
 
-.lab-conductor-string {
-  stroke: var(--ink);
-  stroke-width: 1.6;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="off"]) .lab-conductor-tune {
-    animation: lab-tune 8s linear infinite;
+@keyframes lab-swell {
+  from {
+    transform: translateX(-190px);
   }
-}
-
-@keyframes lab-tune {
   to {
-    transform: translateX(-640px);
+    transform: translateX(190px);
   }
 }
 

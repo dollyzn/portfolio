@@ -178,18 +178,43 @@ test("sem câmera, uma imagem veste a página e as cores são copiadas", async (
   await expect(page.locator("#lab-controls [role=alert]")).toBeVisible();
 });
 
-test("o maestro obedece ao cursor sem câmera, e o mudo vale para os próximos", async ({ page }) => {
+test("o maestro obedece ao cursor e às setas sem câmera, e o mudo vale para os próximos", async ({ page }) => {
   await page.goto("/lab/maestro");
   await ready(page);
-  await page.getByRole("button", { name: "Começar a música" }).click();
-  const marks = page.locator(".lab-conductor-marks");
-  await page.mouse.move(80, 600);
-  const slow = await marks.innerText();
-  await page.mouse.move(1300, 330);
-  await expect.poll(() => marks.innerText()).not.toBe(slow);
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(page.getByText("Suba o cursor: a orquestra cresce")).toBeVisible();
+  const mark = page.locator(".lab-conductor-mark");
+  await page.mouse.move(80, 800);
+  await expect(mark).toHaveText("Força: p, Graves");
+  // Em cima do botão de pular também vale: a mão não some no meio da tela.
+  const skip = page.getByRole("button", { name: "Pular" });
+  const box = (await skip.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 4, box.y + 8);
+  await expect(mark).toHaveText(/Força: ff/);
+  await skip.click();
+  await expect(skip).toHaveCount(0);
+  for (let press = 0; press < 9; press++) await page.keyboard.press("ArrowDown");
+  await expect(mark).toHaveText(/Força: p,/);
   await page.getByRole("button", { name: "Desligar o som" }).click();
   await page.getByRole("link", { name: /^Próximo/ }).click();
   await expect(page.getByRole("button", { name: "Ligar o som" })).toBeVisible();
+});
+
+test("a peça do maestro chega ao fim e vira uma partitura para salvar", async ({ page }) => {
+  test.slow();
+  // O relógio do som corre mais rápido, para o teste não esperar a peça inteira.
+  await page.addInitScript(() => {
+    const { get } = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, "currentTime")!;
+    Object.defineProperty(BaseAudioContext.prototype, "currentTime", { get() { return get!.call(this) * 8; } });
+  });
+  await page.goto("/lab/maestro");
+  await ready(page);
+  await page.getByRole("button", { name: "Começar", exact: true }).click();
+  await expect(page.getByText("Bravo!")).toBeVisible({ timeout: 50_000 });
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Salvar a partitura" }).click()]);
+  expect(file.suggestedFilename()).toBe("maestro.png");
+  await page.getByRole("button", { name: "Reger de novo" }).click();
+  await expect(page.getByText("Bravo!")).toHaveCount(0);
 });
 
 /** Quanto o centro da cena muda de cor entre dois momentos, de 0 a 1. */

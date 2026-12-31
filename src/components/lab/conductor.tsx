@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, Grab, RotateCcw } from "lucide-react";
 import { Bodoni_Moda } from "next/font/google";
 import { useTranslations } from "next-intl";
 import { Controls } from "@/components/lab/experiment";
@@ -10,59 +10,84 @@ import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill, useTone } from "@/components/lab/use-tone";
-import { createBeat, dynamicName, palmOf, partOf, sidesOf, tempoAt, tempoName, volumeAt } from "@/lab/conductor/baton";
-import { mountConductor, type Colours, type Lead } from "@/lab/conductor/stage";
-import { openWatcher, type Point } from "@/lab/senses/watcher";
+import { createBaton, createGuide, LESSONS, zoneOf, type Lesson } from "@/lab/conductor/baton";
+import { GROUPS } from "@/lab/conductor/score";
+import { drawScore, mountConductor, type Colours, type Trace } from "@/lab/conductor/stage";
+import { keepCanvas } from "@/lab/keep";
+import { openWatcher } from "@/lab/senses/watcher";
 import { createSpeaker } from "@/lab/speaker";
-import { createSteady } from "@/lab/window/eye";
 import { cn } from "@/lib/utils";
 
 const engraved = Bodoni_Moda({ subsets: ["latin"], style: "italic", weight: "500", preload: false });
 
 const COLOURS: Record<"light" | "dark", Colours> = {
-  light: { page: "#f6eddc", ink: "#2a0c10", gold: "#a51f31", glow: "240 176 116" },
-  dark: { page: "#17060a", ink: "#f3e3c3", gold: "#f0b64e", glow: "146 26 46" },
+  light: { page: "#f6eddc", ink: "#4a1a20", gold: "#a51f31", glow: "240 176 116" },
+  dark: { page: "#120408", ink: "#b98a78", gold: "#f6c05a", glow: "150 26 48" },
 };
-const STEP = 0.08;
+const DYNAMICS = ["p", "mf", "ff"] as const;
+const STEP = 0.07;
 
 export default function ConductorLab() {
   const t = useTranslations("lab.items.conductor");
   const host = useRef<HTMLDivElement>(null);
   const tone = useTone();
   const still = useStill();
-  const lead = useRef<Lead>({ volume: 0.34, bpm: 104, tempo: null, hand: null });
+  const [baton] = useState(createBaton);
+  const guide = useRef<ReturnType<typeof createGuide> | null>(null);
   const speaker = useRef<ReturnType<typeof createSpeaker> | null>(null);
-  const [playing, setPlaying] = useState(false);
-  /** O que está escrito na tela. Só muda quando a palavra muda. */
-  const [marks, setMarks] = useState({ dynamic: dynamicName(0.34), tempo: tempoName(104) });
-  const beat = useMemo(() => createBeat(), []);
-  const steady = useMemo(() => createSteady(0.8, 1.2), []);
-  const last = useRef(0);
+  const playing = useRef(false);
+  const [phase, setPhase] = useState<"waiting" | "playing" | "over">("waiting");
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [mark, setMark] = useState({ zone: 1, group: null as number | null });
+  const trace = useRef<Trace>([]);
 
-  const say = () => {
-    const dynamic = dynamicName(lead.current.volume);
-    const tempo = tempoName(lead.current.bpm);
-    setMarks((now) => (now.dynamic === dynamic && now.tempo === tempo ? now : { dynamic, tempo }));
+  const begin = () => {
+    if (!engine.current) return;
+    engine.current.begin();
+    playing.current = true;
+    // Quem já regeu uma vez não precisa da entrada outra vez.
+    if (phase === "waiting") {
+      guide.current = createGuide();
+      setLesson(LESSONS[0]);
+    }
+    setPhase("playing");
   };
-  const onSeen = (hands: Point[][], at: number) => {
-    const { volume, tempo } = sidesOf(hands.map(palmOf));
-    const state = lead.current;
-    state.hand = volume ?? null;
-    state.tempo = tempo ?? null;
-    if (volume) state.volume = steady(volumeAt(volume.y), last.current ? Math.min(0.2, (at - last.current) / 1000) : 0);
-    last.current = at;
-    const bpm = tempo && beat(tempo.y, at);
-    if (bpm) state.bpm += (bpm - state.bpm) * 0.6;
-    say();
-  };
-  const camera = useSense((opening) => openWatcher("hand", opening, onSeen), {
-    onStop: () => Object.assign(lead.current, { hand: null, tempo: null }),
+  const camera = useSense((opening) => openWatcher("hand", opening, (hands, at) => baton.see(hands, at)), {
+    onStart: () => phase === "waiting" && begin(),
+    onStop: () => baton.leave(),
   });
   const watched = camera.state === "on";
 
   const { engine, failed } = useEngine(host, async (node) => {
-    speaker.current = createSpeaker(0.9);
-    const built = mountConductor(node, { colours: COLOURS[tone], still, speaker: speaker.current, lead: () => lead.current });
+    await document.fonts.load(`italic 500 30px ${engraved.style.fontFamily}`).catch(() => {});
+    speaker.current = createSpeaker(0.9, -9);
+    const built = mountConductor(node, {
+      colours: COLOURS[tone],
+      still,
+      speaker: speaker.current,
+      baton,
+      names: GROUPS.map((group) => t(`groups.${group}`)),
+      font: engraved.style.fontFamily,
+      live: () => playing.current,
+      onTick(lead, seconds, group) {
+        if (guide.current) {
+          const next = guide.current.tick(lead, seconds);
+          setLesson(next);
+          if (!next) guide.current = null;
+        }
+        const zone = zoneOf(lead.force);
+        setMark((now) => (now.zone === zone && now.group === group ? now : { zone, group }));
+      },
+      onEnd(drawn) {
+        trace.current = drawn;
+        built.applaud();
+        // O último acorde soa inteiro antes de a tela falar.
+        setTimeout(() => {
+          playing.current = false;
+          setPhase("over");
+        }, 3600);
+      },
+    });
     return {
       ...built,
       stop() {
@@ -74,61 +99,140 @@ export default function ConductorLab() {
   });
   useEffect(() => void engine.current?.paint(COLOURS[tone]), [engine, tone]);
 
-  const play = () => {
-    speaker.current?.wake();
-    setPlaying(true);
-  };
-
   useEffect(() => {
     if (watched) return;
     const node = host.current!;
-    const onMove = ({ clientX, clientY }: PointerEvent) => {
-      const [x, y] = [clientX / innerWidth, clientY / innerHeight];
-      Object.assign(lead.current, { volume: volumeAt(y), bpm: tempoAt((x - 0.08) / 0.84), tempo: { x, y } });
-      say();
+    const fingers = new Set<number>();
+    const point = ({ clientX, clientY, timeStamp }: PointerEvent) => baton.point(clientX / innerWidth, clientY / innerHeight, timeStamp);
+    const onMove = (event: PointerEvent) => {
+      // Com dois dedos, quem rege é o primeiro.
+      // Vale na tela toda: passar por cima de um botão não pode soltar a orquestra.
+      if (event.pointerType === "mouse" || event.pointerId === [...fingers][0]) point(event);
     };
-    const onKey = (event: KeyboardEvent) => {
-      const move = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, STEP], ArrowDown: [0, -STEP] }[event.key];
+    const onDown = (event: PointerEvent) => {
+      fingers.add(event.pointerId);
+      if (fingers.size === 1) point(event);
+      if (playing.current && (event.pointerType === "mouse" || fingers.size > 1)) baton.hold(true);
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!fingers.delete(event.pointerId)) return;
+      baton.hold(false);
+      if (event.pointerType !== "mouse" && !fingers.size) baton.leave();
+    };
+    addEventListener("pointermove", onMove);
+    node.addEventListener("pointerdown", onDown);
+    addEventListener("pointerup", onUp);
+    addEventListener("pointercancel", onUp);
+    return () => {
+      removeEventListener("pointermove", onMove);
+      node.removeEventListener("pointerdown", onDown);
+      removeEventListener("pointerup", onUp);
+      removeEventListener("pointercancel", onUp);
+    };
+  }, [watched, baton]);
+
+  useEffect(() => {
+    const free = (event: KeyboardEvent) => !(event.target as Element).closest("button, a, input");
+    const onDown = (event: KeyboardEvent) => {
+      if (event.key === " " && free(event) && playing.current) {
+        event.preventDefault();
+        baton.hold(true);
+      }
+      const move = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[event.key];
       if (!move) return;
       event.preventDefault();
-      const state = lead.current;
-      state.bpm = tempoAt(partOf(state.bpm) + move[0]);
-      state.volume = Math.min(1, Math.max(0, state.volume + move[1]));
-      say();
+      baton.nudge(move[0], move[1], event.timeStamp);
     };
-    // Tocar na pauta também começa a música.
-    node.addEventListener("pointermove", onMove);
-    node.addEventListener("pointerdown", onMove);
-    addEventListener("keydown", onKey);
+    const onUp = (event: KeyboardEvent) => event.key === " " && free(event) && baton.hold(false);
+    const onBlur = () => baton.hold(false);
+    addEventListener("keydown", onDown);
+    addEventListener("keyup", onUp);
+    addEventListener("blur", onBlur);
     return () => {
-      node.removeEventListener("pointermove", onMove);
-      node.removeEventListener("pointerdown", onMove);
-      removeEventListener("keydown", onKey);
+      removeEventListener("keydown", onDown);
+      removeEventListener("keyup", onUp);
+      removeEventListener("blur", onBlur);
     };
-  }, [watched]);
+  }, [baton]);
+
+  const save = () => {
+    const names = GROUPS.map((group) => t(`groups.${group}`));
+    void keepCanvas(drawScore(trace.current, COLOURS[tone], { title: t("title"), line: t("scoreLine"), font: engraved.style.fontFamily, names }), "maestro.png");
+  };
+  const hold = (held: boolean) => () => baton.hold(held);
 
   return (
     <>
-      <div ref={host} role="img" aria-label={t("scene")} onClick={play} className="lab-stage" />
-      <dl className={cn(engraved.className, "lab-conductor-marks")}>
-        <div>
-          <dt className="sr-only">{t("volume")}</dt>
-          <dd key={marks.dynamic}>{marks.dynamic}</dd>
+      <div ref={host} role="img" aria-label={t("scene")} className="lab-stage" />
+      <p className={cn(engraved.className, "lab-conductor-mark")}>
+        <span className="sr-only">{t("volume")}: </span>
+        <span key={mark.zone}>{DYNAMICS[mark.zone]}</span>
+        <span className="sr-only">{mark.group === null ? "" : `, ${t(`groups.${GROUPS[mark.group]}`)}`}</span>
+      </p>
+      {phase !== "playing" && !failed && (
+        <div className="lab-conductor-card">
+          <p className={cn(engraved.className, "text-[clamp(2.75rem,1.6rem+5vw,6rem)] leading-[0.95] tracking-[-0.02em] text-accent")}>{t(phase === "over" ? "bravo" : "ready")}</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={begin} className={cn("button", phase === "over" ? "button-quiet" : "button-primary")}>
+              {phase === "over" && <RotateCcw aria-hidden className="size-4.5" />}
+              {t(phase === "over" ? "again" : "play")}
+            </button>
+            {phase === "over" && (
+              <button type="button" onClick={save} className="button button-primary">
+                <Download aria-hidden className="size-4.5" />
+                {t("save")}
+              </button>
+            )}
+          </div>
         </div>
-        <div>
-          <dt className="sr-only">{t("tempo")}</dt>
-          <dd key={marks.tempo}>{marks.tempo}</dd>
+      )}
+      {lesson && phase === "playing" && (
+        <div className="lab-conductor-lesson">
+          <p key={lesson} role="status" className={cn(engraved.className, "text-[clamp(1.625rem,1rem+2.6vw,3.25rem)] leading-[1.05] tracking-[-0.02em]")}>
+            {watched ? (
+              t(`lessons.${lesson}.camera`)
+            ) : (
+              <>
+                <span className="pointer-coarse:hidden">{t(`lessons.${lesson}.cursor`)}</span>
+                <span className="pointer-fine:hidden">{t(`lessons.${lesson}.touch`)}</span>
+              </>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              guide.current = null;
+              setLesson(null);
+            }}
+            className="button pointer-events-auto mt-2 min-h-11 px-4.5 text-[0.9375rem] hover:bg-ink/10"
+          >
+            {t("skip")}
+          </button>
         </div>
-      </dl>
+      )}
       {failed && <Failed />}
       <Controls>
-        {!playing && (
-          <button type="button" onClick={play} className="button button-primary">
-            <Play aria-hidden className="size-4.5" />
-            {t("play")}
+        {phase === "playing" && !watched && (
+          <button type="button" onPointerDown={hold(true)} onPointerUp={hold(false)} onPointerLeave={hold(false)} onPointerCancel={hold(false)} onKeyDown={(event) => [" ", "Enter"].includes(event.key) && baton.hold(true)} onKeyUp={hold(false)} onContextMenu={(event) => event.preventDefault()} className="button button-quiet touch-none select-none text-[0.9375rem]">
+            <Grab aria-hidden className="size-4.5" />
+            {t("hold")}
           </button>
         )}
-        <SenseCard id="camera" sense={camera} why={t("why")} privacy={t("privacy")} without={t("without")} />
+        <SenseCard
+          id="camera"
+          sense={{
+            ...camera,
+            start() {
+              // O som só pode nascer dentro do clique, e a câmera responde depois.
+              speaker.current?.wake();
+              camera.start();
+            },
+          }}
+          why={t("why")}
+          privacy={t("privacy")}
+          without={t("without")}
+          folded={phase !== "waiting"}
+        />
       </Controls>
     </>
   );

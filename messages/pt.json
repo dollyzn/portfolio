@@ -1407,17 +1407,46 @@
       },
       "conductor": {
         "title": "Maestro",
-        "line": "Uma mão pede o volume, a outra marca o tempo, e a orquestra obedece.",
-        "metaDescription": "Reja uma orquestra feita no navegador: uma mão no volume, a outra no andamento.",
-        "hint": "Mova o cursor: para cima, mais forte; para a direita, mais rápido. As setas também regem.",
-        "scene": "Uma pauta com cinco cordas. As notas correm por ela e fazem as cordas vibrar.",
-        "play": "Começar a música",
-        "volume": "Volume",
-        "tempo": "Andamento",
-        "why": "Com a câmera, você rege com as mãos: a esquerda sobe e desce o volume, a direita marca os tempos no ar.",
+        "line": "Levante a mão e uma orquestra inteira cresce com você.",
+        "metaDescription": "Reja uma orquestra feita no navegador: a altura da mão é a força, e o lado chama cada naipe.",
+        "hint": "Para cima, mais forte. Para os lados, outro naipe. Segure o clique ou a barra de espaço para prender a nota.",
+        "hintTouch": "Para cima, mais forte. Para os lados, outro naipe.",
+        "scene": "Linhas de lado a lado, como uma pauta enorme. Cada naipe faz o seu trecho ondular, e a mão puxa as linhas.",
+        "ready": "A orquestra espera por você",
+        "play": "Começar",
+        "skip": "Pular",
+        "hold": "Segurar a nota",
+        "bravo": "Bravo!",
+        "again": "Reger de novo",
+        "save": "Salvar a partitura",
+        "scoreLine": "Pachelbel, Cânone em ré. A minha regência.",
+        "volume": "Força",
+        "groups": {
+          "low": "Graves",
+          "violins": "Violinos",
+          "winds": "Madeiras",
+          "brass": "Metais"
+        },
+        "lessons": {
+          "raise": {
+            "camera": "Suba a mão: a orquestra cresce",
+            "cursor": "Suba o cursor: a orquestra cresce",
+            "touch": "Suba o dedo: a orquestra cresce"
+          },
+          "aside": {
+            "camera": "Vá para os lados: cada naipe vem à frente",
+            "cursor": "Vá para os lados: cada naipe vem à frente",
+            "touch": "Vá para os lados: cada naipe vem à frente"
+          },
+          "hold": {
+            "camera": "Feche a mão e prenda a nota. Abra e solte tudo",
+            "cursor": "Segure o clique e prenda a nota. Solte e ela explode",
+            "touch": "Encoste outro dedo e prenda a nota. Tire e ela explode"
+          }
+        },
+        "why": "Com a câmera, uma mão basta: a altura é a força, e o lado escolhe o naipe.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 22 MB.",
-        "without": "O cursor, o dedo e as setas continuam regendo.",
-        "hintTouch": "Deslize o dedo: para cima, mais forte; para a direita, mais rápido."
+        "without": "O cursor, o dedo e as setas regem do mesmo jeito."
       },
       "colour": {
         "title": "Cor do mundo",

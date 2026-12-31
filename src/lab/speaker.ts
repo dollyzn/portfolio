@@ -5,8 +5,11 @@ export const soundFlag = flag("nsantos:lab-som");
 
 export type Speaker = ReturnType<typeof createSpeaker>;
 
-/** A saída de som de um experimento. Fica muda com a aba escondida e some com a página. */
-export function createSpeaker(volume = 0.8) {
+/**
+ * A saída de som de um experimento. Fica muda com a aba escondida e some com a página.
+ * O limite segura os picos; mais alto, ele deixa passar a diferença entre fraco e forte.
+ */
+export function createSpeaker(volume = 0.8, limitAt = -24) {
   let audio: AudioContext | undefined;
   let master: GainNode | undefined;
   const level = () => master && audio && master.gain.setTargetAtTime(soundFlag.read() ? volume : 0, audio.currentTime, 0.04);
@@ -19,6 +22,7 @@ export function createSpeaker(volume = 0.8) {
       if (!audio) {
         audio = new AudioContext({ latencyHint: "interactive" });
         const limit = audio.createDynamicsCompressor();
+        limit.threshold.value = limitAt;
         limit.connect(audio.destination);
         master = audio.createGain();
         master.gain.value = soundFlag.read() ? volume : 0;

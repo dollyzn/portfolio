@@ -38,11 +38,13 @@ const isTrouble = (state: string): state is Trouble => (TROUBLES as readonly str
  * O pedido de permissão: diz para que serve e o que acontece com os dados antes
  * de o navegador perguntar. Recusar, ou não ter o sensor, nunca impede de usar.
  */
-export function SenseCard<T>({ id, sense, why, privacy, without }: { id: Exclude<SenseId, "none">; sense: Sense<T>; why: string; /** O que acontece com a imagem, o som ou a posição. */ privacy: string; /** O que fazer sem o sensor. */ without: string }) {
+export function SenseCard<T>({ id, sense, why, privacy, without, folded }: { id: Exclude<SenseId, "none">; sense: Sense<T>; why: string; /** O que acontece com a imagem, o som ou a posição. */ privacy: string; /** O que fazer sem o sensor. */ without: string; /** Já está em uso sem o sensor: o pedido encolhe para não cobrir. */ folded?: boolean }) {
   const t = useTranslations("lab");
   const format = useFormatter();
   // Em tela estreita o pedido começa recolhido: aberto, ele cobriria o experimento.
-  const [open, setOpen] = useState(() => matchMedia("(width >= 48rem)").matches);
+  const [wide] = useState(() => matchMedia("(width >= 48rem)").matches);
+  const [asked, setOpen] = useState<boolean | null>(null);
+  const open = asked ?? (wide && !folded);
   const Icon = SENSE_ICONS[id];
   const { state, part } = sense;
   const trouble = isTrouble(state) ? state : null;
