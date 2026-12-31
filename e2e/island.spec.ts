@@ -138,8 +138,18 @@ test("sem WebGL, a página avisa e continua útil", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
+  // Rede lenta: a home monta antes de a foto dela chegar.
+  await page.route(/avatar/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue().catch(() => {});
+  });
   await page.goto("/github");
-  await expect(island(page).getByRole("status")).toHaveText("O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.");
+  const notice = island(page).getByRole("status");
+  await expect(notice).toHaveText("O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.");
+  // A home chega por trás um pouco depois, e os efeitos dela também usam canvas.
+  await page.locator("[data-home] [data-morph=github]").waitFor({ state: "attached" });
+  await page.waitForTimeout(300);
+  await expect(notice).toBeAttached();
   await expect(page.getByRole("link", { name: "Ver o perfil" })).toHaveAttribute("href", /github\.com/);
 });
 
