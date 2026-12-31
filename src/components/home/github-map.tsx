@@ -53,7 +53,7 @@ export function GithubMap({ start, counts }: Contributions) {
     // O balão passa da borda, e por isso mora fora do cartão, que corta o que sobra. Cortar por dentro travava a primeira abertura.
     <div
       className="bento-wide rise relative z-3"
-      style={{ "--i": 11 } as React.CSSProperties}
+      style={{ "--i": 12 } as React.CSSProperties}
       onPointerEnter={fetchIsland}
       onFocus={fetchIsland}
       onPointerMove={onPointerMove}

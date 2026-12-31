@@ -200,6 +200,10 @@
       "title": "Robôs",
       "body": "Baixam a fatura e lançam a nota."
     },
+    "lab": {
+      "title": "Lab",
+      "body": "Vinte e dois experimentos com câmera, som e movimento."
+    },
     "aim": {
       "title": "Treino de mira"
     },
@@ -657,6 +661,7 @@
       "experience": "por onde eu passei",
       "recibo": "do comprovante em PDF ao recibo",
       "robots": "um robô trabalhando, e você atrapalhando",
+      "lab": "brinquedos de câmera, som e movimento",
       "github": "meu ano no GitHub em uma ilha"
     },
     "secret": "E um que começa com give.",
@@ -2118,6 +2123,9 @@
       "all": "Todos",
       "count": "{count, plural, one {# experimento} other {# experimentos}}",
       "box": {
+        "feel": "Sacuda o celular: a caixa sente. O movimento é lido só neste aparelho.",
+        "allow": "Toque em Sacudir e libere o movimento para a caixa sentir o celular. Ele é lido só neste aparelho.",
+        "still": "O movimento não foi liberado. O botão sacode do mesmo jeito.",
         "title": "Caixa de achados",
         "text": "Cada experimento que você usou deixou uma coisa aqui. Ela existe só neste aparelho.",
         "whole": "A caixa está completa: tem uma lembrança de cada experimento. Ela existe só neste aparelho.",

@@ -200,6 +200,10 @@
       "title": "Bots",
       "body": "They download the bill and enter it."
     },
+    "lab": {
+      "title": "Lab",
+      "body": "Twenty-two experiments with camera, sound and motion."
+    },
     "aim": {
       "title": "Aim trainer"
     },
@@ -657,6 +661,7 @@
       "experience": "where I have worked",
       "recibo": "from a PDF proof of payment to a receipt",
       "robots": "a bot at work, and you in its way",
+      "lab": "toys made of camera, sound and motion",
       "github": "my year on GitHub, as an island"
     },
     "secret": "And one that starts with give.",
@@ -2118,6 +2123,9 @@
       "all": "All",
       "count": "{count, plural, one {# experiment} other {# experiments}}",
       "box": {
+        "feel": "Shake your phone: the box feels it. Motion is only read on this device.",
+        "allow": "Tap Shake and allow motion so the box can feel your phone. It is only read on this device.",
+        "still": "Motion was not allowed. The button shakes it all the same.",
         "title": "Box of finds",
         "text": "Every experiment you used left something here. It exists only on this device.",
         "whole": "The box is complete, with a keepsake from every experiment. It exists only on this device.",

@@ -1,0 +1,172 @@
+/* O cartão do Lab na home: cinco lâminas, uma aberta. Os desenhos são os da galeria. */
+.slats {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  contain: strict;
+}
+
+.slats > div {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  contain: strict;
+  transition: flex-grow 0.9s var(--ease-out-expo);
+}
+
+.slats > [data-on] {
+  flex-grow: 5.5;
+}
+
+/* O desenho não encolhe com a lâmina: ela só mostra mais ou menos dele. */
+.slats > div > * {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 600 / 380;
+  translate: -50% 0;
+  scale: 1.12;
+  transition: scale 0.9s var(--ease-out-expo);
+}
+
+.slats > [data-on] > * {
+  scale: 1;
+}
+
+.slats > div:nth-child(2) {
+  background: #d5dea9;
+}
+
+.slats > div:nth-child(3) {
+  background: #25c5bb;
+}
+
+.slats > div:nth-child(4) {
+  --panel: #ff4f8f;
+  --tongue: #ffe11a;
+  --ink: #12080c;
+  --eye: #fff;
+  --pupil: #12080c;
+  background: #ff4f8f;
+}
+
+.slats > div:nth-child(5) {
+  background: #e9d9c1;
+}
+
+.slats > div:nth-child(1) {
+  --liquid-word: #4a22ff;
+  --liquid-deep: #1487f0;
+  --liquid-bright: #6fdcff;
+  background: #dcd4ff;
+}
+
+/* O disco fica um pouco à esquerda no desenho original. */
+.slats > div:nth-child(5) > * {
+  left: calc(50% + 1.4rem);
+}
+
+.slats [data-face] {
+  display: grid;
+  place-items: center;
+}
+
+.slats [data-face] > svg {
+  height: 74%;
+  width: auto;
+  padding: 0;
+  margin-top: 14%;
+}
+
+.slats .lab-band-asleep {
+  display: none;
+}
+
+.slats [data-part="mouth"] {
+  transform: translate(150px, 230px) scale(0.96, 0.5);
+}
+
+.slats > :not([data-on]) *,
+[data-motion="off"] .slats * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slats .lab-booth-spin {
+    transform-origin: 250px 190px;
+    animation: slats-spin 8s linear infinite;
+  }
+
+  .slats .lab-body-sway {
+    transform-origin: 300px 348px;
+    animation: slats-sway 1.05s ease-in-out infinite alternate;
+  }
+
+  .slats .lab-fold-nod {
+    transform-origin: 300px 262px;
+    animation: slats-nod 2.4s ease-in-out infinite alternate;
+  }
+
+  .slats .lab-liquid-wave {
+    animation: slats-slosh var(--slosh) linear infinite;
+  }
+
+  .slats [data-part="mouth"] {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation: slats-sing 0.42s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes slats-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes slats-sway {
+  from {
+    transform: skewX(6deg);
+  }
+
+  to {
+    transform: skewX(-6deg);
+  }
+}
+
+@keyframes slats-nod {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes slats-slosh {
+  to {
+    transform: translateX(-600px);
+  }
+}
+
+@keyframes slats-sing {
+  from {
+    transform: translate(150px, 230px) scale(0.96, 0.3);
+  }
+
+  to {
+    transform: translate(150px, 230px) scale(0.9, 0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slats > div,
+  .slats > div > * {
+    transition: none;
+  }
+}

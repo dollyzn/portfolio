@@ -9,7 +9,7 @@ import type { AppPath } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 /** De onde a tela cresce: o `data-morph` do cartão na home. */
-export type MorphName = "photo" | "contact" | "react-menu" | "experience" | "recibo" | "robots" | "github" | "tech" | "aim";
+export type MorphName = "photo" | "contact" | "react-menu" | "experience" | "recibo" | "robots" | "github" | "tech" | "aim" | "lab";
 
 /** Toda página que não é a home: um cartão do tamanho da janela, por cima dela, que fecha no X ou no Esc. */
 export function Panel({ name, label, full, up, skin, className, children }: { name?: MorphName; label?: string; /** De ponta a ponta. O jogo é sempre escuro; `themed` segue o tema do site. */ full?: boolean | "themed"; /** Uma tela dentro de outra: em vez de fechar, volta para ela. */ up?: { href: AppPath; label: string }; /** Cores próprias, para a tela inteira. */ skin?: string; className?: string; children: ReactNode }) {

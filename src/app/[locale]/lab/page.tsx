@@ -54,7 +54,7 @@ export default async function LabPage({ params }: LocaleParams) {
   ) as Record<ExperimentId, ReactNode>;
   const titles = Object.fromEntries(EXPERIMENTS.map(({ id }) => [id, t(`items.${id}.title`)])) as Record<ExperimentId, string>;
   return (
-    <Panel className="px-5 pb-14 pt-14 [container-type:inline-size] sm:px-10 sm:pt-16">
+    <Panel name="lab" className="px-5 pb-14 pt-14 [container-type:inline-size] sm:px-10 sm:pt-16">
       <h1 className="text-[clamp(2.75rem,7cqw,5.5rem)]">{t("title")}</h1>
       <p className="mt-4 max-w-[36rem] text-lg text-soft">{t("lead")}</p>
       <NextIntlClientProvider messages={{ lab: { ...lab, items: {} } } as never}>

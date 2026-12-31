@@ -4,6 +4,7 @@
 @import "./robot.css"; /* a mesa do robô */
 @import "./island.css"; /* a ilha do GitHub */
 @import "./peaks.css"; /* o cartão do GitHub */
+@import "./slats.css"; /* o cartão do Lab */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -475,7 +476,7 @@
   }
 
   .bento-wide {
-    grid-column: span 3;
+    grid-column: span 2;
   }
 }
 

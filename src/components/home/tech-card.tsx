@@ -27,7 +27,7 @@ export function TechCard({ title }: { title: string }) {
   }, []);
 
   return (
-    <article data-morph="tech" className="card group bento-strip rise flex flex-col justify-between py-3.5" style={{ "--i": 10 } as React.CSSProperties} onPointerEnter={spin}>
+    <article data-morph="tech" className="card group bento-strip rise flex flex-col justify-between py-3.5" style={{ "--i": 11 } as React.CSSProperties} onPointerEnter={spin}>
       <Expand />
       <h2 className="px-4.5 text-lg sm:px-5.5 tracking-tight">
         <Link href="/tecnologias" className="card-link">
