@@ -390,8 +390,8 @@
   --line: #c6baf5;
   --accent: #4a22ff;
   --liquid-word: #4a22ff;
-  --liquid-deep: #e0005e;
-  --liquid-bright: #ff6a00;
+  --liquid-deep: #1487f0;
+  --liquid-bright: #6fdcff;
 }
 
 .dark .lab-liquid {
@@ -402,10 +402,10 @@
   --soft: #c4bedb;
   --quiet: #a39bc2;
   --line: #372b5c;
-  --accent: #d6ff2e;
-  --liquid-word: #5a35ff;
-  --liquid-deep: #5fae00;
-  --liquid-bright: #d6ff2e;
+  --accent: #7fe2ff;
+  --liquid-word: #6a45ff;
+  --liquid-deep: #1c6fd0;
+  --liquid-bright: #7fe2ff;
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */

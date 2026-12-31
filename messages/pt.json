@@ -1484,16 +1484,26 @@
       },
       "liquid": {
         "title": "Líquido",
-        "line": "A tela vira um copo. Incline o celular, sacuda, ou mexa com o cursor.",
-        "metaDescription": "Um líquido simulado dentro da tela, que escorre quando o celular inclina e espirra quando ele sacode.",
+        "line": "A tela vira um copo com água, mel ou metal. Incline, vire e mexa.",
+        "metaDescription": "Água, mel e metal líquido simulados dentro da tela, que escorrem quando o celular inclina e batem nas bordas.",
         "hint": "Mexa com o cursor. As setas inclinam, e arrastar a janela do navegador também balança.",
-        "scene": "A tela como um recipiente com líquido colorido na frente de uma palavra enorme.",
-        "word": "AGITE",
-        "shake": "Sacudir",
-        "why": "Com o sensor de movimento, o líquido escorre para onde o aparelho inclina.",
+        "hintTouch": "Mexa com o dedo ou vire o copo.",
+        "scene": "A tela como um recipiente meio cheio de líquido, na frente de uma palavra enorme.",
+        "words": {
+          "water": "ÁGUA",
+          "honey": "MEL",
+          "metal": "METAL"
+        },
+        "liquids": {
+          "water": "Água",
+          "honey": "Mel",
+          "metal": "Metal"
+        },
+        "choose": "Escolha o líquido",
+        "turn": "Virar o copo",
+        "why": "Com o sensor de movimento, o celular vira o copo: incline e sacuda.",
         "privacy": "A leitura do sensor fica neste aparelho e nunca é enviada.",
-        "without": "O cursor, o dedo e as setas continuam mexendo o líquido.",
-        "hintTouch": "Mexa com o dedo. Com o sensor ligado, incline e sacuda o celular."
+        "without": "O cursor, o dedo e as setas continuam mexendo o líquido."
       },
       "breath": {
         "title": "Sopro",

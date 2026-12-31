@@ -24,3 +24,8 @@ test("uma engasgada ou uma troca de aba não contam", () => {
   run(governor, 16.7, 200);
   assert.equal(governor.level, 0);
 });
+test("pausas muito longas em sequência também derrubam a qualidade", () => {
+  const governor = createGovernor(2);
+  assert.deepEqual([400, 400, 400, 400].map((ms) => governor.feed(ms)), [false, false, false, true]);
+  assert.equal(governor.level, 1);
+});

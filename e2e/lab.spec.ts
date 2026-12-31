@@ -107,6 +107,8 @@ for (const [path, start, says] of DENIED)
     await page.goto(path);
     await ready(page);
     const card = page.locator("#lab-controls section");
+    // Onde o sensor raramente existe no computador, o pedido começa recolhido.
+    if (!(await card.count())) await page.locator("#lab-controls").getByRole("button", { name: start }).click();
     // Antes de perguntar, a tela diz para onde vai a imagem, o som ou a posição.
     await expect(card).toContainText(/neste aparelho/);
     await card.getByRole("button", { name: start }).click();
@@ -122,6 +124,7 @@ test("sem sensor de movimento, avisa; com ele, a tela inclina", async ({ page })
   await page.goto("/lab/liquido");
   await ready(page);
   const card = page.locator("#lab-controls section");
+  await page.getByRole("button", { name: "Usar o movimento" }).click();
   await card.getByRole("button", { name: "Usar o movimento" }).click();
   await expect(card).toContainText("não tem sensor de movimento");
   await card.getByRole("button", { name: "Tentar de novo" }).click();
@@ -258,6 +261,27 @@ test.describe("com menos movimento", () => {
     });
     expect(idle).toBeLessThan(0.02);
     expect(moved).toBeGreaterThan(0.08);
+  });
+
+  test("os três líquidos trocam de lugar, assentam e caem quando o copo vira", async ({ page }) => {
+    test.slow();
+    await page.goto("/lab/liquido");
+    await ready(page);
+    await page.waitForTimeout(1500);
+    for (const name of ["Mel", "Metal", "Água"]) {
+      const chosen = page.getByRole("button", { name, exact: true });
+      const swapped = await changed(page, async () => {
+        await chosen.click();
+        await page.waitForTimeout(400);
+      });
+      await expect(chosen).toHaveAttribute("aria-pressed", "true");
+      expect(swapped).toBeGreaterThan(0.2);
+    }
+    const turned = await changed(page, async () => {
+      await page.getByRole("button", { name: "Virar o copo" }).click();
+      await page.waitForTimeout(2500);
+    });
+    expect(turned).toBeGreaterThan(0.3);
   });
 
   test("segurar a barra de espaço sopra, e o microfone também", async ({ page }) => {

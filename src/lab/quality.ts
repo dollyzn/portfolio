@@ -4,26 +4,34 @@ const WINDOW = 45;
 const SLOW = 22;
 /** Pausas maiores vêm de fora: aba trocada, janela arrastada. */
 const PAUSE = 250;
+/** Mas várias seguidas são o próprio aparelho, que não dá conta. */
+const STUCK = 4;
 
 /** Vigia o ritmo e avisa quando é hora de desenhar menos. Só desce: subir e descer sem parar chamaria mais atenção. */
 export function createGovernor(levels: number) {
   let level = 0;
   let frames = 0;
   let sum = 0;
+  let stuck = 0;
+  const drop = () => {
+    frames = sum = stuck = 0;
+    if (level >= levels - 1) return false;
+    level++;
+    return true;
+  };
   return {
     get level() {
       return level;
     },
     /** `true` quando o nível acabou de cair. */
     feed(ms: number) {
-      if (ms > PAUSE) return false;
+      if (ms > PAUSE) return ++stuck >= STUCK && drop();
+      stuck = 0;
       sum += ms;
       if (++frames < WINDOW) return false;
-      const slow = sum / frames > SLOW;
+      if (sum / frames > SLOW) return drop();
       frames = sum = 0;
-      if (!slow || level >= levels - 1) return false;
-      level++;
-      return true;
+      return false;
     },
   };
 }

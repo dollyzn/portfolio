@@ -1484,16 +1484,26 @@
       },
       "liquid": {
         "title": "Liquid",
-        "line": "The screen becomes a glass. Tilt your phone, shake it, or stir with the cursor.",
-        "metaDescription": "A simulated liquid inside the screen that runs when the phone tilts and splashes when it shakes.",
+        "line": "The screen becomes a glass of water, honey or metal. Tilt it, turn it, stir it.",
+        "metaDescription": "Water, honey and liquid metal simulated inside the screen, running when the phone tilts and hitting the edges.",
         "hint": "Stir with the cursor. The arrow keys tilt it, and dragging the browser window rocks it too.",
-        "scene": "The screen as a container of coloured liquid in front of one huge word.",
-        "word": "SHAKE",
-        "shake": "Shake",
-        "why": "With the motion sensor, the liquid runs wherever the device tilts.",
+        "hintTouch": "Stir with your finger or turn the glass over.",
+        "scene": "The screen as a container half full of liquid, in front of a huge word.",
+        "words": {
+          "water": "WATER",
+          "honey": "HONEY",
+          "metal": "METAL"
+        },
+        "liquids": {
+          "water": "Water",
+          "honey": "Honey",
+          "metal": "Metal"
+        },
+        "choose": "Choose the liquid",
+        "turn": "Turn it over",
+        "why": "With the motion sensor, the phone becomes the glass: tilt it and shake it.",
         "privacy": "The sensor reading stays on this device and is never sent.",
-        "without": "The cursor, a finger and the arrow keys still move the liquid.",
-        "hintTouch": "Stir with a finger. With the sensor on, tilt and shake the phone."
+        "without": "The cursor, a finger and the arrow keys still move the liquid."
       },
       "breath": {
         "title": "Breath",
