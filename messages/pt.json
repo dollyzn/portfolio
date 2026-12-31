@@ -1540,6 +1540,28 @@
         "whole": "Lago inteiro",
         "feed": "Jogar comida",
         "blocked": "O navegador não deixou abrir outra janela. Aqui vão duas na mesma tela."
+      },
+      "typing": {
+        "title": "Digital do teclado",
+        "line": "O seu jeito de digitar vira uma impressão digital que é só sua.",
+        "metaDescription": "O ritmo da sua digitação vira o desenho de uma impressão digital, para salvar como imagem.",
+        "hint": "Só o tempo entre as teclas é medido, neste aparelho. O que você digita não é guardado nem enviado.",
+        "hintTouch": "Só o tempo entre os toques é medido, neste aparelho. Nada é enviado.",
+        "scene": "Uma impressão digital que cresce a cada tecla. O ritmo decide o desenho das linhas, e cada pausa longa deixa uma cicatriz.",
+        "ask": "Digite qualquer coisa",
+        "askTouch": "Toque a tela no seu ritmo",
+        "count": "{count} de {total}",
+        "pace": "{ms} ms entre uma tecla e outra",
+        "patterns": {
+          "arch": "Arco: ritmo de relógio",
+          "loopLeft": "Presilha: você foi acelerando",
+          "loopRight": "Presilha: você foi freando",
+          "whorl": "Verticilo: ritmo cheio de mudanças"
+        },
+        "scars": "{count, plural, =0 {Nenhuma pausa, nenhuma cicatriz} one {1 pausa longa, 1 cicatriz} other {# pausas longas viraram cicatrizes}}",
+        "done": "Pronta. Esta é a sua.",
+        "save": "Salvar imagem",
+        "again": "Fazer outra"
       }
     },
     "warming": "Preparando a leitura"

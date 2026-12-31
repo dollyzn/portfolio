@@ -1540,6 +1540,28 @@
         "whole": "Whole pond",
         "feed": "Throw food",
         "blocked": "The browser did not allow another window. Here are two on the same screen."
+      },
+      "typing": {
+        "title": "Typing print",
+        "line": "The way you type becomes a fingerprint that is yours alone.",
+        "metaDescription": "Your typing rhythm becomes the drawing of a fingerprint, to save as an image.",
+        "hint": "Only the time between keys is measured, on this device. What you type is neither kept nor sent.",
+        "hintTouch": "Only the time between taps is measured, on this device. Nothing is sent.",
+        "scene": "A fingerprint that grows with every key. The rhythm shapes the ridges, and each long pause leaves a scar.",
+        "ask": "Type anything",
+        "askTouch": "Tap the screen to your own beat",
+        "count": "{count} of {total}",
+        "pace": "{ms} ms from one key to the next",
+        "patterns": {
+          "arch": "Arch: steady as a clock",
+          "loopLeft": "Loop: you sped up",
+          "loopRight": "Loop: you slowed down",
+          "whorl": "Whorl: a rhythm full of changes"
+        },
+        "scars": "{count, plural, =0 {No pauses, no scars} one {1 long pause, 1 scar} other {# long pauses became scars}}",
+        "done": "Done. This one is yours.",
+        "save": "Save image",
+        "again": "Make another"
       }
     },
     "warming": "Getting ready"

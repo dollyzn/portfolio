@@ -169,4 +169,21 @@ function PondPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview };
+/** Linhas de uma digital que se desenham uma depois da outra. */
+function TypingPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none" stroke="var(--print-ink)" strokeWidth="6.4" strokeLinecap="round">
+      <rect width="600" height="380" fill="var(--print-paper)" stroke="none" />
+      <g transform="translate(300 214)">
+        {Array.from({ length: 13 }, (_, at) => {
+          const wide = 8 + at * 11.5;
+          const tall = 14 + at * 13;
+          const foot = 26 + at * 5 + Math.max(0, 60 - at * 5);
+          return <path key={at} className="lab-typing-line" pathLength={100} d={`M${-wide} ${foot}C${-wide - 4} ${-tall * 1.05} ${wide - at * 3} ${-tall * 1.35} ${wide} ${at * 2}S${wide * 0.8 + 6} ${foot + 24} ${wide * 0.4 + 40} ${foot + 52 - at * 2}`} strokeDasharray={`${31 + ((at * 37) % 23)} 3.5 ${17 + ((at * 13) % 19)} 3 100`} style={{ "--late": `${at * -0.42}s` } as React.CSSProperties} />;
+        })}
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview };
