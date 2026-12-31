@@ -11,8 +11,12 @@ import { SenseCard } from "@/components/lab/stage";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill } from "@/components/lab/use-tone";
 import { createLoop } from "@/lab/loop";
+import { createCat, type Cat } from "@/lab/safe/cat";
+import { createHints, sound, type Hint } from "@/lab/safe/hints";
 import { createLock, NOTCHES, PINS, type Click, type Lock } from "@/lab/safe/lock";
+import { openingAfter, type Tale } from "@/lab/safe/mood";
 import { createSteel } from "@/lab/safe/steel";
+import { createThroat, type Throat } from "@/lab/safe/throat";
 import { openFacing, spinOf, type Facing } from "@/lab/senses/facing";
 import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
@@ -21,8 +25,29 @@ const stencil = Stardos_Stencil({ subsets: ["latin"], weight: "700", preload: fa
 const TURN = 360 / NOTCHES;
 /** O começo sozinho: o botão gira um pouco e os riscos crescem, para dar vontade de continuar. */
 const SHOW = { after: 0.9, notches: 7, speed: 8 };
-/** Quanto tempo o gato fica com o olho aberto, em ms. */
-const PEEK = 2600;
+/** Onde a porta treme quando algo se mexe lá dentro, em % da tela: longe do botão. */
+const SPOTS = [
+  [15, 27],
+  [85, 30],
+  [13, 58],
+  [87, 56],
+] as const;
+/** Quanto tempo o ronco abafado dura, em ms. */
+const RUMBLE = 2400;
+
+const LAST = "nsantos:lab-gato";
+/** A reação de abertura não se repete, nem depois de recarregar. */
+const nextOpening = () => {
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(LAST);
+  } catch {}
+  const opening = openingAfter(last);
+  try {
+    localStorage.setItem(LAST, opening);
+  } catch {}
+  return opening;
+};
 
 export default function SafeLab() {
   const t = useTranslations("lab.items.safe");
@@ -37,15 +62,23 @@ export default function SafeLab() {
   const [found, setFound] = useState<number[]>([]);
   const [spot, setSpot] = useState<Click>({ notch: 0, force: 0 });
   const [took, setTook] = useState(0);
-  const [awake, setAwake] = useState(false);
-  const peeking = useRef(0);
+  const scene = useRef<SVGSVGElement>(null);
+  const throat = useRef<Throat | null>(null);
+  const cat = useRef<Cat | null>(null);
+  const [tale, setTale] = useState<Tale | null>(null);
+  const [stir, setStir] = useState<{ id: number; hint: Hint; spot: number } | null>(null);
   const open = found.length === PINS;
 
   const wipe = () => chalk.current?.querySelectorAll("line").forEach((line) => line.setAttribute("opacity", "0"));
   useEffect(() => {
     const speaker = createSpeaker(0.95, -10);
     const sounds = createSteel(speaker);
+    const voice = createThroat(speaker);
+    let hints = createHints();
+    let rumble = 0;
+    let stirs = 0;
     steel.current = sounds;
+    throat.current = voice;
     work.current = { lock: createLock(), owed: 0, held: false, show: SHOW.after, since: 0 };
     let shown = 0;
     const loop = createLoop({
@@ -53,6 +86,16 @@ export default function SafeLab() {
         const now = work.current;
         if (!now) return;
         const { lock } = now;
+        if (lock.open) return cat.current?.step(seconds);
+        if (now.since) {
+          const hint = hints.tick(seconds, lock.fallen);
+          if (hint) {
+            sound(voice, hint, lock.fallen);
+            clearTimeout(rumble);
+            rumble = window.setTimeout(() => !lock.open && voice.purr(0), RUMBLE);
+            setStir({ id: ++stirs, hint, spot: (stirs * 5 + lock.fallen) % SPOTS.length });
+          }
+        }
         if (now.show > 0 && !still) {
           now.show -= seconds;
           if (now.show <= 0) shown = SHOW.notches;
@@ -70,6 +113,8 @@ export default function SafeLab() {
           const line = chalk.current?.children[notch];
           line?.setAttribute("y2", String(-CHALK.from - Math.max(5, force * CHALK.long)));
           line?.setAttribute("opacity", force >= 1 ? "1" : "0.8");
+          voice.duck();
+          hints.clicked();
           sounds.click(force);
           if (force > 0.6) navigator.vibrate?.(force >= 1 ? 26 : 8);
         }
@@ -80,25 +125,35 @@ export default function SafeLab() {
         navigator.vibrate?.([40, 30, 60]);
         setFound(lock.code.slice(0, lock.fallen));
         setSpot(({ notch }) => ({ notch, force: 0 }));
-        if (!lock.open) return void wipe();
+        if (!lock.open) {
+          voice.behind(lock.fallen);
+          hints.fell();
+          return void wipe();
+        }
+        hints = createHints();
+        clearTimeout(rumble);
+        voice.purr(0);
+        setStir(null);
         setTook((performance.now() - now.since) / 1000);
         grab.current = null;
         now.held = false;
         sounds.open();
-        sounds.purr();
+        voice.free();
+        if (scene.current) cat.current = createCat({ svg: scene.current, throat: voice, opening: nextOpening(), still, onTale: setTale });
       },
     });
-    const peek = peeking;
     return () => {
       loop.stop();
-      clearTimeout(peek.current);
-      sounds.hush();
+      clearTimeout(rumble);
+      cat.current = null;
+      voice.stop();
       speaker.stop();
     };
   }, [still]);
 
   const start = () => {
     steel.current?.wake();
+    void throat.current?.load();
     if (work.current && !work.current.since) work.current.since = performance.now();
   };
   const push = (notches: number) => {
@@ -128,34 +183,48 @@ export default function SafeLab() {
     if (work.current) work.current.held = motion.state === "on";
   };
   const shut = () => {
-    steel.current?.hush();
+    throat.current?.purr(0);
+    throat.current?.behind(0);
+    cat.current = null;
     if (work.current) work.current = { lock: createLock(), owed: 0, held: motion.state === "on", show: 0, since: 0 };
     wipe();
     setFound([]);
-    setAwake(false);
+    setTale(null);
     setSpot({ notch: 0, force: 0 });
   };
   const pet = () => {
     steel.current?.wake();
-    steel.current?.meow();
-    setAwake(true);
-    clearTimeout(peeking.current);
-    peeking.current = window.setTimeout(() => setAwake(false), PEEK);
+    cat.current?.pat();
   };
   const depth = spot.force >= 1 ? "deep" : spot.force > 0.45 ? "near" : "far";
 
   return (
     <>
       <div className={cn(stencil.className, "lab-stage lab-safe-stage")} data-open={open || undefined}>
-        <div className="lab-safe-inside" inert={!open}>
-          <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden>
-            <SafeCat awake={awake} />
-          </svg>
-          <button type="button" onClick={pet} aria-label={t("pet")} className="lab-safe-pet" />
+        <div
+          className="lab-safe-inside"
+          inert={!open}
+          onPointerDown={({ clientX, clientY }) => cat.current?.reach(clientX, clientY)}
+          onPointerMove={({ clientX, clientY }) => cat.current?.reach(clientX, clientY)}
+          onPointerUp={({ pointerType }) => pointerType !== "mouse" && cat.current?.leave()}
+          onPointerLeave={() => cat.current?.leave()}
+        >
+          <div className="lab-safe-scene">
+            <SafeCat ref={scene} />
+            <button type="button" onClick={pet} aria-label={t("pet")} className="lab-safe-pet" />
+          </div>
         </div>
         <div className="lab-safe-door" inert={open}>
           <i aria-hidden className="lab-safe-hinge" />
           <i aria-hidden className="lab-safe-hinge" />
+          {/* O que se ouve lá dentro também se vê: a porta treme naquele ponto. */}
+          {stir && (
+            <span key={stir.id} aria-hidden className="lab-safe-stir" style={{ left: `${SPOTS[stir.spot][0]}%`, top: `${SPOTS[stir.spot][1]}%` }}>
+              {Array.from({ length: found.length + 1 }, (_, ring) => (
+                <i key={ring} style={{ animationDelay: `${ring * 0.16}s` }} />
+              ))}
+            </span>
+          )}
           <div
             ref={dial}
             role="slider"
@@ -210,11 +279,17 @@ export default function SafeLab() {
         </div>
       </div>
       <p role="status" className="sr-only">
+        {!open && stir && `${t(`inside.${stir.hint}`)} `}
         {open ? t("opened") : found.length > 0 && t("fell", { number: found[found.length - 1], left: PINS - found.length })}
       </p>
       <Controls>
         {open ? (
           <>
+            {tale && (
+              <p role="status" key={tale} className="lab-safe-tale rounded-full bg-raised px-4 py-2.5 text-[0.9375rem]">
+                {t(`tale.${tale}`)}
+              </p>
+            )}
             <p className="rounded-full bg-raised px-4 py-2.5 text-[0.9375rem]">{t("time", { seconds: format.number(took, { maximumFractionDigits: 0 }) })}</p>
             <button type="button" onClick={shut} className="button button-primary text-[0.9375rem]">
               <LockIcon aria-hidden className="size-4.5" />

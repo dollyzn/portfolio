@@ -1804,13 +1804,33 @@
         "near": "{number}, clique mais fundo: está perto",
         "deep": "{number}, clique fundo: pare aqui",
         "fell": "O pino caiu no {number}. {left, plural, one {Falta um.} other {Faltam #.}}",
-        "opened": "O cofre abriu. Dentro dele, um gato dorme em cima de barras de ouro.",
+        "opened": "O cofre abriu. Dentro dele, em cima de barras de ouro, mora um gato.",
         "pet": "Fazer carinho no gato",
         "time": "Aberto em {seconds} s",
         "again": "Trancar com outro segredo",
         "why": "Com o movimento, o celular inteiro vira o botão: gire o aparelho como se fosse a maçaneta.",
         "privacy": "O giro é lido só neste aparelho. Nada é enviado.",
-        "without": "O cursor, o dedo e as setas também giram o botão."
+        "without": "O cursor, o dedo e as setas também giram o botão.",
+        "inside": {
+          "scratch": "Algo raspa o aço lá dentro.",
+          "rumble": "Um ronco baixo vem de trás da porta.",
+          "call": "Uma voz fina chama, bem perto."
+        },
+        "tale": {
+          "stretch": "Ele sai se espreguiçando.",
+          "peek": "Ele espia de trás do ouro.",
+          "asleep": "Ele está dormindo.",
+          "refuse": "Ele não quer sair.",
+          "comes": "Resolveu sair.",
+          "stirs": "Abriu um olho.",
+          "purrs": "Está ronronando.",
+          "warns": "A orelha baixou. Melhor parar.",
+          "swats": "Chega de carinho.",
+          "sulks": "Insistir não adianta.",
+          "forgives": "Já passou.",
+          "hunts": "Quase pegou você.",
+          "dozes": "Dormiu de novo."
+        }
       },
       "sky": {
         "title": "Céu de agora",

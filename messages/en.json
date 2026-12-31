@@ -1804,13 +1804,33 @@
         "near": "{number}, deeper click: getting close",
         "deep": "{number}, deep click: stop here",
         "fell": "The pin fell at {number}. {left, plural, one {One to go.} other {# to go.}}",
-        "opened": "The safe is open. Inside, a cat sleeps on gold bars.",
+        "opened": "The safe is open. Inside, on top of gold bars, lives a cat.",
         "pet": "Pet the cat",
         "time": "Opened in {seconds} s",
         "again": "Lock it with a new code",
         "why": "With motion, the whole phone becomes the dial: turn it as if it were the knob.",
         "privacy": "The turning is read on this device only. Nothing is sent.",
-        "without": "The cursor, your finger and the arrow keys turn the dial too."
+        "without": "The cursor, your finger and the arrow keys turn the dial too.",
+        "inside": {
+          "scratch": "Something scrapes the steel inside.",
+          "rumble": "A low rumble comes from behind the door.",
+          "call": "A thin voice calls, very close."
+        },
+        "tale": {
+          "stretch": "It comes out stretching.",
+          "peek": "It peeks from behind the gold.",
+          "asleep": "It is asleep.",
+          "refuse": "It refuses to come out.",
+          "comes": "It decided to come out.",
+          "stirs": "One eye opened.",
+          "purrs": "It is purring.",
+          "warns": "Ears are back. Better stop.",
+          "swats": "Enough petting.",
+          "sulks": "Insisting won't help.",
+          "forgives": "All forgiven.",
+          "hunts": "It almost caught you.",
+          "dozes": "Asleep again."
+        }
       },
       "sky": {
         "title": "The Sky Now",

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { facingOf, spinOf } from "../senses/facing.ts";
+import { createHints } from "./hints.ts";
 import { createLock, distance, forceAt, NOTCHES, PINS } from "./lock.ts";
+import { createMood, IDLE_HAND, OPENINGS, openingAfter, type Mood } from "./mood.ts";
+import { createPicker, DOOR, VOICES } from "./voices.ts";
 
 /** Uma marca de cada vez, com um respiro entre elas, como em uma tecla. */
 const go = (lock: ReturnType<typeof createLock>, by: number, pause = 1 / 20) =>
@@ -71,4 +74,97 @@ test("girar o aparelho mede igual deitado na mesa e em pé na mão", () => {
   assert.ok(Math.abs(standing.up[2] - 1) < 1e-9);
   const leaned = { right: [Math.cos(0.3), 0, -Math.sin(0.3)], up: [Math.sin(0.3), 0, Math.cos(0.3)], out: standing.out } as const;
   assert.ok(Math.abs(spinOf(standing, leaned) - (0.3 * 180) / Math.PI) < 1e-6);
+});
+
+/** Sorteio com semente, para o gato ser sempre o mesmo no teste. */
+const dice = (seed: number) => () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const live = (mood: Mood, seconds: number, hand = IDLE_HAND) => {
+  const words: string[] = [];
+  const tales = new Set<string>();
+  for (let at = 0; at < seconds; at += 1 / 60) {
+    mood.tick(1 / 60, hand);
+    words.push(...mood.words());
+    if (mood.tale) tales.add(mood.tale);
+  }
+  return { words, tales };
+};
+const STROKE = { stroking: true, tease: 0 };
+
+test("a reação ao abrir muda sempre, e as quatro aparecem", () => {
+  const random = dice(7);
+  let last: string | null = null;
+  const seen = new Set<string>();
+  for (let round = 0; round < 60; round++) {
+    const next: string = openingAfter(last, random);
+    assert.notEqual(next, last);
+    seen.add((last = next));
+  }
+  assert.equal(seen.size, OPENINGS.length);
+});
+test("quem sai se espreguiçando ou espiando acaba sentado à vista", () => {
+  for (const opening of ["stretch", "peek"] as const) {
+    const mood = createMood(opening, dice(3));
+    live(mood, 5.5);
+    assert.equal(mood.act, "sit", opening);
+  }
+});
+test("carinho faz ronronar; demais, ele avisa, dá uma patada e vira de costas", () => {
+  for (let seed = 1; seed < 12; seed++) {
+    const mood = createMood("stretch", dice(seed));
+    live(mood, 3);
+    live(mood, 1.6, STROKE);
+    assert.ok(mood.purring, `gato ${seed}`);
+    const { words, tales } = live(mood, 12, STROKE);
+    const order = [...tales];
+    assert.ok(order.indexOf("warns") >= 0 && order.indexOf("warns") < order.indexOf("swats"), order.join());
+    assert.ok(words.includes("hiss"));
+  }
+});
+test("emburrado, insistir demora mais do que deixar em paz", () => {
+  const back = (pats: boolean) => {
+    const mood = createMood("refuse", dice(5));
+    let time = 0;
+    while (mood.act === "back" && time < 40) {
+      mood.tick(1 / 60);
+      time += 1 / 60;
+      if (pats && time < 12 && Math.round(time * 60) % 60 === 0) mood.pat();
+    }
+    return time;
+  };
+  assert.ok(back(false) < 7);
+  assert.ok(back(true) > 14);
+});
+test("sem ninguém por perto, a preguiça ganha e ele dorme", () => {
+  const mood = createMood("stretch", dice(9));
+  live(mood, 60);
+  assert.equal(mood.act, "asleep");
+  for (let pat = 0; pat < 4; pat++) mood.pat();
+  assert.notEqual(mood.act, "asleep");
+});
+test("cursor agitado vira caça", () => {
+  const mood = createMood("stretch", dice(4));
+  live(mood, 3);
+  assert.ok(live(mood, 4, { stroking: false, tease: 1 }).tales.has("hunts"));
+});
+test("nenhum miado repete os três anteriores", () => {
+  const pick = createPicker(dice(11));
+  const takes = Array.from({ length: 200 }, () => pick(VOICES.ask.takes));
+  takes.forEach((take, at) => assert.ok(!takes.slice(Math.max(0, at - 3), at).includes(take)));
+});
+test("lá dentro só se ouve algo na pausa entre os cliques, e cada pino traz um som novo", () => {
+  const hints = createHints(dice(2));
+  for (let at = 0; at < 8; at += 0.1) {
+    hints.clicked();
+    assert.equal(hints.tick(0.1, 0), null);
+  }
+  const heard = (pins: number) => {
+    const all = new Set<string>();
+    for (let at = 0; at < 120; at += 0.1) all.add(hints.tick(0.1, pins) ?? "");
+    return all;
+  };
+  assert.deepEqual([heard(0).has("rumble"), heard(1).has("rumble"), heard(1).has("call"), heard(2).has("call")], [false, true, false, true]);
+  assert.ok(DOOR[0].cut < DOOR[1].cut && DOOR[1].cut < DOOR[2].cut);
 });

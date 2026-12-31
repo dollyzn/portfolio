@@ -1918,32 +1918,74 @@
   background: radial-gradient(ellipse 60% 62% at 50% 42%, #f0a63a, #a65a17 48%, #3a1a08 92%);
 }
 
-.lab-safe-inside > svg {
+.lab-safe-scene {
   position: absolute;
-  inset: 4% 0 14%;
+  top: 46%;
+  left: 50%;
+  height: min(82%, 72vw);
+  aspect-ratio: 10 / 7;
+  translate: -50% -50%;
+}
+
+.lab-safe-scene > svg {
   width: 100%;
-  height: 82%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Só a página de fora rola: o dedo em cima do gato é carinho. */
+.lab-safe-inside {
+  touch-action: none;
 }
 
 .lab-safe-pet {
   position: absolute;
-  inset: 22% 18% 30%;
+  inset: 22% 20% 28% 28%;
   border-radius: 40%;
-  cursor: pointer;
+  cursor: grab;
 }
 
-.lab-safe-awake,
-.lab-safe-cat[data-awake] .lab-safe-asleep,
-.lab-safe-cat[data-awake] .lab-safe-snore {
+.lab-safe-pet:active {
+  cursor: grabbing;
+}
+
+.lab-safe-snore,
+.lab-safe-rumble {
   display: none;
+  fill: #2b1205;
 }
 
-.lab-safe-cat[data-awake] .lab-safe-awake {
+.lab-safe-cat[data-asleep] .lab-safe-snore,
+.lab-safe-cat[data-purring]:not([data-asleep]) .lab-safe-rumble {
   display: inline;
 }
 
-.lab-safe-snore {
-  fill: #2b1205;
+.lab-safe-stir {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.lab-safe-stir > i {
+  position: absolute;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid var(--chalk);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.lab-safe-stir > i + i {
+  width: 8rem;
+  opacity: 0.4;
+}
+
+.lab-safe-stir > i + i + i {
+  width: 10.5rem;
+  opacity: 0.28;
 }
 
 .lab-safe-stage[data-open] .lab-safe-door {
@@ -1957,10 +1999,9 @@
     width: min(132vw, 66svh);
   }
 
-  .lab-safe-inside > svg {
-    inset: 8% -12% 34%;
-    width: 124%;
-    height: 58%;
+  .lab-safe-scene {
+    top: 38%;
+    height: min(58%, 92vw);
   }
 }
 
@@ -1977,14 +2018,16 @@
       visibility 0s;
   }
 
-  :root:not([data-motion="off"]) .lab-safe-breath {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: lab-safe-breath 2.8s ease-in-out infinite;
-  }
-
   :root:not([data-motion="off"]) .lab-safe-snore {
     animation: lab-safe-snore 2.8s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-rumble {
+    animation: lab-safe-snore 1.1s ease-in-out infinite;
+  }
+
+  .lab-safe-stir > i {
+    animation: lab-safe-stir 1.1s cubic-bezier(0.1, 0.6, 0.3, 1) both;
   }
 
   :root:not([data-motion="off"]) .lab-safe-spin {
@@ -1992,9 +2035,14 @@
   }
 }
 
-@keyframes lab-safe-breath {
-  50% {
-    transform: scaleY(1.035);
+@keyframes lab-safe-stir {
+  from {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
   }
 }
 

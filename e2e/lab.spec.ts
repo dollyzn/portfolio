@@ -680,13 +680,31 @@ async function crack(page: Page, step: () => Promise<void>) {
 }
 test("o cofre abre pelas setas, o gato acorda e outro segredo tranca", async ({ page }) => {
   test.setTimeout(60_000);
+  // A reação ao abrir é sorteada: aqui, ele está sempre dormindo.
+  await page.addInitScript(() => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key !== "nsantos:lab-gato") return read.call(this, key);
+      const random = Math.random;
+      Math.random = () => ((Math.random = random), 0.6);
+      return null;
+    };
+  });
   await page.goto("/lab/cofre");
   await ready(page);
   await page.getByRole("slider", { name: "Botão do cofre" }).focus();
   await crack(page, () => page.keyboard.press("ArrowRight"));
   await expect(page.getByText("O cofre abriu.")).toBeAttached();
-  await page.getByRole("button", { name: "Fazer carinho no gato" }).click();
-  await expect(page.locator(".lab-safe-cat")).toHaveAttribute("data-awake", "true");
+  await expect(page.locator(".lab-safe-tale")).toHaveText("Ele está dormindo.");
+  const pet = page.getByRole("button", { name: "Fazer carinho no gato" });
+  await pet.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".lab-safe-tale")).toHaveText("Abriu um olho.");
+  // Insistir tem limite: ele reclama e vira de costas.
+  await expect(async () => {
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".lab-safe-tale")).toHaveText("Chega de carinho.", { timeout: 60 });
+  }).toPass({ timeout: 20_000, intervals: [60] });
   await page.getByRole("button", { name: "Trancar com outro segredo" }).click();
   await expect(page.locator(".lab-safe-pin[data-on]")).toHaveCount(0);
 });
