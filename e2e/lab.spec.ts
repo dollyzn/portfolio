@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine", "Corpo na pista", "Retrato de uma linha"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine", "Corpo na pista", "Retrato de uma linha", "Origami"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -941,4 +941,40 @@ test("uma foto vira uma linha só, que sai em SVG e em PNG", async ({ page }) =>
   await page.getByRole("button", { name: "Terminar" }).click();
   await page.getByRole("button", { name: "Outro retrato" }).click();
   await expect(page.locator(".lab-oneline-says")).toHaveText("Este não é ninguém");
+});
+
+test("no origami, o canto puxado dobra, desfaz, e os passos acordam um bicho", async ({ page }) => {
+  await page.goto("/lab/origami");
+  await ready(page);
+  const says = page.locator(".lab-fold-says");
+  await expect(says).toHaveText("Puxe um canto");
+  const undo = page.getByRole("button", { name: "Desfazer" });
+  await expect(undo).toBeDisabled();
+  // Do canto de cima ao de baixo, à mão.
+  const box = (await page.locator(".lab-stage").boundingBox())!;
+  const dock = (await page.locator(".lab-dock").boundingBox())!;
+  const [left, tall] = [box.x + box.width / 2, dock.y - box.y - 58];
+  const middle = box.y + 58 + tall / 2;
+  const reach = Math.min(tall * 0.46, box.width * 0.45);
+  await page.waitForTimeout(900);
+  await page.mouse.move(left, middle - reach + 6);
+  await page.mouse.down();
+  await page.mouse.move(left + 30, middle, { steps: 8 });
+  await page.mouse.move(left + 4, middle + reach - 8, { steps: 8 });
+  await page.mouse.up();
+  await expect(says).toHaveText("");
+  await expect(undo).toBeEnabled();
+  await undo.click();
+  await expect(says).toHaveText("Puxe um canto");
+  const dog = page.getByRole("button", { name: /^Cachorro/ });
+  await expect(dog).toHaveAccessibleName(/ainda no papel/);
+  await dog.click();
+  for (let at = 1; at <= 4; at++) {
+    await expect(says).toHaveText(`Cachorro, dobra ${at} de 4`);
+    await page.getByRole("button", { name: "Dobrar por mim" }).click();
+  }
+  await expect(says).toHaveText("Ele gostou de você");
+  await expect(dog).toHaveAccessibleName(/já dobrado/);
+  await page.getByRole("button", { name: "Folha nova" }).click();
+  await expect(says).toHaveText("Puxe um canto");
 });

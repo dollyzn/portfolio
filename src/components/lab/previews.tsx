@@ -424,4 +424,21 @@ function OnelinePreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview };
+/** A raposa de papel, que mexe a cabeça. */
+function FoldPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="#d5dea9" />
+      <path d="M96 40h408M96 340h408" stroke="#a3341c" strokeWidth="3" strokeDasharray="10 9" strokeLinecap="round" opacity="0.450" />
+      <g className="lab-fold-nod">
+        <g fill="#6b7040" opacity="0.350" transform="translate(0 9)"><path d="M300.0 262.0L300.0 262.0L376.0 77.0L419.7 181.7z" /><path d="M419.7 181.7L376.0 77.0L300.0 262.0L300.0 262.0z" /><path d="M180.3 181.7L224.0 77.0L300.0 262.0z" /><path d="M224.0 77.0L180.3 181.7L300.0 262.0z" /><path d="M300.0 214.0L224.0 138.0L376.0 138.0z" /><path d="M224.0 138.0L300.0 214.0L376.0 138.0z" /><path d="M180.3 181.7L224.0 138.0L376.0 138.0L419.7 181.7L300.0 262.0z" /><path d="M224.0 138.0L180.3 181.7L300.0 262.0L419.7 181.7L376.0 138.0z" /></g>
+        <g fill="#dd4f24" stroke="#7d2a10" strokeWidth="1.500" strokeLinejoin="round"><path d="M300.0 262.0L300.0 262.0L376.0 77.0L419.7 181.7z" /><path d="M419.7 181.7L376.0 77.0L300.0 262.0L300.0 262.0z" /><path d="M180.3 181.7L224.0 77.0L300.0 262.0z" /><path d="M224.0 77.0L180.3 181.7L300.0 262.0z" /><path d="M300.0 214.0L224.0 138.0L376.0 138.0z" /><path d="M224.0 138.0L300.0 214.0L376.0 138.0z" /><path d="M180.3 181.7L224.0 138.0L376.0 138.0L419.7 181.7L300.0 262.0z" /><path d="M224.0 138.0L180.3 181.7L300.0 262.0L419.7 181.7L376.0 138.0z" /></g>
+        <circle cx="262" cy="182" r="10" fill="#1d1712" />
+        <circle cx="338" cy="182" r="10" fill="#1d1712" />
+        <ellipse cx="300" cy="250" rx="9" ry="6.500" fill="#1d1712" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, fold: FoldPreview };

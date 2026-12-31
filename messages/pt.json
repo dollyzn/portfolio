@@ -2074,6 +2074,41 @@
           "full": "Cheio"
         },
         "file": "retrato-de-uma-linha"
+      },
+      "fold": {
+        "title": "Origami",
+        "line": "Dobre a folha com o dedo. Algumas dobras acordam.",
+        "metaDescription": "Uma folha de papel que você dobra com o dedo ou o cursor, com som de papel. Seis bichos moram nela, e quem acerta as dobras vê a criatura ganhar vida.",
+        "hint": "Puxe um canto da folha e solte onde quiser. Para ver como nasce um bicho, escolha um na prateleira.",
+        "hintTouch": "Puxe um canto da folha e solte onde quiser. Para ver como nasce um bicho, toque em um da prateleira.",
+        "scene": "Uma folha de papel em uma mesa. Um lado é liso e o outro, estampado. Os cantos podem ser puxados e dobrados.",
+        "sceneAlive": "{name} de papel, de olhos abertos, se mexendo na mesa.",
+        "call": "Puxe um canto",
+        "step": "{name}, dobra {at} de {count}",
+        "lost": "Isto já é outra coisa. Desfaça para voltar aos passos.",
+        "names": {
+          "dog": "Cachorro",
+          "cat": "Gato",
+          "fox": "Raposa",
+          "fish": "Peixe",
+          "whale": "Baleia",
+          "swan": "Cisne"
+        },
+        "says": {
+          "dog": "Ele gostou de você",
+          "cat": "O gato finge que não viu",
+          "fox": "A raposa está pensando",
+          "fish": "Nada, nada",
+          "whale": "A baleia subiu para respirar",
+          "swan": "O cisne passeia"
+        },
+        "shelf": "Bichos que moram na folha",
+        "want": "{name}, ainda no papel. Mostrar como se dobra",
+        "have": "{name}, já dobrado. Mostrar como se dobra",
+        "perform": "Dobrar por mim",
+        "undo": "Desfazer",
+        "flip": "Virar",
+        "renew": "Folha nova"
       }
     },
     "warming": "Preparando a leitura",

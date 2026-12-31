@@ -2074,6 +2074,41 @@
           "full": "Dense"
         },
         "file": "one-line-portrait"
+      },
+      "fold": {
+        "title": "Origami",
+        "line": "Fold the sheet with your finger. Some folds wake up.",
+        "metaDescription": "A sheet of paper you fold with a finger or the cursor, with paper sounds. Six animals live in it, and the right folds bring them to life.",
+        "hint": "Pull a corner of the sheet and drop it anywhere. To see how an animal is made, pick one from the shelf.",
+        "hintTouch": "Pull a corner of the sheet and drop it anywhere. To see how an animal is made, tap one on the shelf.",
+        "scene": "A sheet of paper on a table. One side is plain and the other is patterned. The corners can be pulled and folded.",
+        "sceneAlive": "A paper {name} with open eyes, moving on the table.",
+        "call": "Pull a corner",
+        "step": "{name}, fold {at} of {count}",
+        "lost": "This is something else now. Undo to get back to the steps.",
+        "names": {
+          "dog": "Dog",
+          "cat": "Cat",
+          "fox": "Fox",
+          "fish": "Fish",
+          "whale": "Whale",
+          "swan": "Swan"
+        },
+        "says": {
+          "dog": "It likes you",
+          "cat": "The cat pretends not to see you",
+          "fox": "The fox is thinking",
+          "fish": "Swim, swim",
+          "whale": "The whale came up for air",
+          "swan": "The swan takes a stroll"
+        },
+        "shelf": "Animals that live in the sheet",
+        "want": "{name}, still in the paper. Show how to fold it",
+        "have": "{name}, already folded. Show how to fold it",
+        "perform": "Fold it for me",
+        "undo": "Undo",
+        "flip": "Turn over",
+        "renew": "New sheet"
       }
     },
     "warming": "Getting ready",

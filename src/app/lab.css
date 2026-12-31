@@ -509,13 +509,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -2844,5 +2844,149 @@
 
   100% {
     stroke-dashoffset: -1;
+  }
+}
+
+/* ── Origami: papel estampado em uma mesa verde-chá ───────────── */
+
+.lab-fold {
+  --page: #d5dea9;
+  --raised: #f8f7e2;
+  --surface: #e6eac4;
+  --ink: #2c3313;
+  --soft: #4a5230;
+  --quiet: #5a6338;
+  --line: #bcc78a;
+  --accent: #a3341c;
+}
+
+.dark .lab-fold {
+  --page: #1a2110;
+  --raised: #283218;
+  --surface: #3a4724;
+  --ink: #f0f2d6;
+  --soft: #c6cda0;
+  --quiet: #abb383;
+  --line: #48562d;
+  --accent: #ff9d6e;
+}
+
+.lab-fold-says {
+  position: absolute;
+  inset: 3.75rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.25rem, 3vw, 2.125rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.lab-fold .lab-controls {
+  width: 100%;
+}
+
+.lab-fold-desk {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.lab-fold-shelf {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+}
+
+.lab-fold-shelf > button {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  border-radius: 1rem;
+}
+
+.lab-fold-shelf > button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.lab-fold-shelf svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: var(--quiet);
+  opacity: 0.55;
+}
+
+.lab-fold-shelf svg[data-on] {
+  opacity: 1;
+}
+
+.lab-fold-shelf svg[data-on] path {
+  fill: #fffbef;
+  stroke: rgb(40 25 10 / 0.45);
+  stroke-width: 0.02;
+}
+
+.lab-fold-shelf svg[data-on] path[data-print] {
+  fill: var(--print);
+}
+
+.lab-fold-shelf svg[data-on] circle {
+  fill: #1d1712;
+}
+
+.lab-fold-hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.lab-fold-hands > button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+}
+
+@media (width >= 48rem) {
+  .lab-fold-says {
+    top: 1.375rem;
+    inset-inline: 16rem;
+  }
+
+  .lab-fold .lab-controls {
+    width: 27rem;
+    flex: none;
+  }
+
+  .lab-fold-hands {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-fold-nod {
+    transform-origin: 300px 262px;
+    animation: lab-fold-nod 4.4s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-fold-nod {
+  0%,
+  28%,
+  100% {
+    rotate: 0deg;
+  }
+
+  36%,
+  56% {
+    rotate: 11deg;
+  }
+
+  66%,
+  88% {
+    rotate: -9deg;
   }
 }
