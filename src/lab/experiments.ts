@@ -9,6 +9,7 @@ type Experiment = { id: string; path: AppPath & `/lab/${string}`; sense: SenseId
 export const EXPERIMENTS = [
   { id: "window", path: "/lab/janela", sense: "camera" },
   { id: "conductor", path: "/lab/maestro", sense: "camera", sound: true },
+  { id: "colour", path: "/lab/cor-do-mundo", sense: "camera", sound: true },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];

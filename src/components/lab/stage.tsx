@@ -17,7 +17,7 @@ export function StageTools({ next, sound }: { next: { href: AppPath; title: stri
   const t = useTranslations("lab");
   const on = useSyncExternalStore(soundFlag.subscribe, soundFlag.read, () => true);
   return (
-    <div className="absolute right-2 top-2 z-3 flex items-center sm:right-4 sm:top-4">
+    <div data-lab-tools className="absolute right-2 top-2 z-3 flex items-center sm:right-4 sm:top-4">
       {sound && (
         <button type="button" onClick={() => soundFlag.write(!on)} className="icon-button hover:bg-ink/10">
           {on ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
@@ -41,7 +41,8 @@ const isTrouble = (state: string): state is Trouble => (TROUBLES as readonly str
 export function SenseCard<T>({ id, sense, why, privacy, without }: { id: Exclude<SenseId, "none">; sense: Sense<T>; why: string; /** O que acontece com a imagem, o som ou a posição. */ privacy: string; /** O que fazer sem o sensor. */ without: string }) {
   const t = useTranslations("lab");
   const format = useFormatter();
-  const [open, setOpen] = useState(true);
+  // Em tela estreita o pedido começa recolhido: aberto, ele cobriria o experimento.
+  const [open, setOpen] = useState(() => matchMedia("(width >= 48rem)").matches);
   const Icon = SENSE_ICONS[id];
   const { state, part } = sense;
   const trouble = isTrouble(state) ? state : null;

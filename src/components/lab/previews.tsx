@@ -52,4 +52,23 @@ function ConductorPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview };
+/** Anéis de tinta que saem de uma laranja. */
+function ColourPreview() {
+  const inks = ["#f07818", "#0f5257", "#ffb347", "#b8430a", "#e8dcc4", "#4f7d3a", "#f07818", "#0b3c49", "#ffb347"];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#0f5257" />
+      <g transform="translate(300 190)">
+        {inks.map((ink, at) => (
+          <path key={at} className="lab-colour-wave" d="M330 0C338 150 196 318 14 326S-322 176-330 12-188-322-8-330 322-152 330 0Z" transform={`scale(${1.3 - at * 0.135})`} style={{ "--wave": ink, "--late": `${at - 9}s` } as React.CSSProperties} />
+        ))}
+        <circle r="66" fill="#fff" />
+        <circle r="60" fill="#f07818" />
+        <circle cx="-16" cy="-18" r="30" fill="#ffb347" opacity="0.7" />
+        <path d="M2-44Q26-84 56-66 38-36 2-44Z" fill="#4f7d3a" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview };

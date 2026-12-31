@@ -1416,6 +1416,39 @@
         "why": "With the camera you conduct with your hands: the left one raises and lowers the volume, the right one beats time in the air.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 22 MB.",
         "without": "The cursor, a finger and the arrow keys still conduct."
+      },
+      "colour": {
+        "title": "World colour",
+        "line": "Point at an object and the whole page dresses in its colours.",
+        "metaDescription": "Show an object to the camera, or upload a photo, and the page takes on its palette.",
+        "hint": "Show an object to the camera or drop a photo here. Click a colour to copy it.",
+        "scene": "A lens with the picture in the centre and rings of its colours spreading across the page.",
+        "why": "With the camera, just point: the object's colour takes over the page at once.",
+        "privacy": "The image is read on this device and is never sent or stored.",
+        "without": "You can upload a photo instead.",
+        "upload": "Upload a photo",
+        "broken": "I couldn't open that file. Try a JPG, PNG or WebP image.",
+        "copyAll": "Copy the palette",
+        "copied": "Copied",
+        "hold": "Hold the colour",
+        "release": "Release the colour",
+        "copy": "Copy {hex}, {name}",
+        "called": "{tone, select, light {Light {name}} dark {Dark {name}} other {{name}}}",
+        "names": {
+          "pink": "pink",
+          "red": "red",
+          "orange": "orange",
+          "yellow": "yellow",
+          "green": "green",
+          "teal": "teal",
+          "blue": "blue",
+          "purple": "purple",
+          "brown": "brown",
+          "beige": "beige",
+          "grey": "grey",
+          "black": "black",
+          "white": "white"
+        }
       }
     },
     "warming": "Getting ready"

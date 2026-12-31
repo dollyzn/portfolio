@@ -27,8 +27,8 @@
 
 .lab-controls {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 0.5rem;
   max-width: 100%;
 }
@@ -47,7 +47,7 @@
   }
 
   .lab-controls {
-    align-items: flex-end;
+    flex-flow: column nowrap;
   }
 }
 
@@ -236,5 +236,117 @@
 @keyframes lab-tune {
   to {
     transform: translateX(-640px);
+  }
+}
+
+/* ── Cor do mundo: a paleta do objeto entra por cima destas ───── */
+
+.lab-colour {
+  --page: #f8f3ec;
+  --raised: #f8f3ec;
+  --surface: #eee4d8;
+  --ink: #1d1712;
+  --soft: #5c4c40;
+  --quiet: #6b5a4d;
+  --line: #dccfbf;
+  --accent: #a84400;
+}
+
+.dark .lab-colour {
+  --page: #1f1813;
+  --raised: #1f1813;
+  --surface: #332822;
+  --ink: #f8efe6;
+  --soft: #d2c0b2;
+  --quiet: #b3a193;
+  --line: #45372e;
+  --accent: #ff9a52;
+}
+
+.lab-colour-page {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.lab-colour-spot {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: min(48cqw, 28cqh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.lab-colour-card {
+  position: absolute;
+  z-index: 1;
+  inset: 41% 1rem auto;
+  padding: 1.125rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+}
+
+/* Os textos ficam sobre etiquetas: atrás deles passa qualquer cor. */
+.lab-colour .lab-dock > div:first-child {
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+.lab-colour [data-lab-tools],
+.lab-colour header > a {
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+@container (width >= 48rem) {
+  .lab-colour-spot {
+    left: 32%;
+    top: 46%;
+    width: min(38cqw, 60cqh);
+  }
+
+  .lab-colour-card {
+    inset: auto 1.75rem auto auto;
+    top: 5.5rem;
+    width: min(27rem, 42cqw);
+  }
+}
+
+@media (width < 48rem) and (height < 44rem) {
+  .lab-colour-spot {
+    top: 21%;
+    width: 24cqh;
+  }
+
+  .lab-colour-card {
+    top: 35%;
+    padding: 0.875rem;
+  }
+
+  .lab-colour .lab-dock > div:first-child p {
+    display: none;
+  }
+}
+
+.lab-colour-wave {
+  fill: var(--wave);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-colour-wave {
+    animation: lab-wave 9s linear infinite;
+    animation-delay: var(--late);
+  }
+}
+
+@keyframes lab-wave {
+  from {
+    transform: scale(0.16);
+  }
+  to {
+    transform: scale(1.5);
   }
 }

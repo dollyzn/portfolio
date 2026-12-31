@@ -1416,6 +1416,39 @@
         "why": "Com a câmera, você rege com as mãos: a esquerda sobe e desce o volume, a direita marca os tempos no ar.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 22 MB.",
         "without": "O cursor, o dedo e as setas continuam regendo."
+      },
+      "colour": {
+        "title": "Cor do mundo",
+        "line": "Aponte para um objeto e a página inteira se veste com as cores dele.",
+        "metaDescription": "Mostre um objeto à câmera, ou envie uma foto, e a página assume a paleta dele.",
+        "hint": "Mostre um objeto à câmera ou solte uma foto aqui. Clique em uma cor para copiar.",
+        "scene": "Uma lente com a imagem no centro e anéis com as cores dela se espalhando pela página.",
+        "why": "Com a câmera, basta apontar: a cor do objeto toma a página na hora.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada.",
+        "without": "Dá para enviar uma foto no lugar da câmera.",
+        "upload": "Enviar uma foto",
+        "broken": "Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.",
+        "copyAll": "Copiar a paleta",
+        "copied": "Copiado",
+        "hold": "Segurar a cor",
+        "release": "Soltar a cor",
+        "copy": "Copiar {hex}, {name}",
+        "called": "{tone, select, light {{name} claro} dark {{name} escuro} other {{name}}}",
+        "names": {
+          "pink": "Rosa",
+          "red": "Vermelho",
+          "orange": "Laranja",
+          "yellow": "Amarelo",
+          "green": "Verde",
+          "teal": "Turquesa",
+          "blue": "Azul",
+          "purple": "Roxo",
+          "brown": "Marrom",
+          "beige": "Bege",
+          "grey": "Cinza",
+          "black": "Preto",
+          "white": "Branco"
+        }
       }
     },
     "warming": "Preparando a leitura"

@@ -19,6 +19,7 @@ function Loading() {
 const STAGES: Record<ExperimentId, ComponentType> = {
   window: dynamic(() => import("./window"), { ssr: false, loading: Loading }),
   conductor: dynamic(() => import("./conductor"), { ssr: false, loading: Loading }),
+  colour: dynamic(() => import("./colour"), { ssr: false, loading: Loading }),
 };
 
 export function Experiment({ id }: { id: ExperimentId }) {
