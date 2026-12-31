@@ -31,6 +31,7 @@ export const routing = defineRouting({
     "/lab/teatro-de-sombras": { en: "/lab/shadow-theatre" },
     "/lab/banda-de-uma-voz": { en: "/lab/one-voice-band" },
     "/lab/assobio": { en: "/lab/whistle" },
+    "/lab/cofre": { en: "/lab/safe" },
   },
 });
 

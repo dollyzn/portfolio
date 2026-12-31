@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -561,6 +561,48 @@ test("sem microfone, as setas voam até a linha virar uma serra para salvar; chi
   expect(saved.suggestedFilename()).toBe("assobio.png");
   await page.getByRole("button", { name: "Voar outra vez" }).click();
   await expect(scene).toHaveAttribute("data-state", "waiting");
+});
+
+/** Gira até o botão dizer que é ali, e espera o pino cair. */
+async function crack(page: Page, step: () => Promise<void>) {
+  const dial = page.getByRole("slider", { name: "Botão do cofre" });
+  for (let pin = 0; pin < 3; pin++) {
+    for (let turns = 0; turns < 75; turns++) {
+      if (/pare aqui/.test((await dial.getAttribute("aria-valuetext")) ?? "")) break;
+      await step();
+      await page.waitForTimeout(40);
+    }
+    await expect(page.locator(".lab-safe-pin[data-on]")).toHaveCount(pin + 1);
+  }
+}
+test("o cofre abre pelas setas, o gato acorda e outro segredo tranca", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/lab/cofre");
+  await ready(page);
+  await page.getByRole("slider", { name: "Botão do cofre" }).focus();
+  await crack(page, () => page.keyboard.press("ArrowRight"));
+  await expect(page.getByText("O cofre abriu.")).toBeAttached();
+  await page.getByRole("button", { name: "Fazer carinho no gato" }).click();
+  await expect(page.locator(".lab-safe-cat")).toHaveAttribute("data-awake", "true");
+  await page.getByRole("button", { name: "Trancar com outro segredo" }).click();
+  await expect(page.locator(".lab-safe-pin[data-on]")).toHaveCount(0);
+});
+test("girar o celular gira o botão do cofre", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => {
+    for (const event of [DeviceOrientationEvent, DeviceMotionEvent]) Object.assign(event, { requestPermission: () => Promise.resolve("granted") });
+    Object.assign(window, { __turn: 0 });
+    // Deitado na mesa: girar para a direita diminui o alfa.
+    setInterval(() => dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: (3600 - (window as unknown as { __turn: number }).__turn) % 360, beta: 0, gamma: 0 })), 16);
+  });
+  await page.goto("/lab/cofre");
+  await ready(page);
+  const card = page.locator("#lab-controls");
+  if (!(await card.locator("section").count())) await card.getByRole("button", { name: "Usar o movimento" }).click();
+  await card.getByRole("button", { name: "Usar o movimento" }).click();
+  await expect(page.getByRole("button", { name: "Parar de usar o movimento" })).toBeVisible();
+  await crack(page, () => page.evaluate(() => void ((window as unknown as { __turn: number }).__turn += 4)));
+  await expect(page.getByText("O cofre abriu.")).toBeAttached();
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

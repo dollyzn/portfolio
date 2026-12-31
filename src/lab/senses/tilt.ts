@@ -29,14 +29,18 @@ export type Tilt = Sensor & { gravity: { x: number; y: number }; /** O peso que 
 
 type Asking = { requestPermission?: () => Promise<"granted" | "denied" | "default"> };
 /** Sem leitura neste tempo, em ms, o aparelho não tem o sensor. Computador expõe a API mesmo assim. */
-const PATIENCE = 2500;
+export const PATIENCE = 2500;
 
-export async function openTilt({ signal }: Pick<Opening, "signal">): Promise<Tilt> {
+/** No iPhone, os dois pedidos têm que sair do mesmo toque. */
+export async function askMotion() {
   needSafety();
   if (typeof DeviceOrientationEvent === "undefined") throw new SenseError("missing");
-  // No iPhone, os dois pedidos têm que sair do mesmo toque.
   const asks = [DeviceOrientationEvent, typeof DeviceMotionEvent === "undefined" ? null : DeviceMotionEvent].flatMap((event) => (event as Asking | null)?.requestPermission?.() ?? []);
   if ((await Promise.all(asks)).some((answer) => answer !== "granted")) throw new SenseError("denied");
+}
+
+export async function openTilt({ signal }: Pick<Opening, "signal">): Promise<Tilt> {
+  await askMotion();
   signal.throwIfAborted();
 
   const tilt: Tilt = { gravity: { x: 0, y: 1 }, felt: { x: 0, y: 1 }, shake: 0, stop: () => {} };

@@ -1741,6 +1741,25 @@
         "why": "With the microphone, your whistle is the pilot, or your voice. Every note has a height in the sky.",
         "privacy": "The sound is measured on this device and thrown away at once. Nothing is recorded or sent.",
         "without": "The cursor, your finger and the arrow keys fly it too."
+      },
+      "safe": {
+        "title": "Safe",
+        "line": "Turn slowly and listen. The deepest click is the right number.",
+        "metaDescription": "A steel safe to crack by its clicks, turning your phone, the cursor or the arrow keys. Inside, a surprise.",
+        "hint": "Turn the dial. Where the chalk mark is longest, stop for a moment.",
+        "hintTouch": "Turn the dial. Where the chalk mark is longest, stop for a moment.",
+        "dial": "Safe dial",
+        "far": "{number}, faint click",
+        "near": "{number}, deeper click: getting close",
+        "deep": "{number}, deep click: stop here",
+        "fell": "The pin fell at {number}. {left, plural, one {One to go.} other {# to go.}}",
+        "opened": "The safe is open. Inside, a cat sleeps on gold bars.",
+        "pet": "Pet the cat",
+        "time": "Opened in {seconds} s",
+        "again": "Lock it with a new code",
+        "why": "With motion, the whole phone becomes the dial: turn it as if it were the knob.",
+        "privacy": "The turning is read on this device only. Nothing is sent.",
+        "without": "The cursor, your finger and the arrow keys turn the dial too."
       }
     },
     "warming": "Getting ready"

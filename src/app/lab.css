@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1556,5 +1556,247 @@
 @keyframes lab-whistle-fly {
   50% {
     transform: translate(26px, -18px) rotate(-7deg);
+  }
+}
+
+/* ── Cofre: aço esmaltado, latão e giz ─────────────────────────── */
+
+.lab-safe {
+  --page: #fbf5e2;
+  --raised: #f4ecd4;
+  --surface: #e6dab6;
+  --ink: #21180a;
+  --soft: #56492e;
+  --quiet: #665839;
+  --line: #d3c391;
+  --accent: #a3341a;
+  --enamel: #1f5c46;
+  --shade: #123c2d;
+  --trim: #e0b451;
+  --chalk: #f6f2e4;
+}
+
+.dark .lab-safe {
+  --page: #0e0e0d;
+  --raised: #211d15;
+  --surface: #37301f;
+  --ink: #f5e8c6;
+  --soft: #cbbb90;
+  --quiet: #ab9c74;
+  --line: #4d4327;
+  --accent: #ff8a5c;
+  --enamel: #1b1a18;
+  --shade: #080807;
+  --trim: #c8973a;
+  --chalk: #efe9d8;
+}
+
+.lab-safe-stage {
+  overflow: hidden;
+  perspective: 1500px;
+  background: #1d1006;
+}
+
+.lab-safe-door {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 34% 18%, color-mix(in oklab, var(--enamel), white 9%), var(--enamel) 46%, var(--shade));
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+}
+
+/* O filete pintado à mão que todo cofre antigo tem. */
+.lab-safe-door::before,
+.lab-safe-door::after {
+  content: "";
+  position: absolute;
+  inset: 0.625rem;
+  border: 2px solid var(--trim);
+  border-radius: 1.5rem;
+}
+
+.lab-safe-door::after {
+  inset: 1.125rem;
+  border-width: 1px;
+  border-radius: 1.125rem;
+  opacity: 0.6;
+}
+
+.lab-safe-hinge {
+  position: absolute;
+  left: 0;
+  top: 22%;
+  width: 1rem;
+  height: 14%;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: linear-gradient(to right, #6b4a14, #f0cf7f 45%, #7f5a1c);
+}
+
+.lab-safe-hinge + .lab-safe-hinge {
+  top: 64%;
+}
+
+.lab-safe-dial {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: min(50rem, 72svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: grab;
+}
+
+.lab-safe-dial:focus-visible {
+  outline: none;
+}
+
+.lab-safe-dial:focus-visible > .lab-safe-brass {
+  outline: 3px solid var(--chalk);
+  outline-offset: 0.7rem;
+}
+
+.lab-safe-dial:active {
+  cursor: grabbing;
+}
+
+.lab-safe-dial > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+
+/* O brilho do latão fica parado enquanto o disco gira: é a luz da sala. */
+.lab-safe-brass {
+  position: absolute;
+  top: 53.3%;
+  left: 50%;
+  width: 58%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fbe3a0 0 4%, #c08a2b 14%, #8a5c14 21.5%, #5d3d0e 22.5%, transparent 23.5%),
+    conic-gradient(from 20deg, #f7dd98, #c48f33 12%, #f3d58a 25%, #a9731d 38%, #f7dd98 52%, #bd862b 64%, #f1d083 77%, #a9731d 90%, #f7dd98);
+  box-shadow:
+    0 0 0 0.35rem #5d3d0e,
+    0 1.5rem 2.5rem rgb(0 0 0 / 0.45);
+}
+
+.lab-safe-pin rect {
+  fill: rgb(0 0 0 / 0.42);
+  stroke: var(--trim);
+  stroke-width: 3;
+}
+
+.lab-safe-pin[data-on] rect {
+  fill: var(--trim);
+}
+
+.lab-safe-pin text {
+  fill: #21180a;
+}
+
+.lab-safe-inside {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 62% at 50% 42%, #f0a63a, #a65a17 48%, #3a1a08 92%);
+}
+
+.lab-safe-inside > svg {
+  position: absolute;
+  inset: 4% 0 14%;
+  width: 100%;
+  height: 82%;
+}
+
+.lab-safe-pet {
+  position: absolute;
+  inset: 22% 18% 30%;
+  border-radius: 40%;
+  cursor: pointer;
+}
+
+.lab-safe-awake,
+.lab-safe-cat[data-awake] .lab-safe-asleep,
+.lab-safe-cat[data-awake] .lab-safe-snore {
+  display: none;
+}
+
+.lab-safe-cat[data-awake] .lab-safe-awake {
+  display: inline;
+}
+
+.lab-safe-snore {
+  fill: #2b1205;
+}
+
+.lab-safe-stage[data-open] .lab-safe-door {
+  transform: rotateY(-100deg);
+  visibility: hidden;
+}
+
+@media (width < 48rem) {
+  .lab-safe-dial {
+    top: 37%;
+    width: min(132vw, 66svh);
+  }
+
+  .lab-safe-inside > svg {
+    inset: 8% -12% 34%;
+    width: 124%;
+    height: 58%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-safe-door {
+    transition:
+      transform 1.9s 0.55s cubic-bezier(0.45, 0, 0.2, 1),
+      visibility 0s 2.45s;
+  }
+
+  .lab-safe-stage:not([data-open]) .lab-safe-door {
+    transition:
+      transform 0.9s cubic-bezier(0.3, 0, 0.2, 1),
+      visibility 0s;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-breath {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: lab-safe-breath 2.8s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-snore {
+    animation: lab-safe-snore 2.8s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-spin {
+    animation: lab-safe-spin 7s cubic-bezier(0.6, 0, 0.3, 1) infinite alternate;
+  }
+}
+
+@keyframes lab-safe-breath {
+  50% {
+    transform: scaleY(1.035);
+  }
+}
+
+@keyframes lab-safe-snore {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes lab-safe-spin {
+  to {
+    transform: rotate(150deg);
   }
 }

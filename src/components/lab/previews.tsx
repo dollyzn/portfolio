@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { BandFace } from "@/components/lab/band-face";
+import { SafeDial } from "@/components/lab/safe-dial";
 import { HandIcon } from "@/components/lab/hand-icon";
 import { BlinkScene } from "@/components/lab/blink-scene";
 import { STORY } from "@/lab/blink/story";
@@ -265,4 +266,24 @@ function WhistlePreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview };
+/** O botão do cofre girando, com os riscos de giz que já saíram. */
+function SafePreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fontFamily="var(--font-sans)" fontWeight="700">
+      <rect width="600" height="380" fill="var(--enamel)" />
+      <rect x="16" y="16" width="568" height="348" rx="22" fill="none" stroke="var(--trim)" strokeWidth="3" />
+      <g transform="translate(300 214) scale(0.56)">
+        <g className="lab-safe-spin">
+          {[5, 9, 14, 24, 44, 78, 118, 82, 40, 20, 12].map((long, at) => (
+            <path key={at} d={`M0 -268V${-268 - long}`} transform={`rotate(${at * 6 - 60})`} stroke="var(--chalk)" strokeWidth="9" strokeLinecap="round" />
+          ))}
+          <circle r="256" fill="#d9a94a" stroke="#5d3d0e" strokeWidth="12" />
+          <circle r="112" fill="#a9731d" stroke="#5d3d0e" strokeWidth="8" />
+          <SafeDial />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview };

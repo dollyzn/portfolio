@@ -1741,6 +1741,25 @@
         "why": "Com o microfone, quem pilota é o seu assobio, ou a sua voz. Cada nota tem uma altura no céu.",
         "privacy": "O som é medido neste aparelho e descartado na hora. Nada é gravado nem enviado.",
         "without": "O cursor, o dedo e as setas também pilotam."
+      },
+      "safe": {
+        "title": "Cofre",
+        "line": "Gire devagar e escute. O clique mais fundo é o número certo.",
+        "metaDescription": "Um cofre de aço para abrir pelos cliques, girando o celular, o cursor ou as setas. Dentro, uma surpresa.",
+        "hint": "Gire o botão. Onde o risco de giz for maior, pare um instante.",
+        "hintTouch": "Gire o botão. Onde o risco de giz for maior, pare um instante.",
+        "dial": "Botão do cofre",
+        "far": "{number}, clique fraco",
+        "near": "{number}, clique mais fundo: está perto",
+        "deep": "{number}, clique fundo: pare aqui",
+        "fell": "O pino caiu no {number}. {left, plural, one {Falta um.} other {Faltam #.}}",
+        "opened": "O cofre abriu. Dentro dele, um gato dorme em cima de barras de ouro.",
+        "pet": "Fazer carinho no gato",
+        "time": "Aberto em {seconds} s",
+        "again": "Trancar com outro segredo",
+        "why": "Com o movimento, o celular inteiro vira o botão: gire o aparelho como se fosse a maçaneta.",
+        "privacy": "O giro é lido só neste aparelho. Nada é enviado.",
+        "without": "O cursor, o dedo e as setas também giram o botão."
       }
     },
     "warming": "Preparando a leitura"
