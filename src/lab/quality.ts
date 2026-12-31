@@ -23,6 +23,8 @@ export function createGovernor(levels: number) {
     get level() {
       return level;
     },
+    /** Desce um nível agora, a pedido. */
+    drop,
     /** `true` quando o nível acabou de cair. */
     feed(ms: number) {
       if (ms > PAUSE) return ++stuck >= STUCK && drop();

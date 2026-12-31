@@ -9,7 +9,7 @@ import { Failed } from "@/components/lab/failed";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill, useTone } from "@/components/lab/use-tone";
 import { keepCanvas } from "@/lab/keep";
-import { createSpeaker, hissOf } from "@/lab/speaker";
+import { createSpeaker, hissOf } from "@/lab/audio/speaker";
 import { mountPrint, type Ink } from "@/lab/typing/print";
 import { KEYS, likenessOf, mouldOf, PAUSE, rhythmOf, scarsOf, seedOf } from "@/lab/typing/rhythm";
 import { cn } from "@/lib/utils";

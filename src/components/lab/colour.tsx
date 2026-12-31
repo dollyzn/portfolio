@@ -12,7 +12,7 @@ import { useStill, useTone } from "@/components/lab/use-tone";
 import { mountLens } from "@/lab/colour/lens";
 import { hexOf, legible, nameOf, themeOf, type Swatch } from "@/lab/colour/palette";
 import { openCamera } from "@/lab/senses/media";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const grotesque = Bricolage_Grotesque({ subsets: ["latin"], weight: "700", preload: false });

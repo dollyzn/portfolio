@@ -15,7 +15,7 @@ import { createCapture, READY, readySound, voiceOf, type Ready, type Voice } fro
 import { keep } from "@/lab/keep";
 import { createLoop } from "@/lab/loop";
 import { openEar } from "@/lab/senses/media";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const bowlby = Bowlby_One({ subsets: ["latin"], weight: "400", preload: false });

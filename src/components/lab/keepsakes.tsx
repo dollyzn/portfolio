@@ -6,7 +6,7 @@ import { useStill } from "@/components/lab/use-tone";
 import { EXPERIMENTS, type ExperimentId } from "@/lab/experiments";
 import { advance, boxOf, holds, type Box } from "@/lab/letters/physics";
 import { createLoop, onSize } from "@/lab/loop";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { trailStore } from "@/lab/trail";
 
 /** O que cada experimento deixa: largura, altura e o desenho, em um quadro de 100 por 100. */

@@ -15,7 +15,7 @@ import cities from "@/lab/antipode/cities.json";
 import { antipodeOf, lightOf, nearestTo, seaOffset, sunHeight, type City, type Place } from "@/lab/antipode/geo";
 import { mountGlobe, type Atlas } from "@/lab/antipode/globe";
 import { askPlace } from "@/lab/senses/place";
-import { breeze, createSpeaker } from "@/lab/speaker";
+import { breeze, createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const wide = Syne({ subsets: ["latin"], weight: "700", preload: false });

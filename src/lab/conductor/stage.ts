@@ -1,5 +1,5 @@
 import { createLoop, onSize } from "../loop";
-import type { Speaker } from "../speaker";
+import type { Speaker } from "../audio/speaker";
 import { groupAt, mixOf, type Baton, type Lead } from "./baton";
 import { createOrchestra, type Played } from "./orchestra";
 import { END, GROUPS, ROUND } from "./score";
@@ -64,7 +64,12 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
   /** Sobe com a peça: o palco vai do quase escuro ao dourado. */
   let warmth = 0;
   let glow = GROUPS.map(() => 0.5);
-  const orchestra = createOrchestra((note) => queue.push(note), () => onEnd(trace));
+  const orchestra = createOrchestra(
+    (note) => queue.push(note),
+    () => onEnd(trace),
+    (from) => (queue = queue.filter(({ at }) => at <= from)),
+  );
+  orchestra.prepare();
 
   const loop = createLoop({
     levels: 3,
@@ -78,7 +83,7 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
       const group = lead.aim === null ? null : groupAt(lead.aim);
       onTick(lead, seconds, group);
       const playing = live();
-      const now = orchestra.run(playing ? speaker.now : null, idle, lead);
+      const now = orchestra.run(playing && !!speaker.now, idle, lead);
       if (playing && !orchestra.ended && (!trace.length || clock - trace.at(-1)!.at > 100)) trace.push({ at: clock, force: lead.force, aim: lead.aim ?? 0.5, hit: wasHeld && !lead.held });
       const mix = mixOf(lead.aim);
       glow = glow.map((value, at) => value + ((mix[at] - 0.4) - value) * (1 - Math.exp(-seconds * 9)));
@@ -266,14 +271,15 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
     begin() {
       trace = [];
       queue = [];
-      orchestra.begin(speaker.wake());
+      void orchestra.begin(speaker.wake());
     },
-    applaud: () => speaker.now && orchestra.applaud(speaker.now, 3.6),
+    applaud: () => orchestra.applaud(3.6),
     get part() {
       return orchestra.step / END;
     },
     stop() {
       loop.stop();
+      orchestra.stop();
       stopSizing();
       canvas.remove();
     },

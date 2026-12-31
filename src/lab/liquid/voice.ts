@@ -1,4 +1,4 @@
-import { breeze, type createSpeaker } from "../speaker";
+import { breeze, type createSpeaker } from "../audio/speaker";
 import type { LiquidId } from "./fluid";
 
 type Sound = { audio: AudioContext; out: AudioNode };

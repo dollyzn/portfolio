@@ -9,7 +9,7 @@ import { Failed } from "@/components/lab/failed";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill, useTone } from "@/components/lab/use-tone";
 import { mountLake, type Census, type Water } from "@/lab/pond/lake";
-import { breeze, createSpeaker } from "@/lab/speaker";
+import { breeze, createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const brush = Shippori_Mincho({ subsets: ["latin"], weight: "700", preload: false });

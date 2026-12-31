@@ -15,7 +15,7 @@ import { GROUPS } from "@/lab/conductor/score";
 import { drawScore, mountConductor, type Colours, type Trace } from "@/lab/conductor/stage";
 import { keepCanvas } from "@/lab/keep";
 import { openWatcher } from "@/lab/senses/watcher";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const engraved = Bodoni_Moda({ subsets: ["latin"], style: "italic", weight: "500", preload: false });
@@ -60,7 +60,7 @@ export default function ConductorLab() {
 
   const { engine, failed } = useEngine(host, async (node) => {
     await document.fonts.load(`italic 500 30px ${engraved.style.fontFamily}`).catch(() => {});
-    speaker.current = createSpeaker(0.9, -9);
+    speaker.current = createSpeaker(0.72, -9, { roomy: true });
     const built = mountConductor(node, {
       colours: COLOURS[tone],
       still,

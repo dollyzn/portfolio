@@ -18,7 +18,7 @@ import { mountDome, type Atlas, type Inks, type Seen } from "@/lab/sky/dome";
 import { BODIES, lightMinutes, type BodyId, type Place } from "@/lab/sky/heavens";
 import { lightOfStar } from "@/lab/sky/light";
 import { declination } from "@/lab/sky/north";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const marcellus = Marcellus({ subsets: ["latin", "latin-ext"], weight: "400", preload: false });

@@ -4,6 +4,7 @@ import { useSyncExternalStore, type ComponentType, type ReactNode } from "react"
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
+import { diagnosing } from "@/lab/audio/vitals";
 import type { ExperimentId } from "@/lab/experiments";
 
 function Loading() {
@@ -35,12 +36,20 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   letters: dynamic(() => import("./letters"), { ssr: false, loading: Loading }),
 };
 
+const Vitals = dynamic(() => import("./vitals"), { ssr: false });
+const never = () => () => {};
+
 export function Experiment({ id }: { id: ExperimentId }) {
   const Stage = STAGES[id];
-  return <Stage />;
+  const watched = useSyncExternalStore(never, diagnosing, () => false);
+  return (
+    <>
+      <Stage />
+      {watched && <Vitals />}
+    </>
+  );
 }
 
-const never = () => () => {};
 /** Os botões do experimento, no lugar deles no rodapé, ao lado do título que já veio do servidor. */
 export function Controls({ children }: { children: ReactNode }) {
   const slot = useSyncExternalStore(never, () => document.getElementById("lab-controls"), () => null);

@@ -1,5 +1,5 @@
 import { readySound } from "../band/voice";
-import { hissOf, type createSpeaker } from "../speaker";
+import { hissOf, type createSpeaker } from "../audio/speaker";
 
 /** Os sons do cofre: cliques secos, um baque quando o pino cai, a porta pesada e, lá dentro, um ronronar. */
 export function createSteel(speaker: ReturnType<typeof createSpeaker>) {

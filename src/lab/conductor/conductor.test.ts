@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createBaton, createGuide, createSway, forceAt, groupAt, mixOf, spanOf, zoneOf } from "./baton.ts";
+import { blocksAt } from "./blocks.ts";
 import { chordAt, CHORD, crownAt, END, GROUPS, notesAt, paceAt, ROUND, swellAt } from "./score.ts";
 
 /** Uma mão de 21 pontos com o pulso em `x, y`. Aberta, a ponta dos dedos fica longe da base. */
@@ -113,4 +114,20 @@ test("a entrada passa quando o gesto é feito, ou sozinha em menos de 15 segundo
   assert.equal(quick.tick({ ...lead, hands }, 1.4), "aside");
   quick.skip();
   assert.equal(quick.tick(lead, 0.1), null);
+});
+test("os trechos prontos cobrem todas as notas, sem juntar naipes diferentes", () => {
+  const keys = new Map<string, string>();
+  for (let step = 0; step <= END; step++) {
+    const notes = [...notesAt(step), ...crownAt(step)];
+    const blocks = blocksAt(step, true);
+    assert.equal(blocks.reduce((sum, block) => sum + block.notes.length, 0), notes.length);
+    for (const { key, group, voice, notes: own } of blocks) {
+      assert.ok(own.every((note) => note.group === group && note.voice === voice));
+      const pitches = own.map(({ pitch }) => pitch).sort().join();
+      assert.equal(keys.get(key) ?? pitches, pitches);
+      keys.set(key, pitches);
+    }
+  }
+  // Cabe na memória de um celular e soa com poucas vozes ao mesmo tempo.
+  assert.ok(keys.size < 260, `${keys.size}`);
 });

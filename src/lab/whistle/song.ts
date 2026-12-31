@@ -1,5 +1,5 @@
 import { hertzOf } from "../pitch";
-import { breeze, type createSpeaker } from "../speaker";
+import { breeze, type createSpeaker } from "../audio/speaker";
 
 /** O canto da andorinha: um assobio com um pouco de ar, e um eco de vale atrás. */
 export function createSong(speaker: ReturnType<typeof createSpeaker>) {

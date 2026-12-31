@@ -1,4 +1,4 @@
-import { breeze, hissOf, type Speaker } from "../speaker";
+import { breeze, hissOf, type Speaker } from "../audio/speaker";
 import type { Trait } from "./words";
 
 /** Como soa uma letra que bate: altura, quanto dura, quanto chiado e para onde a nota escorrega. */

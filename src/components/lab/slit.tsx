@@ -15,7 +15,7 @@ import { openCamera } from "@/lab/senses/media";
 import { LONG, WAYS, type Way } from "@/lab/slit/delay";
 import type { Stage } from "@/lab/slit/dancer";
 import { mountSlit } from "@/lab/slit/slit";
-import { createSpeaker, hissOf } from "@/lab/speaker";
+import { createSpeaker, hissOf } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const mono = Martian_Mono({ subsets: ["latin"], weight: "600", preload: false });

@@ -14,7 +14,7 @@ import { createLoop } from "@/lab/loop";
 import { createLock, NOTCHES, PINS, type Click, type Lock } from "@/lab/safe/lock";
 import { createSteel } from "@/lab/safe/steel";
 import { openFacing, spinOf, type Facing } from "@/lab/senses/facing";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const stencil = Stardos_Stencil({ subsets: ["latin"], weight: "700", preload: false });

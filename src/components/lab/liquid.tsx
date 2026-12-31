@@ -14,7 +14,7 @@ import { LIQUIDS, type LiquidId } from "@/lab/liquid/fluid";
 import { mountLiquid, type Ink, type Push } from "@/lab/liquid/view";
 import { createVoice } from "@/lab/liquid/voice";
 import { openTilt } from "@/lab/senses/tilt";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const poster = Anton({ subsets: ["latin"], weight: "400", preload: false });

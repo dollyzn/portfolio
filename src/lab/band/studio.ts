@@ -1,4 +1,4 @@
-import type { createSpeaker } from "../speaker";
+import type { createSpeaker } from "../audio/speaker";
 import { perform } from "./mix";
 import { lengthOf, PLAYERS, SONGS, stepOf, timeOf, type Player, type Song, type Style } from "./songs";
 import type { Voice } from "./voice";

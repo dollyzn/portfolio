@@ -1,4 +1,5 @@
-import { breeze, hissOf, type createSpeaker } from "../speaker";
+import { createClock } from "../audio/clock";
+import { breeze, hissOf, type createSpeaker } from "../audio/speaker";
 import type { Beast } from "./hands";
 
 const hertz = (note: number) => 440 * 2 ** ((note - 69) / 12);
@@ -16,6 +17,7 @@ const BEAT = 0.46;
 export function createTune(speaker: ReturnType<typeof createSpeaker>) {
   let room: ReturnType<typeof breeze> | null = null;
   let spark = 1;
+  let clock: ReturnType<typeof createClock> | null = null;
   /** Tecla de madeira com um corpo oco por baixo. */
   const pluck = (note: number, at: number, loud: number) => {
     const now = speaker.now;
@@ -68,17 +70,26 @@ export function createTune(speaker: ReturnType<typeof createSpeaker>) {
     },
     parade(seconds: number) {
       if (!speaker.now) return;
-      const start = speaker.now.audio.currentTime + 0.1;
+      const { audio } = speaker.now;
+      const start = audio.currentTime + 0.1;
       const bars = Math.max(3, Math.floor(seconds / (4 * BEAT)));
       const order: Beast[] = ["dog", "rabbit", "ox", "turtle", "giraffe", "bird"];
-      for (let bar = 0; bar < bars; bar++) {
+      // Um compasso por vez: marcar o desfile inteiro de uma vez deixava centenas de vozes esperando na placa.
+      const play = (bar: number) => {
         const at = start + bar * 4 * BEAT;
+        if (bar === bars) return [50, 62, 69, 74, 81].forEach((note) => pluck(note, at, 0.16));
         // Entra um por compasso; no fim todos tocam juntos.
         order.slice(0, bar + 1).forEach((beast, which) => (which >= bar - 2 || beast === "ox" || beast === "turtle") && phrase(beast, at, 0.13));
         for (const beat of [1, 3]) pluck(38 + (bar % 2) * 5, at + beat * BEAT, 0.12);
-      }
-      for (const note of [50, 62, 69, 74, 81]) pluck(note, start + bars * 4 * BEAT, 0.16);
+      };
+      let next = 0;
+      clock?.stop();
+      clock = createClock(audio, (until) => {
+        while (next <= bars && start + next * 4 * BEAT < until) play(next++);
+        if (next > bars) clock?.stop();
+      });
     },
+    stop: () => clock?.stop(),
     /** O sopro que apaga. */
     snuff() {
       tick(0.5, 700, 0.5);

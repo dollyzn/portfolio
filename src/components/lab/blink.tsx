@@ -12,7 +12,7 @@ import { createHush } from "@/lab/blink/hush";
 import { createLids } from "@/lab/blink/lids";
 import { BLINKS, STORY } from "@/lab/blink/story";
 import { openWatcher } from "@/lab/senses/watcher";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const fell = IM_Fell_English({ subsets: ["latin"], style: ["normal", "italic"], weight: "400", preload: false });

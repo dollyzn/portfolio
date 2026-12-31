@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppPath } from "@/i18n/routing";
 import type { SenseId } from "@/lab/experiments";
 import { TROUBLES, type Trouble } from "@/lab/senses/sense";
-import { soundFlag } from "@/lab/speaker";
+import { soundFlag } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 /** O canto de cima à direita: som e próximo experimento. */

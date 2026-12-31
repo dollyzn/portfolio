@@ -13,7 +13,7 @@ import { useStill, useTone } from "@/components/lab/use-tone";
 import { keepCanvas } from "@/lab/keep";
 import { noteOf, pitchOf } from "@/lab/pitch";
 import { openEar } from "@/lab/senses/media";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { mountSky, type Inks } from "@/lab/whistle/sky";
 import { createSong } from "@/lab/whistle/song";
 import { cn } from "@/lib/utils";

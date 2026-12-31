@@ -9,7 +9,7 @@ import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill, useTone } from "@/components/lab/use-tone";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { openWatcher, type Point } from "@/lab/senses/watcher";
 import { createSteady, eyeFrom, REST, within, type Eye } from "@/lab/window/eye";
 import { mountWindow } from "@/lab/window/scene";

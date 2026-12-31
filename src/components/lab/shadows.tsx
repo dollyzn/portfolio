@@ -15,7 +15,7 @@ import { openWatcher } from "@/lab/senses/watcher";
 import { BEASTS, type Beast } from "@/lab/shadows/hands";
 import { mountTheatre, type Light } from "@/lab/shadows/theatre";
 import { createTune } from "@/lab/shadows/tune";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const swash = Berkshire_Swash({ subsets: ["latin"], weight: "400", preload: false });
@@ -53,6 +53,7 @@ export default function ShadowsLab() {
       ...theatre,
       stop() {
         theatre.stop();
+        sounds.stop();
         speaker.stop();
       },
     };

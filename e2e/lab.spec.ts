@@ -254,6 +254,23 @@ test("o maestro obedece ao cursor e às setas sem câmera, e o mudo vale para os
   await expect(page.getByRole("button", { name: "Ligar o som" })).toBeVisible();
 });
 
+test("o diagnóstico do som só aparece quando pedem, e mostra as vozes e os picos", async ({ page }) => {
+  await page.goto("/lab/maestro");
+  await ready(page);
+  await expect(page.getByRole("complementary", { name: "Diagnóstico do som" })).toHaveCount(0);
+  await page.goto("/lab/maestro?diagnostico=1");
+  const panel = page.getByRole("complementary", { name: "Diagnóstico do som" });
+  await expect(panel).toContainText("O som ainda não começou");
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(panel).toContainText(/[1-9]\d* máximo/);
+  await expect(panel).toContainText("100% prontos, 0 ausentes");
+  const most = Number((await panel.textContent())!.match(/(\d+) máximo/)![1]);
+  // Já foram mais de cem osciladores ao vivo: era o que fazia o celular estalar.
+  expect(most).toBeLessThan(40);
+  await panel.getByRole("button", { name: "Recolher" }).click();
+  await expect(panel.getByRole("button", { name: "Diagnóstico" })).toHaveAttribute("aria-expanded", "false");
+});
+
 test("a peça do maestro chega ao fim e vira uma partitura para salvar", async ({ page }) => {
   test.slow();
   // O relógio do som corre mais rápido, para o teste não esperar a peça inteira.

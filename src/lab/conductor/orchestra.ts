@@ -1,15 +1,17 @@
-import { hissOf } from "../speaker";
+import { createClips, playClip, type Clips, type Playing, type Sketch } from "../audio/clips";
+import { createClock } from "../audio/clock";
+import { hissOf } from "../audio/speaker";
+import { onStrain, trouble, vitals } from "../audio/vitals";
 import { BPM, mixOf, type Lead } from "./baton";
-import { chordAt, crownAt, END, GROUPS, notesAt, paceAt, ROUND, swellAt, type Note } from "./score";
+import { ATTACK, blocksAt, blocksOf, FERMATA, hitsAt, type Block } from "./blocks";
+import { chordAt, END, GROUPS, paceAt, ROUND, swellAt, type Note } from "./score";
 
-type Out = { audio: AudioContext; out: AudioNode };
+type Out = { audio: BaseAudioContext; out: AudioNode };
 export type Played = Note & { step: number; at: number };
 
-/** Quanto adiante as notas são marcadas, em segundos. Cobre um quadro atrasado sem prender o andamento antigo. */
-const AHEAD = 0.12;
 const hertz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
 
-function wave(audio: AudioContext, type: OscillatorType, frequency: number, at: number, seconds: number, to: AudioNode, detune = 0) {
+function wave(audio: BaseAudioContext, type: OscillatorType, frequency: number, at: number, seconds: number, to: AudioNode, detune = 0) {
   const oscillator = audio.createOscillator();
   oscillator.type = type;
   oscillator.frequency.value = frequency;
@@ -19,7 +21,7 @@ function wave(audio: AudioContext, type: OscillatorType, frequency: number, at: 
   oscillator.stop(at + seconds);
   return oscillator;
 }
-function filter(audio: AudioContext, type: BiquadFilterType, frequency: number, to: AudioNode, q = 0.7) {
+function filter(audio: BaseAudioContext, type: BiquadFilterType, frequency: number, to: AudioNode, q = 0.7) {
   const made = audio.createBiquadFilter();
   made.type = type;
   made.frequency.value = frequency;
@@ -37,7 +39,7 @@ function shape({ audio, out }: Out, at: number, peak: number, rise: number, hold
   gain.connect(out);
   return gain;
 }
-function wobble(audio: AudioContext, targets: OscillatorNode[], at: number, seconds: number, cents: number) {
+function wobble(audio: BaseAudioContext, targets: OscillatorNode[], at: number, seconds: number, cents: number) {
   const lfo = audio.createOscillator();
   lfo.frequency.value = 5.1 + Math.random() * 0.6;
   const depth = audio.createGain();
@@ -133,9 +135,9 @@ function crash(to: Out, at: number, volume: number, seconds = 2.2) {
   source.stop(at + seconds);
 }
 
-/** A sala: um eco longo feito de chiado que se apaga, mais escuro no fim. */
-function hall({ audio, out }: Out) {
-  const long = Math.floor(audio.sampleRate * 2.6);
+/** A sala: um eco longo feito de chiado que se apaga, mais escuro no fim. É a peça mais cara que sobrou ao vivo: em celular ela encurta. */
+function hall({ audio, out }: Out, seconds: number) {
+  const long = Math.floor(audio.sampleRate * seconds);
   const echo = audio.createBuffer(2, long, audio.sampleRate);
   for (let side = 0; side < 2; side++) {
     const data = echo.getChannelData(side);
@@ -151,119 +153,203 @@ function hall({ audio, out }: Out) {
   const wet = audio.createGain();
   wet.gain.value = 0.55;
   room.connect(wet).connect(out);
-  return room;
+  return { room, wet };
 }
 
-type Bus = { to: Out; gain: GainNode; tone: BiquadFilterNode };
+const sing = (to: Out, { voice, pitch, weight }: Note, at: number, seconds: number) => {
+  if (voice === "bow") bow(to, pitch, at, seconds, weight * 0.3);
+  else if (voice === "pluck") pluck(to, pitch, at, weight * 0.75);
+  else if (voice === "reed") reed(to, pitch, at, seconds, weight * 0.62);
+  else if (voice === "horn") horn(to, pitch, at, seconds, weight * 0.34);
+  else if (voice === "choir") choir(to, pitch, at, seconds, weight * 0.3);
+  else if (voice === "drum") drum(to, pitch, at, weight);
+  else crash(to, at, weight);
+};
+/** Quantos segundos o final de cada voz ainda soa depois da nota. */
+const TAIL: Record<Note["voice"], number> = { bow: 0.5, reed: 0.2, horn: 0.35, choir: 0.7, pluck: 0, drum: 0, crash: 0 };
+const spanOf = ({ voice, notes, seconds }: Block) => (voice === "crash" ? 2.2 : voice === "drum" ? 1.1 : voice === "pluck" ? (notes[0].pitch < 55 ? 0.5 : 1.1) : seconds + TAIL[voice]);
+const sketchOf = (block: Block): Sketch => ({
+  key: block.key,
+  seconds: spanOf(block),
+  draw: (out, at) => block.notes.forEach((note) => sing(out, { ...note, weight: 1 }, at, block.seconds)),
+});
+
+/** A nota segurada: três arcos tremendo, em uma volta que emenda nela mesma. */
+const LOOP = 2;
+const holdKey = (pitch: number) => `hold ${pitch}`;
+const holdSketch = (pitch: number): Sketch => ({
+  key: holdKey(pitch),
+  seconds: LOOP * 2,
+  draw({ audio, out }, at) {
+    const shiver = audio.createGain();
+    shiver.gain.value = 0.78;
+    shiver.connect(out);
+    const tone = filter(audio, "lowpass", Math.min(5200, 600 + hertz(pitch) * 3), shiver);
+    // Cada arco dá um número inteiro de voltas no trecho: o fim encosta no começo sem degrau.
+    for (const beat of [-1, 0, 1]) wave(audio, "sawtooth", Math.round(hertz(pitch) * LOOP + beat) / LOOP, at, LOOP * 2, tone);
+    const lfo = audio.createOscillator();
+    lfo.frequency.value = 9 + (pitch % 3) / LOOP;
+    const depth = audio.createGain();
+    depth.gain.value = 0.22;
+    lfo.connect(depth).connect(shiver.gain);
+    lfo.start(at);
+    lfo.stop(at + LOOP * 2);
+  },
+});
+
+/** A plateia: muitas palmas soltas que viram uma massa e se cansam. */
+const CLAPS = 5.6;
+const clapSketch: Sketch = {
+  key: "claps",
+  seconds: CLAPS + 0.1,
+  draw({ audio, out }, start) {
+    for (let clap = 0; clap < 420; clap++) {
+      const part = Math.random() ** 0.8;
+      const at = start + part * (CLAPS - 0.1);
+      const source = audio.createBufferSource();
+      source.buffer = hissOf(audio);
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(0.2 * Math.min(1, part * 6 + 0.15) * (1 - part) ** 0.7 * (0.4 + Math.random() * 0.6), at + 0.001);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.03 + Math.random() * 0.02);
+      source.connect(filter(audio, "bandpass", 900 + Math.random() * 1500, gain, 1.4));
+      gain.connect(out);
+      source.start(at, Math.random() * 1.8, 0.06);
+    }
+  },
+};
+
+/** Tudo que a peça usa, na ordem em que aparece. O que serve à mão que segura vem logo depois da primeira volta. */
+function sketches() {
+  const found = new Map<string, Sketch>();
+  const add = (sketch: Sketch) => found.has(sketch.key) || found.set(sketch.key, sketch);
+  const steps = (from: number, to: number) => {
+    for (let step = from; step <= to; step++) for (const block of blocksAt(step, true)) add(sketchOf(block));
+  };
+  steps(0, ROUND - 1);
+  for (let step = 0; step < ROUND; step += 8) {
+    for (const [, pitch] of FERMATA(chordAt(step))) add(holdSketch(pitch));
+    for (const block of blocksOf(ATTACK(chordAt(step), 1), () => hitsAt)) add(sketchOf(block));
+  }
+  steps(ROUND, END);
+  add(clapSketch);
+  return [...found.values()];
+}
+
+type Bus = { out: AudioNode; gain: GainNode; tone: BiquadFilterNode; loud: number; bright: number };
 /** Onde cada naipe senta, da esquerda para a direita: o mesmo lugar que ele tem na tela. */
 const SEATS = [-0.55, -0.2, 0.2, 0.55];
+type Marked = { step: number; at: number; playing: Playing[] };
 
 /**
  * Toca a peça. As notas saem sempre certas e na hora; o que o gesto muda é o volume e
  * o brilho de cada naipe, e isso acontece dentro da nota que já está soando.
+ * Nenhum oscilador roda ao vivo: os naipes são preparados antes, em trechos, e aqui só se misturam.
  */
-export function createOrchestra(onNote: (note: Played) => void, onEnd: () => void) {
+export function createOrchestra(onNote: (note: Played) => void, onEnd: () => void, onCut: (at: number) => void = () => {}) {
   let source: AudioContext | null = null;
   let buses: Bus[] = [];
+  let clips: Clips | null = null;
+  let clock: ReturnType<typeof createClock> | null = null;
+  let master: AudioNode | null = null;
   let step = 0;
   let next = 0;
   let ended = false;
-  let held: { gains: GainNode[]; since: number; stop(): void } | null = null;
-  let loud = 1;
+  let marked: Marked[] = [];
+  let held: { since: number; stop(): void } | null = null;
+  let lead: Lead | null = null;
+  let off = () => {};
 
-  const build = (sound: Out) => {
-    source = sound.audio;
-    const master = sound.audio.createGain();
-    master.gain.value = 1;
-    master.connect(sound.out);
-    const room = hall({ audio: sound.audio, out: master });
+  const prepare = () => {
+    clips ??= createClips(sketches());
+    return clips;
+  };
+  const build = ({ audio, out }: { audio: AudioContext; out: AudioNode }) => {
+    source = audio;
+    const touch = matchMedia("(pointer: coarse)").matches;
+    master = out;
+    const { room, wet } = hall({ audio, out }, touch ? 1.3 : 2.6);
     buses = GROUPS.map((_, at) => {
-      const seat = sound.audio.createStereoPanner();
+      const seat = audio.createStereoPanner();
       seat.pan.value = SEATS[at];
-      seat.connect(master);
+      seat.connect(out);
       seat.connect(room);
-      const gain = sound.audio.createGain();
+      const gain = audio.createGain();
       gain.gain.value = 0.2;
       gain.connect(seat);
-      const tone = filter(sound.audio, "lowpass", 1200, gain);
-      return { to: { audio: sound.audio, out: tone }, gain, tone };
+      const tone = filter(audio, "lowpass", 1200, gain);
+      // Recalcular o filtro a cada amostra custa caro e não se ouve: um valor por bloco basta.
+      tone.frequency.automationRate = "k-rate";
+      return { out: tone, gain, tone, loud: 0, bright: 0 };
+    });
+    let strains = 0;
+    off();
+    off = onStrain(() => {
+      // Desenho e rastreio cedem primeiro. Se ainda assim faltar, a sala é o que mais alivia.
+      if (++strains !== 3) return;
+      wet.gain.setTargetAtTime(0, audio.currentTime, 0.2);
+      setTimeout(() => room.disconnect(), 1500);
     });
   };
-  const sing = ({ group, voice, pitch, length, weight }: Note, at: number, sixteenth: number) => {
-    const bus = buses[group];
-    if (!bus) return;
-    const seconds = length * sixteenth;
-    if (voice === "bow") bow(bus.to, pitch, at, seconds, weight * 0.3);
-    else if (voice === "pluck") pluck(bus.to, pitch, at, weight * 0.75);
-    else if (voice === "reed") reed(bus.to, pitch, at, seconds, weight * 0.62);
-    else if (voice === "horn") horn(bus.to, pitch, at, seconds, weight * 0.34);
-    else if (voice === "choir") choir(bus.to, pitch, at, seconds, weight * 0.3);
-    else if (voice === "drum") drum(bus.to, pitch, at, weight);
-    else crash(bus.to, at, weight);
+  const play = (block: Block, at: number, volume = 1) => {
+    const buffer = clips?.get(block.key);
+    const bus = buses[block.group];
+    if (!source || !bus) return null;
+    if (!buffer) return void trouble("missing", 0);
+    return playClip(source, buffer, bus.out, at, block.weight * volume);
   };
 
   const fermata = (now: number) => {
-    const { bass, pad } = chordAt(Math.max(0, step - 1));
     const stops: (() => void)[] = [];
-    const gains: GainNode[] = [];
-    if (buses.length)
-      for (const [group, pitch] of [[0, bass], [1, pad[1] + 12], [1, pad[2] + 12], [2, pad[0] + 24], [3, pad[0]], [3, pad[2]]]) {
-        const { to } = buses[group];
-        const gain = to.audio.createGain();
+    if (source)
+      for (const [group, pitch] of FERMATA(chordAt(Math.max(0, step - 1)))) {
+        const buffer = clips?.get(holdKey(pitch));
+        if (!buffer) continue;
+        const { gain, source: voice, cut } = playClip(source, buffer, buses[group].out, now, 0);
+        voice.loop = true;
+        [voice.loopStart, voice.loopEnd] = [LOOP * 0.5, LOOP * 1.5];
         gain.gain.setValueAtTime(0, now);
         gain.gain.linearRampToValueAtTime(0.13, now + 0.18);
         // Segurar pede crescendo: a nota incha enquanto a mão fica fechada.
         gain.gain.linearRampToValueAtTime(0.3, now + 5);
-        const shiver = to.audio.createGain();
-        shiver.gain.value = 0.78;
-        shiver.connect(gain);
-        gain.connect(to.out);
-        const tone = filter(to.audio, "lowpass", Math.min(5200, 600 + hertz(pitch) * 3), shiver);
-        const sources = [-8, 0, 8].map((detune) => {
-          const voice = to.audio.createOscillator();
-          voice.type = "sawtooth";
-          voice.frequency.value = hertz(pitch);
-          voice.detune.value = detune;
-          voice.connect(tone);
-          voice.start(now);
-          return voice;
-        });
-        const lfo = to.audio.createOscillator();
-        lfo.frequency.value = 9 + Math.random() * 2;
-        const depth = to.audio.createGain();
-        depth.gain.value = 0.22;
-        lfo.connect(depth).connect(shiver.gain);
-        lfo.start(now);
-        gains.push(gain);
-        stops.push(() => [...sources, lfo].forEach((voice) => voice.stop(to.audio.currentTime + 0.6)));
+        stops.push(() => cut(0.3));
       }
-    return {
-      gains,
-      since: now,
-      stop() {
-        for (const gain of gains) {
-          const { currentTime } = gain.context;
-          gain.gain.cancelScheduledValues(currentTime);
-          gain.gain.setTargetAtTime(0, currentTime, 0.09);
-        }
-        stops.forEach((stop) => stop());
-      },
-    };
+    return { since: now, stop: () => stops.forEach((stop) => stop()) };
   };
   /** O ataque de quem abre a mão: o acorde da vez, com tudo. Quanto mais se segurou, mais forte. */
   const attack = (now: number, power: number) => {
-    const { bass, pad } = chordAt(step);
-    const hits: Note[] = [
-      { group: 0, voice: "bow", pitch: bass, length: 5, weight: 1 },
-      ...pad.map((pitch): Note => ({ group: 1, voice: "bow", pitch: pitch + 12, length: 5, weight: 0.8 })),
-      ...pad.map((pitch): Note => ({ group: 3, voice: "horn", pitch, length: 5, weight: 0.9 })),
-      { group: 2, voice: "pluck", pitch: pad[0] + 24, length: 4, weight: 0.8 },
-      { group: 3, voice: "drum", pitch: 38, length: 4, weight: 0.6 + power * 0.4 },
-      { group: 3, voice: "crash", pitch: 0, length: 4, weight: 0.3 + power * 0.5 },
-    ];
-    for (const note of hits) {
-      sing({ ...note, weight: note.weight * (0.6 + power * 0.4) }, now, 0.19);
-      onNote({ ...note, step, at: now });
+    for (const block of blocksOf(ATTACK(chordAt(step), power), () => hitsAt)) {
+      if (source) play(block, now, 0.6 + power * 0.4);
+      for (const note of block.notes) onNote({ ...note, step, at: now });
+    }
+  };
+  /** Desmarca o que ainda não soou e volta ao primeiro passo que ficou para trás. */
+  const rewind = (now: number) => {
+    const future = marked.filter(({ at }) => at > now);
+    for (const { playing } of future) for (const voice of playing) voice.cut();
+    if (future.length) [step, next] = [future[0].step, future[0].at];
+    marked = [];
+    onCut(now);
+  };
+  const fill = (until: number, now: number, live: boolean) => {
+    if (next < now) next = now;
+    marked = marked.filter(({ at }) => at > now - 0.1);
+    while (lead && !held && !ended && next < until) {
+      const playing: Playing[] = [];
+      for (const block of blocksAt(step, lead.force > 0.7)) {
+        const voice = live ? play(block, next) : null;
+        if (voice) playing.push(voice);
+        for (const note of block.notes) onNote({ ...note, step, at: next });
+      }
+      marked.push({ step, at: next, playing });
+      if (step === END) {
+        ended = true;
+        setTimeout(onEnd, Math.max(0, next - now) * 1000);
+        break;
+      }
+      next += 15 / (BPM * lead.pace * paceAt(step));
+      step++;
+      if (!live && step >= ROUND * 2) step = 0;
     }
   };
 
@@ -281,30 +367,52 @@ export function createOrchestra(onNote: (note: Played) => void, onEnd: () => voi
     get ended() {
       return ended;
     },
+    /** Começa a preparar os trechos, sem som nenhum: pode ser antes do clique. */
+    prepare: () => void prepare(),
     /** Do começo, com som. */
-    begin(sound: Out) {
+    async begin(sound: { audio: AudioContext; out: AudioNode }) {
       if (source !== sound.audio) build(sound);
+      clock?.stop();
+      clock = null;
+      held?.stop();
+      held = null;
+      for (const { playing } of marked) for (const voice of playing) voice.cut();
+      marked = [];
+      onCut(-Infinity);
+      const { audio } = sound;
+      const early = new Set(Array.from({ length: ROUND / 2 }, (_, at) => blocksAt(at, true)).flatMap((blocks) => blocks.map(({ key }) => key)));
+      await prepare().until(early);
+      if (source !== audio) return;
       step = 0;
       ended = false;
-      next = sound.audio.currentTime + 0.12;
+      next = audio.currentTime + 0.15;
+      clock = createClock(audio, (until, now) => fill(until, now, true));
     },
-    /** `sound` vazio é a versão muda, que fica dando voltas no começo. Devolve a hora no relógio da música. */
-    run(sound: Out | null, idle: number, lead: Lead) {
-      const live = sound && source === sound.audio;
-      const now = live ? sound.audio.currentTime : idle;
-      const sixteenth = 15 / (BPM * lead.pace * paceAt(step));
-      if (live) {
+    /** A cada quadro. `idle` é o relógio da versão muda, que fica dando voltas no começo. Devolve a hora no relógio da música. */
+    run(live: boolean, idle: number, hand: Lead) {
+      lead = hand;
+      const now = live && source ? source.currentTime : idle;
+      if (live && source) {
         const mix = mixOf(lead.aim);
         const swell = swellAt(step);
         // A mão continua valendo no fim, mas o final nunca sai murcho.
         const force = step >= END ? Math.max(0.75, lead.force) : lead.force;
-        loud = (0.14 + 0.86 * force ** 1.3) * swell;
-        buses.forEach(({ gain, tone }, at) => {
-          gain.gain.setTargetAtTime(loud * mix[at], now, 0.045);
-          tone.frequency.setTargetAtTime(650 + 9500 * (force * (0.55 + mix[at] * 0.35)) ** 1.6, now, 0.05);
+        const loud = (0.14 + 0.86 * force ** 1.3) * swell;
+        buses.forEach((bus, at) => {
+          const [want, bright] = [loud * mix[at], 650 + 9500 * (force * (0.55 + mix[at] * 0.35)) ** 1.6];
+          // Só o que mudou de verdade vira ordem: sessenta por segundo, em oito controles, entupiam a fila.
+          if (Math.abs(want - bus.loud) > 0.004) bus.gain.gain.setTargetAtTime((bus.loud = want), now, 0.045);
+          if (Math.abs(bright - bus.bright) > bus.bright * 0.015) bus.tone.frequency.setTargetAtTime((bus.bright = bright), now, 0.05);
         });
+        vitals.clips = clips?.part ?? 0;
       }
-      if (lead.held && !held && !ended) held = fermata(now);
+      // O desenho espera o som sair de verdade da placa, para a onda subir junto com a nota.
+      const heard = live && source ? now - (source.outputLatency || 0) : now;
+      if (live && !clock) return heard;
+      if (lead.held && !held && !ended) {
+        rewind(now);
+        held = fermata(now + 0.01);
+      }
       if (!lead.held && held) {
         const power = Math.min(1, (now - held.since) / 1.6);
         held.stop();
@@ -312,47 +420,20 @@ export function createOrchestra(onNote: (note: Played) => void, onEnd: () => voi
         attack(now + 0.01, power);
         // Depois do ataque, a peça segue do próximo acorde.
         step = Math.min(END, Math.ceil((step + 1) / 8) * 8);
-        next = now + sixteenth * 4;
+        next = now + (15 / (BPM * lead.pace * paceAt(step))) * 4;
       }
-      if (next < now - 0.3) next = now;
-      while (!held && !ended && next < now + AHEAD) {
-        for (const note of lead.force > 0.7 ? [...notesAt(step), ...crownAt(step)] : notesAt(step)) {
-          if (live) sing(note, next, sixteenth);
-          onNote({ ...note, step, at: next });
-        }
-        if (step === END) {
-          ended = true;
-          onEnd();
-          break;
-        }
-        step++;
-        if (!live && step >= ROUND * 2) step = 0;
-        next += sixteenth;
-      }
-      return now;
+      if (!live) fill(now + 0.12, now, false);
+      return heard;
     },
-    /** A plateia: muitas palmas soltas que viram uma massa e se cansam. */
-    applaud(sound: Out, wait: number) {
-      const { audio } = sound;
-      const out = audio.createGain();
-      out.gain.value = 0.5;
-      out.connect(sound.out);
-      const start = audio.currentTime + wait;
-      for (let clap = 0; clap < 420; clap++) {
-        const at = start + Math.random() ** 0.8 * 5.5;
-        const part = (at - start) / 5.5;
-        const source = audio.createBufferSource();
-        source.buffer = hissOf(audio);
-        const gain = audio.createGain();
-        const peak = 0.2 * Math.min(1, part * 6 + 0.15) * (1 - part) ** 0.7 * (0.4 + Math.random() * 0.6);
-        gain.gain.setValueAtTime(peak, at);
-        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.03 + Math.random() * 0.02);
-        const seat = audio.createStereoPanner();
-        seat.pan.value = Math.random() * 1.6 - 0.8;
-        source.connect(filter(audio, "bandpass", 900 + Math.random() * 1500, gain, 1.4));
-        gain.connect(seat).connect(out);
-        source.start(at, Math.random() * 1.8, 0.06);
-      }
+    applaud(wait: number) {
+      const buffer = clips?.get(clapSketch.key);
+      if (source && master && buffer) playClip(source, buffer, master, source.currentTime + wait, 0.7);
+    },
+    stop() {
+      off();
+      clock?.stop();
+      clips?.stop();
+      source = null;
     },
   };
 }

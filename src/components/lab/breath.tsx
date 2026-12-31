@@ -11,7 +11,7 @@ import { useStill, useTone } from "@/components/lab/use-tone";
 import { createBreath, listen } from "@/lab/breath/blow";
 import { mountMeadow, type Air, type Dusk } from "@/lab/breath/meadow";
 import { openMicrophone } from "@/lab/senses/media";
-import { breeze, createSpeaker } from "@/lab/speaker";
+import { breeze, createSpeaker } from "@/lab/audio/speaker";
 
 const letter = Cormorant({ subsets: ["latin"], style: "italic", weight: "600", preload: false });
 

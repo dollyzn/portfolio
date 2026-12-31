@@ -13,7 +13,7 @@ import { lookOf } from "@/lab/letters/looks";
 import { createSounds } from "@/lab/letters/sounds";
 import { mountLetters } from "@/lab/letters/stage";
 import { sampleOf, tidy, traitOf, TRAITS, type Trait } from "@/lab/letters/words";
-import { createSpeaker } from "@/lab/speaker";
+import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const heavy = Archivo({ subsets: ["latin", "latin-ext"], weight: "900", preload: false });

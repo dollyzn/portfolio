@@ -1,3 +1,4 @@
+import { onStrain, vitals } from "./audio/vitals";
 import { createGovernor } from "./quality";
 
 /** O maior passo, em segundos: depois de uma pausa, nada dá um salto. */
@@ -16,12 +17,15 @@ export function createLoop({ step, levels = 1, onLevel }: Loop) {
   let frame = 0;
   let last = 0;
   let stopped = false;
+  // Som engasgando pede um desenho mais leve antes de qualquer coisa.
+  const unstrain = onStrain(() => governor.drop() && onLevel?.(governor.level));
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     const passed = last ? now - last : 0;
     last = now;
     step(Math.min(LEAP, passed / 1000), now);
     if (governor.feed(passed)) onLevel?.(governor.level);
+    vitals.level = governor.level;
   };
   const play = () => {
     cancelAnimationFrame(frame);
@@ -33,6 +37,7 @@ export function createLoop({ step, levels = 1, onLevel }: Loop) {
   return {
     stop() {
       stopped = true;
+      unstrain();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", play);
     },
