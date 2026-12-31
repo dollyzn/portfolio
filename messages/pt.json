@@ -1612,8 +1612,8 @@
       },
       "blink": {
         "title": "Não pisque",
-        "line": "Tudo fica parado enquanto você olha. Só muda quando você pisca.",
-        "metaDescription": "Uma história na neblina que só avança quando você pisca. A câmera percebe os seus olhos, no próprio aparelho.",
+        "line": "Nada se move enquanto você olha. O problema é piscar.",
+        "metaDescription": "Uma história na neblina que só avança quando você pisca, com um susto avisado ou em versão calma. A câmera percebe os seus olhos, no próprio aparelho.",
         "hint": "Olhe com calma. A cada piscada, algo está diferente. A barra de espaço também pisca.",
         "hintTouch": "Olhe com calma. A cada piscada, algo está diferente.",
         "scene": "Uma cena parada, que muda a cada piscada.",
@@ -1637,7 +1637,34 @@
         },
         "why": "Com a câmera, a história anda com as suas piscadas de verdade. Dá para não perceber a mudança acontecer.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 18 MB.",
-        "without": "O botão Piscar e a barra de espaço contam a mesma história."
+        "without": "O botão Piscar e a barra de espaço contam a mesma história.",
+        "fright": {
+          "title": "Esta história tem um susto.",
+          "warning": "Alguém aparece de repente, com um som forte. Não tem sangue, violência nem luz piscando. Se preferir, há uma versão calma.",
+          "yes": "Quero o susto",
+          "no": "Versão calma",
+          "other": "Versão com susto",
+          "here": "Um rosto pálido aparece de repente, muito perto da tela.",
+          "open": "Ele andava quando você piscava.",
+          "return": "Ele nunca foi embora.",
+          "stare": "Não piscar também não ajuda."
+        },
+        "dread": {
+          "far": "Um campo na neblina. Ao longe, uma casa com uma janela acesa.",
+          "gone": "A luz mudou de janela, e o pássaro fugiu.",
+          "first": "A casa está mais perto. Ao lado dela, alguém alto está parado.",
+          "closer": "Ele está mais perto, do outro lado do caminho.",
+          "dark": "Todas as luzes apagaram. Ele não está mais lá.",
+          "beside": "Ele está perto, à direita, olhando para cá.",
+          "open": "Ele sumiu. A porta da casa está aberta.",
+          "behind": "Você está na porta. Ele está quase ao seu lado.",
+          "room": "Uma sala vazia, com uma lamparina e um quadro da casa.",
+          "seat": "A cadeira foi puxada. O relógio parou de fazer barulho.",
+          "window": "Ele está do lado de fora, colado na janela.",
+          "nobody": "Não há ninguém na janela.",
+          "corner": "A lamparina apagou. Ele está dentro da sala.",
+          "again": "O campo outra vez, como no começo. Não há nenhuma luz, nem som."
+        }
       },
       "slit": {
         "title": "Câmera do tempo",

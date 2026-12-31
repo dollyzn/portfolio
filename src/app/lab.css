@@ -892,6 +892,8 @@
   --b-chair: #3b2a21;
   --b-table: #8a6440;
   --b-cup: #f3ead9;
+  --b-other: #15181c;
+  --b-stare: #e8e2d2;
 }
 
 .dark .lab-blink {
@@ -926,6 +928,8 @@
   --b-chair: #150e0a;
   --b-table: #533822;
   --b-cup: #cdbfa6;
+  --b-other: #050608;
+  --b-stare: #d8d1bd;
 }
 
 .lab-blink :is(.lab-stage, .lab-poster) svg {
@@ -951,16 +955,16 @@
 
 /* As palavras do fim sobem com a sala já no escuro. */
 .lab-blink-end {
-  inset-block: 0;
+  inset: 0;
   display: grid;
   align-content: center;
   justify-items: center;
-  padding-bottom: 12%;
+  padding: 1rem 1.5rem 12%;
   color: #f3eee2;
   background: radial-gradient(circle at 50% 45%, rgb(10 9 9 / 0.86), rgb(10 9 9 / 0.62));
 }
 
-.lab-blink-end > button {
+.lab-blink-end button {
   pointer-events: auto;
 }
 
@@ -998,6 +1002,54 @@
 .lab-blink-lids[data-shut]::after {
   transform: none;
   transition: transform 160ms ease-in;
+}
+
+/* O aviso, antes de tudo. */
+.lab-blink-ask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 1rem 1.25rem 24%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lab-blink-ask > div {
+  max-width: 34rem;
+  padding: 1.5rem 1.75rem 1.75rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+  pointer-events: auto;
+}
+
+/* Quem chegou. Escurece a tela em vez de clarear: nada aqui é um clarão. */
+.lab-blink-fright {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  background: #020203;
+  pointer-events: none;
+}
+
+.lab-blink-fright > canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: max(118%, 100vw);
+  transform: translate(-50%, -50%) scale(1.16);
+}
+
+.lab-blink-fright:not([data-now]) {
+  visibility: hidden;
+}
+
+.lab-blink-fright[data-now="gone"] > canvas {
+  opacity: 0;
+  transition: opacity 90ms;
 }
 
 .lab-blink-eye {
@@ -1098,6 +1150,34 @@
   }
   to {
     transform: rotate(-9deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-blink-fright[data-now] > canvas {
+    animation: lab-lunge 1.25s cubic-bezier(0.1, 0.9, 0.3, 1) both;
+  }
+}
+
+@keyframes lab-lunge {
+  0% {
+    transform: translate(-50%, -38%) scale(0.72);
+  }
+
+  13% {
+    transform: translate(-50%, -50%) scale(1.2) rotate(-1.5deg);
+  }
+
+  22% {
+    transform: translate(-51%, -49%) scale(1.22) rotate(1deg);
+  }
+
+  31% {
+    transform: translate(-49.4%, -50.4%) scale(1.24) rotate(-0.6deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1.42);
   }
 }
 

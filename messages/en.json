@@ -1612,8 +1612,8 @@
       },
       "blink": {
         "title": "Don’t blink",
-        "line": "Everything stays still while you look. It only changes when you blink.",
-        "metaDescription": "A story in the fog that only moves when you blink. The camera notices your eyes, on the device itself.",
+        "line": "Nothing moves while you look. The problem is blinking.",
+        "metaDescription": "A story in the fog that only moves on when you blink, with an announced scare or in a calm version. The camera notices your eyes, on your own device.",
         "hint": "Take your time. With every blink, something is different. The space bar blinks too.",
         "hintTouch": "Take your time. With every blink, something is different.",
         "scene": "A still scene that changes with every blink.",
@@ -1637,7 +1637,34 @@
         },
         "why": "With the camera, the story moves with your real blinks. You may not even notice the change.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 18 MB.",
-        "without": "The Blink button and the space bar tell the same story."
+        "without": "The Blink button and the space bar tell the same story.",
+        "fright": {
+          "title": "This story has a scare in it.",
+          "warning": "Someone appears all of a sudden, with a strong sound. There is no blood, no violence and no flashing light. There is a calm version if you prefer.",
+          "yes": "I want the scare",
+          "no": "Calm version",
+          "other": "Version with a scare",
+          "here": "A pale face suddenly appears, very close to the screen.",
+          "open": "It moved whenever you blinked.",
+          "return": "It never left.",
+          "stare": "Not blinking does not help either."
+        },
+        "dread": {
+          "far": "A field in the fog. Far away, a house with one lit window.",
+          "gone": "The light moved to another window, and the bird fled.",
+          "first": "The house is closer. Beside it, someone tall is standing still.",
+          "closer": "It is closer now, on the other side of the path.",
+          "dark": "Every light went out. It is no longer there.",
+          "beside": "It is near, on the right, looking this way.",
+          "open": "It is gone. The door of the house is open.",
+          "behind": "You are at the door. It is almost beside you.",
+          "room": "An empty room, with an oil lamp and a painting of the house.",
+          "seat": "The chair was pulled out. The clock went silent.",
+          "window": "It is outside, pressed against the window.",
+          "nobody": "There is no one at the window.",
+          "corner": "The lamp went out. It is inside the room.",
+          "again": "The field again, as in the beginning. No light, no sound."
+        }
       },
       "slit": {
         "title": "Time camera",

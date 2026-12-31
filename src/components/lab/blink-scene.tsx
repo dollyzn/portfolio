@@ -31,6 +31,16 @@ function Tree({ x, y, size, bird }: { x: number; y: number; size: number; bird?:
 
 const PERSON = "M-6.5-57a6.5 7.5 0 1 1 13 0a6.5 7.5 0 1 1-13 0zM-3-51h6q8 1 9 11l3 26h-4l-3-15 1.5 19H5l-1 10H1L0-10-1 0h-3l-1-10h-4.5l1.5-19-3 15h-4l3-26q1-10 9-11z";
 
+/** O outro: alto demais, com os braços compridos demais e a cabeça um pouco caída. Os pés ficam no zero. */
+function Other({ x, y, size, eyes }: { x: number; y: number; size: number; eyes?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size})`} fill="var(--b-other)">
+      <path d="M-4-112q-9-3-8-15t11-12q10 2 9 14-1 11-8 13l1 6q12 1 15 10 3 16 4 36l4 34q1 9-2 10-3-1-3-9l-7-33-5-22q0 30 4 54l2 34h-8l-5-38-6 38h-8l2-36q3-26 2-52l-6 26-5 33q-1 8-4 8-3-2-1-11l4-35q1-22 5-36 3-8 13-9z" />
+      {eyes && <path d="M-6.500-125.500a1 .8 0 1 0 2 0a1 .8 0 1 0-2 0zM.5-126.500a1 .8 0 1 0 2 0a1 .8 0 1 0-2 0z" fill="var(--b-stare)" />}
+    </g>
+  );
+}
+
 /** A casa, com a porta no zero. Uma unidade vale um ponto quando `near` é 1. */
 function House({ lit, someone, inside }: { lit: Light[]; someone?: "left" | "door"; inside: boolean }) {
   const pane = (light: Light, x: number, y: number, w: number, h: number) => {
@@ -90,7 +100,15 @@ function Mist({ rows }: { rows: [number, number, number][] }) {
   return rows.map(([y, tall, late], at) => <ellipse key={y} cx="800" cy={y} rx="1500" ry={tall} fill="url(#b-mist)" className="lab-blink-mist" style={{ "--late": `${late}s`, "--way": at % 2 ? -1 : 1 } as React.CSSProperties} />);
 }
 
-function Field({ near, lit, bird, posts, someone }: Extract<Scene, { place: "field" }>) {
+/** Onde o outro para, do mais longe ao mais perto: sempre no pedaço que o celular também mostra. */
+const STANDS = [
+  { x: 954, y: 668, size: 0.42 },
+  { x: 668, y: 716, size: 0.95 },
+  { x: 936, y: 828, size: 2.1 },
+  { x: 676, y: 1010, size: 4.6 },
+] as const;
+
+function Field({ near, lit, bird, posts, someone, other }: Extract<Scene, { place: "field" }>) {
   const base = 588 + (near - 0.62) * 50;
   const ground = 560 + near * 6;
   return (
@@ -111,6 +129,7 @@ function Field({ near, lit, bird, posts, someone }: Extract<Scene, { place: "fie
           const y = base + 14 + post * post * 17 * near;
           return [-1, 1].map((side) => <path key={`${post}${side}`} d={`M${800 + side * (46 + post * 44) * near} ${y}v${-26 * far}h${4.4 * far}v${26 * far}z`} fill="var(--b-wall)" />);
         })}
+      {other !== undefined && <Other {...STANDS[other]} eyes={other > 1} />}
       <Mist rows={[[ground + 50 + near * 20, 58, -9], [800, 120, -17]]} />
     </>
   );
@@ -134,7 +153,7 @@ const BOOKS = (() => {
 })();
 
 /** O campo visto da janela, ou dentro do quadro. */
-function View({ house, visitor }: { house?: boolean; visitor?: "far" | "near" }) {
+function View({ house, visitor, other }: { house?: boolean; visitor?: "far" | "near"; other?: boolean }) {
   return (
     <>
       <rect x="-130" y="-170" width="260" height="340" fill="url(#b-sky)" />
@@ -152,6 +171,7 @@ function View({ house, visitor }: { house?: boolean; visitor?: "far" | "near" })
         </g>
       )}
       <ellipse cx="0" cy="78" rx="240" ry="34" fill="url(#b-mist)" />
+      {other && <Other x={50} y={170} size={2.2} eyes />}
       {visitor === "far" && <path d={PERSON} transform="translate(26 92) scale(0.5)" fill="var(--b-roof)" />}
       {visitor === "near" && (
         <g>
@@ -165,7 +185,7 @@ function View({ house, visitor }: { house?: boolean; visitor?: "far" | "near" })
   );
 }
 
-function Room({ out, cup, lamp, picture, visitor }: Extract<Scene, { place: "room" }>) {
+function Room({ out, cup, lamp, picture, visitor, other }: Extract<Scene, { place: "room" }>) {
   return (
     <>
       <rect width="1600" height="1000" fill={lamp ? "url(#b-wall-lit)" : "var(--b-room)"} />
@@ -191,7 +211,7 @@ function Room({ out, cup, lamp, picture, visitor }: Extract<Scene, { place: "roo
       <path d="M1130 330h54" stroke="var(--b-gilt)" strokeWidth="6" strokeLinecap="round" />
       {out && <path d="M1157 334q26 8 32 40l12 196q-44 16-88 0l12-196q6-32 32-40z" fill="var(--b-wall)" />}
       <g transform="translate(822 330)">
-        <View visitor={visitor} />
+        <View visitor={visitor} other={other === "window"} />
         <path d="M0-170v340M-130-20h260" stroke="var(--b-frame)" strokeWidth="9" />
         <rect x="-136" y="-176" width="272" height="352" fill="none" stroke="var(--b-frame)" strokeWidth="16" />
         <path d="M-158 178h316v16h-316z" fill="var(--b-frame)" />
@@ -229,6 +249,7 @@ function Room({ out, cup, lamp, picture, visitor }: Extract<Scene, { place: "roo
           <circle cx="0" cy="-226" r="9" fill="var(--b-gilt)" />
         </g>
       </g>
+      {other === "corner" && <Other x={668} y={744} size={3.5} eyes />}
       {!out && <path d="M752 640v-128q0-10 10-10h72q10 0 10 10v128h-12v-54h-68v54zM764 520h68v44h-68z" fillRule="evenodd" fill="var(--b-chair)" />}
       <path d="M600 640h420v18H600z" fill="var(--b-table)" />
       <path d="M618 658h384v22H618zM628 680h16v176h-16zM976 680h16v176h-16z" fill="var(--b-deep)" />
@@ -245,7 +266,8 @@ function Room({ out, cup, lamp, picture, visitor }: Extract<Scene, { place: "roo
         </g>
       )}
       {out && <path d="M664 902l10-250q0-12 12-11l64 9q11 2 11 13l-2 92 74 8v14l-6 118h-13l-3-104-62-8-3 126h-14l2-128-52-6-6 127zM688 664l-3 78 58 6 2-77z" fillRule="evenodd" fill="var(--b-chair)" />}
-      {!lamp && <rect width="1600" height="1000" fill="var(--b-deep)" opacity="0.32" />}
+      {!lamp && <rect width="1600" height="1000" fill="var(--b-deep)" opacity={other ? 0.5 : 0.32} />}
+      {other === "chair" && <Other x={742} y={1130} size={6.6} eyes />}
     </>
   );
 }

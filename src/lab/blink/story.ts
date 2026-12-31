@@ -1,6 +1,6 @@
 export type Light = "left" | "right" | "attic" | "door";
-type Field = { place: "field"; /** O tamanho da casa: quanto maior, mais perto. */ near: number; lit: Light[]; bird?: boolean; posts?: boolean; /** Onde alguém aparece. */ someone?: "left" | "door" };
-type Room = { place: "room"; /** A cadeira já puxada para quem chega. */ out?: boolean; cup?: boolean; lamp: boolean; picture: "house" | "room" | "empty"; /** Lá fora, a distância de quem vem. */ visitor?: "far" | "near" };
+type Field = { place: "field"; /** O tamanho da casa: quanto maior, mais perto. */ near: number; lit: Light[]; bird?: boolean; posts?: boolean; /** Onde alguém aparece. */ someone?: "left" | "door"; /** Quem espera do lado de fora, do mais longe ao mais perto. */ other?: 0 | 1 | 2 | 3 };
+type Room = { place: "room"; /** A cadeira já puxada para quem chega. */ out?: boolean; cup?: boolean; lamp: boolean; picture: "house" | "room" | "empty"; /** Lá fora, a distância de quem vem. */ visitor?: "far" | "near"; /** Quem já entrou. */ other?: "window" | "corner" | "chair" };
 export type Scene = Field | Room;
 
 /**

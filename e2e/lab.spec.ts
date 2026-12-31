@@ -458,9 +458,37 @@ test("achar a escrita da janela muda a hora do dia", async ({ page }) => {
   await expect(room).toHaveAttribute("data-hour", "sunset", { timeout: 20_000 });
 });
 
-test("sem câmera, o botão e a barra de espaço piscam até o fim da história", async ({ page }) => {
+test("o susto é avisado, acontece em alguma piscada e dá para trocar pela calma", async ({ page }) => {
+  await page.goto("/lab/nao-pisque");
+  await expect(page.getByText("Esta história tem um susto.")).toBeVisible();
+  // Antes de escolher, nada anda.
+  await page.keyboard.press(" ");
+  await page.getByRole("button", { name: "Quero o susto" }).click();
+  const scene = page.locator(".lab-stage");
+  await expect(scene).toHaveAttribute("data-scene", "0");
+  const face = page.locator(".lab-blink-fright");
+  await expect(face).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expect(async () => {
+    await page.keyboard.press(" ");
+    await expect(page.getByRole("button", { name: "Voltar ao começo" })).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "Versão calma" }).click();
+  await expect(scene).toHaveAttribute("data-scene", "0");
+  await expect(face).toHaveCount(0);
+});
+test("quem prefere menos movimento começa na versão calma", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lab/nao-pisque");
+  await expect(page.getByRole("button", { name: "Piscar" })).toBeVisible();
+  await expect(page.getByText("Esta história tem um susto.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Versão com susto" }).click();
+  await expect(page.getByText("Esta história tem um susto.")).toBeVisible();
+});
+test("na versão calma, o botão e a barra de espaço piscam até o fim da história", async ({ page }) => {
   await page.goto("/lab/nao-pisque");
   await ready(page);
+  await page.getByRole("button", { name: "Versão calma" }).click();
   const scene = page.locator(".lab-stage");
   const blink = page.getByRole("button", { name: "Piscar" });
   await blink.click();

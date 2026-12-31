@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createLids } from "./lids.ts";
+import { FRIGHTS, planFright, tensionAt } from "./dread.ts";
 import { BLINKS, STORY } from "./story.ts";
 
 /** Uma gravação a 30 quadros por segundo: o nível de sempre e piscadas de 150 ms. */
@@ -32,4 +33,30 @@ test("cada piscada muda alguma coisa, e a história termina dentro da casa", () 
   for (let at = 1; at < STORY.length; at++) assert.notDeepEqual(STORY[at], STORY[at - 1]);
   assert.equal(BLINKS, 10);
   assert.equal(STORY.at(-1)!.place, "room");
+});
+
+test("o susto muda de momento e de jeito, e nunca se repete na segunda vez", () => {
+  const seen = new Set<string>();
+  const moments = new Set<number>();
+  let seed = 3;
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let last: { kind: (typeof FRIGHTS)[number]; at: number } | undefined;
+  for (let turn = 0; turn < 400; turn++) {
+    const plan = planFright(roll, last);
+    assert.notEqual(plan.kind, last?.kind);
+    // Ele aparece antes do susto: quem termina sabe que foi avisado.
+    assert.ok(plan.beats.some(({ other }) => other !== undefined));
+    assert.ok(plan.beats.length >= 5 && plan.beats.length <= 14, String(plan.beats.length));
+    assert.ok(plan.wait >= 4.5 && plan.wait < 9.5);
+    for (let at = 1; at < plan.beats.length; at++) {
+      assert.notDeepEqual(plan.beats[at], plan.beats[at - 1]);
+      assert.ok(tensionAt(plan, at) > tensionAt(plan, at - 1));
+    }
+    if (plan.kind === "return") assert.equal(plan.beats.at(-1)!.tell, "again");
+    seen.add(plan.kind);
+    moments.add(plan.beats.length);
+    last = { kind: plan.kind, at: plan.beats.length };
+  }
+  assert.equal(seen.size, FRIGHTS.length);
+  assert.ok(moments.size >= 7, String(moments.size));
 });
