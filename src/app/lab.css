@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1907,5 +1907,59 @@
 @keyframes lab-sky-turn {
   to {
     transform: rotate(-360deg);
+  }
+}
+
+.lab-letters {
+  --page: #f6f5f1;
+  --raised: #ffffff;
+  --surface: #ebe9e2;
+  --ink: #111111;
+  --soft: #55534e;
+  --quiet: #6b6963;
+  --line: #d9d6cd;
+  --accent: #c93005;
+}
+
+.dark .lab-letters {
+  --page: #111111;
+  --raised: #1d1d1c;
+  --surface: #2b2b29;
+  --ink: #f6f5f1;
+  --soft: #bdbab2;
+  --quiet: #a19e96;
+  --line: #3b3a37;
+  --accent: #ff7a4d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-letters-drop {
+    animation: lab-letters-drop 4.2s cubic-bezier(0.5, 0, 0.9, 0.4) infinite backwards;
+  }
+
+  :root:not([data-motion="off"]) .lab-letters-float {
+    animation: lab-letters-float 5s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-letters-drop {
+  0%,
+  12% {
+    transform: translateY(-190px);
+  }
+
+  24%,
+  86% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateY(260px);
+  }
+}
+
+@keyframes lab-letters-float {
+  50% {
+    transform: translate(18px, 26px) rotate(12deg);
   }
 }

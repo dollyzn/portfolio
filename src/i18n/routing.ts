@@ -33,6 +33,7 @@ export const routing = defineRouting({
     "/lab/assobio": { en: "/lab/whistle" },
     "/lab/cofre": { en: "/lab/safe" },
     "/lab/ceu-de-agora": { en: "/lab/sky-now" },
+    "/lab/letras-com-peso": { en: "/lab/heavy-letters" },
   },
 });
 

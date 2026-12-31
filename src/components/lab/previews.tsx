@@ -302,4 +302,27 @@ function SkyPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview };
+/** Uma letra de chumbo que despenca e uma de pena que não tem pressa. */
+function LettersPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fontFamily="var(--font-sans)" fontWeight="900">
+      <rect width="600" height="380" fill="#ffcf24" />
+      <rect y="306" width="600" height="74" fill="#1b1402" />
+      <g fill="#1b1402">
+        <text x="76" y="306" fontSize="250" className="lab-letters-drop">
+          P
+        </text>
+        <text x="252" y="306" fontSize="250" className="lab-letters-drop" style={{ animationDelay: "0.13s" }}>
+          Á
+        </text>
+      </g>
+      <g className="lab-letters-float" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+        <text x="470" y="150" fontSize="120" fill="#fff" transform="rotate(-14 500 110)">
+          a
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview };

@@ -22,6 +22,7 @@ export const EXPERIMENTS = [
   { id: "whistle", path: "/lab/assobio", sense: "microphone", sound: true },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
   { id: "sky", path: "/lab/ceu-de-agora", sense: "location", sound: true },
+  { id: "letters", path: "/lab/letras-com-peso", sense: "none", sound: true },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];

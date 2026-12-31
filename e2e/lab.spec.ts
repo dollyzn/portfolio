@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio", "Cofre", "Céu de agora"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio", "Cofre", "Céu de agora", "Letras com peso"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -654,6 +654,28 @@ test("apontar o celular vira o céu", async ({ page }) => {
   await expect(tag).toContainText(/norte|noroeste|nordeste|oeste/);
   await page.evaluate(() => void Object.assign(window, { __alpha: 160 }));
   await expect(tag).toContainText(/para o su|Abaixo/);
+});
+
+test("escrever sem clicar no campo solta a palavra, e a palavra seguinte começa do zero", async ({ page }) => {
+  await page.goto("/lab/letras-com-peso");
+  await ready(page);
+  const stage = page.locator(".lab-stage");
+  await page.keyboard.type("Balao", { delay: 40 });
+  await expect(stage).toHaveAttribute("data-trait", "balloon");
+  await expect(page.locator("main").getByRole("status").first()).toContainText("as letras sobem");
+  const field = page.getByRole("textbox", { name: "Escreva uma palavra" });
+  await expect(field).toBeFocused();
+  // Passado um tempo, a letra nova não emenda na palavra velha.
+  await page.waitForTimeout(1700);
+  await page.keyboard.type("xis", { delay: 40 });
+  await expect(field).toHaveValue("xis");
+  await expect(stage).toHaveAttribute("data-trait", "alive");
+  await page.getByRole("button", { name: "gelo" }).click();
+  await expect(stage).toHaveAttribute("data-trait", "ice");
+  const before = await page.getByRole("button", { name: "foguete" }).count();
+  await page.getByRole("button", { name: "Outras palavras" }).click();
+  expect(before).toBe(1);
+  await expect(page.getByRole("button", { name: "foguete" })).toHaveCount(0);
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {
