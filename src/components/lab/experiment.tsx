@@ -9,7 +9,7 @@ import type { ExperimentId } from "@/lab/experiments";
 function Loading() {
   const t = useTranslations("lab");
   return (
-    <p role="status" className="absolute inset-0 grid place-items-center text-soft">
+    <p role="status" className="absolute inset-0 grid place-items-center text-ink">
       {t("opening")}
     </p>
   );

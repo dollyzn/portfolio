@@ -167,6 +167,7 @@ export function mountLake(host: HTMLElement, { water, still, panes, room, onCens
   let level = 0;
   let planted = "";
   let told = 0;
+  let before = 0;
   let census = "";
   let colours = water;
 
@@ -278,9 +279,12 @@ export function mountLake(host: HTMLElement, { water, still, panes, room, onCens
       }
       // Quem chega espera um instante: pode ser que o lago já exista em outra janela.
       if (!shoal.length && (split || Date.now() - me.born > 450)) settle();
-      const pace = still ? seconds * 0.45 : seconds;
+      // Com poucos quadros, vários passos curtos: os peixes não ficam lentos junto com a tela.
+      const passed = before ? Math.min(0.3, (now - before) / 1000) : seconds;
+      before = now;
+      const pace = still ? passed * 0.45 : passed;
       if (split || leading()) {
-        swim(shoal, rects(), food, pace, Math.random);
+        for (let rest = pace; rest > 0; rest -= 0.05) swim(shoal, rects(), food, Math.min(0.05, rest), Math.random);
         if (peers.length && shoal.length) say({ kind: "pond", id: me.id, shoal: pack(shoal), food });
       } else
         for (const fish of shoal) {

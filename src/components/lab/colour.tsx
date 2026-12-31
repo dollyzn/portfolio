@@ -36,13 +36,15 @@ export default function ColourLab() {
   const { engine } = useEngine(host, (node) => {
     const sounds = createSpeaker(0.5);
     speaker.current = sounds;
+    // Guardado aqui: o último quadro ainda pode vir com a página já indo embora.
+    const ring = spot.current!;
     const lens = mountLens(node, {
       still,
       onPalette: setPalette,
       place: () => {
-        const { left, top, width } = spot.current!.getBoundingClientRect();
+        const { left, top, width } = ring.getBoundingClientRect();
         const frame = node.getBoundingClientRect();
-        return { x: left - frame.left + width / 2, y: top - frame.top + width / 2, radius: width / 2 };
+        return { x: left - frame.left + width / 2, y: top - frame.top + width / 2, radius: Math.max(8, width / 2) };
       },
     });
     return {

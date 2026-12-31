@@ -228,7 +228,8 @@ export function mountPrint(host: HTMLElement, { ink, still, frame }: Options) {
       resize();
     },
     step(seconds) {
-      owed = Math.min(6, owed + seconds * 130);
+      // Em aparelho lento a tinta anda mais devagar, e o teclado continua respondendo.
+      owed = Math.min([6, 3, 1][level], owed + seconds * 130);
       for (; owed >= 1 && left > 0; owed--, left--) step();
       hint += ((mould ? 0 : 1) - hint) * (1 - Math.exp(-seconds * 4));
       press *= Math.exp(-seconds * 7);
@@ -250,7 +251,6 @@ export function mountPrint(host: HTMLElement, { ink, still, frame }: Options) {
       seeds.push(seed);
       left = last ? 420 : 110;
       press = still ? 0 : 1;
-      if (still) for (; left > 0; left--) step();
     },
     clear() {
       mould = goal = null;

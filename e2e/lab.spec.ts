@@ -1,0 +1,342 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+test.use({ locale: "pt-BR", actionTimeout: 8000 });
+
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado"];
+
+/** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
+async function fakeMedia(page: Page) {
+  await page.addInitScript(() => {
+    const seen = { asked: 0, tracks: [] as MediaStreamTrack[] };
+    Object.assign(window, { __media: seen });
+    navigator.mediaDevices.getUserMedia = async (wanted) => {
+      seen.asked++;
+      let stream: MediaStream;
+      if (wanted?.audio) {
+        // Um chiado forte e grave, como o de quem sopra no microfone.
+        const audio = new AudioContext();
+        await audio.resume();
+        const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let at = 1; at < data.length; at++) data[at] = data[at - 1] * 0.96 + (Math.random() * 2 - 1) * 0.28;
+        const source = audio.createBufferSource();
+        Object.assign(source, { buffer: noise, loop: true });
+        const out = audio.createMediaStreamDestination();
+        source.connect(out);
+        source.start();
+        stream = out.stream;
+      } else {
+        const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 480 });
+        const paint = canvas.getContext("2d")!;
+        const draw = () => {
+          paint.fillStyle = "#d3212d";
+          paint.fillRect(0, 0, 640, 480);
+        };
+        draw();
+        setInterval(draw, 50);
+        stream = canvas.captureStream(20);
+      }
+      seen.tracks.push(...stream.getTracks());
+      return stream;
+    };
+  });
+}
+type Media = { asked: number; tracks: MediaStreamTrack[] };
+const media = (page: Page) =>
+  page.evaluate(() => {
+    const { asked, tracks } = (window as unknown as { __media: Media }).__media;
+    return { asked, live: tracks.filter(({ readyState }) => readyState === "live").length };
+  });
+const ready = (page: Page) => expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+
+test("a galeria mostra os oito e não carrega nenhum deles", async ({ page }) => {
+  const heavy: string[] = [];
+  let scripts = 0;
+  page.on("response", async (response) => {
+    const url = response.url();
+    if (/\/lab\/(modelos|visao|terra)/.test(url)) heavy.push(url);
+    if (!url.includes("/_next/static/chunks/")) return;
+    scripts++;
+    // Palavras que só existem no código dos experimentos.
+    if (/gl_Position|FilesetResolver/.test(await response.text().catch(() => ""))) heavy.push(url);
+  });
+  for (const path of ["/", "/lab"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(ALL);
+  expect(scripts).toBeGreaterThan(3);
+  expect(heavy).toEqual([]);
+});
+
+test("dá para percorrer os oito pelo próximo, sem pedir permissão, e voltar com Esc", async ({ page }) => {
+  test.slow();
+  await fakeMedia(page);
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = () => void (window as unknown as { __media: Media }).__media.asked++;
+  });
+  await page.goto("/lab");
+  await page.getByRole("link", { name: "Janela" }).first().click();
+  for (const name of [...ALL.slice(1), ALL[0]]) {
+    await ready(page);
+    await page.getByRole("link", { name: `Próximo: ${name}` }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  }
+  expect((await media(page)).asked).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/lab$/);
+});
+
+const DENIED = [
+  ["/lab/janela", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/maestro", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/cor-do-mundo", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/sopro", "Ligar o microfone", "O microfone não foi liberado"],
+  ["/lab/outro-lado-do-mundo", "Usar onde estou", "A localização não foi liberada"],
+  ["/lab/liquido", "Usar o movimento", "O sensor de movimento não foi liberado"],
+] as const;
+for (const [path, start, says] of DENIED)
+  test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("não", "NotAllowedError"));
+      navigator.geolocation.getCurrentPosition = (_, fail) => fail?.({ code: 1 } as GeolocationPositionError);
+      // Como no iPhone, que pergunta antes de entregar o sensor de movimento.
+      Object.assign(DeviceOrientationEvent, { requestPermission: () => Promise.resolve("denied") });
+    });
+    await page.goto(path);
+    await ready(page);
+    const card = page.locator("#lab-controls section");
+    // Antes de perguntar, a tela diz para onde vai a imagem, o som ou a posição.
+    await expect(card).toContainText(/neste aparelho/);
+    await card.getByRole("button", { name: start }).click();
+    await expect(card).toContainText(says);
+    await card.getByRole("button", { name: "Seguir assim" }).click();
+    await expect(card).toHaveCount(0);
+    await expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+  });
+
+test("sem sensor de movimento, avisa; com ele, a tela inclina", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(DeviceOrientationEvent, { requestPermission: () => Promise.resolve("granted") }));
+  await page.addInitScript(() => Object.assign(DeviceMotionEvent, { requestPermission: () => Promise.resolve("granted") }));
+  await page.goto("/lab/liquido");
+  await ready(page);
+  const card = page.locator("#lab-controls section");
+  await card.getByRole("button", { name: "Usar o movimento" }).click();
+  await expect(card).toContainText("não tem sensor de movimento");
+  await card.getByRole("button", { name: "Tentar de novo" }).click();
+  await page.evaluate(() => {
+    const tilt = () => dispatchEvent(new DeviceOrientationEvent("deviceorientation", { beta: 40, gamma: 30 }));
+    setInterval(tilt, 50);
+  });
+  await expect(page.getByRole("button", { name: "Parar de usar o movimento" })).toBeVisible();
+});
+
+test("a câmera desliga ao trocar de aba e ao sair, e a página veste a cor que ela vê", async ({ page }) => {
+  await fakeMedia(page);
+  await page.goto("/lab/cor-do-mundo");
+  await ready(page);
+  await page.getByRole("button", { name: "Ligar a câmera" }).click();
+  await expect(page.getByRole("button", { name: "Desligar a câmera" })).toBeVisible();
+  expect((await media(page)).live).toBe(1);
+  await expect(page.locator(".lab-colour-card")).toContainText(/vermelho/i);
+
+  const hide = (hidden: boolean) =>
+    page.evaluate((hidden) => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await hide(true);
+  expect((await media(page)).live).toBe(0);
+  await hide(false);
+  await expect(page.getByText("A câmera foi desligada enquanto você estava fora.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect.poll(async () => (await media(page)).live).toBe(1);
+  await page.getByRole("link", { name: /^Próximo/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Líquido");
+  expect((await media(page)).live).toBe(0);
+});
+
+test("sem câmera, uma imagem veste a página e as cores são copiadas", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/lab/cor-do-mundo");
+  await ready(page);
+  const picture = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 60, height: 60 });
+    const paint = canvas.getContext("2d")!;
+    paint.fillStyle = "#1565c0";
+    paint.fillRect(0, 0, 60, 60);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.locator('input[type="file"]').setInputFiles({ name: "azul.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
+  const card = page.locator(".lab-colour-card");
+  await expect(card).toContainText(/azul/i);
+  await card.getByRole("listitem").first().getByRole("button").click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^#[0-9a-f]{6}$/i);
+  await page.locator('input[type="file"]').setInputFiles({ name: "nada.png", mimeType: "image/png", buffer: Buffer.from("isto não é uma imagem") });
+  await expect(page.locator("#lab-controls [role=alert]")).toBeVisible();
+});
+
+test("o maestro obedece ao cursor sem câmera, e o mudo vale para os próximos", async ({ page }) => {
+  await page.goto("/lab/maestro");
+  await ready(page);
+  await page.getByRole("button", { name: "Começar a música" }).click();
+  const marks = page.locator(".lab-conductor-marks");
+  await page.mouse.move(80, 600);
+  const slow = await marks.innerText();
+  await page.mouse.move(1300, 330);
+  await expect.poll(() => marks.innerText()).not.toBe(slow);
+  await page.getByRole("button", { name: "Desligar o som" }).click();
+  await page.getByRole("link", { name: /^Próximo/ }).click();
+  await expect(page.getByRole("button", { name: "Ligar o som" })).toBeVisible();
+});
+
+/** Quanto o centro da cena muda de cor entre dois momentos, de 0 a 1. */
+async function changed(page: Page, act: () => Promise<void>) {
+  const clip = { x: 420, y: 120, width: 600, height: 460 };
+  const before = (await page.screenshot({ clip })).toString("base64");
+  await act();
+  const after = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(
+    async (shots) => {
+      const pixels = await Promise.all(
+        shots.map(async (shot) => {
+          const bytes = Uint8Array.from(atob(shot), (letter) => letter.charCodeAt(0));
+          const picture = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+          const paint = new OffscreenCanvas(picture.width, picture.height).getContext("2d")!;
+          paint.drawImage(picture, 0, 0);
+          return paint.getImageData(0, 0, picture.width, picture.height).data;
+        }),
+      );
+      let moved = 0;
+      for (let at = 0; at < pixels[0].length; at += 4) if (Math.abs(pixels[0][at] - pixels[1][at]) + Math.abs(pixels[0][at + 1] - pixels[1][at + 1]) > 24) moved++;
+      return moved / (pixels[0].length / 4);
+    },
+    [before, after],
+  );
+}
+
+test.describe("com menos movimento", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("a janela só se mexe com o cursor", async ({ page }) => {
+    test.slow();
+    await page.goto("/lab/janela");
+    await ready(page);
+    await page.mouse.move(100, 450);
+    await page.waitForTimeout(2500);
+    const idle = await changed(page, () => page.waitForTimeout(800));
+    const moved = await changed(page, async () => {
+      await page.mouse.move(1300, 450);
+      await page.waitForTimeout(2500);
+    });
+    expect(idle).toBeLessThan(0.02);
+    expect(moved).toBeGreaterThan(0.08);
+  });
+
+  test("segurar a barra de espaço sopra, e o microfone também", async ({ page }) => {
+    test.slow();
+    await fakeMedia(page);
+    await page.goto("/lab/sopro");
+    await ready(page);
+    await page.waitForTimeout(1500);
+    const byKey = await changed(page, async () => {
+      await page.keyboard.down(" ");
+      await page.waitForTimeout(3500);
+      await page.keyboard.up(" ");
+    });
+    expect(byKey).toBeGreaterThan(0.02);
+
+    await page.reload();
+    await ready(page);
+    await page.waitForTimeout(1500);
+    const byMic = await changed(page, async () => {
+      await page.getByRole("button", { name: "Ligar o microfone" }).click();
+      await expect(page.getByRole("button", { name: "Desligar o microfone" })).toBeVisible();
+      await page.waitForTimeout(3500);
+    });
+    expect(byMic).toBeGreaterThan(0.02);
+  });
+});
+
+test("atravessa a Terra pelo globo, e o clima só é pedido com um clique e arredondado", async ({ page }) => {
+  test.slow();
+  const sent: string[] = [];
+  page.on("request", (request) => request.url().includes("/api/clima") && sent.push(request.postData() ?? ""));
+  await page.goto("/lab/outro-lado-do-mundo");
+  await ready(page);
+  await page.getByRole("button", { name: "Atravessar" }).click();
+  const info = page.locator(".lab-antipode-info");
+  await expect(info).toContainText("Você saiu aqui", { timeout: 20_000 });
+  expect(sent).toEqual([]);
+  await expect(info).toContainText("Envia ao Open-Meteo");
+  await info.getByRole("button", { name: "Ver o clima de lá" }).click();
+  await expect(info).toContainText("27 °C");
+  await expect(info.getByRole("link", { name: "Open-Meteo" })).toBeVisible();
+  expect(sent.map((body) => JSON.parse(body))).toEqual([{ lat: 15.8, lon: 132.1 }]);
+});
+
+test("com a localização liberada, sai do outro lado de onde a pessoa está", async ({ page, context }) => {
+  test.slow();
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 40.4, longitude: -3.7 });
+  await page.goto("/lab/outro-lado-do-mundo");
+  await ready(page);
+  await page.getByRole("button", { name: "Usar onde estou" }).click();
+  await expect(page.locator(".lab-antipode-info")).toContainText("40,4° S, 176,3° L", { timeout: 20_000 });
+});
+
+test("os peixes passam para a segunda janela e continuam quando ela fecha", async ({ page, context }) => {
+  test.slow();
+  await page.goto("/lab/duas-janelas");
+  await ready(page);
+  const plate = page.locator(".lab-pond-plate");
+  await expect(plate).toContainText("13");
+  // No teste as janelas não têm lugar na tela: a segunda é posta ao lado da primeira.
+  const [second] = await Promise.all([context.waitForEvent("page"), page.getByRole("button", { name: "Abrir a segunda janela" }).click()]);
+  await second.locator(".lab-pond-plate").waitFor();
+  await second.evaluate(() => void Object.defineProperty(window, "screenX", { get: () => 1500 }));
+  await expect(plate).toContainText("aqui e na outra janela");
+  const count = async (which: Page) => Number.parseInt(await which.locator(".lab-pond-plate").innerText());
+  await expect.poll(() => count(second), { timeout: 30_000 }).toBeGreaterThan(0);
+  expect(await count(page)).toBeLessThan(13);
+  await second.close();
+  await expect(plate).toContainText("Abra outra janela");
+});
+
+test("janela bloqueada pelo navegador vira duas na mesma tela", async ({ page }) => {
+  await page.addInitScript(() => (window.open = () => null));
+  await page.goto("/lab/duas-janelas");
+  await ready(page);
+  await page.getByRole("button", { name: "Abrir a segunda janela" }).click();
+  await expect(page.getByText("O navegador não deixou abrir outra janela.")).toBeVisible();
+  await expect(page.locator(".lab-pond-plate")).toContainText("um número para cada recorte");
+});
+
+test("o ritmo vira uma digital que dá para salvar, sem guardar o texto", async ({ page }) => {
+  test.slow();
+  await page.goto("/lab/digital-do-teclado");
+  await ready(page);
+  await page.keyboard.type("xilofonista albanes tocando no poente azul", { delay: 25 });
+  await expect(page.getByText("Pronta. Esta é a sua.")).toBeVisible();
+  const kept = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.body.innerHTML]));
+  expect(kept).not.toMatch(/xilofonista|albanes/);
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Salvar imagem" }).click()]);
+  expect(file.suggestedFilename()).toBe("digital-do-teclado.png");
+  await page.getByRole("button", { name: "Fazer outra" }).click();
+  await expect(page.getByText("Digite qualquer coisa")).toBeVisible();
+});
+
+test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith("webgl") ? null : (real as (...all: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  for (const path of ["/lab/liquido", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado"]) {
+    await page.goto(path);
+    await expect(page.getByText("precisa de gráficos 3D")).toBeVisible();
+  }
+});

@@ -209,6 +209,7 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
   let time = 0;
   let journey = -1;
   let turned = false;
+  let before = 0;
 
   const nearer = (from: number, to: number) => ((((to - from + 180) % 360) + 360) % 360) - 180;
   const lay = () => {
@@ -222,10 +223,13 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
       level = next;
       resize();
     },
-    step(seconds) {
+    step(seconds, now) {
       time += seconds;
+      // Em aparelho lento a travessia perde quadros, mas não demora mais.
+      const passed = Math.min(0.25, (now - before) / 1000);
+      before = now;
       if (journey >= 0) {
-        journey += still ? 1 : seconds / CROSSING;
+        journey += still ? 1 : passed / CROSSING;
         if (journey > 0.5 && !turned) {
           // No centro da Terra, a câmera já se vira para a saída.
           turned = true;
