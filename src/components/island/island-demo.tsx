@@ -17,12 +17,15 @@ import { motionFlag } from "@/lib/flag";
 import type { Contributions } from "@/lib/github/contributions";
 import { whenSettled } from "@/lib/morph";
 import { useReducedMotion } from "@/lib/pipo/use-awake";
-import { renew } from "@/lib/renew";
+import { isMissingFile, renew } from "@/lib/renew";
 import { cn } from "@/lib/utils";
 
 /** Meia largura e altura do balão, com folga: a borda da tela não corta. */
 const TIP_HALF = 118;
 const TIP_TALL = 84;
+
+/** O navegador às vezes recusa o 3D por um instante, ou a placa de vídeo cai: quanto esperar antes de cada nova tentativa, em ms. */
+const AGAIN = [500, 2000];
 
 /** Até o clima chegar: Brasília, sem horário de verão, em um dia comum. */
 const USUAL = { offset: -10_800, sunrise: 6, sunset: 18 };
@@ -156,8 +159,11 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
     return () => leaving.abort();
   }, []);
 
-  const mount = useEffectEvent((scene: typeof import("@/island/scene"), { createSong }: typeof import("@/island/song")) => {
+  const tries = useRef(0);
+  const [attempt, setAttempt] = useState(0);
+  const mount = useEffectEvent((scene: typeof import("@/island/scene"), { createSong }: typeof import("@/island/song"), lost: () => void) => {
     if (!host.current) return;
+    host.current.replaceChildren();
     song.current = createSong({ sound, music, soundVolume, musicVolume });
     island.current = scene.mountIsland(host.current, {
       counts,
@@ -181,30 +187,41 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
           node.style.translate = `calc(${x}px - 50%) calc(${Math.max(TIP_TALL, next.y - 14)}px - 100%)`;
         },
         ready: () => setState("ready"),
-        lost: () => setState("failed"),
+        lost,
       },
     });
   });
   useEffect(() => {
     let left = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const again = () => {
+      if (left) return;
+      const wait = AGAIN[tries.current++];
+      if (wait === undefined) return setState("failed");
+      setState("loading");
+      timer = setTimeout(() => setAttempt((count) => count + 1), wait);
+    };
     void (async () => {
       try {
         // Baixa durante a abertura, e só monta depois dela: montar trava uns quadros.
         const [scene, song] = await Promise.all([import("@/island/scene"), import("@/island/song"), whenSettled()]);
-        if (!left) mount(scene, song);
+        if (!left) mount(scene, song, again);
       } catch (error) {
         await renew(error);
-        if (!left) setState("failed");
+        // Arquivo que não veio continua sem vir até recarregar: aí não adianta insistir.
+        if (!isMissingFile(error)) again();
+        else if (!left) setState("failed");
       }
     })();
     return () => {
       left = true;
+      clearTimeout(timer);
       island.current?.dispose();
       island.current = null;
       song.current?.dispose();
       song.current = null;
     };
-  }, []);
+  }, [attempt]);
 
   const date = (at: number, year = true) => format.dateTime(dateOf(start, at), { day: "numeric", month: "long", year: year ? "numeric" : undefined, timeZone: "UTC" });
   const count = (at: number) => home("github.count", { count: counts[at] });
@@ -240,6 +257,11 @@ export function IslandDemo({ title, start, counts, children }: Pick<Contribution
           <p role="status" className={cn("mt-2", ready && "sr-only")}>
             {state === "loading" ? t("loading") : state === "failed" ? t("failed") : ""}
           </p>
+          {state === "failed" && (
+            <button type="button" onClick={() => location.reload()} className="pointer-events-auto mt-4 min-h-11 rounded-full bg-ink px-5 font-medium text-page">
+              {t("reload")}
+            </button>
+          )}
         </div>
 
         {state !== "failed" && (

@@ -70,19 +70,39 @@ test("no cartão, cada pico conta a sua semana", async ({ page }) => {
   const box = (await card.boundingBox())!;
   // O céu não conta nada; a terra, sim.
   await page.mouse.move(box.x + box.width * 0.6, box.y + 20);
-  await expect(card.getByText(/^semana de/)).toHaveCount(0);
+  await expect(page.getByText(/^semana de/)).toHaveCount(0);
   await expect(async () => {
     for (let away = 12; away < 400; away += 14) {
       await page.mouse.move(box.x + box.width - away, box.y + box.height - 20);
       await page.waitForTimeout(60);
-      if (await card.getByText(/^semana de \d+ de \p{L}+$/u).count()) return;
+      if (await page.getByText(/^semana de \d+ de \p{L}+$/u).count()) return;
     }
     throw new Error("nenhuma semana com código");
   }).toPass({ timeout: 10_000 });
-  await expect(card.getByText(/^\d+ contribuiç(ão|ões)$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ contribuiç(ão|ões)$/)).toBeVisible();
   await page.mouse.move(10, 10);
-  await expect(card.getByText(/^semana de/)).toHaveCount(0);
+  await expect(page.getByText(/^semana de/)).toHaveCount(0);
 });
+
+for (const [how, once] of [["recusa o 3D", "refuse"], ["derruba o 3D na abertura", "lose"]] as const)
+  test(`quando o navegador ${how} uma vez, a ilha tenta de novo sozinha`, async ({ page }) => {
+    test.slow();
+    await page.addInitScript((once) => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      let asked = 0;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        const first = kind === "webgl2" && !asked++;
+        if (first && once === "refuse") return null;
+        const context = real.call(this, kind, ...(rest as [])) as WebGL2RenderingContext;
+        if (first) setTimeout(() => context.getExtension("WEBGL_lose_context")!.loseContext());
+        return context;
+      } as typeof real;
+    }, once);
+    await page.goto("/github");
+    await expect(opener(page)).toBeEnabled({ timeout: 40_000 });
+    await expect(island(page).locator("[role=img] canvas")).toHaveCount(1);
+    await expect(island(page).getByText("O 3D não abriu")).toHaveCount(0);
+  });
 
 test("a ilha nasce com som, a música entra no fim, e dá para desligar", async ({ page }) => {
   test.slow();
@@ -145,7 +165,8 @@ test("sem WebGL, a página avisa e continua útil", async ({ page }) => {
   });
   await page.goto("/github");
   const notice = island(page).getByRole("status");
-  await expect(notice).toHaveText("O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.");
+  await expect(notice).toHaveText("O 3D não abriu. Recarregar costuma resolver.");
+  await expect(island(page).getByRole("button", { name: "Recarregar" })).toBeVisible();
   // A home chega por trás um pouco depois, e os efeitos dela também usam canvas.
   await page.locator("[data-home] [data-morph=github]").waitFor({ state: "attached" });
   await page.waitForTimeout(300);
