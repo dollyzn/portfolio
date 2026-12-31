@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1798,5 +1798,114 @@
 @keyframes lab-safe-spin {
   to {
     transform: rotate(150deg);
+  }
+}
+
+.lab-sky {
+  --page: #0f5fc4;
+  --raised: #0b4a9c;
+  --surface: #155bb5;
+  --ink: #ffffff;
+  --soft: #d6e9ff;
+  --quiet: #bcd9fb;
+  --line: #3f86da;
+  --accent: #ffe98f;
+  color-scheme: dark;
+}
+
+.dark .lab-sky {
+  --page: #03080d;
+  --raised: #0a1c24;
+  --surface: #13303a;
+  --ink: #eaf6f3;
+  --soft: #b4d0cf;
+  --quiet: #93b4b4;
+  --line: #234550;
+  --accent: #ffc978;
+}
+
+.lab-sky-head {
+  position: absolute;
+  top: 4.25rem;
+  left: 1.25rem;
+  color: var(--ink);
+}
+
+.lab-sky-city {
+  display: block;
+  max-width: calc(100vw - 2.5rem);
+  margin-left: -0.2rem;
+  field-sizing: content;
+  padding-right: 0.5rem;
+  background: transparent;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.75rem);
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.lab-sky-city option {
+  background: var(--raised);
+  font-size: 1rem;
+}
+
+.lab-sky-day {
+  min-height: 2.75rem;
+  background: transparent;
+  color: inherit;
+}
+
+.lab-sky-spot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.lab-sky-tag {
+  position: absolute;
+  max-width: 17rem;
+  padding: 0.625rem 1rem 0.75rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--raised) 88%, transparent);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.lab-sky-tag:empty {
+  display: none;
+}
+
+@media (max-height: 43rem) and (max-width: 48rem) {
+  .lab-sky-fact {
+    display: none;
+  }
+}
+
+.lab-sky-ring {
+  position: absolute;
+  transform: var(--ring);
+}
+
+.lab-sky-ring[data-on]::before {
+  content: "";
+  position: absolute;
+  inset: -26px auto auto -26px;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-sky-turn {
+    animation: lab-sky-turn 90s linear infinite;
+  }
+}
+
+@keyframes lab-sky-turn {
+  to {
+    transform: rotate(-360deg);
   }
 }

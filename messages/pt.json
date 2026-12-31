@@ -1386,8 +1386,8 @@
         "name": "Localização",
         "use": "Usar onde estou",
         "start": "Usar onde estou",
-        "skip": "Escolher no globo",
-        "stop": "Escolher outro ponto",
+        "skip": "Escolher eu mesmo",
+        "stop": "Escolher outro lugar",
         "away": "A busca parou enquanto você estava fora.",
         "trouble": "{why, select, denied {A localização não foi liberada. Dá para mudar isso no cadeado, ao lado do endereço.} insecure {A localização só funciona em endereço seguro, com HTTPS.} other {Não consegui saber onde você está.}}"
       }
@@ -1760,6 +1760,45 @@
         "why": "Com o movimento, o celular inteiro vira o botão: gire o aparelho como se fosse a maçaneta.",
         "privacy": "O giro é lido só neste aparelho. Nada é enviado.",
         "without": "O cursor, o dedo e as setas também giram o botão."
+      },
+      "sky": {
+        "title": "Céu de agora",
+        "line": "As estrelas, a Lua e os planetas que estão sobre você neste momento, mesmo de dia.",
+        "metaDescription": "O céu que está sobre você agora, com estrelas, Lua e planetas calculados no aparelho. No celular, é só apontar para o alto.",
+        "hint": "Arraste o céu e veja as constelações acenderem. A roda do mouse aproxima.",
+        "hintTouch": "Arraste o céu, ou ligue o movimento e aponte o celular para cima.",
+        "scene": "O céu deste momento, com as estrelas, a Lua, o Sol e os planetas no lugar certo, acima de um horizonte com árvores. As constelações se desenham quando você olha para elas.",
+        "over": "O céu sobre",
+        "here": "onde você está",
+        "day": "Ver o céu de outro dia, como o do seu nascimento",
+        "now": "Voltar para agora",
+        "hour": "Hora",
+        "visit": "Próximo astro",
+        "save": "Salvar a imagem",
+        "caption": "O céu sobre {where}",
+        "file": "ceu",
+        "up": "A {degrees}° de altura, para o {wind}",
+        "down": "Abaixo do horizonte, do outro lado da Terra",
+        "moonlight": "A luz dela levou um segundo e pouco até você.",
+        "minutes": "A luz que chega agora saiu de lá há {minutes, plural, one {# minuto} other {# minutos}}.",
+        "hours": "A luz que chega agora saiu de lá há {hours} horas.",
+        "years": "A luz que chega agora saiu de lá por volta de {left}.",
+        "winds": "norte, nordeste, leste, sudeste, sul, sudoeste, oeste, noroeste",
+        "windsShort": "N NE L SE S SO O NO",
+        "bodies": {
+          "sun": "Sol",
+          "moon": "Lua",
+          "mercury": "Mercúrio",
+          "venus": "Vênus",
+          "mars": "Marte",
+          "jupiter": "Júpiter",
+          "saturn": "Saturno"
+        },
+        "why": "Com a sua localização, o céu mostrado é exatamente o que está sobre você.",
+        "privacy": "A posição é usada só neste aparelho, para fazer a conta. Ela não é enviada nem guardada.",
+        "motionWhy": "Com o movimento, você aponta o celular para o céu e vê o que está naquela direção.",
+        "motionPrivacy": "A direção do celular é lida só neste aparelho e não é guardada.",
+        "without": "Dá para escolher uma cidade e arrastar o céu."
       }
     },
     "warming": "Preparando a leitura"

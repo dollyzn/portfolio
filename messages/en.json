@@ -1386,8 +1386,8 @@
         "name": "Location",
         "use": "Use my location",
         "start": "Use my location",
-        "skip": "Pick on the globe",
-        "stop": "Pick another point",
+        "skip": "Choose myself",
+        "stop": "Choose another place",
         "away": "The search stopped while you were away.",
         "trouble": "{why, select, denied {Location wasn't allowed. You can change that from the icon next to the address.} insecure {Location only works on a secure address, with HTTPS.} other {I couldn't find out where you are.}}"
       }
@@ -1760,6 +1760,45 @@
         "why": "With motion, the whole phone becomes the dial: turn it as if it were the knob.",
         "privacy": "The turning is read on this device only. Nothing is sent.",
         "without": "The cursor, your finger and the arrow keys turn the dial too."
+      },
+      "sky": {
+        "title": "The Sky Now",
+        "line": "The stars, the Moon and the planets above you at this moment, even in daylight.",
+        "metaDescription": "The sky above you right now, with stars, Moon and planets worked out on your device. On a phone, just point it up.",
+        "hint": "Drag the sky and watch the constellations light up. The mouse wheel zooms.",
+        "hintTouch": "Drag the sky, or turn on motion and point your phone up.",
+        "scene": "The sky at this moment, with the stars, the Moon, the Sun and the planets in their right places above a horizon with trees. Constellations draw themselves when you look at them.",
+        "over": "The sky over",
+        "here": "where you are",
+        "day": "See the sky on another day, like the day you were born",
+        "now": "Back to now",
+        "hour": "Time",
+        "visit": "Next world",
+        "save": "Save the picture",
+        "caption": "The sky over {where}",
+        "file": "sky",
+        "up": "{degrees}° up, facing {wind}",
+        "down": "Below the horizon, on the other side of the Earth",
+        "moonlight": "Its light took a little over a second to reach you.",
+        "minutes": "The light arriving now left it {minutes, plural, one {# minute} other {# minutes}} ago.",
+        "hours": "The light arriving now left it {hours} hours ago.",
+        "years": "The light arriving now left it around {left}.",
+        "winds": "north, northeast, east, southeast, south, southwest, west, northwest",
+        "windsShort": "N NE E SE S SW W NW",
+        "bodies": {
+          "sun": "Sun",
+          "moon": "Moon",
+          "mercury": "Mercury",
+          "venus": "Venus",
+          "mars": "Mars",
+          "jupiter": "Jupiter",
+          "saturn": "Saturn"
+        },
+        "why": "With your location, the sky shown is exactly the one above you.",
+        "privacy": "Your position is used only on this device, for the maths. It is never sent or stored.",
+        "motionWhy": "With motion, you point your phone at the sky and see what is in that direction.",
+        "motionPrivacy": "The phone's direction is read only on this device and is not stored.",
+        "without": "You can choose a city and drag the sky."
       }
     },
     "warming": "Getting ready"

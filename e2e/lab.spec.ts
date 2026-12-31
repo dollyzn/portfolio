@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio", "Cofre"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz", "Assobio", "Cofre", "Céu de agora"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -101,6 +101,7 @@ const DENIED = [
   ["/lab/teatro-de-sombras", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/banda-de-uma-voz", "Ligar o microfone", "O microfone não foi liberado"],
   ["/lab/assobio", "Ligar o microfone", "O microfone não foi liberado"],
+  ["/lab/ceu-de-agora", "Usar onde estou", "A localização não foi liberada"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -603,6 +604,56 @@ test("girar o celular gira o botão do cofre", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Parar de usar o movimento" })).toBeVisible();
   await crack(page, () => page.evaluate(() => void ((window as unknown as { __turn: number }).__turn += 4)));
   await expect(page.getByText("O cofre abriu.")).toBeAttached();
+});
+
+test("o céu muda de cidade, de hora e de dia, e leva até um astro", async ({ page }) => {
+  await page.goto("/lab/ceu-de-agora");
+  await ready(page);
+  const picture = page.locator(".lab-stage canvas");
+  await page.getByRole("combobox", { name: "O céu sobre" }).selectOption({ label: "Tóquio" });
+  const clock = page.locator(".lab-sky-head time");
+  const before = await clock.innerText();
+  await page.getByRole("slider", { name: "Hora" }).fill("300");
+  await expect(clock).not.toHaveText(before);
+  await page.getByRole("button", { name: "Próximo astro" }).click();
+  await expect(page.locator(".lab-sky-tag")).toContainText(/Sol|Lua|Mercúrio|Vênus|Marte|Júpiter|Saturno/);
+  await page.getByLabel("Ver o céu de outro dia").fill("1999-08-11");
+  await expect(page.getByLabel("Ver o céu de outro dia")).toHaveValue("1999-08-11");
+  await page.getByRole("button", { name: "Voltar para agora" }).click();
+  await expect(page.getByRole("button", { name: "Voltar para agora" })).toHaveCount(0);
+  await expect(picture).toBeVisible();
+});
+test("com a localização, o céu é o de onde a pessoa está, e nada sai do aparelho", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 40.4, longitude: -3.7 });
+  await page.goto("/lab/ceu-de-agora");
+  await ready(page);
+  const sent: string[] = [];
+  page.on("request", (request) => /40\.4|clima/.test(request.url() + (request.postData() ?? "")) && sent.push(request.url()));
+  const card = page.locator("#lab-controls");
+  await card.getByRole("button", { name: "Usar onde estou" }).click();
+  await card.getByRole("button", { name: "Usar onde estou" }).click();
+  await expect(page.getByRole("combobox", { name: "O céu sobre" })).toHaveValue("here");
+  await card.getByRole("button", { name: "Escolher outro lugar" }).click();
+  await expect(page.getByRole("combobox", { name: "O céu sobre" })).not.toHaveValue("here");
+  expect(sent).toEqual([]);
+});
+test("apontar o celular vira o céu", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const event of [DeviceOrientationEvent, DeviceMotionEvent]) Object.assign(event, { requestPermission: () => Promise.resolve("granted") });
+    Object.assign(window, { __alpha: 0 });
+    setInterval(() => dispatchEvent(new DeviceOrientationEvent("deviceorientationabsolute", { absolute: true, alpha: (window as unknown as { __alpha: number }).__alpha, beta: 120, gamma: 0 })), 16);
+  });
+  await page.goto("/lab/ceu-de-agora");
+  await ready(page);
+  const card = page.locator("#lab-controls");
+  await card.getByRole("button", { name: "Usar o movimento" }).click();
+  await card.getByRole("button", { name: "Usar o movimento" }).click();
+  await expect(page.getByRole("button", { name: "Parar de usar o movimento" })).toBeVisible();
+  const tag = page.locator(".lab-sky-tag");
+  await expect(tag).toContainText(/norte|noroeste|nordeste|oeste/);
+  await page.evaluate(() => void Object.assign(window, { __alpha: 160 }));
+  await expect(tag).toContainText(/para o su|Abaixo/);
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

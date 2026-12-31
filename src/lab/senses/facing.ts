@@ -17,6 +17,12 @@ export function facingOf(alpha: number, beta: number, gamma: number): Facing {
     out: [ca * sg + sa * sb * cg, sa * sg - ca * sb * cg, cb * cg],
   };
 }
+/** Com o celular deitado de lado, a direita e o alto da tela já não são os do aparelho. */
+export function onScreen({ right, up, out }: Facing, angle: number): Facing {
+  const [s, c] = [Math.sin(angle * RAD), Math.cos(angle * RAD)];
+  const blend = (a: Vector, b: Vector, x: number, y: number): Vector => [a[0] * x + b[0] * y, a[1] * x + b[1] * y, a[2] * x + b[2] * y];
+  return { right: blend(right, up, c, -s), up: blend(right, up, s, c), out };
+}
 /** Quanto o aparelho girou no plano da tela, em graus no sentido do relógio. Vale deitado na mesa e em pé na mão. */
 export const spinOf = (before: Facing, after: Facing) => -Math.atan2(dot(after.right, before.up), dot(after.right, before.right)) / RAD;
 

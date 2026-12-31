@@ -32,6 +32,7 @@ export const routing = defineRouting({
     "/lab/banda-de-uma-voz": { en: "/lab/one-voice-band" },
     "/lab/assobio": { en: "/lab/whistle" },
     "/lab/cofre": { en: "/lab/safe" },
+    "/lab/ceu-de-agora": { en: "/lab/sky-now" },
   },
 });
 
