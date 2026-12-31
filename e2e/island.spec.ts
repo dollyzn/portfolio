@@ -331,3 +331,19 @@ test.describe("com movimento reduzido", () => {
     await expect(timeline(page)).not.toHaveValue("0");
   });
 });
+
+test.describe("sem a animação de entrada", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("o desenho do cartão aparece sem o cursor em cima", async ({ page }) => {
+    await page.goto("/");
+    // Atrás do fundo do cartão, o mar viria depois dele na pilha, e a serra só surgiria no hover.
+    const pile = await page.locator('[data-morph="github"]').evaluate((node) => {
+      const { left, bottom } = node.getBoundingClientRect();
+      // O desenho ignora o cursor, e a pilha só conta quem o recebe.
+      node.querySelector<HTMLElement>(".peaks-sea")!.style.pointerEvents = "auto";
+      return document.elementsFromPoint(left + 200, bottom - 6).flatMap((one) => (one === node ? "cartão" : one.matches(".peaks-sea") ? "mar" : []));
+    });
+    expect(pile).toEqual(["mar", "cartão"]);
+  });
+});
