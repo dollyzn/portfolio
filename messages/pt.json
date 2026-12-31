@@ -206,7 +206,8 @@
     "github": {
       "title": "{count, number} contribuições no GitHub",
       "year": "No último ano.",
-      "map": "Mapa das contribuições do último ano, dia a dia.",
+      "map": "O último ano de contribuições como uma serra de blocos: quanto mais código na semana, mais alto o pico.",
+      "week": "semana de {date}",
       "count": "{count, plural, =0 {nenhuma contribuição} one {# contribuição} other {# contribuições}}"
     },
     "tech": {

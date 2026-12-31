@@ -74,6 +74,17 @@ function copyOf(element: HTMLElement) {
   return copy;
 }
 
+/** As animações da cópia começariam do zero, e o que passeia pelo cartão daria um pulo: elas seguem de onde estavam. */
+function keepPace(element: HTMLElement, copy: HTMLElement) {
+  const running = element.getAnimations({ subtree: true }).filter((one) => one instanceof CSSAnimation);
+  if (!running.length) return;
+  for (const one of copy.getAnimations({ subtree: true })) {
+    if (!(one instanceof CSSAnimation)) continue;
+    const twin = running.findIndex(({ animationName }) => animationName === one.animationName);
+    if (twin >= 0) one.currentTime = running.splice(twin, 1)[0].currentTime;
+  }
+}
+
 /** Desenha `element`, que mede `size`, na largura de `box`: aumenta sem distorcer e corta o que sobra. */
 function fit(element: HTMLElement, size: Box, box: Box, scale = box.w / size.w) {
   element.style.transformOrigin = "0 0";
@@ -162,6 +173,7 @@ function prepare() {
   Object.assign(sheet.style, { zIndex: "41", overflow: "clip", pointerEvents: "none" });
   sheet.append(ghost);
   document.body.append(sheet);
+  keepPace(card, ghost);
   // Transparente, e não escondido: assim ele ainda recebe o clique de quem mudou de ideia.
   card.style.opacity = "0";
   card.style.transition = "none";
