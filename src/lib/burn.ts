@@ -27,7 +27,13 @@ function noise(x: number, y: number) {
 
 /** Devolve quem acende e apaga: 1 queima tudo, 0 traz de volta. Dá para mudar de ideia no meio. */
 export function mountBurn(canvas: HTMLCanvasElement, image: HTMLImageElement) {
-  const context = canvas.getContext("2d")!;
+  const context = canvas.getContext("2d");
+  // Sem canvas não há fogo: a foto troca de uma vez, e a página não cai junto.
+  if (!context) return { to: (next: 0 | 1) => void (image.style.opacity = next ? "0" : ""), stop() {} };
+  return burnWith(context, canvas, image);
+}
+
+function burnWith(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement, image: HTMLImageElement) {
   let side = 0;
   let whole = 0;
   let picture: Uint8ClampedArray;

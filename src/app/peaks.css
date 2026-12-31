@@ -1,0 +1,196 @@
+/* O cartão do GitHub: o ano em uma serra de blocos (`src/lib/github/landscape.ts`). De dia no tema claro, de noite no escuro. */
+.peaks {
+  --peak-sky: #8cc6f2;
+  --peak-low: #e4f3fb;
+  --peak-sun: #fff3b8;
+  --peak-glow: rgb(255 246 200 / 0.45);
+  --peak-cloud: rgb(255 255 255 / 0.9);
+  --peak-far: #b9d6ea;
+  --peak-near: #9dc3de;
+  --peak-grass: #7aae50;
+  --peak-dirt: #8b6747;
+  --peak-stone: #8c8f95;
+  --peak-snow: #f6f9fd;
+  --peak-leaves: #4f8a3a;
+  --peak-bark: #6f5238;
+  --peak-sea: #4488c4;
+  --peak-deep: #3577b5;
+  --peak-foam: rgb(255 255 255 / 0.5);
+  min-height: 13.25rem;
+}
+
+.dark .peaks {
+  --peak-sky: #0b1230;
+  --peak-low: #28406e;
+  --peak-sun: #dfe8fa;
+  --peak-glow: rgb(190 210 255 / 0.12);
+  --peak-cloud: rgb(70 92 140 / 0.55);
+  --peak-far: #22376a;
+  --peak-near: #1b2c58;
+  --peak-grass: #3f6a3c;
+  --peak-dirt: #4c3b33;
+  --peak-stone: #4a5063;
+  --peak-snow: #c4d0e8;
+  --peak-leaves: #2c4f33;
+  --peak-bark: #3b2d27;
+  --peak-sea: #26478a;
+  --peak-deep: #1d3a74;
+  --peak-foam: rgb(170 200 255 / 0.25);
+}
+
+/* Nos temas secretos, a serra usa as cores do tema. */
+:root[data-look] .peaks {
+  --peak-sky: var(--raised);
+  --peak-low: var(--raised);
+  --peak-sun: var(--map-4);
+  --peak-glow: transparent;
+  --peak-cloud: var(--surface);
+  --peak-far: color-mix(in oklab, var(--map-1) 45%, var(--raised));
+  --peak-near: color-mix(in oklab, var(--map-1) 75%, var(--raised));
+  --peak-grass: var(--map-3);
+  --peak-dirt: var(--map-2);
+  --peak-stone: var(--map-1);
+  --peak-snow: var(--map-4);
+  --peak-leaves: var(--map-3);
+  --peak-bark: var(--map-2);
+  --peak-sea: var(--map-1);
+  --peak-deep: color-mix(in oklab, var(--map-1) 80%, #000);
+  --peak-foam: var(--map-2);
+}
+
+@media (width >= 60rem) {
+  .peaks {
+    min-height: 9.875rem;
+  }
+}
+
+.peaks-view {
+  --sea: 17px;
+  border-radius: calc(1.75rem - 1px);
+  background: linear-gradient(var(--peak-sky), var(--peak-low) 88%);
+}
+
+/* Estes dois têm cartão de canto reto. */
+:root:is([data-look="cs"], [data-look="blocos"]) .peaks-view {
+  border-radius: 0;
+}
+
+.peaks-view svg {
+  max-width: none;
+  shape-rendering: crispEdges;
+}
+
+.peaks-stars {
+  fill: #d2e1ff;
+  opacity: 0;
+  mask: linear-gradient(#000 35%, transparent 75%);
+}
+
+.dark .peaks-stars {
+  opacity: 0.6;
+}
+
+.peaks-sun {
+  left: max(26rem, 47%);
+  top: 1.5rem;
+  background: var(--peak-sun);
+  box-shadow: 0 0 0 5px var(--peak-glow);
+}
+
+.peaks-clouds {
+  fill: var(--peak-cloud);
+}
+
+.peaks-far,
+.peaks-land {
+  bottom: var(--sea);
+}
+
+.peaks-far {
+  fill: var(--peak-far);
+}
+
+.peaks-far path + path {
+  fill: var(--peak-near);
+}
+
+.peaks-dark {
+  fill: rgb(0 0 0 / 0.09);
+}
+
+.peaks-light {
+  fill: rgb(255 255 255 / 0.1);
+}
+
+.peaks-sea {
+  height: var(--sea);
+  background:
+    linear-gradient(90deg, var(--peak-foam) 14px, transparent 0) 9px 0 / 91px 2px repeat-x,
+    linear-gradient(90deg, var(--peak-foam) 7px, transparent 0) 52px 7px / 133px 2px repeat-x,
+    linear-gradient(var(--peak-sea) 7px, var(--peak-deep) 0);
+}
+
+.peaks-week {
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+/* Em tela estreita o texto fica em cima, e o sol vai para o canto. */
+@media (width < 40rem) {
+  .peaks-sun {
+    left: auto;
+    right: 9.5rem;
+    top: 4.75rem;
+  }
+}
+
+@media (width < 23rem) {
+  .peaks-sun {
+    right: 1.5rem;
+    top: 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .peaks-clouds {
+    animation: peaks-drift 70s ease-in-out infinite alternate;
+  }
+
+  [data-motion="off"] .peaks-clouds {
+    animation-play-state: paused;
+  }
+
+  /* Ao abrir o site, a serra sai do mar. */
+  [data-intro] .peaks-far,
+  [data-intro] .peaks-land {
+    animation: peaks-emerge 1100ms 800ms var(--ease-out-expo) backwards;
+  }
+
+  [data-intro] .peaks-far {
+    animation-delay: 650ms;
+  }
+
+  /* O sol, ou a lua, nasce de trás dela. */
+  [data-intro] .peaks-sun {
+    animation: peaks-dawn 1600ms 900ms cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+  }
+}
+
+@keyframes peaks-drift {
+  to {
+    transform: translateX(-3.5rem);
+  }
+}
+
+@keyframes peaks-dawn {
+  from {
+    transform: translateY(12rem);
+  }
+}
+
+@keyframes peaks-emerge {
+  from {
+    transform: translateY(100%);
+  }
+}

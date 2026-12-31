@@ -123,25 +123,6 @@ test("com movimento reduzido nada anima", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 1000 }).toBe(0);
 });
 
-test("o mapa do GitHub mostra o dia em um balão que segue o cursor", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const map = (await page.getByRole("img", { name: /^Mapa/ }).boundingBox())!;
-  const date = page.getByText(/^\d+ de \p{L}+ de 20\d\d$/u);
-  // Antes de a página acordar, o cursor não é ouvido.
-  await expect(async () => {
-    await page.mouse.move(10, 10);
-    await page.mouse.move(map.x + map.width - 6, map.y + 6);
-    await expect(date).toBeVisible({ timeout: 500 });
-  }).toPass();
-  const first = await date.textContent();
-  await page.mouse.move(map.x + map.width - 6 - 14, map.y + 6);
-  await expect(date).not.toHaveText(first!);
-  await expect(page.getByText(/^(nenhuma|\d+) contribuiç\S+$/)).toBeVisible();
-  await page.mouse.move(10, 10);
-  await expect(date).toHaveCount(0);
-});
-
 test("a tela aberta rola por dentro e o X continua à vista", async ({ page }) => {
   await page.goto("/react-menu");
   // O foco entra na tela quando a página acorda: é ele que faz as teclas rolarem.

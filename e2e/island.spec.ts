@@ -28,6 +28,62 @@ test("o cartão do GitHub abre a ilha, e o ano nasce do mar", async ({ page }) =
   await expect.poll(async () => Number(await timeline(page).inputValue())).toBeGreaterThan(day);
 });
 
+test("a abertura já mostra o mar, e o 3D só aparece depois de desenhado", async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const seen = { drawn: false, early: false };
+    Object.assign(window, { seen });
+    const draw = WebGL2RenderingContext.prototype.drawElements;
+    WebGL2RenderingContext.prototype.drawElements = function (...all) {
+      seen.drawn = true;
+      draw.apply(this, all);
+    };
+    new MutationObserver(() => {
+      if (!seen.drawn && document.querySelector(".island [role=img].opacity-100")) seen.early = true;
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  });
+  await at(page, "12:00");
+  await page.goto("/github");
+  const colors = () =>
+    page.evaluate(async () => {
+      const ocean = new Image();
+      ocean.src = getComputedStyle(document.querySelector(".island")!).backgroundImage.match(/^url\("(.+)"\)$/)?.[1] ?? "";
+      await ocean.decode().catch(() => {});
+      const paper = Object.assign(document.createElement("canvas"), { width: 100, height: 100 }).getContext("2d", { willReadFrequently: true })!;
+      if (ocean.naturalWidth) paper.drawImage(ocean, 0, 0, 100, 100);
+      return [2, 60].map((row) => [...paper.getImageData(50, row, 1, 1).data.slice(0, 3)]);
+    });
+  // Ao meio-dia: céu claro em cima, água azul embaixo.
+  await expect.poll(async () => (await colors())[0][2]).toBeGreaterThan(200);
+  const [, [red, , blue]] = await colors();
+  expect(blue).toBeGreaterThan(red + 60);
+  await expect(opener(page)).toBeEnabled({ timeout: 30_000 });
+  expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ drawn: true, early: false });
+});
+
+test("no cartão, cada pico conta a sua semana", async ({ page }) => {
+  // Sem a entrada, o cartão já está no lugar quando é medido.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const card = page.locator("[data-morph=github]");
+  await expect(card.getByRole("img", { name: /serra de blocos/ })).toBeVisible();
+  const box = (await card.boundingBox())!;
+  // O céu não conta nada; a terra, sim.
+  await page.mouse.move(box.x + box.width * 0.6, box.y + 20);
+  await expect(card.getByText(/^semana de/)).toHaveCount(0);
+  await expect(async () => {
+    for (let away = 12; away < 400; away += 14) {
+      await page.mouse.move(box.x + box.width - away, box.y + box.height - 20);
+      await page.waitForTimeout(60);
+      if (await card.getByText(/^semana de \d+ de \p{L}+$/u).count()) return;
+    }
+    throw new Error("nenhuma semana com código");
+  }).toPass({ timeout: 10_000 });
+  await expect(card.getByText(/^\d+ contribuiç(ão|ões)$/)).toBeVisible();
+  await page.mouse.move(10, 10);
+  await expect(card.getByText(/^semana de/)).toHaveCount(0);
+});
+
 test("a ilha nasce com som, a música entra no fim, e dá para desligar", async ({ page }) => {
   test.slow();
   // Conta o que toca, sem depender de caixa de som.
@@ -82,8 +138,18 @@ test("sem WebGL, a página avisa e continua útil", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
+  // Rede lenta: a home monta antes de a foto dela chegar.
+  await page.route(/avatar/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue().catch(() => {});
+  });
   await page.goto("/github");
-  await expect(island(page).getByRole("status")).toHaveText("O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.");
+  const notice = island(page).getByRole("status");
+  await expect(notice).toHaveText("O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.");
+  // A home chega por trás um pouco depois, e os efeitos dela também usam canvas.
+  await page.locator("[data-home] [data-morph=github]").waitFor({ state: "attached" });
+  await page.waitForTimeout(300);
+  await expect(notice).toBeAttached();
   await expect(page.getByRole("link", { name: "Ver o perfil" })).toHaveAttribute("href", /github\.com/);
 });
 
@@ -217,7 +283,7 @@ test.describe("com movimento reduzido", () => {
   test("o balão diz o que houve no dia que está debaixo do cursor", async ({ page }) => {
     await page.goto("/github");
     await expect(page.getByRole("button", { name: "Ver de novo" })).toBeEnabled({ timeout: 30_000 });
-    const box = (await page.locator(".island canvas").boundingBox())!;
+    const box = (await page.locator(".island [role=img] canvas").boundingBox())!;
     const tip = page.locator(".island p + p").filter({ hasText: /^\d+ de \p{L}+ de 20\d\d$/u });
     await expect(async () => {
       await page.mouse.move(box.x + box.width / 2 - 8, box.y + box.height * 0.5);
