@@ -2009,6 +2009,41 @@
         "save": "Download",
         "file": "booth",
         "failed": "The record did not open. Reload the page."
+      },
+      "body": {
+        "title": "Body on the floor",
+        "line": "Your dance runs the music. Stand still and it almost stops. Move and it all comes in.",
+        "metaDescription": "Dance in front of the camera and the music answers: stand still for ambience, move to bring in layers, raise your arms to set up the drop. Also works with cursor, touch or phone motion.",
+        "hint": "Move the cursor to dance. Take it to the top, or hold space, to raise the arms.",
+        "hintTouch": "Drag your finger to dance. Take it to the top to raise the arms.",
+        "scene": "A paper cut-out figure dances on a turquoise stage. Every move leaves coloured echoes of the body; when it stands still, the echoes fold into one figure.",
+        "why": "The camera follows your body, and the figure dances whatever you dance.",
+        "privacy": "The image is read on this device and discarded right away. Nothing is recorded or sent.",
+        "without": "You can dance with the cursor, a finger or the arrow keys.",
+        "whyMotion": "The phone in your hand becomes the dance: the more you shake it, the bigger the music gets. Upright, it raises the arms.",
+        "privacyMotion": "Movement is read on this device and is never stored or sent.",
+        "layers": "Now playing",
+        "on": "playing",
+        "words": {
+          "climate": "air",
+          "shaker": "shaker",
+          "drum": "drum",
+          "bass": "bass",
+          "choir": "choir"
+        },
+        "lines": {
+          "call": "Start and dance",
+          "move": "{how, select, camera {Move your body} motion {Shake the phone} other {Move}}",
+          "lift": "{how, select, camera {Now raise your arms} motion {Now hold the phone upright} other {Now reach for the top}}",
+          "rise": "{how, select, camera {Hold, then drop them} other {Hold and let go}}",
+          "party": "Dance!",
+          "lost": "Step back into view"
+        },
+        "play": "Start",
+        "pause": "Stop",
+        "arms": "Arms up",
+        "save": "Keep it",
+        "file": "body-on-the-floor"
       }
     },
     "warming": "Getting ready",

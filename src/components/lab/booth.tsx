@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import { Circle, Download, Square } from "lucide-react";
 import { Shrikhand } from "next/font/google";
 import { useFormatter, useTranslations } from "next-intl";
 import { Controls } from "@/components/lab/experiment";
+import { Hold } from "@/components/lab/hold";
+import { useDock } from "@/components/lab/use-dock";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill, useTone } from "@/components/lab/use-tone";
 import { createDesk } from "@/lab/audio/desk";
@@ -25,38 +27,6 @@ const PAINT: Record<"light" | "dark", Paint> = {
 const TAPE = 60;
 /** Arrastar mais que isto, em px, é mexer no filtro. */
 const DRAG = 9;
-
-type Grip = { pressed: boolean; disabled?: boolean; className: string; onStart(): void; onEnd(): void; children: ReactNode };
-
-/** Botão de segurar: dedo, cursor, Enter ou espaço. */
-function Hold({ pressed, disabled, className, onStart, onEnd, children }: Grip) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      disabled={disabled}
-      className={cn("button", className)}
-      onPointerDown={({ currentTarget, pointerId, button }) => {
-        if (button) return;
-        currentTarget.setPointerCapture(pointerId);
-        onStart();
-      }}
-      onPointerUp={onEnd}
-      onPointerCancel={onEnd}
-      onContextMenu={(event) => event.preventDefault()}
-      onKeyDown={(event) => {
-        if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
-        event.preventDefault();
-        onStart();
-      }}
-      onKeyUp={(event) => {
-        if (event.key === "Enter" || event.key === " ") onEnd();
-      }}
-    >
-      {children}
-    </button>
-  );
-}
 
 export default function BoothLab() {
   const t = useTranslations("lab.items.booth");
@@ -176,23 +146,10 @@ export default function BoothLab() {
     };
   });
   useEffect(() => engine.current?.paint(PAINT[tone]), [engine, tone]);
-  useEffect(() => {
-    const dock = document.querySelector(".lab-dock");
-    const node = host.current!;
-    const measure = () => {
-      const [box, low] = [node.getBoundingClientRect(), dock?.getBoundingClientRect()];
-      if (low && box.height) disc.current?.raise(Math.min(0.55, (box.bottom - low.top) / box.height));
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    if (dock) observer.observe(dock);
-    // O disco nasce depois da tela abrir.
-    const later = setInterval(() => disc.current && (measure(), clearInterval(later)), 60);
-    return () => {
-      observer.disconnect();
-      clearInterval(later);
-    };
-  }, []);
+  useDock(host, (part) => {
+    disc.current?.raise(Math.min(0.55, part));
+    return !!disc.current;
+  });
 
   const onDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;

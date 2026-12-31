@@ -37,6 +37,7 @@ export const routing = defineRouting({
     "/lab/da-sala-a-pista": { en: "/lab/from-room-to-dancefloor" },
     "/lab/piano-que-responde": { en: "/lab/piano-that-answers" },
     "/lab/cabine": { en: "/lab/dj-booth" },
+    "/lab/corpo-na-pista": { en: "/lab/body-on-the-floor" },
   },
 });
 

@@ -395,4 +395,21 @@ function BoothPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview };
+/** A dançarina recortada e os ecos do próprio corpo. */
+function BodyPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <rect width="600" height="380" fill="#25c5bb" />
+      <circle cx="330" cy="200" r="160" fill="#5fdcd2" />
+      <path d="M0 348h600v32H0z" fill="#12a39b" />
+      <g className="lab-body-sway">
+      <g transform="translate(96 0)" stroke="#ffeeb0" fill="#ffeeb0"><circle cx="300" cy="92" r="21" stroke="none" /><path d="M262 134l-46 -22 -34 -46M338 134l50 10 26 -48" strokeWidth="21" /><path d="M264 134h72l-22 56 14 46h-60l14 -46z" strokeWidth="16" /><path d="M278 236l-34 50 20 54M322 236l44 44 -8 60" strokeWidth="30" /></g>
+      <g transform="translate(64 0)" stroke="#ffc94d" fill="#ffc94d"><circle cx="300" cy="92" r="21" stroke="none" /><path d="M262 134l-46 -22 -34 -46M338 134l50 10 26 -48" strokeWidth="21" /><path d="M264 134h72l-22 56 14 46h-60l14 -46z" strokeWidth="16" /><path d="M278 236l-34 50 20 54M322 236l44 44 -8 60" strokeWidth="30" /></g>
+      <g transform="translate(32 0)" stroke="#ff8a1f" fill="#ff8a1f"><circle cx="300" cy="92" r="21" stroke="none" /><path d="M262 134l-46 -22 -34 -46M338 134l50 10 26 -48" strokeWidth="21" /><path d="M264 134h72l-22 56 14 46h-60l14 -46z" strokeWidth="16" /><path d="M278 236l-34 50 20 54M322 236l44 44 -8 60" strokeWidth="30" /></g>
+      <g transform="translate(0 0)" stroke="#e8420c" fill="#e8420c"><circle cx="300" cy="92" r="21" stroke="none" /><path d="M262 134l-46 -22 -34 -46M338 134l50 10 26 -48" strokeWidth="21" /><path d="M264 134h72l-22 56 14 46h-60l14 -46z" strokeWidth="16" /><path d="M278 236l-34 50 20 54M322 236l44 44 -8 60" strokeWidth="30" /></g>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview };

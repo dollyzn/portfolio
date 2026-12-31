@@ -1,4 +1,5 @@
 import { createBank, type Recipe } from "../audio/bank";
+import { createCarpet, type Carpet } from "../audio/carpet";
 import { playClip, type Playing } from "../audio/clips";
 import { bass, clap, crash, hat, kick, knock, organ, pad, riser, shaker, stab, vowel } from "../audio/club";
 import type { Desk } from "../audio/desk";
@@ -48,7 +49,7 @@ export function createMachine(desk: Desk, { onMix, onDrop }: { /** A versão que
   /** O passo em que a subida começou e o passo em que a virada cai. */
   let rise: { from: number; drop: number | null } | null = null;
   let sweep: Playing | null = null;
-  let carpet: { gain: GainNode }[] = [];
+  let carpet: Carpet | null = null;
   let tape: Tape | null = null;
   let fresh = -1;
 
@@ -93,28 +94,6 @@ export function createMachine(desk: Desk, { onMix, onDrop }: { /** A versão que
     board.high.frequency.setTargetAtTime(rise ? Math.max(high, 15) : high, at, slow);
   };
 
-  const lay = (at: number, bar: number, loud: number) => {
-    if (!board || !kit) return;
-    for (const { gain } of carpet) gain.gain.setTargetAtTime(0, at, 0.14);
-    carpet = [];
-    if (!loud) return;
-    const long = stepSeconds(BPM) * 16;
-    for (const note of CHORDS[bar].notes) {
-      const source = board.audio.createBufferSource();
-      source.buffer = kit.pad;
-      source.loop = true;
-      source.playbackRate.value = 2 ** ((note - 60) / 12);
-      const gain = board.audio.createGain();
-      gain.gain.setValueAtTime(0, at);
-      gain.gain.setTargetAtTime(loud * 0.42, at, 0.18);
-      source.connect(gain).connect(board.lanes.chords);
-      source.onended = () => gain.disconnect();
-      source.start(at, (note * 0.41) % 4);
-      source.stop(at + long + 0.8);
-      carpet.push({ gain });
-    }
-  };
-
   const onStep = (step: number, at: number) => {
     if (!board || !kit) return;
     const { audio, lanes, pump, master, high, send } = board;
@@ -139,7 +118,9 @@ export function createMachine(desk: Desk, { onMix, onDrop }: { /** A versão que
       const mix = now;
       setTimeout(() => !gone && onMix(mix), Math.max(0, (at - audio.currentTime) * 1000));
       const tapestry = now.chords ? hitsOf("chords", now.chords).find(({ sound }) => sound === "pad") : undefined;
-      lay(at, spot / 16, tapestry ? tapestry.loud : 0);
+      carpet ??= createCarpet(audio, kit.pad, lanes.chords);
+      if (tapestry) carpet.lay(at, CHORDS[spot / 16].notes, tapestry.loud * 0.42, pace * 16);
+      else carpet.hush(at);
     }
     if (rise) {
       const held = step - rise.from;
@@ -215,8 +196,7 @@ export function createMachine(desk: Desk, { onMix, onDrop }: { /** A versão que
       rise = null;
       sweep?.cut(0.05);
       sweep = null;
-      for (const { gain } of carpet) gain.gain.setTargetAtTime(0, board.audio.currentTime, 0.06);
-      carpet = [];
+      carpet?.hush(board.audio.currentTime, 0.06);
       now = { ...SILENT };
       board.master.gain.cancelScheduledValues(0);
       board.master.gain.value = 1;

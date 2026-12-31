@@ -1,8 +1,8 @@
-import { FaceDetector, FaceLandmarker, HandLandmarker } from "@mediapipe/tasks-vision";
+import { FaceDetector, FaceLandmarker, HandLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { MODELS, VISION_FILES, VISION_PATH, VISION_SIZES, type Model } from "../vision-files";
 
-export type Point = { x: number; y: number };
-/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. */
+export type Point = { x: number; y: number; /** Só no corpo: de 0 a 1, o quanto este ponto está mesmo na imagem. */ seen?: number };
+/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. Corpo: um grupo de 33 pontos. */
 export type Told = { type: "progress"; part: number } | { type: "ready" } | { type: "failed" } | { type: "seen"; groups: Point[][] };
 export type Asked = { type: "load"; model: Model } | { type: "look"; image: ImageBitmap; at: number };
 
@@ -57,6 +57,10 @@ async function load(model: Model) {
       const shut = (name: string) => face?.find(({ categoryName }) => categoryName === name)?.score ?? 0;
       return face ? [[{ x: shut("eyeBlinkLeft"), y: shut("eyeBlinkRight") }]] : [];
     };
+  } else if (model === "body") {
+    const open = (delegate: "GPU" | "CPU") => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights.slice(), delegate }, runningMode: "VIDEO", numPoses: 1, minTrackingConfidence: 0.4 });
+    const landmarker = await open("GPU").catch(() => open("CPU"));
+    look = (image, at) => landmarker.detectForVideo(image, at).landmarks.map((body) => body.map(({ x, y, visibility }) => ({ x, y, seen: visibility })));
   } else {
     const open = (delegate: "GPU" | "CPU") => HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights.slice(), delegate }, runningMode: "VIDEO", numHands: 2, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3 });
     // Mão que rege é rápida: na placa de vídeo a leitura sai três vezes mais vezes por segundo. Sem ela, o processador dá conta.

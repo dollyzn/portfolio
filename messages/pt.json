@@ -2009,6 +2009,41 @@
         "save": "Baixar",
         "file": "cabine",
         "failed": "O disco não abriu. Recarregue a página."
+      },
+      "body": {
+        "title": "Corpo na pista",
+        "line": "Sua dança manda na música. Parado, quase nada toca. Mexendo, tudo entra.",
+        "metaDescription": "Dance na frente da câmera e a música responde: parado sobra o clima, mexendo entram as camadas, e os braços no alto preparam a virada. Também funciona com cursor, toque ou o movimento do celular.",
+        "hint": "Mexa o cursor para dançar. Leve ao alto da tela, ou segure espaço, para levantar os braços.",
+        "hintTouch": "Arraste o dedo para dançar. Leve ao alto da tela para levantar os braços.",
+        "scene": "Uma figura de papel recortado dança em um palco turquesa. Cada movimento deixa ecos coloridos do corpo; parada, os ecos se juntam em uma figura só.",
+        "why": "A câmera acompanha seu corpo, e a figura dança o que você dançar.",
+        "privacy": "A imagem é lida neste aparelho e descartada na hora. Nada é gravado nem enviado.",
+        "without": "Dá para dançar com o cursor, o dedo ou as setas do teclado.",
+        "whyMotion": "O celular na mão vira a dança: quanto mais você balança, mais a música cresce. Em pé, ele levanta os braços.",
+        "privacyMotion": "O movimento é lido neste aparelho e não é guardado nem enviado.",
+        "layers": "O que está tocando",
+        "on": "tocando",
+        "words": {
+          "climate": "clima",
+          "shaker": "chocalho",
+          "drum": "tambor",
+          "bass": "baixo",
+          "choir": "coro"
+        },
+        "lines": {
+          "call": "Comece e dance",
+          "move": "{how, select, camera {Mexa o corpo} motion {Balance o celular} other {Mexa}}",
+          "lift": "{how, select, camera {Agora levante os braços} motion {Agora ponha o celular em pé} other {Agora leve ao alto}}",
+          "rise": "{how, select, camera {Segura e baixa de uma vez} other {Segura e solta}}",
+          "party": "Dança!",
+          "lost": "Volte para a câmera"
+        },
+        "play": "Começar",
+        "pause": "Parar",
+        "arms": "Braços no alto",
+        "save": "Guardar",
+        "file": "corpo-na-pista"
       }
     },
     "warming": "Preparando a leitura",

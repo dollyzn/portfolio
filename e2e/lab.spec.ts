@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine", "Corpo na pista"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -142,6 +142,7 @@ const DENIED = [
   ["/lab/banda-de-uma-voz", "Ligar o microfone", "O microfone não foi liberado"],
   ["/lab/assobio", "Ligar o microfone", "O microfone não foi liberado"],
   ["/lab/ceu-de-agora", "Usar onde estou", "A localização não foi liberada"],
+  ["/lab/corpo-na-pista", "Ligar a câmera", "A câmera não foi liberada."],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -894,4 +895,28 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   expect(wav.length).toBeGreaterThan(2 * 2 * 44_100 * 2);
   expect(top).toBeGreaterThan(6000);
   expect(top).toBeLessThan(32_700);
+});
+
+test("na pista, mexer traz as camadas e segurar os braços traz a virada", async ({ page }) => {
+  await page.goto("/lab/corpo-na-pista");
+  await ready(page);
+  const words = page.locator(".lab-body-words li[data-on]");
+  await expect(words).toHaveCount(0);
+  await page.getByRole("button", { name: "Começar" }).click();
+  await expect(words).toHaveCount(1);
+  await expect(words).toHaveText(/^clima/);
+  const shake = async () => {
+    for (let at = 0; at < 6; at++) await page.keyboard.press(at % 2 ? "ArrowLeft" : "ArrowRight");
+    return words.count();
+  };
+  await page.locator(".lab-stage").evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expect.poll(shake, { timeout: 12000, intervals: [60] }).toBeGreaterThan(2);
+  await page.keyboard.down("Space");
+  await expect(page.locator(".lab-body-line")).toHaveText("Segura e solta");
+  await page.waitForTimeout(1900);
+  await page.keyboard.up("Space");
+  await expect(page.locator(".lab-body-line")).toHaveText("Dança!", { timeout: 5000 });
+  await expect(words).toHaveCount(5);
+  await page.getByRole("button", { name: "Parar" }).click();
+  await expect(words).toHaveCount(0);
 });
