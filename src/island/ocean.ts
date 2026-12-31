@@ -3,7 +3,7 @@ import { awayOf, centreOf, FOV, openingOf } from "./view";
 import type { Air } from "./weather";
 
 /** Pontos na largura. O desenho roda bem na hora do clique: com mais do que isto, a abertura engasga. */
-const WIDE = 96;
+const WIDE = 64;
 const SEA = 0.62;
 const BED = -2.4;
 /** O tom do mar em dia fechado. */

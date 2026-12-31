@@ -1063,7 +1063,8 @@
     "island": {
       "stage": "Ilha de blocos em 3D, feita com as contribuições do último ano.",
       "loading": "Montando a ilha.",
-      "failed": "O 3D não abriu neste aparelho. O mapa do ano continua na página inicial.",
+      "failed": "O 3D não abriu. Recarregar costuma resolver.",
+      "reload": "Recarregar",
       "total": "{count, plural, =0 {Nenhuma contribuição} one {# contribuição} other {# contribuições}}",
       "streak": "Maior sequência: {count, number} dias.",
       "works": "Construções",

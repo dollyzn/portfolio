@@ -415,7 +415,7 @@ export function mountIsland(host: HTMLElement, { counts, marks, still, covered, 
     const gap = stamp - before;
     before = stamp;
     // Fechando: a última imagem basta, e a animação da tela fica com a máquina só para ela.
-    if (!width || host.closest("[data-closing]")) return;
+    if (!width || context.isContextLost() || host.closest("[data-closing]")) return;
     const delta = Math.min(0.25, gap / 1000);
     const calm = still();
     clock += delta;

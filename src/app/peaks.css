@@ -66,13 +66,7 @@
 
 .peaks-view {
   --sea: 17px;
-  border-radius: calc(1.75rem - 1px);
   background: linear-gradient(var(--peak-sky), var(--peak-low) 88%);
-}
-
-/* Estes dois têm cartão de canto reto. */
-:root:is([data-look="cs"], [data-look="blocos"]) .peaks-view {
-  border-radius: 0;
 }
 
 .peaks-view svg {
