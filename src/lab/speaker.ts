@@ -46,7 +46,7 @@ export function createSpeaker(volume = 0.8, limitAt = -24) {
 
 let hiss: AudioBuffer | undefined;
 /** Dois segundos de chiado, matéria-prima de vento, água e papel. */
-export function hissOf(audio: AudioContext) {
+export function hissOf(audio: BaseAudioContext) {
   if (hiss?.sampleRate === audio.sampleRate) return hiss;
   hiss = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
   const data = hiss.getChannelData(0);

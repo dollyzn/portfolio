@@ -1688,6 +1688,42 @@
         "why": "Com a câmera, a sombra é da sua mão. Imite as poses dos botões e segure um instante.",
         "privacy": "A imagem vira pontos neste aparelho e é descartada na hora. Nada é enviado.",
         "without": "A mão da parede segue o cursor ou o dedo, e os botões fazem as poses."
+      },
+      "band": {
+        "title": "Banda de uma voz",
+        "line": "Faça um som qualquer. Ele vira bateria, baixo, melodia e coro.",
+        "metaDescription": "Um som curto do seu microfone vira uma banda inteira, em quatro ritmos, para baixar em áudio. Também funciona com sons prontos.",
+        "hint": "Escolha um som e um ritmo. Clique em um rosto para calar.",
+        "hintTouch": "Escolha um som e um ritmo. Toque em um rosto para calar.",
+        "scene": "Quatro rostos que cantam a música com o mesmo som",
+        "players": {
+          "drums": "Bateria",
+          "bass": "Baixo",
+          "melody": "Melodia",
+          "choir": "Coro"
+        },
+        "styles": "Ritmo",
+        "style": {
+          "disco": "Disco",
+          "baile": "Baile",
+          "samba": "Samba",
+          "sunday": "Domingo"
+        },
+        "sounds": "Sons prontos",
+        "ready": {
+          "meow": "Miau",
+          "aah": "Aaah",
+          "glass": "Copo",
+          "spring": "Mola",
+          "kiss": "Beijo"
+        },
+        "own": "O seu som",
+        "save": "Baixar",
+        "waiting": "Faça um som",
+        "hearing": "Ouvindo",
+        "why": "Com o microfone, a banda canta com a sua voz, uma palma, a chave na mesa. Basta um segundo.",
+        "privacy": "O som fica só neste aparelho e nunca é enviado. O microfone desliga assim que o som termina.",
+        "without": "Os sons prontos fazem a mesma banda."
       }
     },
     "warming": "Preparando a leitura"

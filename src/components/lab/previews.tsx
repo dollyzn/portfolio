@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { BandFace } from "@/components/lab/band-face";
 import { HandIcon } from "@/components/lab/hand-icon";
 import { BlinkScene } from "@/components/lab/blink-scene";
 import { STORY } from "@/lab/blink/story";
@@ -233,4 +234,17 @@ function ShadowsPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview };
+/** Dois rostos da banda, cada um cantando no seu tempo. */
+function BandPreview() {
+  return (
+    <span className="lab-band-pair">
+      {(["drums", "bass"] as const).map((player) => (
+        <span key={player} data-player={player} className="lab-band-panel">
+          <BandFace player={player} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview };

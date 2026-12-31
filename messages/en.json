@@ -1688,6 +1688,42 @@
         "why": "With the camera, the shadow is your own hand. Copy the poses on the buttons and hold for a moment.",
         "privacy": "The picture becomes points on this device and is thrown away at once. Nothing is sent.",
         "without": "The hand on the wall follows the cursor or your finger, and the buttons make the poses."
+      },
+      "band": {
+        "title": "One-voice band",
+        "line": "Make any sound. It becomes drums, bass, melody and choir.",
+        "metaDescription": "One short sound from your microphone becomes a whole band, in four rhythms, ready to download as audio. It also works with ready-made sounds.",
+        "hint": "Choose a sound and a rhythm. Click a face to silence it.",
+        "hintTouch": "Choose a sound and a rhythm. Tap a face to silence it.",
+        "scene": "Four faces singing the song with the same sound",
+        "players": {
+          "drums": "Drums",
+          "bass": "Bass",
+          "melody": "Melody",
+          "choir": "Choir"
+        },
+        "styles": "Rhythm",
+        "style": {
+          "disco": "Disco",
+          "baile": "Baile",
+          "samba": "Samba",
+          "sunday": "Sunday"
+        },
+        "sounds": "Ready-made sounds",
+        "ready": {
+          "meow": "Meow",
+          "aah": "Aaah",
+          "glass": "Glass",
+          "spring": "Spring",
+          "kiss": "Kiss"
+        },
+        "own": "Your sound",
+        "save": "Download",
+        "waiting": "Make a sound",
+        "hearing": "Listening",
+        "why": "With the microphone, the band sings with your voice, a clap, keys on a table. One second is enough.",
+        "privacy": "The sound stays on this device and is never sent. The microphone turns off as soon as the sound ends.",
+        "without": "The ready-made sounds make the same band."
       }
     },
     "warming": "Getting ready"

@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo", "Teatro de sombras", "Banda de uma voz"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -99,6 +99,7 @@ const DENIED = [
   ["/lab/nao-pisque", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/camera-do-tempo", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/teatro-de-sombras", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/banda-de-uma-voz", "Ligar o microfone", "O microfone não foi liberado"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -508,6 +509,29 @@ test("sem câmera, os seis bichos saem da mão, voltam em desfile e a vela acend
   await expect(said).toHaveCount(0);
   await page.getByRole("button", { name: "Fazer: boi" }).click();
   await expect(said).toHaveText("Saiu da mão: boi. 1 de 6.");
+});
+
+test("um som vira a banda inteira, com o microfone ou sem, e baixa em áudio", async ({ page }) => {
+  await fakeMedia(page);
+  await page.goto("/lab/banda-de-uma-voz");
+  const drums = page.getByRole("button", { name: "Bateria", exact: true });
+  await expect(page.getByRole("button", { name: "Baixar" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Copo" }).click();
+  await page.getByRole("button", { name: "Samba" }).click();
+  await drums.click();
+  await expect(drums).toHaveAttribute("aria-pressed", "false");
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar" }).click()]);
+  expect(saved.suggestedFilename()).toBe("banda-de-uma-voz.wav");
+  const file = await readFile(await saved.path());
+  expect(file.subarray(0, 4).toString()).toBe("RIFF");
+  // Duas voltas do samba, em estéreo de 16 bits.
+  expect(file.length / (file.readUInt32LE(24) * 4)).toBeCloseTo((2 * 64 * 60) / 102 / 4, 1);
+
+  // Com o microfone, ouve sozinho, desliga e já toca com o som novo.
+  await page.getByRole("button", { name: "Usar o microfone" }).click();
+  await page.getByRole("button", { name: "Ligar o microfone" }).click();
+  await expect(page.getByRole("img", { name: "O seu som" })).toBeVisible();
+  expect(await media(page)).toEqual({ asked: 1, live: 0 });
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

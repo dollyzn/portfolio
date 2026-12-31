@@ -38,7 +38,7 @@ export async function openCamera(opening: Pick<Opening, "signal" | "lost">, faci
   };
 }
 
-export type Microphone = Sensor & { audio: AudioContext; analyser: AnalyserNode };
+export type Microphone = Sensor & { audio: AudioContext; analyser: AnalyserNode; source: AudioNode };
 
 /** O som cru: sem os filtros de chamada, que tratam sopro como ruído e apagam. */
 export async function openMicrophone(opening: Pick<Opening, "signal" | "lost">): Promise<Microphone> {
@@ -48,14 +48,41 @@ export async function openMicrophone(opening: Pick<Opening, "signal" | "lost">):
   analyser.fftSize = 1024;
   analyser.smoothingTimeConstant = 0.2;
   // Só analisa: não liga em nenhuma saída, então ninguém se ouve de volta.
-  audio.createMediaStreamSource(stream).connect(analyser);
+  const source = audio.createMediaStreamSource(stream);
+  source.connect(analyser);
   void audio.resume();
   return {
     audio,
     analyser,
+    source,
     stop() {
       stop();
       void audio.close();
+    },
+  };
+}
+
+/** O microfone entregue em pedaços, sem perder nenhum: serve para gravar. */
+export async function openEar(opening: Pick<Opening, "signal" | "lost">, onBlock: (block: Float32Array, rate: number) => void): Promise<Microphone> {
+  const mic = await openMicrophone(opening);
+  try {
+    await mic.audio.audioWorklet.addModule("/lab/ouvido.js");
+  } catch (error) {
+    mic.stop();
+    throw error;
+  }
+  if (opening.signal.aborted) {
+    mic.stop();
+    throw opening.signal.reason;
+  }
+  const ear = new AudioWorkletNode(mic.audio, "ouvido", { numberOfOutputs: 0 });
+  ear.port.onmessage = ({ data }: MessageEvent<Float32Array>) => onBlock(data, mic.audio.sampleRate);
+  mic.source.connect(ear);
+  return {
+    ...mic,
+    stop() {
+      ear.port.onmessage = null;
+      mic.stop();
     },
   };
 }

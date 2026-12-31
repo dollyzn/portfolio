@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1285,5 +1285,209 @@
 @keyframes lab-shadows-hand {
   50% {
     transform: rotate(9deg) translateX(14px);
+  }
+}
+
+/* ── Banda de uma voz: quatro rostos chapados ──────────────────── */
+
+.lab-band {
+  --page: #fffdf6;
+  --raised: #fffdf6;
+  --surface: #ffe2ec;
+  --ink: #12080c;
+  --soft: #55404a;
+  --quiet: #6c5560;
+  --line: #12080c;
+  --accent: #d30b55;
+}
+
+.dark .lab-band {
+  --page: #12080c;
+  --raised: #1d1116;
+  --surface: #3a1e2a;
+  --ink: #fff3f7;
+  --soft: #d9bcc8;
+  --quiet: #b796a4;
+  --line: #573645;
+  --accent: #ff5c9a;
+}
+
+.lab-band-stage {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  padding-bottom: 20.5rem;
+  background: var(--page);
+}
+
+.lab-band-panel {
+  --ink: #12080c;
+  --eye: #fffdf6;
+  --pupil: #12080c;
+  --throat: #12080c;
+  --tongue: #ff3d81;
+  --lips: #e8113f;
+  --blush: #ffb3cd;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lab-band-panel[data-player="drums"] {
+  --panel: #ff4f8f;
+  --tongue: #ffe11a;
+}
+
+.lab-band-panel[data-player="bass"] {
+  --panel: #ffe11a;
+}
+
+.lab-band-panel[data-player="melody"] {
+  --panel: #fffdf6;
+  --eye: #12080c;
+  --pupil: #fffdf6;
+}
+
+.lab-band-panel[data-player="choir"] {
+  --panel: #12080c;
+  --ink: #fffdf6;
+  --throat: #ffe11a;
+  --tongue: #ff4f8f;
+}
+
+/* No escuro, o branco vira tinta e a melodia canta em azul-petróleo. */
+.dark .lab-band-panel[data-player="melody"] {
+  --panel: #007a78;
+  --eye: #fffdf6;
+  --pupil: #12080c;
+  --blush: #ff4f8f;
+}
+
+.lab-band-panel:focus-visible {
+  outline: 6px solid var(--ink);
+  outline-offset: -12px;
+}
+
+.lab-band-face {
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.75rem 2.25rem;
+  overflow: visible;
+}
+
+/* No celular, os dois de cima deixam lugar para os botões do canto. */
+.lab-band-panel:nth-child(-n + 2) > .lab-band-face {
+  padding-top: 3.75rem;
+}
+
+.lab-band-name {
+  position: absolute;
+  bottom: 0.625rem;
+  left: 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* Tela baixa: o rosto fica com o espaço, e o nome continua para o leitor de tela. */
+@media (width < 48rem) and (height < 45rem) {
+  .lab-band-name {
+    opacity: 0;
+  }
+}
+
+.lab-band-asleep,
+.lab-band-panel[aria-pressed="false"] .lab-band-awake {
+  display: none;
+}
+
+.lab-band-panel[aria-pressed="false"] .lab-band-asleep {
+  display: inline;
+}
+
+/* Quem cala dorme: olho fechado e boca parada. */
+.lab-band-panel[aria-pressed="false"] [data-part="mouth"] {
+  visibility: hidden;
+}
+
+.lab-band-panel[aria-pressed="false"] {
+  background: color-mix(in oklab, var(--panel) 62%, var(--page));
+}
+
+.lab-band-call {
+  position: absolute;
+  inset: 0 0 20.5rem;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  padding: 1rem 1.75rem;
+  background: #12080c;
+  color: #ffe11a;
+  font-size: clamp(1.5rem, 1rem + 2.6vw, 3.25rem);
+  line-height: 1.05;
+  text-align: center;
+  rotate: -3deg;
+}
+
+@media (width >= 48rem) {
+  .lab-band-stage {
+    grid-template: 1fr / repeat(4, 1fr);
+    padding-bottom: 0;
+  }
+
+  .lab-band-panel > .lab-band-face:is(*, .lab-band-panel:nth-child(-n + 2) > *) {
+    padding: 4.5rem 6% 30%;
+  }
+
+  .lab-band-name {
+    top: 4.75rem;
+    bottom: auto;
+    left: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .lab-band-call {
+    inset: 0;
+  }
+}
+
+.lab-band-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-band-pair .lab-band-panel > .lab-band-face {
+  padding: 8% 8% 4%;
+}
+
+.lab-band-pair [data-part="mouth"] {
+  transform: translate(150px, 230px) scale(0.96, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-band-pair [data-part="mouth"] {
+    animation: lab-band-sing 1.02s infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-band-pair [data-player="bass"] [data-part="mouth"] {
+    animation-delay: -0.255s;
+  }
+}
+
+@keyframes lab-band-sing {
+  0%,
+  48%,
+  100% {
+    transform: translate(150px, 230px) scale(1, 0.1);
+  }
+  8%,
+  26% {
+    transform: translate(150px, 230px) scale(0.92, 0.8);
   }
 }
