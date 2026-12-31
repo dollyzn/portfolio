@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 test("cada página tem a própria imagem de compartilhamento, leve", async ({ request, baseURL }) => {
-  const paths = ["/", "/sobre", "/react-menu", "/recibo-livre", "/robos", "/github", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao", "/lab", "/lab/janela", "/lab/maestro", "/lab/cor-do-mundo", "/lab/liquido", "/lab/sopro", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/nao-pisque", "/en", "/en/about", "/en/aim", "/en/lab", "/en/lab/window"];
+  const paths = ["/", "/sobre", "/react-menu", "/recibo-livre", "/robos", "/github", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao", "/lab", "/lab/janela", "/lab/maestro", "/lab/cor-do-mundo", "/lab/liquido", "/lab/sopro", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/nao-pisque", "/lab/camera-do-tempo", "/en", "/en/about", "/en/aim", "/en/lab", "/en/lab/window"];
   const images = new Set<string>();
   for (const path of paths) {
     const html = await (await request.get(path, { headers: { "Accept-Language": "pt-BR" } })).text();

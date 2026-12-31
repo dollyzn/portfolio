@@ -179,4 +179,35 @@ function TypingPreview() {
 /** A casa ao longe, com uma janela acesa. */
 const BlinkPreview = () => <BlinkScene scene={STORY[0]} />;
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview };
+/** Uma pessoa em fatias, cada fatia um instante depois da outra. */
+function SlitPreview() {
+  const slices = Array.from({ length: 24 }, (_, at) => at);
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#ffd21f" />
+      <circle cx="300" cy="180" r="158" fill="#fff3c2" />
+      <defs>
+        <g id="slit-figure">
+          <path d="M300 44c20 0 28 16 28 32s-10 30-28 30-28-14-28-30 8-32 28-32z" fill="#fff9ec" />
+          <path d="M272 72c0-22 12-34 28-34s28 12 28 34q-28-16-56 0z" fill="#1a1512" />
+          <path d="M280 118h40l-6 72h-28z" fill="#e5261f" />
+          <path d="M284 124l-92-34M316 124l92-34" stroke="#fff9ec" strokeWidth="14" strokeLinecap="round" />
+          <path d="M286 186h28l84 58H202z" fill="#e5261f" />
+          <path d="M300 244v110" stroke="#fff9ec" strokeWidth="18" strokeLinecap="round" />
+        </g>
+        {slices.map((at) => (
+          <clipPath key={at} id={`slit-${at}`}>
+            <rect y={at * 16} width="600" height="16.5" />
+          </clipPath>
+        ))}
+      </defs>
+      {slices.map((at) => (
+        <g key={at} clipPath={`url(#slit-${at})`}>
+          <use href="#slit-figure" className="lab-slit-slice" style={{ "--late": `${at * -0.09}s` } as React.CSSProperties} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview };

@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1048,5 +1048,144 @@
 @keyframes lab-dusk {
   from {
     opacity: 0;
+  }
+}
+
+/* ── Câmera do tempo: amarelo de película ──────────────────────── */
+
+.lab-slit {
+  --page: #ffd21f;
+  --raised: #fffbe9;
+  --surface: #fdeeb2;
+  --ink: #17120a;
+  --soft: #56451d;
+  --quiet: #6d5a2c;
+  --line: #ecd37a;
+  --accent: #c41a14;
+}
+
+.dark .lab-slit {
+  --page: #17171b;
+  --raised: #232329;
+  --surface: #32323a;
+  --ink: #fff6d6;
+  --soft: #cfc7ab;
+  --quiet: #aca58c;
+  --line: #3f3f48;
+  --accent: #ffd21f;
+}
+
+.lab-slit-ruler {
+  --mark: #17171b;
+  position: absolute;
+  inset: 4.75rem auto 22rem 1.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: #fff6d6;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.dark .lab-slit-ruler {
+  --mark: #fff6d6;
+}
+
+.lab-slit-ruler > span {
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  background: #17171b;
+}
+
+.lab-slit-ruler > i {
+  flex: 1;
+  width: 0.5rem;
+  margin-left: 0.625rem;
+  background: repeating-linear-gradient(to bottom, var(--mark) 0 2px, transparent 2px 12px), linear-gradient(to right, transparent 3px, var(--mark) 3px 5px, transparent 5px);
+}
+
+.lab-slit-ruler[data-way="side"] {
+  inset: 4.75rem 1.25rem auto;
+  flex-direction: row;
+  align-items: center;
+}
+
+.lab-slit-ruler[data-way="side"] > i {
+  width: auto;
+  height: 0.5rem;
+  margin: 0;
+  background: repeating-linear-gradient(to right, var(--mark) 0 2px, transparent 2px 12px), linear-gradient(to bottom, transparent 3px, var(--mark) 3px 5px, transparent 5px);
+}
+
+/* Do centro para fora, a régua vira o raio. */
+.lab-slit-ruler[data-way="out"] {
+  inset: auto 1.25rem auto 50%;
+  top: calc(50% - 0.875rem);
+  flex-direction: row;
+  align-items: center;
+}
+
+.lab-slit-ruler[data-way="out"] > i {
+  width: auto;
+  height: 0.5rem;
+  margin: 0;
+  background: repeating-linear-gradient(to right, var(--mark) 0 2px, transparent 2px 12px), linear-gradient(to bottom, transparent 3px, var(--mark) 3px 5px, transparent 5px);
+}
+
+@media (width >= 48rem) {
+  .lab-slit-ruler {
+    inset: 5rem auto 9.5rem 1.75rem;
+    font-size: 0.875rem;
+  }
+
+  .lab-slit-ruler[data-way="side"] {
+    inset: 5.25rem 1.75rem auto;
+  }
+}
+
+/* O papel escorrega para fora em vez de a tela piscar. */
+.lab-slit-shot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0 solid #17171b;
+  pointer-events: none;
+}
+
+.lab-slit-range {
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-slit-shot {
+    animation: lab-shot 260ms ease-out;
+  }
+
+  :root:not([data-motion="off"]) .lab-slit-slice {
+    animation: lab-slice 3.4s ease-in-out infinite;
+    animation-delay: var(--late);
+  }
+}
+
+/* Parada, a figura já aparece dobrada. */
+.lab-slit-slice {
+  transform: translateX(calc(sin(calc(tan(atan2(var(--late, 0s), 1s)) * 1.85rad)) * 64px));
+}
+
+@keyframes lab-slice {
+  0%,
+  100% {
+    transform: translateX(-70px);
+  }
+  50% {
+    transform: translateX(70px);
+  }
+}
+
+@keyframes lab-shot {
+  from {
+    border-width: 2.5rem;
   }
 }

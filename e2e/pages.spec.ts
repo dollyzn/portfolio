@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
 const PAGES = {
-  pt: ["/", "/sobre", "/react-menu", "/recibo-livre", "/robos", "/github", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao", "/lab", "/lab/janela", "/lab/maestro", "/lab/cor-do-mundo", "/lab/liquido", "/lab/sopro", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/nao-pisque"],
-  en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/robots", "/en/github", "/en/experience", "/en/technologies", "/en/aim", "/en/aim/making-of", "/en/contact", "/en/colophon", "/en/lab", "/en/lab/window", "/en/lab/conductor", "/en/lab/world-colour", "/en/lab/liquid", "/en/lab/breath", "/en/lab/other-side", "/en/lab/two-windows", "/en/lab/typing-print", "/en/lab/dont-blink"],
+  pt: ["/", "/sobre", "/react-menu", "/recibo-livre", "/robos", "/github", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao", "/lab", "/lab/janela", "/lab/maestro", "/lab/cor-do-mundo", "/lab/liquido", "/lab/sopro", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/nao-pisque", "/lab/camera-do-tempo"],
+  en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/robots", "/en/github", "/en/experience", "/en/technologies", "/en/aim", "/en/aim/making-of", "/en/contact", "/en/colophon", "/en/lab", "/en/lab/window", "/en/lab/conductor", "/en/lab/world-colour", "/en/lab/liquid", "/en/lab/breath", "/en/lab/other-side", "/en/lab/two-windows", "/en/lab/typing-print", "/en/lab/dont-blink", "/en/lab/time-camera"],
 };
 
 /** Quanto passa da borda, na página e na tela aberta. */

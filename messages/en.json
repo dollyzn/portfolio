@@ -1638,6 +1638,32 @@
         "why": "With the camera, the story moves with your real blinks. You may not even notice the change.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 18 MB.",
         "without": "The Blink button and the space bar tell the same story."
+      },
+      "slit": {
+        "title": "Time camera",
+        "line": "Every strip of the picture is from a different moment. Move and you bend.",
+        "metaDescription": "A camera where the top of the picture is now and the bottom is a few seconds ago. Anyone who moves stretches and twists.",
+        "hint": "Move the cursor: the head gets there before the feet. Change the direction and keep the photo.",
+        "hintTouch": "Drag your finger: the head gets there before the feet. Change the direction and keep the photo.",
+        "scene": "A dancer spins, and each strip of the picture shows a different moment of her: the body becomes a corkscrew.",
+        "sceneOwn": "Your picture, with each strip from a different moment.",
+        "now": "now",
+        "ago": "{seconds} s ago",
+        "choose": "Which way time runs",
+        "ways": {
+          "down": "From top to bottom",
+          "side": "From side to side",
+          "out": "From the centre out"
+        },
+        "span": "Delay",
+        "shoot": "Take a photo",
+        "stamp": "{seconds} s in one picture",
+        "upload": "Upload a video",
+        "removeClip": "Remove the video",
+        "broken": "I could not open that video. Try an MP4 or WebM.",
+        "why": "With the camera, the one who bends is you. Turn slowly, or wave a hand in front.",
+        "privacy": "The picture stays on this device only, for a few seconds, and is never sent.",
+        "without": "You can upload a video or play with the dancer."
       }
     },
     "warming": "Getting ready"

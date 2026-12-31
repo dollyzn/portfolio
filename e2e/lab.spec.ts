@@ -1,9 +1,10 @@
+import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque", "Câmera do tempo"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -96,6 +97,7 @@ const DENIED = [
   ["/lab/outro-lado-do-mundo", "Usar onde estou", "A localização não foi liberada"],
   ["/lab/liquido", "Usar o movimento", "O sensor de movimento não foi liberado"],
   ["/lab/nao-pisque", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/camera-do-tempo", "Ligar a câmera", "A câmera não foi liberada"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -420,6 +422,73 @@ test("sem câmera, o botão e a barra de espaço piscam até o fim da história"
   await expect(scene).toHaveAttribute("data-scene", "0");
 });
 
+test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recusa um vídeo ruim", async ({ page }) => {
+  await fakeMedia(page);
+  await page.goto("/lab/camera-do-tempo");
+  await ready(page);
+  await page.getByRole("button", { name: "Do centro para fora" }).click();
+  await expect(page.getByText("3 s atrás")).toBeVisible();
+  await page.getByRole("slider", { name: "Atraso" }).fill("1");
+  await expect(page.getByText("4 s atrás")).toBeVisible();
+
+  /** O canto de baixo da foto é o quadro mais velho: não pode sair preto. */
+  const corner = async () => {
+    const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Tirar foto" }).click()]);
+    expect(saved.suggestedFilename()).toBe("camera-do-tempo.png");
+    const url = `data:image/png;base64,${(await readFile(await saved.path())).toString("base64")}`;
+    return page.evaluate(async (url) => {
+      const image = Object.assign(new Image(), { src: url });
+      await image.decode();
+      const paint = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+      paint.drawImage(image, 0, 0);
+      return [...paint.getImageData(image.width - 4, image.height - 4, 1, 1).data].slice(0, 3);
+    }, url);
+  };
+  expect(Math.max(...(await corner()))).toBeGreaterThan(80);
+
+  /** Um segundo de verde, gravado pelo próprio navegador. */
+  const green = await page.evaluate(async () => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 160, height: 120 });
+    const paint = canvas.getContext("2d")!;
+    const drawing = setInterval(() => {
+      paint.fillStyle = "#1fa84a";
+      paint.fillRect(0, 0, 160, 120);
+    }, 40);
+    const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: "video/webm" });
+    const parts: Blob[] = [];
+    recorder.ondataavailable = ({ data }) => parts.push(data);
+    const done = new Promise((resolve) => (recorder.onstop = resolve));
+    recorder.start();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    recorder.stop();
+    await done;
+    clearInterval(drawing);
+    return [...new Uint8Array(await new Blob(parts).arrayBuffer())];
+  });
+  await page.locator('input[type="file"]').setInputFiles({ name: "verde.webm", mimeType: "video/webm", buffer: Buffer.from(green) });
+  await expect(page.getByRole("button", { name: "Tirar o vídeo" })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [red, tint] = await corner();
+      return tint - red;
+    })
+    .toBeGreaterThan(80);
+
+  await page.locator('input[type="file"]').setInputFiles({ name: "nada.mp4", mimeType: "video/mp4", buffer: Buffer.from("isto não é um vídeo") });
+  await expect(page.locator("#lab-controls [role=alert]")).toBeVisible();
+
+  await page.getByRole("button", { name: "Usar a câmera" }).click();
+  await page.getByRole("button", { name: "Ligar a câmera" }).click();
+  await expect(page.getByRole("button", { name: "Desligar a câmera" })).toBeVisible();
+  // A câmera de mentira é toda vermelha.
+  await expect
+    .poll(async () => {
+      const [red, green] = await corner();
+      return red - green;
+    })
+    .toBeGreaterThan(100);
+});
+
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {
   await page.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext;
@@ -427,7 +496,7 @@ test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => 
       return kind.startsWith("webgl") ? null : (real as (...all: unknown[]) => unknown).call(this, kind, ...rest);
     } as typeof real;
   });
-  for (const path of ["/lab/liquido", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado"]) {
+  for (const path of ["/lab/liquido", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/camera-do-tempo"]) {
     await page.goto(path);
     await expect(page.getByText("precisa de gráficos 3D")).toBeVisible();
   }

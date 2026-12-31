@@ -27,6 +27,7 @@ export const routing = defineRouting({
     "/lab/duas-janelas": { en: "/lab/two-windows" },
     "/lab/digital-do-teclado": { en: "/lab/typing-print" },
     "/lab/nao-pisque": { en: "/lab/dont-blink" },
+    "/lab/camera-do-tempo": { en: "/lab/time-camera" },
   },
 });
 

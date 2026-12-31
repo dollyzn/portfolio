@@ -1638,6 +1638,32 @@
         "why": "Com a câmera, a história anda com as suas piscadas de verdade. Dá para não perceber a mudança acontecer.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 18 MB.",
         "without": "O botão Piscar e a barra de espaço contam a mesma história."
+      },
+      "slit": {
+        "title": "Câmera do tempo",
+        "line": "Cada faixa da imagem é de um instante diferente. Mexa-se e você se dobra.",
+        "metaDescription": "Uma câmera em que o alto da imagem é agora e a base é alguns segundos atrás. Quem se mexe se estica e se torce.",
+        "hint": "Mova o cursor: a cabeça chega antes dos pés. Troque a direção e guarde a foto.",
+        "hintTouch": "Arraste o dedo: a cabeça chega antes dos pés. Troque a direção e guarde a foto.",
+        "scene": "Uma bailarina gira, e cada faixa da imagem mostra um instante diferente dela: o corpo vira um parafuso.",
+        "sceneOwn": "A sua imagem, com cada faixa de um instante diferente.",
+        "now": "agora",
+        "ago": "{seconds} s atrás",
+        "choose": "Para onde o tempo corre",
+        "ways": {
+          "down": "De cima para baixo",
+          "side": "De um lado para o outro",
+          "out": "Do centro para fora"
+        },
+        "span": "Atraso",
+        "shoot": "Tirar foto",
+        "stamp": "{seconds} s em uma imagem",
+        "upload": "Enviar um vídeo",
+        "removeClip": "Tirar o vídeo",
+        "broken": "Não consegui abrir esse vídeo. Tente um MP4 ou WebM.",
+        "why": "Com a câmera, quem se dobra é você. Gire devagar, ou passe a mão na frente.",
+        "privacy": "A imagem fica só neste aparelho, por alguns segundos, e nunca é enviada.",
+        "without": "Dá para enviar um vídeo ou brincar com a bailarina."
       }
     },
     "warming": "Preparando a leitura"

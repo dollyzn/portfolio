@@ -18,6 +18,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  // O vídeo que a pessoa escolhe na câmera do tempo abre no próprio aparelho.
+  "media-src 'self' blob:",
   "font-src 'self'",
   `connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com${isDev ? " ws:" : ""}`,
   "frame-src https://challenges.cloudflare.com https://dollyzn.github.io",
