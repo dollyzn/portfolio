@@ -114,4 +114,28 @@ function BreathPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview };
+/** A terra em cada paralelo, tirada do mapa do experimento. */
+const LANDS = "M188 46h29M272 46h81M524 46h9M592 46h57M708 46h9M32 57h161M228 57h5M288 57h13M412 57h25M448 57h341M112 69h105M224 69h49M380 69h5M392 69h9M412 69h305M748 69h5M124 80h129M268 80h13M392 80h313M124 92h109M380 92h21M432 92h5M444 92h65M520 92h165M132 103h97M384 103h37M480 103h185M680 103h5M692 103h17M148 115h49M212 115h5M376 115h129M512 115h157M160 127h21M364 127h113M484 127h29M520 127h5M548 127h113M164 138h17M200 138h5M364 138h117M488 138h41M560 138h29M604 138h29M192 150h21M364 150h121M496 150h17M564 150h13M616 150h21M208 161h5M236 161h5M364 161h129M568 161h5M628 161h13M228 173h41M376 173h129M620 173h5M228 184h57M420 184h81M616 184h13M648 184h13M220 196h85M420 196h69M624 196h9M644 196h13M664 196h5M692 196h21M220 207h101M428 207h57M708 207h17M228 219h85M432 219h57M232 230h77M428 230h61M504 230h5M676 230h25M716 230h5M244 242h65M428 242h49M496 242h9M660 242h69M244 253h49M432 253h45M496 253h5M652 253h81M240 265h45M436 265h29M656 265h81M240 277h29M708 277h25M236 288h21M232 300h17M236 311h9M92 334h61M172 334h85M364 334h401";
+
+/** O globo gravado em linhas, girando, com a agulha que o atravessa. */
+function AntipodePreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none" strokeLinecap="round">
+      <clipPath id="lab-globe">
+        <circle cx="300" cy="190" r="150" />
+      </clipPath>
+      <circle cx="300" cy="190" r="152" fill="var(--globe-sea)" />
+      <g clipPath="url(#lab-globe)">
+        <g className="lab-antipode-turn" stroke="var(--globe-land)" strokeWidth="6.5">
+          <path d={LANDS} />
+          <path d={LANDS} transform="translate(800)" />
+        </g>
+      </g>
+      <path className="lab-antipode-needle" d="M96 62L504 318" stroke="var(--globe-pin)" strokeWidth="5" strokeDasharray="2 13" />
+      <circle cx="173" cy="110" r="11" fill="var(--globe-pin)" />
+      <circle cx="427" cy="270" r="11" fill="var(--globe-pin)" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview };

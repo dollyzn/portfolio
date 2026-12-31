@@ -1480,6 +1480,46 @@
         "why": "With the microphone, just blow for real, close to the device.",
         "privacy": "The sound is measured on this device and is never recorded or sent.",
         "without": "Holding the click, a touch or the space bar blows just the same."
+      },
+      "antipode": {
+        "title": "The other side",
+        "line": "A straight tunnel through the centre of the Earth: find out where you would come out.",
+        "metaDescription": "A globe that shows the point opposite yours, with its local time, daylight and weather.",
+        "hint": "Point at a place and click to cross the Earth. Drag, or use the arrow keys, to turn it.",
+        "hintTouch": "Tap a place to cross the Earth. Drag to turn it.",
+        "scene": "A globe with a line going in at one point and coming out on the opposite side. The arrow keys turn it.",
+        "under": "Right now, on the other side",
+        "there": "You came out here. Local time",
+        "land": "Dry land! The nearest city is {city}, {km} km away.",
+        "sea": "You would land in the sea, {km} km from {city}.",
+        "north": "N",
+        "south": "S",
+        "east": "E",
+        "west": "W",
+        "light": {
+          "day": "It is broad daylight.",
+          "low": "The sun is low on the horizon.",
+          "twilight": "The sky is in twilight.",
+          "night": "It is night."
+        },
+        "cross": "Cross over",
+        "weather": "{degrees} °C, {kind}",
+        "kinds": {
+          "clear": "clear sky",
+          "partly": "some clouds",
+          "cloudy": "overcast",
+          "rain": "rain",
+          "storm": "storm",
+          "snow": "snow",
+          "fog": "fog"
+        },
+        "askWeather": "See the weather there",
+        "asking": "Checking the weather",
+        "weatherNote": "Sends the coordinates of this point to Open-Meteo, rounded to about 10 km. Your own region can be worked out from them.",
+        "noWeather": "The weather service did not answer. Try again in a moment.",
+        "why": "With your location, the crossing starts exactly where you are.",
+        "privacy": "The maths happens on this device. Your location is only used in a request if you ask for the weather.",
+        "without": "You can also pick any point on the globe without saying where you are."
       }
     },
     "warming": "Getting ready"

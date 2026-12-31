@@ -1480,6 +1480,46 @@
         "why": "Com o microfone, é só soprar de verdade, bem perto do aparelho.",
         "privacy": "O som é medido neste aparelho e nunca é gravado nem enviado.",
         "without": "Segurar o clique, o toque ou a barra de espaço sopra do mesmo jeito."
+      },
+      "antipode": {
+        "title": "Outro lado do mundo",
+        "line": "Um túnel reto pelo centro da Terra: descubra onde você sairia.",
+        "metaDescription": "Um globo que mostra o ponto oposto ao seu, com a hora local, a luz do dia e o clima de lá.",
+        "hint": "Aponte para um lugar e clique para atravessar a Terra. Arraste, ou use as setas, para girar.",
+        "hintTouch": "Toque em um lugar para atravessar a Terra. Arraste para girar.",
+        "scene": "Um globo terrestre com uma linha que entra em um ponto e sai do lado oposto. As setas giram o globo.",
+        "under": "Agora, do outro lado",
+        "there": "Você saiu aqui. Hora local",
+        "land": "Terra firme! A cidade mais próxima é {city}, a {km} km.",
+        "sea": "Você cairia no mar, a {km} km de {city}.",
+        "north": "N",
+        "south": "S",
+        "east": "L",
+        "west": "O",
+        "light": {
+          "day": "É dia claro.",
+          "low": "O sol está baixo no horizonte.",
+          "twilight": "O céu está na penumbra.",
+          "night": "É noite."
+        },
+        "cross": "Atravessar",
+        "weather": "{degrees} °C, {kind}",
+        "kinds": {
+          "clear": "céu limpo",
+          "partly": "algumas nuvens",
+          "cloudy": "nublado",
+          "rain": "chuva",
+          "storm": "tempestade",
+          "snow": "neve",
+          "fog": "neblina"
+        },
+        "askWeather": "Ver o clima de lá",
+        "asking": "Consultando o clima",
+        "weatherNote": "Envia ao Open-Meteo as coordenadas deste ponto, arredondadas para uns 10 km. Por elas dá para deduzir a sua região.",
+        "noWeather": "O clima não respondeu. Tente de novo daqui a pouco.",
+        "why": "Com a sua localização, a travessia começa exatamente de onde você está.",
+        "privacy": "A conta é feita neste aparelho. A sua localização só é usada em uma consulta se você pedir o clima.",
+        "without": "Também dá para escolher qualquer ponto no globo, sem informar onde você está."
       }
     },
     "warming": "Preparando a leitura"

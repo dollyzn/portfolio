@@ -382,13 +382,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -456,5 +456,83 @@
   to {
     opacity: 0;
     transform: translate(310px, var(--fall)) rotate(24deg);
+  }
+}
+
+/* ── Outro lado do mundo: mapa gravado, cobalto e laranja ─────── */
+
+.lab-antipode {
+  --page: #dfe7ec;
+  --raised: #f7f8f4;
+  --surface: #cfdae2;
+  --ink: #0a1a4f;
+  --soft: #3c4a74;
+  --quiet: #4f5c82;
+  --line: #bccad5;
+  --accent: #1c3fd6;
+  --globe-sea: #f7f8f4;
+  --globe-land: #1c3fd6;
+  --globe-pin: #ff4a1c;
+}
+
+.dark .lab-antipode {
+  --page: #05060f;
+  --raised: #0d1230;
+  --surface: #182052;
+  --ink: #eef2ff;
+  --soft: #b3bfe8;
+  --quiet: #8f9cca;
+  --line: #242e66;
+  --accent: #9db3ff;
+  --globe-sea: #1b3fd1;
+  --globe-land: #eaf0ff;
+  --globe-pin: #ff6a3c;
+}
+
+.lab-antipode-info {
+  position: absolute;
+  inset: 4.5rem 1rem auto;
+  z-index: 1;
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.lab-antipode-info[data-crossing] {
+  visibility: hidden;
+  opacity: 0;
+  transition-behavior: allow-discrete;
+}
+
+@media (width >= 48rem) {
+  .lab-antipode-info {
+    inset: 21% auto auto 1.75rem;
+    width: min(40%, 34rem);
+    padding: 0;
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-antipode-turn {
+    animation: lab-turn 40s linear infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-antipode-needle {
+    animation: lab-needle 1.4s linear infinite;
+  }
+}
+
+@keyframes lab-turn {
+  to {
+    transform: translateX(-800px);
+  }
+}
+
+@keyframes lab-needle {
+  to {
+    stroke-dashoffset: -15;
   }
 }

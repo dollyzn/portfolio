@@ -23,6 +23,7 @@ export const routing = defineRouting({
     "/lab/cor-do-mundo": { en: "/lab/world-colour" },
     "/lab/liquido": { en: "/lab/liquid" },
     "/lab/sopro": { en: "/lab/breath" },
+    "/lab/outro-lado-do-mundo": { en: "/lab/other-side" },
   },
 });
 
