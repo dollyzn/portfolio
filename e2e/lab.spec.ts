@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado"];
+const ALL = ["Janela", "Maestro", "Cor do mundo", "Líquido", "Sopro", "Outro lado do mundo", "Duas janelas", "Digital do teclado", "Não pisque"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -48,9 +48,9 @@ const media = (page: Page) =>
     const { asked, tracks } = (window as unknown as { __media: Media }).__media;
     return { asked, live: tracks.filter(({ readyState }) => readyState === "live").length };
   });
-const ready = (page: Page) => expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+const ready = (page: Page) => expect(page.locator(".lab-stage :is(canvas, svg)").first()).toBeVisible();
 
-test("a galeria mostra os oito e não carrega nenhum deles", async ({ page }) => {
+test("a galeria mostra todos e não carrega nenhum deles", async ({ page }) => {
   const heavy: string[] = [];
   let scripts = 0;
   page.on("response", async (response) => {
@@ -70,7 +70,7 @@ test("a galeria mostra os oito e não carrega nenhum deles", async ({ page }) =>
   expect(heavy).toEqual([]);
 });
 
-test("dá para percorrer os oito pelo próximo, sem pedir permissão, e voltar com Esc", async ({ page }) => {
+test("dá para percorrer todos pelo próximo, sem pedir permissão, e voltar com Esc", async ({ page }) => {
   test.slow();
   await fakeMedia(page);
   await page.addInitScript(() => {
@@ -95,6 +95,7 @@ const DENIED = [
   ["/lab/sopro", "Ligar o microfone", "O microfone não foi liberado"],
   ["/lab/outro-lado-do-mundo", "Usar onde estou", "A localização não foi liberada"],
   ["/lab/liquido", "Usar o movimento", "O sensor de movimento não foi liberado"],
+  ["/lab/nao-pisque", "Ligar a câmera", "A câmera não foi liberada"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -115,7 +116,7 @@ for (const [path, start, says] of DENIED)
     await expect(card).toContainText(says);
     await card.getByRole("button", { name: "Seguir assim" }).click();
     await expect(card).toHaveCount(0);
-    await expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+    await expect(page.locator(".lab-stage :is(canvas, svg)").first()).toBeVisible();
   });
 
 test("sem sensor de movimento, avisa; com ele, a tela inclina", async ({ page }) => {
@@ -392,6 +393,31 @@ test("achar a escrita da janela muda a hora do dia", async ({ page }) => {
   await page.mouse.move(700, 400);
   await page.mouse.move(10, 450);
   await expect(room).toHaveAttribute("data-hour", "sunset", { timeout: 20_000 });
+});
+
+test("sem câmera, o botão e a barra de espaço piscam até o fim da história", async ({ page }) => {
+  await page.goto("/lab/nao-pisque");
+  await ready(page);
+  const scene = page.locator(".lab-stage");
+  const blink = page.getByRole("button", { name: "Piscar" });
+  await blink.click();
+  await expect(scene).toHaveAttribute("data-scene", "1");
+  await expect(page.getByRole("status").filter({ hasText: "o pássaro saiu da árvore" })).toHaveCount(1);
+  // Piscar sem parar não acelera a tela: ela espera o olho abrir.
+  await page.waitForTimeout(800);
+  await page.keyboard.press(" ");
+  await page.keyboard.press(" ");
+  await expect(scene).toHaveAttribute("data-scene", "1");
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  for (let at = 2; at <= 10; at++) {
+    await expect(async () => {
+      await page.keyboard.press(" ");
+      await expect(scene).toHaveAttribute("data-scene", String(at), { timeout: 500 });
+    }).toPass();
+  }
+  await expect(page.getByText("Agora é você quem espera.")).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Voltar ao começo" }).click();
+  await expect(scene).toHaveAttribute("data-scene", "0");
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

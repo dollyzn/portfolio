@@ -453,13 +453,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -799,5 +799,254 @@
   34%,
   100% {
     stroke-dashoffset: 0;
+  }
+}
+
+/* ── Não pisque: nanquim, neblina e uma luz só ─────────────────── */
+
+.lab-blink {
+  --page: #d8d7d1;
+  --raised: #f4f2ec;
+  --surface: #e2e0d8;
+  --ink: #1b1e23;
+  --soft: #454a52;
+  --quiet: #5f656d;
+  --line: #c2c1ba;
+  --accent: #8a5200;
+  --b-sky-high: #a9adad;
+  --b-sky-low: #e9e6dc;
+  --b-far: #b9bbb7;
+  --b-mid: #9b9f9f;
+  --b-ground: #6d7377;
+  --b-road: #c9c8c0;
+  --b-mist: #f1efe8;
+  --b-wall: #3a4047;
+  --b-wall-far: #474d54;
+  --b-roof: #22262c;
+  --b-pane: #59616a;
+  --b-light: #ffb541;
+  --b-floor: #7a5a3c;
+  --b-deep: #2a211c;
+  --b-room: #57504a;
+  --b-room-floor: #3c3632;
+  --b-wall-near: #c9975a;
+  --b-frame: #ddd3c0;
+  --b-cloth: #7d3a34;
+  --b-gilt: #b98a45;
+  --b-chair: #3b2a21;
+  --b-table: #8a6440;
+  --b-cup: #f3ead9;
+}
+
+.dark .lab-blink {
+  --page: #12151b;
+  --raised: #1f242c;
+  --surface: #2b313a;
+  --ink: #eceae2;
+  --soft: #bfc2c4;
+  --quiet: #9ea3a8;
+  --line: #373e48;
+  --accent: #ffb648;
+  --b-sky-high: #10131a;
+  --b-sky-low: #4a535d;
+  --b-far: #363e48;
+  --b-mid: #2b323a;
+  --b-ground: #12161b;
+  --b-road: #56606a;
+  --b-mist: #77828d;
+  --b-wall: #12151a;
+  --b-wall-far: #191d23;
+  --b-roof: #090b0e;
+  --b-pane: #232a33;
+  --b-light: #ffb340;
+  --b-floor: #3d291a;
+  --b-deep: #0d0a09;
+  --b-room: #17130f;
+  --b-room-floor: #120e0b;
+  --b-wall-near: #6d4826;
+  --b-frame: #40352a;
+  --b-cloth: #46201d;
+  --b-gilt: #8a6430;
+  --b-chair: #150e0a;
+  --b-table: #533822;
+  --b-cup: #cdbfa6;
+}
+
+.lab-blink :is(.lab-stage, .lab-poster) svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lab-blink-title,
+.lab-blink-end {
+  position: absolute;
+  inset-inline: 1rem;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lab-blink-title {
+  top: 15%;
+  font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+/* As palavras do fim sobem com a sala já no escuro. */
+.lab-blink-end {
+  inset-block: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-bottom: 12%;
+  color: #f3eee2;
+  background: radial-gradient(circle at 50% 45%, rgb(10 9 9 / 0.86), rgb(10 9 9 / 0.62));
+}
+
+.lab-blink-end > button {
+  pointer-events: auto;
+}
+
+.lab-blink-lids {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lab-blink-lids::before,
+.lab-blink-lids::after {
+  content: "";
+  position: absolute;
+  inset-inline: -20%;
+  height: 62%;
+  background: #08090b;
+  transition: transform 260ms ease-out;
+}
+
+.lab-blink-lids::before {
+  top: 0;
+  border-radius: 0 0 50% 50% / 0 0 26% 26%;
+  transform: translateY(-101%);
+}
+
+.lab-blink-lids::after {
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+  transform: translateY(101%);
+}
+
+.lab-blink-lids[data-shut]::before,
+.lab-blink-lids[data-shut]::after {
+  transform: none;
+  transition: transform 160ms ease-in;
+}
+
+.lab-blink-eye {
+  --lid: 0;
+}
+
+.lab-blink-eye path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.lab-blink-eye circle {
+  fill: currentColor;
+}
+
+.lab-blink-eye .lab-blink-lid {
+  fill: var(--raised);
+  d: path("M2 12Q20 -6 38 12Q20 -6 2 12z");
+}
+
+.lab-blink-eye {
+  transform: scaleY(calc(1 - var(--lid) * 0.86));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-blink-mist {
+    animation: lab-drift 46s linear infinite alternate;
+    animation-delay: var(--late);
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-lamp {
+    animation: lab-flicker 5.3s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-steam {
+    animation: lab-steam 3.4s ease-in-out infinite alternate;
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-pendulum {
+    animation: lab-pendulum 1s ease-in-out infinite alternate;
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-end {
+    animation: lab-dusk 1.8s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-blink-lids::before,
+  .lab-blink-lids::after {
+    opacity: 0;
+    transform: none;
+    transition: opacity 260ms;
+  }
+
+  .lab-blink-lids[data-shut]::before,
+  .lab-blink-lids[data-shut]::after {
+    opacity: 1;
+    transition: opacity 160ms;
+  }
+}
+
+@keyframes lab-drift {
+  from {
+    transform: translateX(calc(var(--way) * -260px));
+  }
+  to {
+    transform: translateX(calc(var(--way) * 260px));
+  }
+}
+
+@keyframes lab-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.9;
+  }
+  61% {
+    opacity: 0.96;
+  }
+  74% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes lab-steam {
+  to {
+    transform: translate(3px, -5px);
+  }
+}
+
+@keyframes lab-pendulum {
+  from {
+    transform: rotate(9deg);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes lab-dusk {
+  from {
+    opacity: 0;
   }
 }

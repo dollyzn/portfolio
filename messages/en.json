@@ -1609,6 +1609,35 @@
         "again": "Make another",
         "alike": "{part} like the last one. Now ask someone else to try.",
         "before": "The last one. Try to match it."
+      },
+      "blink": {
+        "title": "Don’t blink",
+        "line": "Everything stays still while you look. It only changes when you blink.",
+        "metaDescription": "A story in the fog that only moves when you blink. The camera notices your eyes, on the device itself.",
+        "hint": "Take your time. With every blink, something is different. The space bar blinks too.",
+        "hintTouch": "Take your time. With every blink, something is different.",
+        "scene": "A still scene that changes with every blink.",
+        "blink": "Blink",
+        "watching": "Watching your eyes",
+        "again": "Back to the start",
+        "end": "Now you are the one waiting.",
+        "best": "The longest you went without blinking: {seconds} s.",
+        "story": {
+          "0": "A field in the fog. Far away, a house with one lit window.",
+          "1": "The light moved to another window, and the bird left the tree.",
+          "2": "The house is closer. Now there is a fence.",
+          "3": "Someone is at the window.",
+          "4": "The house is closer still. There is no one at the window any more.",
+          "5": "The door is open, with someone standing in it.",
+          "6": "You are at the open door. The hallway is empty.",
+          "7": "A room with a table, an oil lamp and a picture of the house.",
+          "8": "The chair has been pulled out, and there is a hot cup. The picture now shows this room.",
+          "9": "Through the window, someone is coming up the path.",
+          "10": "The lamp went out. Outside, someone has arrived with a lantern."
+        },
+        "why": "With the camera, the story moves with your real blinks. You may not even notice the change.",
+        "privacy": "The image is read on this device and is never sent or stored. The model is 18 MB.",
+        "without": "The Blink button and the space bar tell the same story."
       }
     },
     "warming": "Getting ready"

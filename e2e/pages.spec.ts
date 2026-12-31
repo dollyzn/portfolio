@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
 const PAGES = {
-  pt: ["/", "/sobre", "/react-menu", "/recibo-livre", "/robos", "/github", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao", "/lab", "/lab/janela", "/lab/maestro", "/lab/cor-do-mundo", "/lab/liquido", "/lab/sopro", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado"],
-  en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/robots", "/en/github", "/en/experience", "/en/technologies", "/en/aim", "/en/aim/making-of", "/en/contact", "/en/colophon", "/en/lab", "/en/lab/window", "/en/lab/conductor", "/en/lab/world-colour", "/en/lab/liquid", "/en/lab/breath", "/en/lab/other-side", "/en/lab/two-windows", "/en/lab/typing-print"],
+  pt: ["/", "/sobre", "/react-menu", "/recibo-livre", "/robos", "/github", "/experiencia", "/tecnologias", "/mira", "/mira/como-foi-feito", "/contato", "/colofao", "/lab", "/lab/janela", "/lab/maestro", "/lab/cor-do-mundo", "/lab/liquido", "/lab/sopro", "/lab/outro-lado-do-mundo", "/lab/duas-janelas", "/lab/digital-do-teclado", "/lab/nao-pisque"],
+  en: ["/en", "/en/about", "/en/react-menu", "/en/recibo-livre", "/en/robots", "/en/github", "/en/experience", "/en/technologies", "/en/aim", "/en/aim/making-of", "/en/contact", "/en/colophon", "/en/lab", "/en/lab/window", "/en/lab/conductor", "/en/lab/world-colour", "/en/lab/liquid", "/en/lab/breath", "/en/lab/other-side", "/en/lab/two-windows", "/en/lab/typing-print", "/en/lab/dont-blink"],
 };
 
 /** Quanto passa da borda, na página e na tela aberta. */
@@ -32,7 +32,7 @@ for (const [locale, paths] of Object.entries(PAGES))
           await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
           await expect(page.getByRole("main")).toHaveCount(1);
           // O experimento chega depois da página: a conferência é com ele na tela.
-          if (/\/lab\//.test(path)) await expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+          if (/\/lab\//.test(path)) await expect(page.locator(".lab-stage :is(canvas, svg)").first()).toBeVisible();
           expect(await page.evaluate(sideways)).toBeLessThanOrEqual(0);
           const { violations } = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])

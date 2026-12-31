@@ -1,8 +1,8 @@
-import { FaceDetector, HandLandmarker } from "@mediapipe/tasks-vision";
+import { FaceDetector, FaceLandmarker, HandLandmarker } from "@mediapipe/tasks-vision";
 import { MODELS, VISION_FILES, VISION_PATH, VISION_SIZES, type Model } from "../vision-files";
 
 export type Point = { x: number; y: number };
-/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. */
+/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. */
 export type Told = { type: "progress"; part: number } | { type: "ready" } | { type: "failed" } | { type: "seen"; groups: Point[][] };
 export type Asked = { type: "load"; model: Model } | { type: "look"; image: ImageBitmap; at: number };
 
@@ -49,6 +49,13 @@ async function load(model: Model) {
       const size = (face: (typeof faces)[number]) => face.boundingBox?.width ?? 0;
       const nearest = faces.toSorted((a, b) => size(b) - size(a))[0];
       return nearest ? [nearest.keypoints.map(({ x, y }) => ({ x, y }))] : [];
+    };
+  } else if (model === "eyes") {
+    const landmarker = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights, delegate: "CPU" }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true });
+    look = (image, at) => {
+      const face = landmarker.detectForVideo(image, at).faceBlendshapes[0]?.categories;
+      const shut = (name: string) => face?.find(({ categoryName }) => categoryName === name)?.score ?? 0;
+      return face ? [[{ x: shut("eyeBlinkLeft"), y: shut("eyeBlinkRight") }]] : [];
     };
   } else {
     const open = (delegate: "GPU" | "CPU") => HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights.slice(), delegate }, runningMode: "VIDEO", numHands: 2, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3 });

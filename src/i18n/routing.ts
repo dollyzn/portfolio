@@ -26,6 +26,7 @@ export const routing = defineRouting({
     "/lab/outro-lado-do-mundo": { en: "/lab/other-side" },
     "/lab/duas-janelas": { en: "/lab/two-windows" },
     "/lab/digital-do-teclado": { en: "/lab/typing-print" },
+    "/lab/nao-pisque": { en: "/lab/dont-blink" },
   },
 });
 

@@ -1,4 +1,6 @@
 import type { ComponentType } from "react";
+import { BlinkScene } from "@/components/lab/blink-scene";
+import { STORY } from "@/lab/blink/story";
 import { seedsOf } from "@/lab/breath/plant";
 import type { ExperimentId } from "@/lab/experiments";
 
@@ -174,4 +176,7 @@ function TypingPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview };
+/** A casa ao longe, com uma janela acesa. */
+const BlinkPreview = () => <BlinkScene scene={STORY[0]} />;
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview };
