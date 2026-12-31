@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useSense } from "@/components/lab/use-sense";
 import { useStill } from "@/components/lab/use-tone";
 import { EXPERIMENTS, type ExperimentId } from "@/lab/experiments";
 import { advance, boxOf, holds, type Box } from "@/lab/letters/physics";
 import { createLoop, onSize } from "@/lab/loop";
 import { createSpeaker } from "@/lab/audio/speaker";
+import { hearTilt, openTilt } from "@/lab/senses/tilt";
 import { trailStore } from "@/lab/trail";
+import { whenSettled } from "@/lib/morph";
 
 /** O que cada experimento deixa: largura, altura e o desenho, em um quadro de 100 por 100. */
 const THINGS: Record<ExperimentId, readonly [number, number, ReactNode]> = {
@@ -37,12 +40,32 @@ const THINGS: Record<ExperimentId, readonly [number, number, ReactNode]> = {
 const NOTES = [0, 2, 4, 7, 9, 12, 14, 16];
 
 /** A caixa que só aparece para quem mexeu em bastante coisa. Dá para sacudir, jogar e esvaziar. */
-export default function Keepsakes({ used, titles }: { used: readonly ExperimentId[]; titles: Record<ExperimentId, string> }) {
+const PULL = 2200;
+/** Quanto o tranco do aparelho pesa a mais do que a inclinação dele. */
+const JOLT = 1.7;
+/** Acima desta força, em m/s², a sacudida joga as coisas para o alto, uma vez a cada tantos segundos. */
+const HARD = 7;
+const BEAT = 0.13;
+/** Da tampa começar a abrir até as coisas pularem, e o tempo de fechar tudo, em ms. */
+const HOP = 780;
+const SHUT = 950;
+/** No iPhone o movimento só chega depois de um sim; nos outros celulares, chega sozinho. */
+const canAsk = () => typeof DeviceMotionEvent !== "undefined" && "requestPermission" in DeviceMotionEvent;
+
+export default function Keepsakes({ used, titles, quick }: { used: readonly ExperimentId[]; titles: Record<ExperimentId, string>; /** Já aberta, sem apresentação: quem volta de um experimento está olhando para outro lugar. */ quick: boolean }) {
   const t = useTranslations("lab.gallery.box");
   const host = useRef<HTMLDivElement>(null);
   const still = useStill();
+  const box = useRef<HTMLElement>(null);
+  const [phase, setPhase] = useState<"shut" | "open" | "closing">(quick || still ? "open" : "shut");
+  const [seen, setSeen] = useState(false);
+  const [phone] = useState(() => matchMedia("(pointer: coarse)").matches);
+  const asking = useRef(false);
+  const motion = useSense((opening) => (asking.current ? openTilt : hearTilt)(opening));
+  const felt = useRef(motion.read);
+  useEffect(() => void (felt.current = motion.read));
   const [last, setLast] = useState<ExperimentId | null>(null);
-  const world = useRef<{ press(x: number, y: number): void; move(x: number, y: number): void; release(): ExperimentId | null; shake(): void } | null>(null);
+  const world = useRef<{ press(x: number, y: number): void; move(x: number, y: number): void; release(): ExperimentId | null; shake(): void; hop(): void } | null>(null);
   const whole = used.length === EXPERIMENTS.length;
   const key = used.join();
 
@@ -53,6 +76,8 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
     let [width, height, fit] = [1, 1, 1];
     let boxes: (Box & { id: ExperimentId; node: HTMLElement; note: number })[] = [];
     let struck = 0;
+    let tossed = 0;
+    let settled = false;
     const ring = (note: number, loud: number) => {
       const sound = speaker.now;
       if (!sound || sound.audio.currentTime - struck < 0.04) return;
@@ -67,7 +92,7 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
       voice.start(at);
       voice.stop(at + 0.5);
     };
-    const step = (seconds: number) => advance(boxes, { left: 0, right: width, floor: height }, 2200, seconds, (box, speed) => ring((box as (typeof boxes)[number]).note, Math.min(0.3, speed / 3200)));
+    const step = (seconds: number) => advance(boxes, { left: 0, right: width, floor: height }, PULL, seconds, (box, speed) => ring((box as (typeof boxes)[number]).note, Math.min(0.3, speed / 3200)));
     const place = () => boxes.forEach(({ x, y, hw, hh, angle, node: thing }) => (thing.style.transform = `translate(${x - hw}px, ${y - hh}px) rotate(${angle}rad)`));
     const unsize = onSize(node, (w, h) => {
       const before = width;
@@ -78,10 +103,12 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
         boxes = ids.map((id, at) => {
           const [wide, tall] = THINGS[id];
           const thing = node.children[at] as HTMLElement;
-          return { ...boxOf(w * (0.08 + (0.84 * ((at * 7) % ids.length)) / ids.length), still ? h * 0.4 : -80 - at * 60, (wide * fit) / 2, (tall * fit) / 2), angle: ((at * 13) % 7) / 7 - 0.5, bounce: 0.25, grip: 0.5, id, node: thing, note: at };
+          return { ...boxOf(w * (0.08 + (0.84 * ((at * 7) % ids.length)) / ids.length), -20 - at * 46, (wide * fit) / 2, (tall * fit) / 2), angle: ((at * 13) % 7) / 7 - 0.5, bounce: 0.25, grip: 0.5, id, node: thing, note: at };
         });
       boxes.forEach(({ hw, hh, node: thing }) => Object.assign(thing.style, { width: `${hw * 2}px`, height: `${hh * 2}px`, visibility: "visible" }));
-      if (still) for (let at = 0; at < 240; at++) step(1 / 60);
+      // Tudo já está assentado quando a tampa abre: as coisas moram na caixa, não caem do nada.
+      if (!settled) for (let at = 0; at < 260; at++) step(1 / 60);
+      settled = true;
       place();
     });
     let grab: { box: (typeof boxes)[number]; dx: number; dy: number; far: number } | null = null;
@@ -94,6 +121,24 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
           box.vx = (mouse.x - dx - box.x) * 16;
           box.vy = (mouse.y - dy - box.y) * 16;
           box.spin *= 0.9;
+        }
+        // O celular na mão é a caixa: inclinar empurra para um lado, e um tranco joga tudo para o outro.
+        const tilt = felt.current();
+        for (const box of boxes) {
+          box.ax = tilt ? (tilt.gravity.x + (tilt.felt.x - tilt.gravity.x) * JOLT) * PULL : 0;
+          // Deitado na mesa não há peso para baixo na tela: fica um pouco, para nada flutuar.
+          box.ay = tilt ? (Math.max(0.5, tilt.gravity.y) + (tilt.felt.y - tilt.gravity.y) * JOLT - 1) * PULL : 0;
+        }
+        tossed -= seconds;
+        if (tilt && tilt.shake > HARD && tossed <= 0) {
+          tossed = BEAT;
+          const kick = Math.min(1, tilt.shake / 30);
+          for (const box of boxes) {
+            box.vy -= kick * (260 + Math.random() * 420);
+            box.vx += (Math.random() - 0.5) * kick * 700;
+            box.spin += (Math.random() - 0.5) * kick * 9;
+          }
+          navigator.vibrate?.(8);
         }
         step(seconds);
         // Quem foi jogado para fora por cima volta a cair dentro.
@@ -119,6 +164,9 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
         if (held.far < 8) Object.assign(held.box, { vy: -620, spin: 3 });
         return held.box.id;
       },
+      hop() {
+        for (const box of boxes) Object.assign(box, { vy: -240 - Math.random() * 260, spin: (Math.random() - 0.5) * 5 });
+      },
       shake() {
         speaker.wake();
         for (const box of boxes) Object.assign(box, { vx: box.vx + (Math.random() - 0.5) * 900, vy: -400 - Math.random() * 500, spin: (Math.random() - 0.5) * 12 });
@@ -132,12 +180,57 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
     };
   }, [key, still]);
 
+  useEffect(() => {
+    const watch = new IntersectionObserver(([{ isIntersecting }]) => setSeen(isIntersecting));
+    watch.observe(box.current!);
+    return () => watch.disconnect();
+  }, []);
+  // A tela acaba de abrir, a caixa se desdobra, a tampa abre e só então as coisas pulam.
+  useEffect(() => {
+    if (phase !== "shut") return;
+    let gone = false;
+    void whenSettled().then(() => !gone && setPhase("open"));
+    return () => void (gone = true);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== "open" || quick || still) return;
+    const hop = setTimeout(() => world.current?.hop(), HOP);
+    return () => clearTimeout(hop);
+  }, [phase, quick, still]);
+  const listen = useEffectEvent(() => motion.start());
+  const rest = useEffectEvent(() => motion.stop());
+  useEffect(() => {
+    if (!seen || !phone) return;
+    if (!document.hidden) listen();
+    const back = () => !document.hidden && listen();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      rest();
+    };
+  }, [seen, phone]);
+  const shake = () => {
+    world.current?.shake();
+    if (!phone || !canAsk() || motion.state === "on") return;
+    asking.current = true;
+    motion.start();
+    asking.current = false;
+  };
+  const word = motion.state === "on" ? "feel" : motion.state === "denied" ? "still" : phone && motion.state === "missing" && canAsk() ? "allow" : null;
+  const empty = () => {
+    if (still) return trailStore.clear();
+    setPhase("closing");
+    setTimeout(trailStore.clear, SHUT);
+  };
+
   const at = ({ clientX, clientY, currentTarget }: React.PointerEvent) => {
     const { left, top } = currentTarget.getBoundingClientRect();
     return [clientX - left, clientY - top] as const;
   };
   return (
-    <section aria-labelledby="achados" className="mt-10 overflow-hidden rounded-[1.75rem] border border-line bg-surface">
+    <section ref={box} aria-labelledby="achados" data-phase={phase} data-quick={quick || undefined} inert={phase === "closing"} className="lab-box">
+      <div className="min-h-0 overflow-hidden">
+      <div className="lab-box-case mt-10 overflow-hidden rounded-[1.75rem] border border-line bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 pt-5 sm:px-6">
         <div>
           <h2 id="achados" className="text-2xl">
@@ -146,10 +239,10 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
           <p className="mt-1 max-w-[34rem] text-soft">{t(whole ? "whole" : "text")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => world.current?.shake()} className="button button-quiet min-h-11 px-4.5 text-[0.9375rem]">
+          <button type="button" onClick={shake} className="button button-quiet min-h-11 px-4.5 text-[0.9375rem]">
             {t("shake")}
           </button>
-          <button type="button" onClick={trailStore.clear} className="button min-h-11 px-4.5 text-[0.9375rem] hover:bg-raised">
+          <button type="button" onClick={empty} className="button min-h-11 px-4.5 text-[0.9375rem] hover:bg-raised">
             {t("empty")}
           </button>
         </div>
@@ -158,7 +251,7 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
         ref={host}
         role="img"
         aria-label={t("scene", { list: used.map((id) => titles[id]).join(", ") })}
-        className="relative h-64 touch-pan-y overflow-hidden"
+        className="lab-box-pit relative h-64 touch-pan-y overflow-hidden"
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           world.current?.press(...at(event));
@@ -172,10 +265,17 @@ export default function Keepsakes({ used, titles }: { used: readonly ExperimentI
             {THINGS[id][2]}
           </svg>
         ))}
+        <i aria-hidden className="lab-box-flap" />
+        <i aria-hidden className="lab-box-flap" />
       </div>
-      <p role="status" className="px-5 py-3 text-[0.9375rem] tabular-nums text-soft sm:px-6">
-        {last ? t("from", { title: titles[last] }) : t("count", { count: used.length, total: EXPERIMENTS.length })}
-      </p>
+      <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3 text-[0.9375rem] text-soft sm:px-6">
+        <p role="status" className="tabular-nums">
+          {last ? t("from", { title: titles[last] }) : t("count", { count: used.length, total: EXPERIMENTS.length })}
+        </p>
+        {word && <p>{t(word)}</p>}
+      </div>
+      </div>
+      </div>
     </section>
   );
 }

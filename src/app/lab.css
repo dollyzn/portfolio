@@ -93,6 +93,100 @@
   animation-play-state: paused !important;
 }
 
+/* A caixa de achados: desdobra, abre a tampa e mostra o que já estava dentro. */
+.lab-box {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.85s var(--ease-out-expo);
+}
+
+.lab-box[data-phase="open"] {
+  grid-template-rows: 1fr;
+}
+
+.lab-box[data-phase="closing"] {
+  transition-delay: 0.4s;
+  transition-duration: 0.55s;
+}
+
+.lab-box-case {
+  opacity: 0;
+  transform: translateY(-0.75rem) scale(0.985);
+  transition:
+    opacity 0.45s,
+    transform 0.85s var(--ease-out-expo);
+}
+
+.lab-box[data-phase="open"] .lab-box-case {
+  opacity: 1;
+  transform: none;
+}
+
+.lab-box[data-phase="closing"] .lab-box-case {
+  transition-delay: 0.4s;
+}
+
+.lab-box-pit {
+  perspective: 60rem;
+}
+
+/* As duas abas de papelão, com a fita no meio. */
+.lab-box-flap {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: 0;
+  width: 50.1%;
+  border-block: 2px solid #a87840;
+  background:
+    linear-gradient(to left, #ead2a4 1.25rem, transparent 0),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(120 78 30 / 0.07) 9px 10px),
+    #cf9f63;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.8s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s 0.8s;
+}
+
+.lab-box-flap + .lab-box-flap {
+  left: auto;
+  right: 0;
+  background:
+    linear-gradient(to right, #ead2a4 1.25rem, transparent 0),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(120 78 30 / 0.07) 9px 10px),
+    #cf9f63;
+  transform-origin: 100% 50%;
+}
+
+.lab-box[data-phase="open"] .lab-box-flap {
+  visibility: hidden;
+  transform: rotateY(-100deg);
+  transition-delay: 0.45s, 1.25s;
+}
+
+.lab-box[data-phase="open"] .lab-box-flap + .lab-box-flap {
+  transform: rotateY(100deg);
+}
+
+.lab-box[data-phase="closing"] .lab-box-flap {
+  transition-duration: 0.45s, 0s;
+  transition-delay: 0s;
+}
+
+.lab-box[data-quick]:not([data-phase="closing"]),
+.lab-box[data-quick]:not([data-phase="closing"]) :is(.lab-box-case, .lab-box-flap) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-box,
+  .lab-box * {
+    transition: none !important;
+  }
+}
+
 .lab-filter {
   display: flex;
   flex-wrap: wrap;
@@ -1838,6 +1932,8 @@
   inset: 0.625rem;
   border: 2px solid var(--trim);
   border-radius: 1.5rem;
+  /* É só pintura: o dedo tem que passar e chegar ao botão. */
+  pointer-events: none;
 }
 
 .lab-safe-door::after {

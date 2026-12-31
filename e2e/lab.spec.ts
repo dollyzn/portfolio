@@ -129,6 +129,56 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   expect(await kept()).toEqual({});
 });
 
+const FOUND = ["window", "shadows", "liquid", "whistle", "blink", "band", "sky", "safe"];
+test("a volta de um experimento cai no cartão dele, e a chegada pela home, no alto", async ({ page }) => {
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 2])))), FOUND);
+  await page.goto("/lab");
+  const scrolled = () => page.locator(".panel-body").evaluate((body) => body.scrollTop);
+  const link = page.getByRole("link", { name: "Sopro" });
+  await link.click();
+  await expect(page).toHaveURL(/sopro$/);
+  for (const back of [() => page.getByRole("link", { name: "Lab", exact: true }).click(), () => page.keyboard.press("Escape")]) {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sopro");
+    await back();
+    await expect(page).toHaveURL(/lab$/);
+    await expect(link).toBeFocused();
+    // A caixa de achados chega depois, por cima, e não empurra o cartão.
+    await expect(page.locator("#achados")).toBeAttached();
+    await expect(link).toBeInViewport();
+    expect(await scrolled()).toBeGreaterThan(1000);
+    await link.click();
+  }
+  await page.getByRole("link", { name: "Lab", exact: true }).click();
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+  await page.locator("[data-morph=lab] a").click();
+  await expect(page.locator("#achados")).toBeVisible();
+  expect(await scrolled()).toBe(0);
+});
+test.describe("no celular", () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("sacudir o celular mexe na caixa de achados", async ({ page }) => {
+    await page.addInitScript((ids) => {
+      localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 2]))));
+      Object.assign(window, { __push: 0 });
+      setInterval(() => {
+        const push = (window as unknown as { __push: number }).__push;
+        dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 90, gamma: 0 }));
+        dispatchEvent(new DeviceMotionEvent("devicemotion", { acceleration: { x: push, y: 0, z: 0 }, accelerationIncludingGravity: { x: push, y: 9.81, z: 0 } }));
+      }, 16);
+    }, FOUND);
+    await page.goto("/lab");
+    await page.locator("#achados").scrollIntoViewIfNeeded();
+    await expect(page.getByText("Sacuda o celular: a caixa sente.")).toBeVisible();
+    const spots = () => page.locator(".lab-box-pit > svg").evaluateAll((things) => things.map((thing) => new DOMMatrix(getComputedStyle(thing).transform).f));
+    await page.waitForTimeout(2200);
+    const before = await spots();
+    await page.evaluate(() => void Object.assign(window, { __push: 20 }));
+    await expect.poll(async () => Math.max(...(await spots()).map((y, at) => Math.abs(y - before[at])))).toBeGreaterThan(40);
+  });
+});
+
 const DENIED = [
   ["/lab/janela", "Ligar a câmera", "A câmera não foi liberada"],
   ["/lab/maestro", "Ligar a câmera", "A câmera não foi liberada"],
@@ -710,6 +760,21 @@ test("o cofre abre pelas setas, o gato acorda e outro segredo tranca", async ({ 
   await page.getByRole("button", { name: "Trancar com outro segredo" }).click();
   await expect(page.locator(".lab-safe-pin[data-on]")).toHaveCount(0);
 });
+test("o cofre abre arrastando o botão com o cursor", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/lab/cofre");
+  await ready(page);
+  const dial = page.getByRole("slider", { name: "Botão do cofre" });
+  const box = (await dial.boundingBox())!;
+  const reach = Math.min(120, box.width * 0.25);
+  let angle = 0;
+  const at = () => [box.x + box.width / 2 + reach * Math.sin(angle), box.y + box.height / 2 - reach * Math.cos(angle)] as const;
+  await page.mouse.move(...at());
+  await page.mouse.down();
+  await crack(page, () => page.mouse.move(...((angle += (4 * Math.PI) / 180), at())));
+  await page.mouse.up();
+  await expect(page.getByText("O cofre abriu.")).toBeAttached();
+});
 test("girar o celular gira o botão do cofre", async ({ page }) => {
   test.setTimeout(60_000);
   await page.addInitScript(() => {
@@ -761,6 +826,8 @@ test("com a localização, o céu é o de onde a pessoa está, e nada sai do apa
   expect(sent).toEqual([]);
 });
 test("apontar o celular vira o céu", async ({ page }) => {
+  // O céu muda com a hora: nesta, há o que ver para os dois lados.
+  await page.clock.setFixedTime(new Date("2026-06-15T23:00:00Z"));
   await page.addInitScript(() => {
     for (const event of [DeviceOrientationEvent, DeviceMotionEvent]) Object.assign(event, { requestPermission: () => Promise.resolve("granted") });
     Object.assign(window, { __alpha: 0 });

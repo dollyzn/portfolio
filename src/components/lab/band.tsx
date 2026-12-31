@@ -185,7 +185,7 @@ export default function BandLab() {
       <Controls>
         {!hearing && (
           <>
-            <div role="group" aria-label={t("styles")} className="flex max-w-full overflow-x-auto rounded-full border border-line bg-raised p-1.5">
+            <div role="group" aria-label={t("styles")} tabIndex={story ? undefined : 0} className="flex max-w-full overflow-x-auto rounded-full border border-line bg-raised p-1.5">
               {STYLES.map((id) => (
                 <button
                   key={id}

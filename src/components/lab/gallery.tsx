@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
 import { useRouter } from "@/i18n/navigation";
 import { EXPERIMENTS, sensesOf, type ExperimentId, type SenseId } from "@/lab/experiments";
+import { place, scrollFor } from "@/lab/place";
 import { spansOf } from "@/lab/rows";
 import { lookAround, surpriseOf } from "@/lab/surprise";
 import { ENOUGH, trailStore, usedOf } from "@/lab/trail";
@@ -23,6 +24,8 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
   const t = useTranslations("lab");
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>(kept);
+  /** O cartão de onde a pessoa está voltando, se o filtro ainda o mostra. */
+  const [from] = useState(place.read);
   const list = useRef<HTMLUListElement>(null);
   const trail = useSyncExternalStore(trailStore.subscribe, trailStore.read, trailStore.none);
   const used = useMemo(() => usedOf(trail), [trail]);
@@ -34,6 +37,28 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
     list.current?.querySelectorAll(".lab-poster").forEach((poster) => watch.observe(poster));
     return () => watch.disconnect();
   }, [filter]);
+
+  // De volta de um experimento, a galeria continua nele, e não no alto.
+  useLayoutEffect(() => {
+    place.clear();
+    const card = from && list.current?.querySelector<HTMLElement>(`[data-id="${from}"]`);
+    const body = card?.closest<HTMLElement>(".panel-body");
+    if (!card || !body) return;
+    const aim = () => (body.scrollTop = scrollFor(card.getBoundingClientRect(), body.getBoundingClientRect(), body.scrollTop));
+    aim();
+    card.querySelector("a")?.focus({ preventScroll: true });
+    // A caixa de achados chega logo depois, acima: até a pessoa mexer, o cartão não sai do lugar.
+    const watch = new ResizeObserver(aim);
+    watch.observe(list.current!.parentElement!);
+    const free = () => {
+      watch.disconnect();
+      for (const event of ["wheel", "pointerdown", "keydown"]) removeEventListener(event, free);
+      clearTimeout(later);
+    };
+    const later = setTimeout(free, 3000);
+    for (const event of ["wheel", "pointerdown", "keydown"]) addEventListener(event, free, { passive: true });
+    return free;
+  }, [from]);
 
   const surprise = async () => {
     const id = surpriseOf(trailStore.read(), await lookAround());
@@ -70,10 +95,10 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
       <p role="status" className="sr-only">
         {t("gallery.count", { count: shown.length })}
       </p>
-      {used.length >= ENOUGH && <Keepsakes used={used} titles={titles} />}
+      {used.length >= ENOUGH && <Keepsakes used={used} titles={titles} quick={from !== null} />}
       <ul ref={list} className="lab-gallery mt-10">
         {shown.map(({ id }, at) => (
-          <li key={id} data-span={spans[at]} style={{ "--span": spans[at] } as CSSProperties} className="lab-item group relative">
+          <li key={id} data-id={id} data-span={spans[at]} style={{ "--span": spans[at] } as CSSProperties} className="lab-item group relative">
             {cards[id]}
           </li>
         ))}

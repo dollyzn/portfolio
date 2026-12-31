@@ -39,10 +39,14 @@ export async function askMotion() {
   if ((await Promise.all(asks)).some((answer) => answer !== "granted")) throw new SenseError("denied");
 }
 
-export async function openTilt({ signal }: Pick<Opening, "signal">): Promise<Tilt> {
+export async function openTilt(opening: Pick<Opening, "signal">): Promise<Tilt> {
   await askMotion();
-  signal.throwIfAborted();
+  opening.signal.throwIfAborted();
+  return hearTilt(opening);
+}
 
+/** Só escuta, sem pedir nada: no Android o movimento já chega; no iPhone, só depois do sim. */
+export async function hearTilt({ signal }: Pick<Opening, "signal">): Promise<Tilt> {
   const tilt: Tilt = { gravity: { x: 0, y: 1 }, felt: { x: 0, y: 1 }, shake: 0, stop: () => {} };
   let sign = 0;
   const turned = () => screen.orientation?.angle ?? (window as { orientation?: number }).orientation ?? 0;
