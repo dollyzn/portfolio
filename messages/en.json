@@ -1397,13 +1397,18 @@
         "title": "Window",
         "line": "Move your head and the screen becomes a window into a paper theatre.",
         "metaDescription": "A cut-paper scene whose perspective follows the position of your head.",
-        "hint": "Move the cursor or use the arrow keys to look from another angle. Something is written at the back.",
+        "hint": "Move the cursor or use the arrow keys to peek. Something is written at the back, and finding it changes the time of day.",
         "scene": "A layered cut-paper theatre with trees, a house, hanging clouds and birds that fly out of the screen.",
         "why": "With the camera, your head changes the angle.",
         "privacy": "The image is read on this device and is never sent or stored.",
         "without": "The cursor, a finger and the arrow keys still move the scene.",
-        "secret": "found it.",
-        "hintTouch": "Slide a finger to look from another angle. Something is written at the back."
+        "hintTouch": "Slide your finger to peek. Something is written at the back, and finding it changes the time of day.",
+        "secrets": {
+          "first": "you found it.",
+          "second": "found again.",
+          "third": "is it night yet?",
+          "last": "come back soon."
+        }
       },
       "conductor": {
         "title": "Conductor",
@@ -1452,7 +1457,7 @@
         "title": "World colour",
         "line": "Point at an object and the whole page dresses in its colours.",
         "metaDescription": "Show an object to the camera, or upload a photo, and the page takes on its palette.",
-        "hint": "Show an object to the camera or drop a photo here. Click a colour to copy it.",
+        "hint": "Show an object to the camera, drop a photo here or click the picture to change it. Click a colour to copy it.",
         "scene": "A lens with the picture in the centre and rings of its colours spreading across the page.",
         "why": "With the camera, just point: the object's colour takes over the page at once.",
         "privacy": "The image is read on this device and is never sent or stored.",
@@ -1480,7 +1485,8 @@
           "black": "black",
           "white": "white"
         },
-        "hintTouch": "Show an object to the camera or upload a photo. Tap a colour to copy it."
+        "hintTouch": "Show an object to the camera, upload a photo or tap the picture to change it. Tap a colour to copy it.",
+        "another": "Change the object"
       },
       "liquid": {
         "title": "Liquid",
@@ -1600,7 +1606,9 @@
         "scars": "{count, plural, =0 {No pauses, no scars} one {1 long pause, 1 scar} other {# long pauses became scars}}",
         "done": "Done. This one is yours.",
         "save": "Save image",
-        "again": "Make another"
+        "again": "Make another",
+        "alike": "{part} like the last one. Now ask someone else to try.",
+        "before": "The last one. Try to match it."
       }
     },
     "warming": "Getting ready"

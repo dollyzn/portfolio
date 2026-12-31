@@ -152,6 +152,13 @@ export function mountLens(host: HTMLElement, { still, onPalette, place }: Option
   const kept = document.createElement("canvas");
   return {
     canvas,
+    /** O próximo objeto da vitrine, sem esperar a vez dele. */
+    skip() {
+      if (source) return;
+      turned = time;
+      sample = (sample + 1) % samples.length;
+      look(true);
+    },
     show(to: Source | null) {
       source = to;
       frozen = false;

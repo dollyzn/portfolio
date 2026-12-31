@@ -67,3 +67,18 @@ export function scarsOf(gaps: number[]): Scar[] {
       return { x: Math.cos(turn) * 0.38, y: Math.sin(turn * 1.3) * 0.5, angle: turn * 0.6, long: 0.12 + clamp((gap - PAUSE) / (AWAY - PAUSE), 0, 1) * 0.26 };
     });
 }
+
+/**
+ * O quanto dois ritmos se parecem, de 0 a 1. Olha a pressa, a regularidade, o
+ * arranque ou a freada, as pausas e o desenho das batidas uma a uma.
+ */
+export function likenessOf(one: number[], other: number[]) {
+  const [a, b] = [rhythmOf(one), rhythmOf(other)];
+  if (!a.pace || !b.pace) return 0;
+  const steps = Math.min(one.length, other.length);
+  const beat = (gaps: number[], pace: number, at: number) => Math.log(clamp(gaps[at] / pace, 0.25, 4));
+  let apart = 0;
+  for (let at = 0; at < steps; at++) apart += Math.abs(beat(one, a.pace, at) - beat(other, b.pace, at));
+  const off = Math.abs(Math.log(a.pace / b.pace)) * 1.5 + Math.abs(a.sway - b.sway) * 1.6 + Math.abs(a.drift - b.drift) * 0.4 + Math.abs(a.pauses - b.pauses) * 0.08 + (apart / Math.max(1, steps)) * 0.5;
+  return Math.exp(-off);
+}

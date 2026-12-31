@@ -146,6 +146,51 @@
   --sheet-disc: #fff2c9;
 }
 
+/* Quando a hora do dia muda na cena, os textos acompanham a luz, seja qual for o tema. */
+[data-hour="light"].lab-window {
+  --page: #f26b4e;
+  --raised: #fff4e3;
+  --surface: #fbdcc0;
+  --ink: #2c0d08;
+  --soft: #4c1a12;
+  --quiet: #8c5a4c;
+  --line: #e9c4a8;
+  --accent: #a8301a;
+}
+
+[data-hour="sunset"].lab-window {
+  --page: #5b1f4f;
+  --raised: #47173e;
+  --surface: #6d2a5f;
+  --ink: #fff0dc;
+  --soft: #f3d3cf;
+  --quiet: #d9aebb;
+  --line: #83406f;
+  --accent: #ffc46e;
+}
+
+[data-hour="dark"].lab-window {
+  --page: #141a3c;
+  --raised: #1f2450;
+  --surface: #2d3268;
+  --ink: #fff2dc;
+  --soft: #cfc6e6;
+  --quiet: #a79fca;
+  --line: #3b4080;
+  --accent: #ffb98a;
+}
+
+[data-hour="dawn"].lab-window {
+  --page: #1f5f73;
+  --raised: #123f4e;
+  --surface: #1d5263;
+  --ink: #fbfff2;
+  --soft: #dcefe9;
+  --quiet: #b2d4d0;
+  --line: #3a7687;
+  --accent: #ffd59a;
+}
+
 .lab-window-sheet {
   filter: drop-shadow(4px 7px 7px rgb(40 10 20 / 0.34));
 }
@@ -303,7 +348,6 @@
   width: min(48cqw, 28cqh);
   aspect-ratio: 1;
   translate: -50% -50%;
-  pointer-events: none;
 }
 
 .lab-colour-card {
@@ -681,6 +725,26 @@
   background: var(--accent);
 }
 
+/* A digital de antes, para comparar. */
+.lab-typing-past {
+  position: absolute;
+  inset: 4.5rem 1.25rem auto auto;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  max-width: 9.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: right;
+  pointer-events: none;
+}
+
+.lab-typing-past img {
+  width: 3rem;
+  height: auto;
+}
+
 .lab-typing-card {
   position: absolute;
   inset: 4.75rem 1.25rem auto;
@@ -697,6 +761,16 @@
 
   .lab-typing-card {
     inset: 21% auto auto 1.75rem;
+  }
+
+  .lab-typing-past {
+    inset: 21% 1.75rem auto auto;
+    max-width: 14rem;
+    font-size: 0.9375rem;
+  }
+
+  .lab-typing-past img {
+    width: 6rem;
   }
 }
 

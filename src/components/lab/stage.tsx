@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, LoaderCircle, Volume2, VolumeX } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
@@ -44,7 +44,14 @@ export function SenseCard<T>({ id, sense, why, privacy, without, folded }: { id:
   // Em tela estreita o pedido começa recolhido: aberto, ele cobriria o experimento.
   const [wide] = useState(() => matchMedia("(width >= 48rem)").matches);
   const [asked, setOpen] = useState<boolean | null>(null);
-  const open = asked ?? (wide && !folded);
+  const [busy, setBusy] = useState(false);
+  const open = asked ?? (wide && !folded && !busy);
+  // Quem já está mexendo na cena não precisa do pedido por cima dela.
+  useEffect(() => {
+    const use = ({ target }: Event) => (target as Element).closest?.(".lab-stage") && setBusy(true);
+    addEventListener("pointerup", use);
+    return () => removeEventListener("pointerup", use);
+  }, []);
   const Icon = SENSE_ICONS[id];
   const { state, part } = sense;
   const trouble = isTrouble(state) ? state : null;

@@ -1397,13 +1397,18 @@
         "title": "Janela",
         "line": "Mexa a cabeça e a tela vira uma janela para um teatro de papel.",
         "metaDescription": "Uma cena de papel recortado que muda de perspectiva com a posição da sua cabeça.",
-        "hint": "Mova o cursor ou use as setas para olhar por outro ângulo. Há algo escrito no fundo.",
+        "hint": "Mova o cursor ou use as setas para espiar. Há algo escrito lá no fundo, e achar muda a hora do dia.",
         "scene": "Teatro de papel recortado em camadas, com árvores, uma casa, nuvens penduradas e pássaros que saem da tela.",
         "why": "Com a câmera, é a sua cabeça que muda o ângulo.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada.",
         "without": "O cursor, o dedo e as setas continuam mexendo a cena.",
-        "secret": "você achou.",
-        "hintTouch": "Deslize o dedo para olhar por outro ângulo. Há algo escrito no fundo."
+        "hintTouch": "Deslize o dedo para espiar. Há algo escrito lá no fundo, e achar muda a hora do dia.",
+        "secrets": {
+          "first": "você achou.",
+          "second": "achou de novo.",
+          "third": "já virou noite?",
+          "last": "volte sempre."
+        }
       },
       "conductor": {
         "title": "Maestro",
@@ -1452,7 +1457,7 @@
         "title": "Cor do mundo",
         "line": "Aponte para um objeto e a página inteira se veste com as cores dele.",
         "metaDescription": "Mostre um objeto à câmera, ou envie uma foto, e a página assume a paleta dele.",
-        "hint": "Mostre um objeto à câmera ou solte uma foto aqui. Clique em uma cor para copiar.",
+        "hint": "Mostre um objeto à câmera, solte uma foto aqui ou clique na imagem para trocar. Clique em uma cor para copiar.",
         "scene": "Uma lente com a imagem no centro e anéis com as cores dela se espalhando pela página.",
         "why": "Com a câmera, basta apontar: a cor do objeto toma a página na hora.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada.",
@@ -1480,7 +1485,8 @@
           "black": "Preto",
           "white": "Branco"
         },
-        "hintTouch": "Mostre um objeto à câmera ou envie uma foto. Toque em uma cor para copiar."
+        "hintTouch": "Mostre um objeto à câmera, envie uma foto ou toque na imagem para trocar. Toque em uma cor para copiar.",
+        "another": "Trocar o objeto"
       },
       "liquid": {
         "title": "Líquido",
@@ -1600,7 +1606,9 @@
         "scars": "{count, plural, =0 {Nenhuma pausa, nenhuma cicatriz} one {1 pausa longa, 1 cicatriz} other {# pausas longas viraram cicatrizes}}",
         "done": "Pronta. Esta é a sua.",
         "save": "Salvar imagem",
-        "again": "Fazer outra"
+        "again": "Fazer outra",
+        "alike": "{part} igual à anterior. Agora peça para outra pessoa.",
+        "before": "A anterior. Tente fazer igual."
       }
     },
     "warming": "Preparando a leitura"

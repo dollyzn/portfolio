@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { KEYS, mouldOf, rhythmOf, scarsOf, seedOf } from "./rhythm.ts";
+import { KEYS, likenessOf, mouldOf, rhythmOf, scarsOf, seedOf } from "./rhythm.ts";
 
 const repeat = (gaps: number[], times: number) => Array.from({ length: times }, () => gaps).flat();
 
@@ -45,4 +45,13 @@ test("todas as gotas caem dentro do dedo, até depois de uma hora parado", () =>
 
 test("sem nenhuma tecla, ou só com pausas, nada quebra", () => {
   for (const gaps of [[], [5000]]) assert.equal(Object.values(mouldOf(rhythmOf(gaps)).cores[0]).some(Number.isNaN), false);
+});
+test("a semelhança é total consigo mesmo, alta no mesmo ritmo e baixa com outra pessoa", () => {
+  const person = (pace: number, wobble: number) => Array.from({ length: KEYS }, (_, at) => pace * (1 + Math.sin(at * 2.3) * wobble));
+  const mine = person(120, 0.2);
+  assert.equal(likenessOf(mine, mine), 1);
+  const later = mine.map((gap, at) => gap * (at % 2 ? 1.06 : 0.95));
+  assert.ok(likenessOf(mine, later) > 0.75, String(likenessOf(mine, later)));
+  assert.ok(likenessOf(mine, person(260, 0.7)) < 0.3, String(likenessOf(mine, person(260, 0.7))));
+  assert.equal(likenessOf([], mine), 0);
 });

@@ -8,9 +8,10 @@ import { Controls } from "@/components/lab/experiment";
 import { Failed } from "@/components/lab/failed";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill, useTone } from "@/components/lab/use-tone";
+import { keepCanvas } from "@/lab/keep";
 import { createSpeaker, hissOf } from "@/lab/speaker";
 import { mountPrint, type Ink } from "@/lab/typing/print";
-import { KEYS, mouldOf, PAUSE, rhythmOf, scarsOf, seedOf } from "@/lab/typing/rhythm";
+import { KEYS, likenessOf, mouldOf, PAUSE, rhythmOf, scarsOf, seedOf } from "@/lab/typing/rhythm";
 import { cn } from "@/lib/utils";
 
 const typed = Courier_Prime({ subsets: ["latin"], weight: "700", preload: false });
@@ -22,6 +23,14 @@ const INKS: Record<"light" | "dark", Ink> = {
 /** Só para escrever o nome do arquivo e a legenda: o papel salvo tem sempre a mesma cara. */
 const FILE = "digital-do-teclado.png";
 
+/** Uma cópia pequena da folha, para ficar do lado da próxima. */
+function thumbOf(sheet?: HTMLCanvasElement | null) {
+  if (!sheet) return "";
+  const small = Object.assign(document.createElement("canvas"), { width: 192, height: 240 });
+  small.getContext("2d")!.drawImage(sheet, 0, 0, 192, 240);
+  return small.toDataURL();
+}
+
 export default function TypingLab() {
   const t = useTranslations("lab.items.typing");
   const format = useFormatter();
@@ -30,6 +39,8 @@ export default function TypingLab() {
   const still = useStill();
   const [gaps, setGaps] = useState<number[]>([]);
   const [started, setStarted] = useState(false);
+  /** A digital pronta de antes: o ritmo, para comparar, e a miniatura dela. */
+  const [past, setPast] = useState<{ gaps: number[]; picture: string } | null>(null);
   const last = useRef(0);
   const click = useRef((done: boolean) => void done);
   const done = gaps.length >= KEYS;
@@ -116,6 +127,7 @@ export default function TypingLab() {
   }, []);
 
   const again = () => {
+    if (done) setPast({ gaps, picture: thumbOf(engine.current?.sheet()) });
     engine.current?.clear();
     last.current = 0;
     setGaps([]);
@@ -133,11 +145,7 @@ export default function TypingLab() {
     [...facts.slice(0, 2), format.dateTime(new Date(), { dateStyle: "long" })].forEach((line, at) => paint.fillText(line, 170, 340 + at * 66));
     paint.textAlign = "right";
     paint.fillText("nsantos.dev/lab", paper.width - 170, 250);
-    const blob = await new Promise<Blob | null>((ready) => paper.toBlob(ready, "image/png"));
-    if (!blob) return;
-    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: FILE });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    await keepCanvas(paper, FILE);
   };
 
   const long = gaps.reduce((sum, gap) => sum + Math.min(gap, PAUSE * 1.5), 0);
@@ -166,6 +174,13 @@ export default function TypingLab() {
           {done ? t("done") : ""}
         </p>
       </div>
+      {past && (
+        <figure className={cn(typed.className, "lab-typing-past")}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- desenhada agora, no aparelho */}
+          <img src={past.picture} alt="" width={96} height={120} className="rounded-lg border border-line" />
+          <figcaption role="status">{done ? t("alike", { part: format.number(likenessOf(past.gaps, gaps), { style: "percent" }) }) : t("before")}</figcaption>
+        </figure>
+      )}
       {failed && <Failed />}
       <Controls>
         {done && (

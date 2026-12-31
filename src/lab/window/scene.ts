@@ -3,11 +3,20 @@ import { createLoop, onSize } from "../loop";
 import { REST, within, type Eye } from "./eye";
 
 /** Do papel da frente ao do fundo. O último é a luz de trás. */
+type Paper = { sheets: readonly string[]; back: string; disc: string; ink: string; words: string; bird: string; glow: string; sun: string; shade: string; light: number; fill: number };
 const PAPERS = {
   light: { sheets: ["#f26b4e", "#f58a5f", "#f8a873", "#fbc48c", "#fddcab", "#fff0cf"], back: "#fffaf0", disc: "#f2503b", ink: "#8c2f1f", words: "#c23a20", bird: "#ffffff", glow: "#fff0c4", sun: "#fff3e6", shade: "#ffb39a", light: 1.7, fill: 2.3 },
+  /** Depois da primeira escrita encontrada, a tarde cai; depois da segunda, amanhece. */
+  sunset: { sheets: ["#5b1f4f", "#8a2b56", "#b93f55", "#dd6250", "#f08a4f", "#fbb860"], back: "#ffe08a", disc: "#fff0b8", ink: "#4a1238", words: "#9c2f3f", bird: "#fff2dc", glow: "#ffd27a", sun: "#ffd9b8", shade: "#a0427a", light: 1.7, fill: 1.9 },
+  dawn: { sheets: ["#1f5f73", "#2f7f8c", "#54a3a3", "#86c2b4", "#b9ddc6", "#e2f1d8"], back: "#fffbe2", disc: "#ffb86b", ink: "#0f3f4d", words: "#2b7a80", bird: "#ffffff", glow: "#fff3c4", sun: "#fdf6e6", shade: "#7fc4c0", light: 1.7, fill: 2.1 },
   dark: { sheets: ["#141a3c", "#1f2558", "#34307a", "#56409a", "#8a55b0", "#c873b4"], back: "#ffb98a", disc: "#fff2c9", ink: "#fff2c9", words: "#56307a", bird: "#fff6e2", glow: "#ff9d6e", sun: "#cfd4ff", shade: "#5a55b8", light: 1.8, fill: 1.7 },
-} as const;
-export type Tone = keyof typeof PAPERS;
+} satisfies Record<string, Paper>;
+export type Hour = keyof typeof PAPERS;
+export type Tone = "light" | "dark";
+const HOURS: Record<Tone, Hour[]> = { light: ["light", "sunset", "dark", "dawn"], dark: ["dark", "dawn", "light", "sunset"] };
+/** Quanto a luz leva para virar outra, em segundos, e quanto a escrita precisa ficar à vista. */
+const TURN = 2.2;
+const SEEN = 0.55;
 
 /** A cada folha, o quanto mais fundo. A tela é o zero. */
 const DEPTHS = [-0.16, -0.75, -1.45, -2.25, -3.15, -4.2];
@@ -116,13 +125,17 @@ type Options = {
   /** Sem balanço nem voo: só o olhar da pessoa mexe a cena. */
   still: boolean;
   /** Escrita no fundo, só à vista de quem se inclina. */
-  secret: { text: string; font: string };
+  secret: { texts: string[]; font: string };
+  /** Achou a escrita: a hora do dia muda. */
+  onFound?(hour: Hour): void;
+  /** O olhar andou mais um passo. */
+  onStep?(): void;
   /** Onde está o olho agora, ou vazio para a cena passear sozinha. */
   eye(): Eye | null;
   onReady?(): void;
 };
 
-export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readEye, onReady }: Options) {
+export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readEye, onReady, onFound, onStep }: Options) {
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -140,7 +153,10 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
   const glow = new T.PointLight("#fff", 0, 6, 1.4);
   scene.add(sun, sun.target, fill, glow);
 
-  let paper: (typeof PAPERS)[Tone] = PAPERS[tone];
+  let paper: Paper = PAPERS[tone];
+  let start = tone;
+  let hour = 0;
+  let turning = 1;
   const sheets = DEPTHS.map(() => new T.MeshLambertMaterial());
   const birdPaper = new T.MeshLambertMaterial({ side: T.DoubleSide, flatShading: true });
   const discPaper = new T.MeshLambertMaterial();
@@ -160,39 +176,55 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
     context.font = `italic 500 150px ${secret.font}`;
     context.fillStyle = paper.words;
     context.textBaseline = "middle";
-    context.fillText(secret.text, 8, 128);
+    const text = secret.texts[hour % secret.texts.length];
+    context.textAlign = hour % 2 ? "right" : "left";
+    context.fillText(text, hour % 2 ? 1016 : 8, 128);
     wordsTexture.needsUpdate = true;
   };
-  const paint = (next: Tone) => {
-    paper = PAPERS[next];
+  const mixed = new T.Color();
+  /** Leva cada papel para a cor nova; com `part` 1, chega de uma vez. */
+  const dye = (part: number) => {
+    const to = (from: T.Color, hex: string, times = 1) => from.lerp(mixed.set(hex).multiplyScalar(times), part);
     sheets.forEach((material, at) => {
-      material.color.set(paper.sheets[at]);
+      to(material.color, paper.sheets[at]);
       // Lá no fundo a folha é fina e deixa passar um pouco da luz de trás.
-      material.emissive.set(paper.sheets[at]).multiplyScalar(0.12 + at * 0.05);
+      to(material.emissive, paper.sheets[at], 0.12 + at * 0.05);
     });
-    birdPaper.color.set(paper.bird);
-    birdPaper.emissive.set(paper.bird).multiplyScalar(0.3);
-    discPaper.color.set(paper.disc);
-    discPaper.emissive.set(paper.disc).multiplyScalar(0.62);
-    starPaper.color.set(paper.bird);
-    starPaper.emissive.set(paper.bird).multiplyScalar(0.5);
-    thread.color.set(paper.ink);
-    back.color.set(paper.back);
-    lamp.color.set(paper.glow);
-    scene.background = new T.Color(paper.sheets[0]);
-    sun.color.set(paper.sun);
-    sun.intensity = paper.light;
-    fill.color.set(paper.sun);
-    fill.groundColor.set(paper.shade);
-    fill.intensity = paper.fill;
-    glow.color.set(paper.glow);
-    glow.intensity = 9;
+    to(birdPaper.color, paper.bird);
+    to(birdPaper.emissive, paper.bird, 0.3);
+    to(discPaper.color, paper.disc);
+    to(discPaper.emissive, paper.disc, 0.62);
+    to(starPaper.color, paper.bird);
+    to(starPaper.emissive, paper.bird, 0.5);
+    to(thread.color, paper.ink);
+    to(back.color, paper.back);
+    to(lamp.color, paper.glow);
+    to(sky, paper.sheets[0]);
+    to(sun.color, paper.sun);
+    to(fill.color, paper.sun);
+    to(fill.groundColor, paper.shade);
+    to(glow.color, paper.glow);
+    sun.intensity += (paper.light - sun.intensity) * part;
+    fill.intensity += (paper.fill - fill.intensity) * part;
+  };
+  const sky = new T.Color();
+  scene.background = sky;
+  glow.intensity = 9;
+  const paint = (next: Tone) => {
+    if (next !== start) hour = 0;
+    start = next;
+    paper = PAPERS[HOURS[start][hour % 4]];
+    dye(1);
     write();
   };
 
   const birds = Array.from({ length: 6 }, (_, at) => ({ ...buildBird(birdPaper), at }));
   scene.add(...birds.map(({ bird }) => bird));
 
+  const note = new T.Mesh(new T.PlaneGeometry(1.24, 0.31), wordsPaper);
+  let seen = 0;
+  let walked = 0;
+  let stood = { x: 0, y: 0 };
   let set = new T.Group();
   let swinging: { pivot: T.Group; phase: number; reach: number }[] = [];
   let aspect = 1;
@@ -200,6 +232,7 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
   /** Recorta o cenário para o formato da tela. */
   const build = () => {
     scene.remove(set);
+    set.remove(note);
     set.traverse((node) => (node as T.Mesh).geometry?.dispose());
     set = new T.Group();
     swinging = [];
@@ -262,8 +295,7 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
     const wall = new T.Mesh(new T.PlaneGeometry(40, 40), back);
     wall.position.z = FAR;
     // Encoberto de frente, à vista de quem olha bem da esquerda.
-    const note = new T.Mesh(new T.PlaneGeometry(1.24, 0.31), wordsPaper);
-    note.position.set(aspect * 1.54 + 0.68, rise(0.1), FAR + 0.02);
+    note.position.set((aspect * 1.54 + 0.68) * (hour % 2 ? -1 : 1), rise(0.1), FAR + 0.02);
     set.add(wall, note);
     glow.position.set(0, 0, DEPTHS[5] - 0.7);
     scene.add(set);
@@ -341,6 +373,34 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
       now.x += (target.x - now.x) * pull;
       now.y += (target.y - now.y) * pull;
       now.z += (target.z - now.z) * Math.min(pull, 1 - Math.exp(-seconds * 4));
+      if (wanted) {
+        walked += Math.hypot(now.x - stood.x, now.y - stood.y);
+        if (walked > 0.42) {
+          walked = 0;
+          onStep?.();
+        }
+        // A escrita só conta como achada inteira, dentro da moldura, por um instante.
+        const across = now.x + (note.position.x - now.x) * (now.z / (now.z - FAR));
+        seen = Math.abs(across) < aspect * 0.62 ? seen + seconds : 0;
+        if (seen > SEEN && turning >= 1) {
+          seen = turning = 0;
+          const next = HOURS[start][(hour + 1) % 4];
+          paper = PAPERS[next];
+          onFound?.(next);
+        }
+      }
+      stood = { x: now.x, y: now.y };
+      if (turning < 1) {
+        turning = Math.min(1, turning + seconds / TURN);
+        dye(still ? 1 : 1 - Math.exp(-seconds * 2.4));
+        if (turning === 1) {
+          // A próxima escrita vai para o outro lado.
+          hour++;
+          note.position.x *= -1;
+          dye(1);
+          write();
+        }
+      }
       swinging.forEach(({ pivot, phase, reach }) => (pivot.rotation.z = still ? 0 : Math.sin(time * 1.1 + phase) * reach - now.x * 0.004));
       fly();
       look();
@@ -359,6 +419,7 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
       loop.stop();
       stopSizing();
       set.traverse((node) => (node as T.Mesh).geometry?.dispose());
+      note.geometry.dispose();
       for (const material of [...sheets, birdPaper, discPaper, starPaper, thread, back, lamp, wordsPaper]) material.dispose();
       wordsTexture.dispose();
       renderer.dispose();

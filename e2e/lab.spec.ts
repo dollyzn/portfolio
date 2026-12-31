@@ -172,6 +172,10 @@ test("sem câmera, uma imagem veste a página e as cores são copiadas", async (
     paint.fillRect(0, 0, 60, 60);
     return canvas.toDataURL().split(",")[1];
   });
+  // Sem foto, clicar na imagem troca o objeto da vitrine.
+  const first = await page.locator(".lab-colour-card p").first().innerText();
+  await page.getByRole("button", { name: "Trocar o objeto" }).click();
+  await expect(page.locator(".lab-colour-card p").first()).not.toHaveText(first);
   await page.locator('input[type="file"]').setInputFiles({ name: "azul.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
   const card = page.locator(".lab-colour-card");
   await expect(card).toContainText(/azul/i);
@@ -375,6 +379,19 @@ test("o ritmo vira uma digital que dá para salvar, sem guardar o texto", async 
   expect(file.suggestedFilename()).toBe("digital-do-teclado.png");
   await page.getByRole("button", { name: "Fazer outra" }).click();
   await expect(page.getByText("Digite qualquer coisa")).toBeVisible();
+  await page.keyboard.type("outra pessoa digitando de um jeito diferente", { delay: 60 });
+  await expect(page.getByText(/\d+% igual à anterior/)).toBeVisible();
+});
+
+test("achar a escrita da janela muda a hora do dia", async ({ page }) => {
+  test.slow();
+  await page.goto("/lab/janela");
+  await ready(page);
+  const room = page.locator(".lab-window");
+  await expect(room).not.toHaveAttribute("data-hour");
+  await page.mouse.move(700, 400);
+  await page.mouse.move(10, 450);
+  await expect(room).toHaveAttribute("data-hour", "sunset", { timeout: 20_000 });
 });
 
 test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => {

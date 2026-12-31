@@ -23,7 +23,7 @@ const WHITE: Swatch["lab"] = [1, 0, 0];
 export default function ColourLab() {
   const t = useTranslations("lab.items.colour");
   const host = useRef<HTMLDivElement>(null);
-  const spot = useRef<HTMLDivElement>(null);
+  const spot = useRef<HTMLButtonElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const speaker = useRef<ReturnType<typeof createSpeaker> | null>(null);
   const still = useStill();
@@ -32,6 +32,8 @@ export default function ColourLab() {
   const [held, setHeld] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [broken, setBroken] = useState(false);
+  /** Uma foto da pessoa está na lente. */
+  const [own, setOwn] = useState(false);
 
   const { engine } = useEngine(host, (node) => {
     const sounds = createSpeaker(0.5);
@@ -63,6 +65,7 @@ export default function ColourLab() {
     },
     onStop: () => {
       setHeld(false);
+      setOwn(false);
       engine.current?.show(null);
     },
   });
@@ -111,6 +114,7 @@ export default function ColourLab() {
       if (camera.state === "on") camera.stop();
       engine.current?.show({ draw: image, width: image.width, height: image.height, live: false });
       setBroken(false);
+      setOwn(true);
     } catch {
       setBroken(true);
     }
@@ -130,7 +134,18 @@ export default function ColourLab() {
       }}
     >
       <div ref={host} role="img" aria-label={t("scene")} className="lab-stage" />
-      <div ref={spot} className="lab-colour-spot" />
+      <button
+        ref={spot}
+        type="button"
+        disabled={camera.state === "on" || own}
+        onClick={() => {
+          engine.current?.skip();
+          if (palette) ring(palette[0].lab);
+        }}
+        className="lab-colour-spot rounded-full"
+      >
+        <span className="sr-only">{t("another")}</span>
+      </button>
       {palette && main && (
         <div className="lab-colour-card">
           <p className={cn(grotesque.className, "text-[clamp(1.75rem,4.6cqw,3.5rem)] leading-[0.95] tracking-[-0.035em]")}>{say(main)}</p>
