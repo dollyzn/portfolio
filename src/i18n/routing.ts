@@ -35,6 +35,7 @@ export const routing = defineRouting({
     "/lab/ceu-de-agora": { en: "/lab/sky-now" },
     "/lab/letras-com-peso": { en: "/lab/heavy-letters" },
     "/lab/da-sala-a-pista": { en: "/lab/from-room-to-dancefloor" },
+    "/lab/piano-que-responde": { en: "/lab/piano-that-answers" },
   },
 });
 

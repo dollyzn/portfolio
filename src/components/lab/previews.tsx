@@ -350,4 +350,27 @@ function FloorPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview };
+/** Uma linha só, escrita a duas mãos. */
+function ReplyPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <rect width="600" height="380" fill="var(--page)" />
+      <path d="M60 236H86C112 236 104 176 128 176H146C172 176 160 128 188 128H214C240 128 232 196 258 196H276" stroke="var(--ink)" strokeWidth="6" pathLength="1" className="lab-reply-you" />
+      <path d="M276 196C306 196 300 150 326 150H344C370 150 362 102 388 102H402C430 102 424 168 450 168H470C500 168 492 214 522 214H546" stroke="var(--accent)" strokeWidth="6" pathLength="1" className="lab-reply-him" />
+      <g fill="var(--ink)">
+        <circle cx="60" cy="236" r="10" />
+        <circle cx="128" cy="176" r="12" />
+        <circle cx="188" cy="128" r="9" />
+        <circle cx="258" cy="196" r="13" />
+      </g>
+      <g fill="var(--accent)" className="lab-reply-dots">
+        <circle cx="326" cy="150" r="10" />
+        <circle cx="388" cy="102" r="12" />
+        <circle cx="450" cy="168" r="9" />
+        <circle cx="522" cy="214" r="13" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview };

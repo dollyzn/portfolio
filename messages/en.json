@@ -1944,6 +1944,39 @@
         },
         "loading": "Tuning the piano: {part}",
         "lost": "The piano did not arrive. Check your connection and reload the page."
+      },
+      "reply": {
+        "title": "Piano that answers",
+        "line": "Play a few notes and stop. The piano carries on the conversation.",
+        "metaDescription": "A piano that listens to a few of your notes and carries on the conversation, with your rhythm and your notes, in five moods.",
+        "hint": "Click higher or lower on the page, or use the letters. Then stop and listen.",
+        "hintTouch": "Tap or drag on the page, up is higher. Then stop and listen.",
+        "scene": "A lilac page. Your notes become a dark line, and the piano's answer carries the same line on in orange. Earlier exchanges move up and shrink.",
+        "call": "Say something",
+        "listening": "Listening",
+        "thinking": "Hmm",
+        "yours": "Your turn",
+        "mood": "Mood",
+        "auto": "how you play",
+        "moods": {
+          "tender": "Tender",
+          "playful": "Playful",
+          "stubborn": "Stubborn",
+          "dreamy": "Dreamy",
+          "curious": "Curious"
+        },
+        "save": "Save",
+        "clear": "Start over",
+        "file": "conversation",
+        "midi": {
+          "off": "Connect MIDI",
+          "asking": "Answer the browser",
+          "on": "MIDI on",
+          "none": "Plug in a MIDI keyboard",
+          "denied": "MIDI not allowed"
+        },
+        "loading": "Tuning the piano: {part}",
+        "lost": "The piano did not arrive. Check your connection and reload the page."
       }
     },
     "warming": "Getting ready",

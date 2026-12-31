@@ -78,7 +78,10 @@ export function createHouse(desk: Desk, strings: Map<string, AudioBuffer>) {
   const wake = () => {
     if (hand) return desk.wake();
     const { audio, out, room } = desk.wake();
-    hand = createPiano({ audio, out }, strings);
+    const near = audio.createGain();
+    near.gain.value = LEAD;
+    near.connect(out);
+    hand = createPiano({ audio, out: near }, strings);
     const send = audio.createGain();
     send.gain.value = 0.5;
     hand.out.connect(send).connect(room);

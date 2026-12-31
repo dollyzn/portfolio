@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chordsOf, DROP, fitOf, houseOf, keyOf, KEYS, kindNotes, laneOf, plainNotes, sceneAt, turnAt, TURN, type Tap } from "./song.ts";
+import { keyOf } from "../audio/key.ts";
+import { chordsOf, DROP, fitOf, houseOf, KEYS, kindNotes, laneOf, plainNotes, sceneAt, turnAt, TURN, type Tap } from "./song.ts";
 
 const play = (notes: number[], gaps: number[], late: number[] = []): Tap[] => {
   let at = 0;

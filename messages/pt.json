@@ -1944,6 +1944,39 @@
         },
         "loading": "Afinando o piano: {part}",
         "lost": "O piano não chegou. Confira a internet e recarregue a página."
+      },
+      "reply": {
+        "title": "Piano que responde",
+        "line": "Toque algumas notas e pare. O piano continua a conversa.",
+        "metaDescription": "Um piano que escuta algumas notas suas e continua a conversa, com o seu ritmo e as suas notas, em cinco humores.",
+        "hint": "Clique mais alto ou mais baixo na folha, ou use as letras. Depois pare e escute.",
+        "hintTouch": "Toque ou arraste na folha, para cima é agudo. Depois pare e escute.",
+        "scene": "Uma folha lilás. As suas notas viram uma linha escura, e a resposta do piano continua a mesma linha em laranja. As conversas anteriores sobem e ficam menores.",
+        "call": "Diga alguma coisa",
+        "listening": "Estou ouvindo",
+        "thinking": "Hum",
+        "yours": "Sua vez",
+        "mood": "Humor",
+        "auto": "como você toca",
+        "moods": {
+          "tender": "Carinhoso",
+          "playful": "Brincalhão",
+          "stubborn": "Teimoso",
+          "dreamy": "Sonhador",
+          "curious": "Curioso"
+        },
+        "save": "Salvar",
+        "clear": "Começar de novo",
+        "file": "conversa",
+        "midi": {
+          "off": "Ligar MIDI",
+          "asking": "Responda ao navegador",
+          "on": "MIDI ligado",
+          "none": "Conecte um teclado MIDI",
+          "denied": "MIDI não liberado"
+        },
+        "loading": "Afinando o piano: {part}",
+        "lost": "O piano não chegou. Confira a internet e recarregue a página."
       }
     },
     "warming": "Preparando a leitura",

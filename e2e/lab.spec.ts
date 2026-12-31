@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -840,4 +840,24 @@ test("uma frase no piano vira pista, e dá para voltar para a sala", async ({ pa
   await tap(page, "A");
   await expect(call).toHaveText("Mais 3 notas");
   await expect(call).toHaveText("Toque uma frase", { timeout: 8000 });
+});
+test("o piano escuta, responde no humor pedido e guarda a conversa", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/lab/piano-que-responde");
+  await ready(page);
+  const line = page.locator(".lab-reply-line");
+  await expect(line).toHaveText("Diga alguma coisa", { timeout: 20_000 });
+  await tap(page, "DFGK", 260);
+  await expect(line).toHaveText("Curioso", { timeout: 6000 });
+  // Falar por cima faz o piano parar e escutar.
+  await page.keyboard.press("KeyS");
+  await expect(line).toHaveText("Estou ouvindo");
+  await expect(line).toHaveText("Sua vez", { timeout: 20_000 });
+  await page.getByRole("combobox", { name: "Humor" }).selectOption("stubborn");
+  await page.locator(".lab-stage").click({ position: { x: 200, y: 300 } });
+  await expect(line).toHaveText("Teimoso", { timeout: 6000 });
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Salvar" }).click()]);
+  expect(saved.suggestedFilename()).toBe("conversa.png");
+  await page.getByRole("button", { name: "Começar de novo" }).click();
+  await expect(line).toHaveText("Diga alguma coisa");
 });
