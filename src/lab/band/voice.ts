@@ -1,7 +1,7 @@
 import { pitchOf } from "../pitch.ts";
 
 /** O maior trecho que se grava, em segundos. */
-export const LONGEST = 1.6;
+export const LONGEST = 3.2;
 const PEAK = 0.9;
 
 const loudness = (samples: Float32Array, from = 0, to = samples.length) => {
@@ -46,7 +46,7 @@ export function createCapture(rate: number) {
         return;
       }
       quiet = loud < start * 0.6 ? quiet + time : 0;
-      if (quiet > 0.22 || seconds() > LONGEST + 0.12) state = "done";
+      if (quiet > 0.42 || seconds() > LONGEST + 0.12) state = "done";
     },
     get samples() {
       const all = new Float32Array(kept.reduce((sum, { length }) => sum + length, 0));
@@ -60,10 +60,12 @@ export function createCapture(rate: number) {
   };
 }
 
+/** O maior pico: diz se foi sussurro ou grito, antes de o volume ser igualado. */
+export const peakOf = (samples: Float32Array) => samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+
 /** Tira o silêncio das pontas e deixa o som no mesmo volume, venha de onde vier. */
 export function trim(samples: Float32Array, rate: number) {
-  let peak = 0;
-  for (const value of samples) peak = Math.max(peak, Math.abs(value));
+  const peak = peakOf(samples);
   if (peak < 1e-4) return new Float32Array(Math.round(rate * 0.1));
   let [from, to] = [0, samples.length - 1];
   while (from < to && Math.abs(samples[from]) < peak * 0.06) from++;
@@ -177,11 +179,11 @@ export function voiceOf(samples: Float32Array, rate: number): Voice {
 }
 
 /** Os sons para quem não tem microfone, feitos na hora por contas. */
-export const READY = ["meow", "aah", "glass", "spring", "kiss"] as const;
+export const READY = ["meow", "aah", "glass", "kiss", "knock"] as const;
 export type Ready = (typeof READY)[number];
 
 export function readySound(kind: Ready, rate = 44100): Float32Array {
-  const long = { meow: 0.72, aah: 0.7, glass: 0.9, spring: 0.62, kiss: 0.24 }[kind];
+  const long = { meow: 0.72, aah: 0.7, glass: 0.9, kiss: 0.24, knock: 0.95 }[kind];
   const out = new Float32Array(Math.round(rate * long));
   let phase = 0;
   let seed = 11;
@@ -206,10 +208,13 @@ export function readySound(kind: Ready, rate = 44100): Float32Array {
       out[at] = throat(560 + Math.sin(Math.min(1, part * 1.6) * Math.PI) * 190 - part * 90, [420 + mouth * 850, 1500 + mouth * 900, 3300]) * mouth ** 0.7;
     } else if (kind === "aah") out[at] = throat(233 * (1 + Math.sin(time * 34) * 0.006), [760, 1240, 2650]) * Math.min(1, part * 14, (1 - part) * 5);
     else if (kind === "glass") for (const [ratio, loud, fall] of [[1, 1, 3.6], [3, 0.42, 6], [6, 0.26, 11], [10, 0.16, 22]]) out[at] += Math.sin(time * Math.PI * 2 * 880 * ratio) * loud * Math.exp(-time * fall);
-    else if (kind === "spring") {
-      phase += (210 + 70 * Math.sin(time * 40) * Math.exp(-time * 7) + part * 60) / rate;
-      out[at] = (((phase % 1) * 2 - 1) * 0.6 + Math.sin(phase * Math.PI * 2)) * Math.exp(-time * 4.2);
-    } else {
+    else if (kind === "knock")
+      // O nó do dedo na porta: madeira que responde grave e morre logo.
+      for (const start of [0, 0.23, 0.7]) {
+        const since = time - start;
+        if (since > 0) out[at] += (Math.sin(since * Math.PI * 2 * 148) + 0.5 * Math.sin(since * Math.PI * 2 * 334) + noise() * 0.35 * Math.exp(-since * 500)) * Math.min(1, since / 0.0008) * Math.exp(-since * 34);
+      }
+    else {
       phase += (500 + part * 2300) / rate;
       out[at] = Math.sin(phase * Math.PI * 2) * Math.max(0, part - 0.35) ** 1.4 * (part < 0.93 ? 1 : (1 - part) * 14) + noise() * 0.12 * part ** 2;
     }

@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Download } from "lucide-react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { ArrowRight, Download, Shuffle } from "lucide-react";
 import { Bowlby_One } from "next/font/google";
-import { useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { BandFace } from "@/components/lab/band-face";
 import { Controls } from "@/components/lab/experiment";
 import { SenseCard } from "@/components/lab/stage";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill } from "@/components/lab/use-tone";
-import { PLAYERS, STYLES, type Player, type Style } from "@/lab/band/songs";
+import { compose, styleFor } from "@/lab/band/compose";
+import { hear, type Heard } from "@/lab/band/hear";
+import { PLAYERS, stepOf, STYLES, type Player, type Song, type Style } from "@/lab/band/songs";
 import { createBand, mouthsAt, type Mouths } from "@/lab/band/studio";
-import { createCapture, READY, readySound, voiceOf, type Ready, type Voice } from "@/lab/band/voice";
+import { createCapture, peakOf, READY, readySound, voiceOf, type Ready, type Voice } from "@/lab/band/voice";
 import { keep } from "@/lab/keep";
 import { createLoop } from "@/lab/loop";
 import { openEar } from "@/lab/senses/media";
@@ -19,16 +21,10 @@ import { createSpeaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
 const bowlby = Bowlby_One({ subsets: ["latin"], weight: "400", preload: false });
-/** Quantas barras cabem no desenho do som. */
-const BARS = 44;
-
-const shapeOf = (samples: Float32Array) =>
-  Array.from({ length: BARS }, (_, bar) => {
-    const [from, to] = [Math.floor((bar / BARS) * samples.length), Math.floor(((bar + 1) / BARS) * samples.length)];
-    let peak = 0.04;
-    for (let at = from; at < to; at += 4) peak = Math.max(peak, Math.abs(samples[at]));
-    return peak;
-  });
+/** O nome das notas, como cada idioma chama. As cifras dos acordes usam as letras nos dois. */
+const LETTERS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const NAMES = { pt: ["Dó", "Dó♯", "Ré", "Ré♯", "Mi", "Fá", "Fá♯", "Sol", "Sol♯", "Lá", "Lá♯", "Si"], en: LETTERS };
+type Take = { voice: Voice; heard: Heard };
 
 export default function BandLab() {
   const t = useTranslations("lab.items.band");
@@ -36,20 +32,25 @@ export default function BandLab() {
   const faces = useRef<Partial<Record<Player, SVGSVGElement | null>>>({});
   const band = useRef<ReturnType<typeof createBand> | null>(null);
   const capture = useRef<ReturnType<typeof createCapture> | null>(null);
-  const voice = useRef<Voice | null>(null);
+  const take = useRef<Take | null>(null);
+  const version = useRef(0);
+  const strip = useRef<HTMLOListElement | null>(null);
   const gaze = useRef<{ x: number; y: number } | null>(null);
-  const [style, setStyle] = useState<Style>("disco");
+  const names = NAMES[useLocale() === "en" ? "en" : "pt"];
+  const format = useFormatter();
+  /** O que foi ouvido e no que virou, para mostrar. */
+  const [story, setStory] = useState<{ heard: Heard; song: Song } | null>(null);
+  const [ready, setReady] = useState(false);
   /** De onde veio o som: um dos prontos, ou a pessoa. */
   const [from, setFrom] = useState<Ready | "own" | null>(null);
   const [muted, setMuted] = useState<Player[]>([]);
   const [hearing, setHearing] = useState<"waiting" | "hearing" | null>(null);
-  const [bars, setBars] = useState<number[] | null>(null);
 
   useEffect(() => {
-    const speaker = createSpeaker(0.85, -7);
+    const speaker = createSpeaker(0.8, -7, { roomy: true });
     const made = createBand(speaker);
     band.current = made;
-    const silent: Mouths = { kick: 0, snare: 0, hat: 0, bass: 0, melody: 0, choir: 0, note: 72 };
+    const silent: Mouths = { kick: 0, snare: 0, hat: 0, bass: 0, melody: 0, choir: 0, note: 0 };
     let time = 0;
     const lift: Record<string, number> = {};
     const ease = (key: string, value: number, speed: number, seconds: number) => (lift[key] = (lift[key] ?? value) + (value - (lift[key] ?? value)) * (1 - Math.exp(-seconds * speed)));
@@ -57,7 +58,13 @@ export default function BandLab() {
       step(seconds) {
         time += seconds;
         const level = capture.current?.level;
-        const open = level === undefined ? (made.song ? mouthsAt(made.song, made.time) : { ...silent, melody: still ? 0 : Math.max(0, Math.sin(time * 1.4) - 0.86) * 3 }) : { kick: level, snare: 0, hat: 0, bass: level, melody: level, choir: level, note: 72 };
+        const open = level === undefined ? (made.song ? mouthsAt(made.song, made.time) : { ...silent, melody: still ? 0 : Math.max(0, Math.sin(time * 1.4) - 0.86) * 3 }) : { kick: level, snare: 0, hat: 0, bass: level, melody: level, choir: level, note: 0 };
+        const { song } = made;
+        if (song && strip.current) {
+          // O acorde da vez acende.
+          const now = made.time / (song.bar * stepOf(song.bpm));
+          [...strip.current.children].forEach((item, at) => item.toggleAttribute("data-now", at === Math.floor(now * (song.chords.length / song.bars)) % strip.current!.children.length));
+        }
         for (const player of PLAYERS) {
           const face = faces.current[player];
           if (!face) continue;
@@ -73,7 +80,7 @@ export default function BandLab() {
             face.querySelector("[data-part=brows]")?.setAttribute("transform", `translate(0 ${(-jump * 24).toFixed(1)})`);
           }
           if (player === "melody") {
-            const rise = ease("rise", made.song ? (72 - open.note) * 4.4 : 0, 18, seconds);
+            const rise = ease("rise", made.song ? Math.max(-36, Math.min(36, -open.note * 4.4)) : 0, 18, seconds);
             face.querySelector("[data-part=rise]")?.setAttribute("transform", `translate(0 ${(still ? 0 : rise).toFixed(1)})`);
           }
           // Os olhos seguem o cursor; sem ele, olham para a frente e às vezes para o lado.
@@ -95,11 +102,20 @@ export default function BandLab() {
     };
   }, [still]);
 
-  const start = (next: Voice, origin: Ready | "own") => {
-    voice.current = next;
+  const play = (style?: Style) => {
+    const { voice, heard } = take.current!;
+    const song = compose(heard, style ?? styleFor(heard), version.current);
+    setStory({ heard, song });
+    setReady(false);
+    band.current?.play(voice, heard, song, () => setReady(true));
+  };
+  /** Som novo: a música começa do zero, no estilo que ele pede. */
+  const start = (samples: Float32Array, rate: number, origin: Ready | "own") => {
+    const voice = voiceOf(samples, rate);
+    take.current = { voice, heard: hear(voice.raw, rate, peakOf(samples)) };
+    version.current = 0;
     setFrom(origin);
-    setBars(shapeOf(next.raw));
-    band.current?.play(next, style);
+    play();
   };
   /** Chamado com o som inteiro, já fora do microfone. */
   const taken = useRef<(samples: Float32Array, rate: number) => void>(() => {});
@@ -127,13 +143,13 @@ export default function BandLab() {
     taken.current = (samples, rate) => {
       // O microfone já cumpriu o papel: desliga antes de a banda começar.
       mic.stop();
-      start(voiceOf(samples, rate), "own");
+      start(samples, rate, "own");
     };
   });
 
   const toggle = (player: Player) => {
     // Antes do primeiro som, tocar em um rosto já põe a banda para cantar.
-    if (!voice.current) return start(voiceOf(readySound("meow"), 44100), "meow");
+    if (!take.current) return start(readySound("meow"), 44100, "meow");
     const on = !muted.includes(player);
     band.current?.mute(player, on);
     setMuted(on ? [...muted, player] : muted.filter((one) => one !== player));
@@ -159,6 +175,7 @@ export default function BandLab() {
             <span className={cn(bowlby.className, "lab-band-name")}>{t(`players.${player}`)}</span>
           </button>
         ))}
+        {story && !hearing && <Story {...story} names={names} seconds={format.number(story.heard.seconds, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} strip={strip} />}
         {hearing && (
           <p role="status" className={cn(bowlby.className, "lab-band-call")}>
             {t(hearing)}
@@ -168,43 +185,52 @@ export default function BandLab() {
       <Controls>
         {!hearing && (
           <>
-            <div role="group" aria-label={t("styles")} className="flex max-w-full flex-wrap rounded-[1.75rem] border border-line bg-raised p-1.5">
+            <div role="group" aria-label={t("styles")} className="flex max-w-full overflow-x-auto rounded-full border border-line bg-raised p-1.5">
               {STYLES.map((id) => (
                 <button
                   key={id}
                   type="button"
-                  aria-pressed={style === id}
-                  onClick={() => {
-                    setStyle(id);
-                    if (voice.current) band.current?.play(voice.current, id);
+                  // Em tela estreita a fila rola: o estilo que o som escolheu precisa aparecer.
+                  ref={(node) => {
+                    if (node && story?.song.style === id) node.parentElement!.scrollLeft = node.offsetLeft - node.parentElement!.offsetLeft - 40;
                   }}
-                  className={cn("min-h-11 rounded-full px-2.5 text-[0.875rem] min-[24rem]:px-3.5 min-[24rem]:text-[0.9375rem]", style === id ? "bg-ink text-page" : "hover:bg-surface")}
+                  aria-pressed={story?.song.style === id}
+                  disabled={!story}
+                  onClick={() => play(id)}
+                  className={cn("min-h-11 shrink-0 rounded-full px-3 text-[0.875rem] min-[24rem]:px-3.5 min-[24rem]:text-[0.9375rem]", story?.song.style === id ? "bg-ink text-page" : "enabled:hover:bg-surface disabled:text-quiet")}
                 >
                   {t(`style.${id}`)}
                 </button>
               ))}
             </div>
-            <div role="group" aria-label={t("sounds")} className="flex max-w-full flex-wrap rounded-[1.75rem] border border-line bg-raised p-1.5">
+            <div role="group" aria-label={t("sounds")} className="flex max-w-full overflow-x-auto rounded-full border border-line bg-raised p-1.5">
               {READY.map((id) => (
-                <button key={id} type="button" aria-pressed={from === id} onClick={() => start(voiceOf(readySound(id), 44100), id)} className={cn("min-h-11 rounded-full px-2.5 text-[0.875rem] min-[24rem]:px-3.5 min-[24rem]:text-[0.9375rem]", from === id ? "bg-ink text-page" : "hover:bg-surface")}>
+                <button key={id} type="button" aria-pressed={from === id} onClick={() => start(readySound(id), 44100, id)} className={cn("min-h-11 shrink-0 rounded-full px-2.5 text-[0.875rem] min-[24rem]:px-3.5 min-[24rem]:text-[0.9375rem]", from === id ? "bg-ink text-page" : "hover:bg-surface")}>
                   {t(`ready.${id}`)}
                 </button>
               ))}
             </div>
-            {bars && (
-              <div className="flex max-w-full items-center gap-2 md:rounded-full md:border md:border-line md:bg-raised md:p-1.5 md:pl-4">
-                <svg role="img" aria-label={from === "own" ? t("own") : from ? t(`ready.${from}`) : ""} viewBox={`0 0 ${BARS * 4} 40`} preserveAspectRatio="none" className="hidden h-8 w-28 text-accent md:block">
-                  {bars.map((peak, at) => (
-                    <rect key={at} x={at * 4} y={20 - peak * 20} width="2.4" height={peak * 40} fill="currentColor" />
-                  ))}
-                </svg>
+            {story && (
+              <div className="flex max-w-full flex-wrap gap-2">
                 <button
                   type="button"
+                  onClick={() => {
+                    version.current++;
+                    play(story.song.style);
+                  }}
+                  className="button button-quiet text-[0.9375rem]"
+                >
+                  <Shuffle aria-hidden className="size-4.5" />
+                  {t("another")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!ready}
                   onClick={() => {
                     const file = band.current?.save();
                     if (file) void keep(file, "banda-de-uma-voz.wav");
                   }}
-                  className="button button-primary text-[0.9375rem]"
+                  className="button button-primary text-[0.9375rem] disabled:opacity-60"
                 >
                   <Download aria-hidden className="size-4.5" />
                   {t("save")}
@@ -216,5 +242,36 @@ export default function BandLab() {
         <SenseCard id="microphone" sense={mic} why={t("why")} privacy={t("privacy")} without={t("without")} folded={from !== null} />
       </Controls>
     </>
+  );
+}
+
+/** De um lado o que a banda ouviu, do outro no que isso virou. */
+function Story({ heard, song, names, seconds, strip }: { heard: Heard; song: Song; names: readonly string[]; seconds: string; strip: RefObject<HTMLOListElement | null> }) {
+  const t = useTranslations("lab.items.band");
+  const rows = [
+    [t(`kind.${heard.kind}`), t(`style.${song.style}`)],
+    [t("parts", { count: heard.bits.length, seconds }), t("tempo", { bpm: song.bpm })],
+    [heard.note === null ? t("unpitched", { shade: t(`shade.${heard.bright < 0.4 ? "dark" : heard.bright < 0.7 ? "mid" : "light"}`) }) : t("pitched", { note: names[((Math.round(heard.note) % 12) + 12) % 12] }), t("key", { note: names[song.key], mode: song.minor ? "minor" : "major" })],
+  ];
+  // Só até a sequência se repetir.
+  const signs = song.chords.map(({ root, sign }) => LETTERS[root] + sign);
+  const turn = [1, 2, 4, 8].find((size) => signs.every((sign, at) => sign === signs[at % size])) ?? 8;
+  return (
+    <section aria-label={t("story")} className="lab-band-story">
+      <ul>
+        {rows.map(([from, to]) => (
+          <li key={from}>
+            <span>{from}</span>
+            <ArrowRight aria-label={t("becomes")} className="size-4 shrink-0" />
+            <strong>{to}</strong>
+          </li>
+        ))}
+      </ul>
+      <ol ref={strip} aria-label={t("chords")}>
+        {signs.slice(0, turn).map((sign, at) => (
+          <li key={at}>{sign}</li>
+        ))}
+      </ol>
+    </section>
   );
 }

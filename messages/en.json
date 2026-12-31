@@ -1691,39 +1691,63 @@
       },
       "band": {
         "title": "One-voice band",
-        "line": "Make any sound. It becomes drums, bass, melody and choir.",
-        "metaDescription": "One short sound from your microphone becomes a whole band, in four rhythms, ready to download as audio. It also works with ready-made sounds.",
-        "hint": "Choose a sound and a rhythm. Click a face to silence it.",
-        "hintTouch": "Choose a sound and a rhythm. Tap a face to silence it.",
-        "scene": "Four faces singing the song with the same sound",
+        "line": "Make any sound. The way it sounds decides the whole song.",
+        "metaDescription": "The pitch, rhythm and length of one sound from your microphone decide the style, chords, drums and melody of a new song. You can switch styles and download it.",
+        "hint": "Make a sound, or pick one. Click a face to silence it.",
+        "hintTouch": "Make a sound, or pick one. Tap a face to silence it.",
+        "scene": "Four faces playing the song made from the sound",
         "players": {
           "drums": "Drums",
           "bass": "Bass",
-          "melody": "Melody",
-          "choir": "Choir"
+          "melody": "Your sound",
+          "choir": "Chords"
         },
-        "styles": "Rhythm",
+        "styles": "Style",
         "style": {
-          "disco": "Disco",
-          "baile": "Baile",
+          "deep": "Deep house",
+          "piano": "Piano house",
+          "slow": "Slow",
           "samba": "Samba",
-          "sunday": "Sunday"
+          "baile": "Baile funk",
+          "waltz": "Waltz"
         },
         "sounds": "Ready-made sounds",
         "ready": {
           "meow": "Meow",
           "aah": "Aaah",
           "glass": "Glass",
-          "spring": "Spring",
-          "kiss": "Kiss"
+          "kiss": "Kiss",
+          "knock": "Knock"
         },
-        "own": "Your sound",
         "save": "Download",
         "waiting": "Make a sound",
         "hearing": "Listening",
-        "why": "With the microphone, the band sings with your voice, a clap, keys on a table. One second is enough.",
+        "why": "With the microphone, the song grows from your voice, a clap or a knock on the table. One sound will do, or a rhythm of up to three seconds.",
         "privacy": "The sound stays on this device and is never sent. The microphone turns off as soon as the sound ends.",
-        "without": "The ready-made sounds make the same band."
+        "without": "The ready-made sounds make the same band.",
+        "another": "Another version",
+        "story": "What the band heard and what it became",
+        "becomes": "became",
+        "kind": {
+          "clap": "Clap",
+          "knock": "Knock",
+          "whistle": "Whistle",
+          "held": "Long note",
+          "talk": "Speech",
+          "bell": "Bell sound",
+          "air": "Breath"
+        },
+        "parts": "{count, plural, one {One hit} other {# hits}} in {seconds} s",
+        "tempo": "{bpm} bpm",
+        "pitched": "Note {note}",
+        "unpitched": "No pitch, {shade} sound",
+        "shade": {
+          "dark": "dark",
+          "mid": "mid",
+          "light": "bright"
+        },
+        "key": "{note} {mode, select, minor {minor} other {major}}",
+        "chords": "Chords"
       },
       "whistle": {
         "title": "Whistle",

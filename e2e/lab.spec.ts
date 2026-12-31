@@ -575,21 +575,38 @@ test("um som vira a banda inteira, com o microfone ou sem, e baixa em áudio", a
   await page.goto("/lab/banda-de-uma-voz");
   const drums = page.getByRole("button", { name: "Bateria", exact: true });
   await expect(page.getByRole("button", { name: "Baixar" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Samba" })).toBeDisabled();
   await page.getByRole("button", { name: "Copo" }).click();
+  // Um sino afinado pede piano; a batida na mesa, deep house. O andamento muda junto.
+  const story = page.getByRole("region", { name: "O que a banda ouviu e no que virou" });
+  await expect(story).toContainText("Som de sino");
+  await expect(story).toContainText("House com piano");
+  const beats = async () => Number((await story.textContent())!.match(/(\d+) bpm/)![1]);
+  const piano = await beats();
+  await page.getByRole("button", { name: "Toc-toc" }).click();
+  await expect(story).toContainText("Batida");
+  await expect(story).toContainText("3 toques");
+  await expect(story).toContainText("Deep house");
+  expect(await beats()).not.toBe(piano);
   await page.getByRole("button", { name: "Samba" }).click();
+  await expect(story).toContainText("Samba");
+  const chords = await story.getByRole("list", { name: "Acordes" }).textContent();
+  await page.getByRole("button", { name: "Outra versão" }).click();
+  await expect(story.getByRole("list", { name: "Acordes" })).not.toHaveText(chords!);
   await drums.click();
   await expect(drums).toHaveAttribute("aria-pressed", "false");
   const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar" }).click()]);
   expect(saved.suggestedFilename()).toBe("banda-de-uma-voz.wav");
   const file = await readFile(await saved.path());
   expect(file.subarray(0, 4).toString()).toBe("RIFF");
-  // Duas voltas do samba, em estéreo de 16 bits.
-  expect(file.length / (file.readUInt32LE(24) * 4)).toBeCloseTo((2 * 64 * 60) / 102 / 4, 1);
+  // Os doze compassos do samba, em estéreo de 16 bits.
+  expect(file.length / (file.readUInt32LE(24) * 4)).toBeCloseTo((12 * 4 * 60) / (await beats()), 1);
 
   // Com o microfone, ouve sozinho, desliga e já toca com o som novo.
   await page.getByRole("button", { name: "Usar o microfone" }).click();
   await page.getByRole("button", { name: "Ligar o microfone" }).click();
-  await expect(page.getByRole("img", { name: "O seu som" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Outra versão" })).toBeVisible({ timeout: 12_000 });
+  await expect(story).toBeVisible();
   expect(await media(page)).toEqual({ asked: 1, live: 0 });
 });
 

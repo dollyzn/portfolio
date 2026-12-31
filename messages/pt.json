@@ -1691,39 +1691,63 @@
       },
       "band": {
         "title": "Banda de uma voz",
-        "line": "Faça um som qualquer. Ele vira bateria, baixo, melodia e coro.",
-        "metaDescription": "Um som curto do seu microfone vira uma banda inteira, em quatro ritmos, para baixar em áudio. Também funciona com sons prontos.",
-        "hint": "Escolha um som e um ritmo. Clique em um rosto para calar.",
-        "hintTouch": "Escolha um som e um ritmo. Toque em um rosto para calar.",
-        "scene": "Quatro rostos que cantam a música com o mesmo som",
+        "line": "Faça um som qualquer. O jeito dele decide a música inteira.",
+        "metaDescription": "O tom, o ritmo e a duração de um som do seu microfone decidem o estilo, os acordes, a bateria e a melodia de uma música nova. Dá para trocar o estilo e baixar.",
+        "hint": "Faça um som, ou escolha um. Clique em um rosto para calar.",
+        "hintTouch": "Faça um som, ou escolha um. Toque em um rosto para calar.",
+        "scene": "Quatro rostos que tocam a música feita com o som",
         "players": {
           "drums": "Bateria",
           "bass": "Baixo",
-          "melody": "Melodia",
-          "choir": "Coro"
+          "melody": "O seu som",
+          "choir": "Acordes"
         },
-        "styles": "Ritmo",
+        "styles": "Estilo",
         "style": {
-          "disco": "Disco",
-          "baile": "Baile",
+          "deep": "Deep house",
+          "piano": "House com piano",
+          "slow": "Lenta",
           "samba": "Samba",
-          "sunday": "Domingo"
+          "baile": "Baile",
+          "waltz": "Valsa"
         },
         "sounds": "Sons prontos",
         "ready": {
           "meow": "Miau",
           "aah": "Aaah",
           "glass": "Copo",
-          "spring": "Mola",
-          "kiss": "Beijo"
+          "kiss": "Beijo",
+          "knock": "Toc-toc"
         },
-        "own": "O seu som",
         "save": "Baixar",
         "waiting": "Faça um som",
         "hearing": "Ouvindo",
-        "why": "Com o microfone, a banda canta com a sua voz, uma palma, a chave na mesa. Basta um segundo.",
+        "why": "Com o microfone, a música nasce da sua voz, de uma palma ou de uma batida na mesa. Vale um som só ou um ritmo de até três segundos.",
         "privacy": "O som fica só neste aparelho e nunca é enviado. O microfone desliga assim que o som termina.",
-        "without": "Os sons prontos fazem a mesma banda."
+        "without": "Os sons prontos fazem a mesma banda.",
+        "another": "Outra versão",
+        "story": "O que a banda ouviu e no que virou",
+        "becomes": "virou",
+        "kind": {
+          "clap": "Palma",
+          "knock": "Batida",
+          "whistle": "Assobio",
+          "held": "Nota longa",
+          "talk": "Fala",
+          "bell": "Som de sino",
+          "air": "Sopro"
+        },
+        "parts": "{count, plural, one {Um toque} other {# toques}} em {seconds} s",
+        "tempo": "{bpm} bpm",
+        "pitched": "Nota {note}",
+        "unpitched": "Sem nota, som {shade}",
+        "shade": {
+          "dark": "grave",
+          "mid": "médio",
+          "light": "agudo"
+        },
+        "key": "{note} {mode, select, minor {menor} other {maior}}",
+        "chords": "Acordes"
       },
       "whistle": {
         "title": "Assobio",
