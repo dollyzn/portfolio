@@ -29,6 +29,7 @@ const THINGS: Record<ExperimentId, readonly [number, number, ReactNode]> = {
   colour: [88, 88, <g key="p">{["#e4572e", "#f3a712", "#3a7d5d", "#2e5eaa"].map((ink, at) => <path key={ink} d="M40 14h22q4 0 4 4v72q0 6-6 6H42q-6 0-6-6V18q0-4 4-4z" fill={ink} transform={`rotate(${at * 21 - 36} 51 88)`} />)}<circle cx="51" cy="86" r="4" fill="#fff" /></g>],
   floor: [80, 80, <g key="q"><circle cx="50" cy="52" r="40" fill="#fff1d0" stroke="#7a2415" strokeWidth="3" /><path d="M12 40q38 12 76 0M10 58q40 14 80 0M18 76q32 10 64 0M34 16q-12 36 0 73M66 16q12 36 0 73M50 12v80" fill="none" stroke="#c9713f" strokeWidth="2.500" /><path d="M46 4h8v10h-8z" fill="#7a2415" /></g>],
   reply: [104, 58, <g key="r" strokeLinecap="round" fill="none"><path d="M6 66H16C28 66 26 36 38 36H50" stroke="#24123a" strokeWidth="9" /><path d="M50 36C62 36 60 60 72 60C84 60 82 30 94 30" stroke="#cf3f12" strokeWidth="9" /><circle cx="6" cy="66" r="4" fill="#24123a" stroke="#24123a" strokeWidth="6" /><circle cx="94" cy="30" r="4" fill="#cf3f12" stroke="#cf3f12" strokeWidth="6" /></g>],
+  booth: [84, 84, <g key="s"><circle cx="50" cy="50" r="46" fill="#2b1710" /><g fill="none" strokeWidth="6" strokeLinecap="round"><circle cx="50" cy="50" r="38" stroke="#e8a92c" strokeDasharray="10 20" /><circle cx="50" cy="50" r="28" stroke="#d9593a" strokeDasharray="18 11" /><circle cx="50" cy="50" r="19" stroke="#6fa9bd" strokeDasharray="8 12" /></g><circle cx="50" cy="50" r="10" fill="#fff6e3" /><circle cx="50" cy="50" r="2.5" fill="#2b1710" /></g>],
 };
 const NOTES = [0, 2, 4, 7, 9, 12, 14, 16];
 

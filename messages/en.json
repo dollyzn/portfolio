@@ -1977,6 +1977,38 @@
         },
         "loading": "Tuning the piano: {part}",
         "lost": "The piano did not arrive. Check your connection and reload the page."
+      },
+      "booth": {
+        "title": "DJ booth",
+        "line": "One record with four rings. Turn them on, hold the build and let it drop.",
+        "metaDescription": "A deep house desk in a single record: four layers, filter, echo, build and drop, always in time. Record a minute and download it.",
+        "hint": "Click the rings or use keys 1 to 4. Drag sideways for the filter.",
+        "hintTouch": "Tap the rings. Drag sideways for the filter.",
+        "scene": "A spinning record with four rings, one for each layer of the music. Notes pass under the needle, and each layer that is on sends a coloured stripe across the screen.",
+        "call": "Tap a ring",
+        "hold": "Hold it",
+        "wait": "Now",
+        "fell": "There it is",
+        "layers": "Layers",
+        "layer": "{name}, {take, plural, =0 {off} other {version # of 3}}",
+        "names": {
+          "beat": "Beat",
+          "bass": "Bass",
+          "chords": "Chords",
+          "detail": "Detail"
+        },
+        "filter": "Filter",
+        "filterOff": "Open",
+        "filterLow": "Lows only, {part}",
+        "filterHigh": "Highs only, {part}",
+        "echo": "Hold echo",
+        "climb": "Hold the build",
+        "letGo": "Let it drop",
+        "record": "Record 1 minute",
+        "recording": "Stop, {seconds} s",
+        "save": "Download",
+        "file": "booth",
+        "failed": "The record did not open. Reload the page."
       }
     },
     "warming": "Getting ready",

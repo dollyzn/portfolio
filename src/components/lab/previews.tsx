@@ -373,4 +373,26 @@ function ReplyPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview };
+/** O disco de quatro anéis e as faixas que saem dele. */
+function BoothPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="#e9d9c1" />
+      {[["#7f8a35", 166], ["#6fa9bd", 153], ["#d9593a", 140], ["#e8a92c", 127]].map(([ink, far]) => (
+        <path key={ink} d={`M620 ${190 - Number(far)}H250A${far} ${far} 0 0 0 250 ${190 + Number(far)}H620`} stroke={ink as string} strokeWidth="13.500" />
+      ))}
+      <circle cx="250" cy="190" r="116" fill="#2b1710" />
+      <g className="lab-booth-spin" strokeLinecap="round">
+        <circle cx="250" cy="190" r="102" stroke="#e8a92c" strokeWidth="9" strokeDasharray="12 41.400" />
+        <circle cx="250" cy="190" r="80" stroke="#d9593a" strokeWidth="9" strokeDasharray="40 22 14 49.600" />
+        <circle cx="250" cy="190" r="59" stroke="#6fa9bd" strokeWidth="9" strokeDasharray="20 72.680" />
+        <circle cx="250" cy="190" r="39" stroke="#a5b04f" strokeWidth="7" strokeDasharray="6 18 9 48.700" />
+      </g>
+      <circle cx="250" cy="190" r="25" fill="#fff6e3" />
+      <path d="M243 179v22l17-11z" fill="#2b1710" />
+      <path d="M250 70V163" stroke="#fff6e3" strokeWidth="3" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview };

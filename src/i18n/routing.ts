@@ -36,6 +36,7 @@ export const routing = defineRouting({
     "/lab/letras-com-peso": { en: "/lab/heavy-letters" },
     "/lab/da-sala-a-pista": { en: "/lab/from-room-to-dancefloor" },
     "/lab/piano-que-responde": { en: "/lab/piano-that-answers" },
+    "/lab/cabine": { en: "/lab/dj-booth" },
   },
 });
 

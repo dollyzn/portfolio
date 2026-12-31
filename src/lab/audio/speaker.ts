@@ -24,6 +24,7 @@ type Options = {
 export function createSpeaker(volume = 0.8, limitAt = -24, { roomy = false }: Options = {}) {
   let audio: AudioContext | undefined;
   let master: GainNode | undefined;
+  let end: AudioNode | undefined;
   let beat = 0;
   const slip = createSlip();
   let strained = -Infinity;
@@ -60,6 +61,7 @@ export function createSpeaker(volume = 0.8, limitAt = -24, { roomy = false }: Op
         const cap = audio.createWaveShaper();
         cap.curve = curve;
         limit.connect(shrink).connect(cap).connect(audio.destination);
+        end = cap;
         master = audio.createGain();
         master.gain.value = soundFlag.read() ? volume : 0;
         master.connect(limit);
@@ -79,12 +81,16 @@ export function createSpeaker(volume = 0.8, limitAt = -24, { roomy = false }: Op
     get now() {
       return audio && master && audio.state === "running" ? { audio, out: master } : null;
     },
+    /** O último ponto antes da caixa, já com o limite: é dali que se grava. */
+    get end() {
+      return end;
+    },
     stop() {
       unsubscribe();
       clearInterval(beat);
       document.removeEventListener("visibilitychange", onHide);
       void audio?.close();
-      audio = master = undefined;
+      audio = master = end = undefined;
     },
   };
 }

@@ -36,6 +36,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   letters: dynamic(() => import("./letters"), { ssr: false, loading: Loading }),
   floor: dynamic(() => import("./floor"), { ssr: false, loading: Loading }),
   reply: dynamic(() => import("./reply"), { ssr: false, loading: Loading }),
+  booth: dynamic(() => import("./booth"), { ssr: false, loading: Loading }),
 };
 
 const Vitals = dynamic(() => import("./vitals"), { ssr: false });

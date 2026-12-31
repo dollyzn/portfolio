@@ -509,13 +509,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -2462,5 +2462,193 @@
   70%,
   100% {
     opacity: 1;
+  }
+}
+
+/* ── Cabine: nogueira, creme e as faixas dos anos 70 ──────────── */
+
+.lab-booth {
+  --page: #e9d9c1;
+  --raised: #fff6e3;
+  --surface: #f0dfc0;
+  --ink: #2b1710;
+  --soft: #5c4030;
+  --quiet: #6f5140;
+  --line: #d8c09b;
+  --accent: #b3261a;
+  --booth-beat: #e8a92c;
+  --booth-bass: #d9593a;
+  --booth-chords: #6fa9bd;
+  --booth-detail: #a5b04f;
+}
+
+.dark .lab-booth {
+  --page: #1c100a;
+  --raised: #2c1b12;
+  --surface: #422a1c;
+  --ink: #fff3da;
+  --soft: #dcc3a0;
+  --quiet: #bda180;
+  --line: #523625;
+  --accent: #ff8468;
+  --booth-beat: #f0b840;
+  --booth-bass: #e56a45;
+  --booth-chords: #86c0d3;
+  --booth-detail: #b3bd62;
+}
+
+.lab-booth-line {
+  position: absolute;
+  inset: 4rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.375rem, 3.6vw, 2.5rem);
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+.lab-booth-line > span {
+  display: inline-block;
+  padding: 0.125rem 1.125rem 0.25rem;
+  border-radius: 999px;
+  background: var(--page);
+}
+
+.lab-booth .lab-controls {
+  width: 100%;
+}
+
+.lab-booth-desk {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.lab-booth-layers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.lab-booth-layers > button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.3125rem;
+  min-height: 3.25rem;
+  border: 2px solid var(--ring);
+  border-radius: 1rem;
+  background: var(--raised);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lab-booth-layers > button[data-on] {
+  background: var(--ring);
+  color: #23110a;
+}
+
+.lab-booth-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lab-booth-dots > i {
+  width: 0.4375rem;
+  aspect-ratio: 1;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+.lab-booth-dots > i[data-on] {
+  background: currentcolor;
+}
+
+.lab-booth-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-booth-filter > input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  appearance: none;
+  /* O traço do meio é o lugar em que ele não faz nada. */
+  background:
+    linear-gradient(var(--quiet), var(--quiet)) center / 2px 1rem no-repeat,
+    linear-gradient(var(--quiet), var(--quiet)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.lab-booth-filter > input::-webkit-slider-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.lab-booth-filter > input::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.lab-booth-hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.lab-booth-hands > button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.lab-booth-hands > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--page);
+}
+
+@media (width >= 48rem) {
+  .lab-booth-line {
+    top: 1.25rem;
+    inset-inline: 16rem;
+  }
+
+  .lab-booth .lab-controls {
+    width: 29rem;
+    flex: none;
+  }
+
+  .lab-booth-hands {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-booth-spin {
+    transform-origin: 250px 190px;
+    animation: lab-booth-spin 8s linear infinite;
+  }
+}
+
+@keyframes lab-booth-spin {
+  to {
+    transform: rotate(-360deg);
   }
 }

@@ -1977,6 +1977,38 @@
         },
         "loading": "Afinando o piano: {part}",
         "lost": "O piano não chegou. Confira a internet e recarregue a página."
+      },
+      "booth": {
+        "title": "Cabine",
+        "line": "Um disco com quatro anéis. Ligue um por um, segure a subida e solte a virada.",
+        "metaDescription": "Uma mesa de deep house em um disco só: quatro camadas, filtro, eco, subida e virada, sempre no tempo. Grave um minuto e baixe.",
+        "hint": "Clique nos anéis ou use as teclas de 1 a 4. Arraste para os lados: é o filtro.",
+        "hintTouch": "Toque nos anéis. Arraste para os lados: é o filtro.",
+        "scene": "Um disco girando com quatro anéis, um para cada camada da música. As notas passam embaixo da agulha, e cada camada ligada solta uma faixa colorida que atravessa a tela.",
+        "call": "Toque em um anel",
+        "hold": "Segura",
+        "wait": "Agora",
+        "fell": "Virou",
+        "layers": "Camadas",
+        "layer": "{name}, {take, plural, =0 {desligada} other {versão # de 3}}",
+        "names": {
+          "beat": "Batida",
+          "bass": "Baixo",
+          "chords": "Acordes",
+          "detail": "Detalhe"
+        },
+        "filter": "Filtro",
+        "filterOff": "Aberto",
+        "filterLow": "Só o grave, {part}",
+        "filterHigh": "Só o agudo, {part}",
+        "echo": "Segure o eco",
+        "climb": "Segure a subida",
+        "letGo": "Solte a virada",
+        "record": "Gravar 1 minuto",
+        "recording": "Parar, {seconds} s",
+        "save": "Baixar",
+        "file": "cabine",
+        "failed": "O disco não abriu. Recarregue a página."
       }
     },
     "warming": "Preparando a leitura",

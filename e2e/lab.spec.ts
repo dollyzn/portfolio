@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -860,4 +860,38 @@ test("o piano escuta, responde no humor pedido e guarda a conversa", async ({ pa
   expect(saved.suggestedFilename()).toBe("conversa.png");
   await page.getByRole("button", { name: "Começar de novo" }).click();
   await expect(line).toHaveText("Diga alguma coisa");
+});
+
+test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page }) => {
+  await page.goto("/lab/cabine");
+  await ready(page);
+  const beat = page.getByRole("button", { name: /^Batida/ });
+  await expect(beat).toHaveAccessibleName("Batida, desligada");
+  await beat.click();
+  await expect(beat).toHaveAccessibleName("Batida, versão 1 de 3");
+  await page.keyboard.press("2");
+  await expect(page.getByRole("button", { name: /^Baixo/ })).toHaveAccessibleName("Baixo, versão 1 de 3");
+  await page.getByRole("button", { name: "Gravar 1 minuto" }).click();
+  const filter = page.getByRole("slider", { name: "Filtro" });
+  await filter.fill("-0.5");
+  await expect(filter).toHaveAttribute("aria-valuetext", /Só o grave, 50/);
+  await filter.fill("0");
+  await expect(filter).toHaveAttribute("aria-valuetext", "Aberto");
+  const climb = page.getByRole("button", { name: "Segure a subida" });
+  await climb.focus();
+  await page.keyboard.down("Enter");
+  await expect(page.locator(".lab-booth-line")).toHaveText("Segura");
+  await page.waitForTimeout(700);
+  await page.keyboard.up("Enter");
+  await expect(page.locator(".lab-booth-line")).toHaveText("Virou", { timeout: 9000 });
+  await page.getByRole("button", { name: /^Parar/ }).click();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar" }).click()]);
+  expect(file.suggestedFilename()).toBe("cabine.wav");
+  const wav = await readFile(await file.path());
+  expect(wav.toString("latin1", 0, 4)).toBe("RIFF");
+  let top = 0;
+  for (let at = 44; at + 1 < wav.length; at += 2) top = Math.max(top, Math.abs(wav.readInt16LE(at)));
+  expect(wav.length).toBeGreaterThan(2 * 2 * 44_100 * 2);
+  expect(top).toBeGreaterThan(6000);
+  expect(top).toBeLessThan(32_700);
 });

@@ -166,3 +166,33 @@ export const crash =
     const [noise, low, high] = [createNoise(53), createFilter(rate, 3400, true), createFilter(rate, 12000)];
     return level(draw(rate, seconds, (time) => high(low(noise())) * Math.min(1, time / 0.002) * (0.5 * Math.exp(-time * 9) + 0.5 * Math.exp((-3.4 * time) / seconds))), 0.6);
   };
+/** Órgão de tubos de lata: poucos senos somados, com um clique no ataque. É o acorde do deep house. */
+export const organ =
+  (notes: readonly number[], { long = 0.7, fall = 4.2, bars = [1, 0.7, 0.45, 0.22, 0.12], drive = 1.2 } = {}): Recipe =>
+  (rate) => {
+    const waves = notes.flatMap((note) => bars.map((loud, at) => ({ angle: (TAU * hertzOf(note) * (at + 1)) / rate, loud })));
+    const dull = createFilter(rate, 3600);
+    return level(
+      draw(rate, long, (time, at) => {
+        const sum = waves.reduce((total, { angle, loud }) => total + Math.sin(at * angle) * loud, 0) / notes.length;
+        return dull(Math.tanh(sum * drive)) * Math.min(1, time / 0.0025) * (0.35 * Math.exp(-time * 26) + 0.65 * Math.exp(-time * fall));
+      }),
+      0.8,
+    );
+  };
+/** Uma voz sem letra: uma serra que passa por três ressonâncias da boca. */
+export const vowel =
+  (note: number, { long = 0.8, mouth = [[730, 1], [1090, 0.6], [2440, 0.28]] as readonly (readonly [number, number])[], fall = 3 } = {}): Recipe =>
+  (rate) => {
+    const saws = [-6, 5].map((cents, at) => createSaw(hertzOf(note + cents / 100), rate, at * 0.4));
+    const noise = createNoise(note);
+    // Um pico de ressonância é a diferença entre dois filtros vizinhos.
+    const tracts = mouth.map(([hertz, loud]) => ({ loud, low: createFilter(rate, hertz * 1.12, false, 2.6), high: createFilter(rate, hertz * 0.88, true, 2.6) }));
+    return level(
+      draw(rate, long, (time) => {
+        const breath = (saws[0]() + saws[1]()) * 0.5 + noise() * 0.06;
+        return tracts.reduce((sum, { loud, low, high }) => sum + high(low(breath)) * loud, 0) * Math.min(1, time / 0.045) * Math.exp(-Math.max(0, time - long * 0.35) * fall);
+      }),
+      0.7,
+    );
+  };
