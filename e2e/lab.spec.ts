@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine", "Corpo na pista", "Retrato de uma linha", "Origami"];
+const ALL = ["Da sala à pista", "Retrato de uma linha", "Origami", "Assobio", "Janela", "Cabine", "Céu de agora", "Corpo na pista", "Letras com peso", "Não pisque", "Banda de uma voz", "Líquido", "Outro lado do mundo", "Maestro", "Digital do teclado", "Sopro", "Cor do mundo", "Piano que responde", "Câmera do tempo", "Duas janelas", "Cofre", "Teatro de sombras"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -56,7 +56,7 @@ test("a galeria mostra todos e não carrega nenhum deles", async ({ page }) => {
   let scripts = 0;
   page.on("response", async (response) => {
     const url = response.url();
-    if (/\/lab\/(modelos|visao|terra)/.test(url)) heavy.push(url);
+    if (/\/lab\/(modelos|visao|terra|piano|gato|ceu|gravador)/.test(url)) heavy.push(url);
     if (!url.includes("/_next/static/chunks/")) return;
     scripts++;
     // Palavras que só existem no código dos experimentos.
@@ -93,19 +93,19 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.goto("/lab");
   const titles = page.getByRole("main").getByRole("heading", { level: 2 });
   await page.getByRole("button", { name: "Sem permissão" }).click();
-  await expect(titles).toHaveText(["Letras com peso", "Digital do teclado", "Duas janelas"]);
+  await expect(titles).toHaveText(["Da sala à pista", "Origami", "Cabine", "Letras com peso", "Digital do teclado", "Piano que responde", "Duas janelas"]);
   await page.getByRole("link", { name: "Letras com peso" }).click();
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Movimento" }).click();
-  await expect(titles).toHaveText(["Líquido", "Céu de agora", "Cofre"]);
+  await expect(titles).toHaveText(["Céu de agora", "Corpo na pista", "Líquido", "Cofre"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
   await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
 });
 test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
-  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky"]);
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold"]);
   await page.goto("/lab");
   await page.getByRole("button", { name: "Me surpreenda" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");
@@ -122,7 +122,7 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
   await page.reload();
   const box = page.locator("section", { has: page.locator("#achados") });
-  await expect(box.getByText("7 de 16")).toBeVisible();
+  await expect(box.getByText("7 de 22")).toBeVisible();
   await box.getByRole("button", { name: "Sacudir" }).click();
   await box.getByRole("button", { name: "Esvaziar" }).click();
   await expect(box).toHaveCount(0);
@@ -206,7 +206,7 @@ test("a câmera desliga ao trocar de aba e ao sair, e a página veste a cor que 
   await page.getByRole("button", { name: "Tentar de novo" }).click();
   await expect.poll(async () => (await media(page)).live).toBe(1);
   await page.getByRole("link", { name: /^Próximo/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ALL[0]);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ALL[ALL.indexOf("Cor do mundo") + 1]);
   expect((await media(page)).live).toBe(0);
 });
 

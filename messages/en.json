@@ -1341,7 +1341,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Sixteen toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Twenty-two toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",

@@ -20,15 +20,23 @@ test("nenhuma fileira da galeria fica com buraco, com qualquer filtro", () => {
 });
 test("a surpresa é nova e serve no aparelho", () => {
   const computer = { senses: ["none", "location"], deep: false } as const;
-  for (let luck = 0; luck < 1; luck += 0.05) {
+  const drawn = new Set<string>();
+  for (let luck = 0; luck < 1; luck += 0.02) {
     const id = surpriseOf({ letters: 1 }, computer, () => luck);
-    assert.equal(id, "sky");
+    const one = EXPERIMENTS.find((some) => some.id === id)!;
+    assert.ok(id !== "letters" && !("deep" in one) && (one.sense === "none" || one.sense === "location"), id);
+    drawn.add(id);
   }
+  // Todos os que servem têm a sua vez.
+  assert.deepEqual([...drawn].sort(), ["booth", "fold", "reply", "sky"]);
+});
+test("vizinhos na galeria pedem coisas diferentes", () => {
+  EXPERIMENTS.forEach(({ id, sense }, at) => assert.notEqual(sense, EXPERIMENTS[(at + 1) % EXPERIMENTS.length].sense, id));
 });
 test("sem nada novo que sirva por inteiro, vem um que funciona sem o sensor; sem nada novo, qualquer um", () => {
   const only = { senses: ["none", "location"], deep: false } as const;
-  const next = EXPERIMENTS.find(({ id }) => id === surpriseOf({ letters: 1, sky: 2 }, only, () => 0))!;
-  assert.ok(next.id !== "letters" && next.id !== "sky" && !("deep" in next));
+  const next = EXPERIMENTS.find(({ id }) => id === surpriseOf({ letters: 1, sky: 2, booth: 1, fold: 1, reply: 2 }, only, () => 0))!;
+  assert.ok(!["letters", "sky", "booth", "fold", "reply"].includes(next.id) && !("deep" in next));
   const all = Object.fromEntries(EXPERIMENTS.map(({ id }) => [id, 2]));
   const again = surpriseOf(all, only);
   assert.ok(EXPERIMENTS.some(({ id }) => id === again));
