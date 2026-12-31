@@ -34,6 +34,7 @@ export const routing = defineRouting({
     "/lab/cofre": { en: "/lab/safe" },
     "/lab/ceu-de-agora": { en: "/lab/sky-now" },
     "/lab/letras-com-peso": { en: "/lab/heavy-letters" },
+    "/lab/da-sala-a-pista": { en: "/lab/from-room-to-dancefloor" },
   },
 });
 

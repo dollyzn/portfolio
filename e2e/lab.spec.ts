@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -809,4 +809,35 @@ test("sem WebGL, cada experimento avisa em vez de quebrar", async ({ page }) => 
     await page.goto(path);
     await expect(page.getByText("precisa de gráficos 3D")).toBeVisible();
   }
+});
+
+/** Toca letras do teclado, cada uma por um instante. */
+async function tap(page: Page, codes: string, gap = 160) {
+  for (const code of codes) {
+    await page.keyboard.down(`Key${code}`);
+    await page.waitForTimeout(gap * 0.6);
+    await page.keyboard.up(`Key${code}`);
+    await page.waitForTimeout(gap * 0.4);
+  }
+}
+test("uma frase no piano vira pista, e dá para voltar para a sala", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/lab/da-sala-a-pista");
+  await ready(page);
+  const call = page.locator(".lab-floor-call");
+  await expect(call).toHaveText("Toque uma frase", { timeout: 20_000 });
+  await tap(page, "DF");
+  await expect(call).toHaveText("Mais 2 notas");
+  await tap(page, "HGF");
+  await expect(call).toHaveText("Pare quando quiser");
+  await expect(page.getByRole("button", { name: "Voltar para a sala" })).toBeVisible({ timeout: 10_000 });
+  await expect(call).toHaveText("Entrou o baixo", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Voltar para a sala" }).click();
+  await expect(call).toHaveText("Toque uma frase");
+  // Sem ajuda, o teclado inteiro aparece, e poucas notas seguidas de silêncio não valem como frase.
+  await page.getByRole("button", { name: "Ajuda ligada" }).click();
+  await expect(page.getByRole("button", { name: "Ajuda desligada" })).toHaveAttribute("aria-pressed", "false");
+  await tap(page, "A");
+  await expect(call).toHaveText("Mais 3 notas");
+  await expect(call).toHaveText("Toque uma frase", { timeout: 8000 });
 });

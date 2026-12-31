@@ -1911,6 +1911,39 @@
           "big": "{word}: as letras crescem até se empurrar.",
           "tiny": "{word}: as letras encolhem e andam em fila."
         }
+      },
+      "floor": {
+        "title": "Da sala à pista",
+        "line": "Toque uma frase no piano. Aos poucos, ela vira um house, e a sala vira uma pista.",
+        "metaDescription": "Um piano sozinho em uma sala à noite. Toque uma frase curta com o dedo, o teclado ou um MIDI: ela vira um house, e a sala vira uma pista.",
+        "hint": "Clique nas teclas ou use as letras de A a L. Toque quatro notas ou mais e pare.",
+        "hintTouch": "Toque quatro notas ou mais e pare.",
+        "scene": "Um piano em uma sala à noite, com a lua na janela. Quando a sua frase vira música, as teclas esticam até o fundo da sala, a parede some, a lua vira um globo de espelhos e chega gente dançando.",
+        "call": "Toque uma frase",
+        "more": "{left, plural, one {Só mais uma nota} other {Mais # notas}}",
+        "pause": "Pare quando quiser",
+        "making": "Guardei",
+        "yours": "Essa é a sua",
+        "parts": {
+          "kick": "Ouve só",
+          "hat": "Tem algo aí do lado",
+          "bass": "Entrou o baixo",
+          "clap": "Entraram as palmas",
+          "rise": "Segura",
+          "drop": "Pista"
+        },
+        "helpOn": "Ajuda ligada",
+        "helpOff": "Ajuda desligada",
+        "home": "Voltar para a sala",
+        "midi": {
+          "off": "Ligar MIDI",
+          "asking": "Responda ao navegador",
+          "on": "MIDI ligado",
+          "none": "Conecte um teclado MIDI",
+          "denied": "MIDI não liberado"
+        },
+        "loading": "Afinando o piano: {part}",
+        "lost": "O piano não chegou. Confira a internet e recarregue a página."
       }
     },
     "warming": "Preparando a leitura",

@@ -509,13 +509,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -2222,5 +2222,130 @@
 @keyframes lab-letters-float {
   50% {
     transform: translate(18px, 26px) rotate(12deg);
+  }
+}
+
+/* ── Da sala à pista: a sala é da noite, a pista é vermelha ───── */
+
+.lab-floor {
+  --page: #d9d0bf;
+  --raised: #fff8ea;
+  --surface: #f0dfc9;
+  --ink: #2b1418;
+  --soft: #6a4145;
+  --quiet: #7d5554;
+  --line: #e0c8b2;
+  --accent: #b8210f;
+  --call: #fffaf0;
+}
+
+.dark .lab-floor {
+  --page: #120709;
+  --raised: #210e10;
+  --surface: #361719;
+  --ink: #fff3dc;
+  --soft: #dcbcae;
+  --quiet: #bd9a8f;
+  --line: #4d2324;
+  --accent: #ff7a55;
+}
+
+.lab-floor-call {
+  position: absolute;
+  inset: 4.25rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.25rem, 4.6vw, 3.25rem);
+  line-height: 1.15;
+  color: var(--call);
+  text-shadow: 0 0 1.5rem rgb(30 5 5 / 0.75), 0 0.1em 0.3em rgb(30 5 5 / 0.5);
+  pointer-events: none;
+}
+
+.lab-floor-call > span {
+  display: inline-block;
+  max-width: 24ch;
+}
+
+.lab-floor-names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+
+.lab-floor-names[data-gone] {
+  opacity: 0;
+}
+
+.lab-floor-names > span {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #6d4a42;
+}
+
+@media (width >= 48rem) {
+  .lab-floor-call {
+    top: max(1.5rem, 4svh);
+    inset-inline: 16rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .lab-floor-names {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .lab-floor .lab-controls {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    max-width: 27rem;
+  }
+}
+
+/* O crédito que a licença do piano pede. */
+.lab-floor-credit {
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--raised);
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.lab-floor-lane {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-floor-call > span {
+    animation: lab-floor-call 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  :root:not([data-motion="off"]) .lab-floor-lane {
+    animation: lab-floor-lane 2.9s ease-out infinite;
+  }
+}
+
+@keyframes lab-floor-call {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes lab-floor-lane {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
   }
 }

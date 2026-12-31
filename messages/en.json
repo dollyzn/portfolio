@@ -1911,6 +1911,39 @@
           "big": "{word}: the letters grow until they shove each other.",
           "tiny": "{word}: the letters shrink and walk in line."
         }
+      },
+      "floor": {
+        "title": "From room to dancefloor",
+        "line": "Play a phrase on the piano. Little by little it becomes house, and the room becomes a dancefloor.",
+        "metaDescription": "A piano alone in a room at night. Play a short phrase by touch, keyboard or MIDI: it turns into house, and the room turns into a dancefloor.",
+        "hint": "Click the keys or use the letters A to L. Play four notes or more, then stop.",
+        "hintTouch": "Play four notes or more, then stop.",
+        "scene": "A piano in a room at night, with the moon in the window. As your phrase becomes music, the keys stretch to the far end of the room, the wall is gone, the moon turns into a mirror ball and people arrive to dance.",
+        "call": "Play a phrase",
+        "more": "{left, plural, one {One more note} other {# more notes}}",
+        "pause": "Stop when you like",
+        "making": "Got it",
+        "yours": "This one is yours",
+        "parts": {
+          "kick": "Listen",
+          "hat": "Something next door",
+          "bass": "Here comes the bass",
+          "clap": "Here come the claps",
+          "rise": "Hold on",
+          "drop": "Dancefloor"
+        },
+        "helpOn": "Help is on",
+        "helpOff": "Help is off",
+        "home": "Back to the room",
+        "midi": {
+          "off": "Connect MIDI",
+          "asking": "Answer the browser",
+          "on": "MIDI on",
+          "none": "Plug in a MIDI keyboard",
+          "denied": "MIDI not allowed"
+        },
+        "loading": "Tuning the piano: {part}",
+        "lost": "The piano did not arrive. Check your connection and reload the page."
       }
     },
     "warming": "Getting ready",

@@ -325,4 +325,29 @@ function LettersPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview };
+/** As teclas que viram pista, com a lua que vira globo. */
+function FloorPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#4a0a0c" />
+      <circle cx="300" cy="92" r="120" fill="#ff4a26" opacity="0.22" />
+      <circle cx="300" cy="92" r="46" fill="#fff1d0" />
+      <path d="M256 82q44 14 88 0M256 100q44 16 88 0M282 50q-12 42 0 85M318 50q12 42 0 85" fill="none" stroke="#c9713f" strokeWidth="2.500" />
+      <path d="M0 380V208H600V380z" fill="#1c0405" />
+      {Array.from({ length: 9 }, (_, at) => {
+        const [near, far] = [at * 78 - 51, 246 + at * 12];
+        return (
+          <g key={at}>
+            <path d={`M${near} 380L${far} 208h11L${near + 75} 380z`} fill="#fff3dc" opacity="0.2" />
+            <path d={`M${near} 380L${far} 208h11L${near + 75} 380z`} fill="#fff3dc" className="lab-floor-lane" style={{ animationDelay: `${[0, 1.1, 0.4, 2.2, 1.5, 0.7, 2.6, 1.9, 0.2][at]}s` }} />
+          </g>
+        );
+      })}
+      <path d="M0 380V318H600V380z" fill="#fff3dc" />
+      <path d="M24 318h3v62h-3zM102 318h3v62h-3zM180 318h3v62h-3zM258 318h3v62h-3zM336 318h3v62h-3zM414 318h3v62h-3zM492 318h3v62h-3zM570 318h3v62h-3z" fill="#120709" />
+      <path d="M80 318h48v32H80zM158 318h48v32h-48zM314 318h48v32h-48zM392 318h48v32h-48zM470 318h48v32h-48z" fill="#120709" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview };
