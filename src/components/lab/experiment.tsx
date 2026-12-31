@@ -38,6 +38,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   reply: dynamic(() => import("./reply"), { ssr: false, loading: Loading }),
   booth: dynamic(() => import("./booth"), { ssr: false, loading: Loading }),
   body: dynamic(() => import("./body"), { ssr: false, loading: Loading }),
+  oneline: dynamic(() => import("./oneline"), { ssr: false, loading: Loading }),
 };
 
 const Vitals = dynamic(() => import("./vitals"), { ssr: false });

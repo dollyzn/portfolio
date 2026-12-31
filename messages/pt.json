@@ -2044,6 +2044,36 @@
         "arms": "Braços no alto",
         "save": "Guardar",
         "file": "corpo-na-pista"
+      },
+      "oneline": {
+        "title": "Retrato de uma linha",
+        "line": "Seu rosto desenhado sem levantar a caneta do papel.",
+        "metaDescription": "Uma esferográfica desenha seu rosto com uma única linha contínua, a partir da câmera ou de uma foto. Tudo acontece no seu aparelho. Baixe em PNG ou SVG.",
+        "hint": "Clique no rosto para mudar a cara dele. Para desenhar o seu, ligue a câmera ou solte uma foto aqui.",
+        "hintTouch": "Toque no rosto para mudar a cara dele. Para desenhar o seu, ligue a câmera ou envie uma foto.",
+        "scene": "Um caderno pautado com um rosto desenhado em uma linha só de caneta azul. Ele olha para o cursor e pisca. Com a câmera, a linha vira o rosto de quem está na frente dela.",
+        "sceneDone": "Um retrato desenhado com uma única linha contínua de caneta azul em um caderno.",
+        "why": "A câmera mostra seu rosto para a linha, e a caneta faz o retrato.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. A câmera se desliga quando o desenho começa.",
+        "without": "Dá para enviar uma foto. Ela também não sai do aparelho.",
+        "nobody": "Este não é ninguém",
+        "you": "É você?",
+        "lost": "Cadê você?",
+        "reading": "Olhando bem…",
+        "loading": "Apontando a caneta, {part}",
+        "long": "Uma linha só de {metres} m, em A4",
+        "shoot": "Fazer meu retrato",
+        "upload": "Enviar uma foto",
+        "broken": "Não deu para desenhar esta imagem. Tente outra, com o rosto bem iluminado.",
+        "finish": "Terminar",
+        "again": "Outro retrato",
+        "look": "Traço",
+        "looks": {
+          "free": "Solto",
+          "sketch": "Esboço",
+          "full": "Cheio"
+        },
+        "file": "retrato-de-uma-linha"
       }
     },
     "warming": "Preparando a leitura",

@@ -2044,6 +2044,36 @@
         "arms": "Arms up",
         "save": "Keep it",
         "file": "body-on-the-floor"
+      },
+      "oneline": {
+        "title": "One-line portrait",
+        "line": "Your face, drawn without lifting the pen from the paper.",
+        "metaDescription": "A ballpoint pen draws your face with one continuous line, from the camera or from a photo. Everything happens on your device. Download it as PNG or SVG.",
+        "hint": "Click the face to change its expression. To draw yours, turn on the camera or drop a photo here.",
+        "hintTouch": "Tap the face to change its expression. To draw yours, turn on the camera or upload a photo.",
+        "scene": "A ruled notebook with a face drawn in a single blue pen line. It looks at the cursor and blinks. With the camera on, the line becomes the face of whoever is in front of it.",
+        "sceneDone": "A portrait drawn with one continuous blue pen line in a notebook.",
+        "why": "The camera shows your face to the line, and the pen draws the portrait.",
+        "privacy": "The image is read on this device and is never sent or stored. The camera turns off when the drawing starts.",
+        "without": "You can upload a photo instead. It does not leave the device either.",
+        "nobody": "This is nobody",
+        "you": "Is that you?",
+        "lost": "Where are you?",
+        "reading": "Taking a good look…",
+        "loading": "Sharpening the pen, {part}",
+        "long": "One line, {metres} m long on A4",
+        "shoot": "Draw my portrait",
+        "upload": "Upload a photo",
+        "broken": "This image could not be drawn. Try another one, with the face well lit.",
+        "finish": "Finish",
+        "again": "Another portrait",
+        "look": "Stroke",
+        "looks": {
+          "free": "Loose",
+          "sketch": "Sketch",
+          "full": "Dense"
+        },
+        "file": "one-line-portrait"
       }
     },
     "warming": "Getting ready",

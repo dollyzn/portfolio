@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR", actionTimeout: 8000 });
 
-const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine", "Corpo na pista"];
+const ALL = ["Letras com peso", "Janela", "Teatro de sombras", "Líquido", "Assobio", "Céu de agora", "Não pisque", "Banda de uma voz", "Digital do teclado", "Outro lado do mundo", "Duas janelas", "Maestro", "Câmera do tempo", "Cofre", "Sopro", "Cor do mundo", "Da sala à pista", "Piano que responde", "Cabine", "Corpo na pista", "Retrato de uma linha"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -143,6 +143,7 @@ const DENIED = [
   ["/lab/assobio", "Ligar o microfone", "O microfone não foi liberado"],
   ["/lab/ceu-de-agora", "Usar onde estou", "A localização não foi liberada"],
   ["/lab/corpo-na-pista", "Ligar a câmera", "A câmera não foi liberada."],
+  ["/lab/retrato-de-uma-linha", "Ligar a câmera", "A câmera não foi liberada"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -919,4 +920,25 @@ test("na pista, mexer traz as camadas e segurar os braços traz a virada", async
   await expect(words).toHaveCount(5);
   await page.getByRole("button", { name: "Parar" }).click();
   await expect(words).toHaveCount(0);
+});
+
+test("uma foto vira uma linha só, que sai em SVG e em PNG", async ({ page }) => {
+  await page.goto("/lab/retrato-de-uma-linha");
+  await ready(page);
+  await expect(page.locator(".lab-oneline-says")).toHaveText("Este não é ninguém");
+  await page.locator("#lab-controls input[type=file]").setInputFiles("public/lab/terra.webp");
+  await page.getByRole("button", { name: "Terminar" }).click({ timeout: 25000 });
+  await expect(page.locator(".lab-oneline-says")).toHaveText(/^Uma linha só de \d/);
+  const [vector] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "SVG" }).click()]);
+  const svg = await readFile(await vector.path(), "utf8");
+  // Um traço só, e a caneta só desce uma vez.
+  expect(svg.match(/stroke=/g)).toHaveLength(1);
+  expect(svg.match(/d="M[^"]*"/g)?.at(-1)?.match(/M/g)).toHaveLength(1);
+  const [picture] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PNG" }).click()]);
+  expect(picture.suggestedFilename()).toBe("retrato-de-uma-linha.png");
+  await page.getByRole("button", { name: "Solto" }).click();
+  await expect(page.getByRole("button", { name: "Terminar" })).toBeVisible();
+  await page.getByRole("button", { name: "Terminar" }).click();
+  await page.getByRole("button", { name: "Outro retrato" }).click();
+  await expect(page.locator(".lab-oneline-says")).toHaveText("Este não é ninguém");
 });

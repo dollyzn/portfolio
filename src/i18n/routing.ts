@@ -38,6 +38,7 @@ export const routing = defineRouting({
     "/lab/piano-que-responde": { en: "/lab/piano-that-answers" },
     "/lab/cabine": { en: "/lab/dj-booth" },
     "/lab/corpo-na-pista": { en: "/lab/body-on-the-floor" },
+    "/lab/retrato-de-uma-linha": { en: "/lab/one-line-portrait" },
   },
 });
 

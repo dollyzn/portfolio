@@ -2,7 +2,11 @@ rosto.tflite  BlazeFace (short range), do MediaPipe
 mao.task      Hand Landmarker, do MediaPipe
 olhos.task    Face Landmarker, do MediaPipe
 corpo.task    Pose Landmarker (lite), do MediaPipe
+recorte.tflite  Selfie Segmenter, do MediaPipe
 
 Copyright The MediaPipe Authors.
 Licença Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Fonte: https://ai.google.dev/edge/mediapipe/solutions/vision
+
+O rosto de repouso do Retrato de uma linha usa pontos do canonical_face_model,
+também do MediaPipe e com a mesma licença.
