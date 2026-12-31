@@ -1,0 +1,166 @@
+/* O Lab. A moldura é a do site; cada experimento troca as cores dela pelas suas,
+   no tema claro e no escuro. O axe confere o contraste dos textos em `e2e/`. */
+
+.lab-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.lab-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-dock {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  pointer-events: none;
+}
+
+.lab-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.lab-controls > * {
+  pointer-events: auto;
+}
+
+@media (width >= 48rem) {
+  .lab-dock {
+    inset: auto 1.75rem 1.5rem;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .lab-controls {
+    align-items: flex-end;
+  }
+}
+
+/* ── Galeria ──────────────────────────────────────────────────── */
+
+.lab-gallery {
+  display: grid;
+  gap: 2.5rem 1.25rem;
+}
+
+@container (width >= 38rem) {
+  .lab-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Fileiras de 2, 3, 2 e 1, para nenhuma repetir a anterior. */
+@container (width >= 62rem) {
+  .lab-gallery {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 3.5rem;
+  }
+
+  .lab-item {
+    grid-column: span 4;
+  }
+
+  .lab-item:is(:nth-child(1), :nth-child(7)) {
+    grid-column: span 7;
+  }
+
+  .lab-item:is(:nth-child(2), :nth-child(6)) {
+    grid-column: span 5;
+  }
+
+  .lab-item:nth-child(8) {
+    grid-column: 1 / -1;
+  }
+}
+
+.lab-poster {
+  position: relative;
+  height: clamp(13rem, 26cqw, 22rem);
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.lab-poster svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Janela: papel recortado ──────────────────────────────────── */
+
+.lab-window {
+  --page: #f26b4e;
+  --raised: #fff4e3;
+  --surface: #fbdcc0;
+  --ink: #2c0d08;
+  --soft: #6b3227;
+  --quiet: #8c5a4c;
+  --line: #e9c4a8;
+  --accent: #a8301a;
+}
+
+.dark .lab-window {
+  --page: #141a3c;
+  --raised: #1f2450;
+  --surface: #2d3268;
+  --ink: #fff2dc;
+  --soft: #cfc6e6;
+  --quiet: #a79fca;
+  --line: #3b4080;
+  --accent: #ffb98a;
+}
+
+.lab-window {
+  --sheet-0: #f26b4e;
+  --sheet-1: #f58a5f;
+  --sheet-2: #f8a873;
+  --sheet-3: #fbc48c;
+  --sheet-back: #fff0cf;
+  --sheet-disc: #f2503b;
+}
+
+.dark .lab-window {
+  --sheet-0: #141a3c;
+  --sheet-1: #1f2558;
+  --sheet-2: #34307a;
+  --sheet-3: #8a55b0;
+  --sheet-back: #ffb98a;
+  --sheet-disc: #fff2c9;
+}
+
+.lab-window-sheet {
+  filter: drop-shadow(4px 7px 7px rgb(40 10 20 / 0.34));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) :is(.lab-window-sheet, .lab-window-disc) {
+    animation: lab-window 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-window {
+  from {
+    transform: translateX(calc((2.4 - var(--deep, 4)) * -9px));
+  }
+  to {
+    transform: translateX(calc((2.4 - var(--deep, 4)) * 9px));
+  }
+}

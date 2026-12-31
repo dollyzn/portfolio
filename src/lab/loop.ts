@@ -1,0 +1,55 @@
+import { createGovernor } from "./quality";
+
+/** O maior passo, em segundos: depois de uma pausa, nada dá um salto. */
+const LEAP = 1 / 20;
+
+type Loop = {
+  step(seconds: number, now: number): void;
+  /** Quantos níveis de qualidade existem, e o que fazer quando um cai. */
+  levels?: number;
+  onLevel?(level: number): void;
+};
+
+/** O relógio de um experimento. Para com a aba escondida e desce a qualidade em aparelho lento. */
+export function createLoop({ step, levels = 1, onLevel }: Loop) {
+  const governor = createGovernor(levels);
+  let frame = 0;
+  let last = 0;
+  let stopped = false;
+  const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+    const passed = last ? now - last : 0;
+    last = now;
+    step(Math.min(LEAP, passed / 1000), now);
+    if (governor.feed(passed)) onLevel?.(governor.level);
+  };
+  const play = () => {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    if (!document.hidden && !stopped) frame = requestAnimationFrame(tick);
+  };
+  document.addEventListener("visibilitychange", play);
+  play();
+  return {
+    stop() {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", play);
+    },
+  };
+}
+
+/** Chama na hora e a cada mudança de tamanho. Devolve como parar. */
+export function onSize(host: HTMLElement, change: (width: number, height: number) => void) {
+  let size = "";
+  const measure = () => {
+    const { clientWidth: width, clientHeight: height } = host;
+    if (!width || !height || size === `${width}x${height}`) return;
+    size = `${width}x${height}`;
+    change(width, height);
+  };
+  measure();
+  const observer = new ResizeObserver(measure);
+  observer.observe(host);
+  return () => observer.disconnect();
+}

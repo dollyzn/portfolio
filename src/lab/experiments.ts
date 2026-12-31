@@ -1,0 +1,19 @@
+import type { AppPath } from "@/i18n/routing";
+
+export const SENSES = ["camera", "motion", "microphone", "location", "none"] as const;
+export type SenseId = (typeof SENSES)[number];
+
+type Experiment = { id: string; path: AppPath & `/lab/${string}`; sense: SenseId; sound?: boolean };
+
+/** Na ordem da galeria, que também é a do botão de próximo. O endereço em português é o nome do arquivo interno. */
+export const EXPERIMENTS = [
+  { id: "window", path: "/lab/janela", sense: "camera" },
+] as const satisfies readonly Experiment[];
+
+export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];
+
+export const slugOf = (path: string) => path.slice("/lab/".length);
+export const experimentAt = (slug: string) => EXPERIMENTS.find(({ path }) => slugOf(path) === slug);
+
+/** Depois do último vem o primeiro. */
+export const nextOf = (id: ExperimentId) => EXPERIMENTS[(EXPERIMENTS.findIndex((one) => one.id === id) + 1) % EXPERIMENTS.length];

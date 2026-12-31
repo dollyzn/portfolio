@@ -1,0 +1,33 @@
+"use client";
+
+import { useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import { createPortal } from "react-dom";
+import type { ExperimentId } from "@/lab/experiments";
+
+function Loading() {
+  const t = useTranslations("lab");
+  return (
+    <p role="status" className="absolute inset-0 grid place-items-center text-soft">
+      {t("opening")}
+    </p>
+  );
+}
+
+/** O código de cada um só desce quando a página dele abre. */
+const STAGES: Record<ExperimentId, ComponentType> = {
+  window: dynamic(() => import("./window"), { ssr: false, loading: Loading }),
+};
+
+export function Experiment({ id }: { id: ExperimentId }) {
+  const Stage = STAGES[id];
+  return <Stage />;
+}
+
+const never = () => () => {};
+/** Os botões do experimento, no lugar deles no rodapé, ao lado do título que já veio do servidor. */
+export function Controls({ children }: { children: ReactNode }) {
+  const slot = useSyncExternalStore(never, () => document.getElementById("lab-controls"), () => null);
+  return slot && createPortal(children, slot);
+}

@@ -1337,5 +1337,73 @@
     "metaDescription": "Cada dia com código é um pedaço de terra, com o céu e o clima de agora. Veja um ano inteiro nascer do mar.",
     "lead": "Cada quadrado é um dia, com hoje no centro. Quanto mais código, mais alto.",
     "profile": "Ver o perfil"
+  },
+  "lab": {
+    "title": "Lab",
+    "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
+    "lead": "Experimentos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "noSense": "Sem permissão",
+    "next": "Próximo: {title}",
+    "mute": "Desligar o som",
+    "unmute": "Ligar o som",
+    "opening": "Abrindo.",
+    "asking": "Responda ao pedido do navegador.",
+    "loadingModel": "Baixando o modelo",
+    "cancel": "Cancelar",
+    "retry": "Tentar de novo",
+    "dismiss": "Seguir assim",
+    "failed": "Este experimento precisa de gráficos 3D, e o navegador não abriu nenhum agora.",
+    "reload": "Recarregar",
+    "senses": {
+      "camera": {
+        "name": "Câmera",
+        "use": "Usar a câmera",
+        "start": "Ligar a câmera",
+        "skip": "Agora não",
+        "stop": "Desligar a câmera",
+        "away": "A câmera foi desligada enquanto você estava fora.",
+        "trouble": "{why, select, denied {A câmera não foi liberada. Dá para mudar isso no cadeado, ao lado do endereço.} missing {Não achei uma câmera neste aparelho.} busy {Outro programa está usando a câmera.} insecure {A câmera só funciona em endereço seguro, com HTTPS.} other {A câmera não abriu desta vez.}}"
+      },
+      "motion": {
+        "name": "Movimento",
+        "use": "Usar o movimento",
+        "start": "Usar o movimento",
+        "skip": "Agora não",
+        "stop": "Parar de usar o movimento",
+        "away": "O sensor foi desligado enquanto você estava fora.",
+        "trouble": "{why, select, denied {O sensor de movimento não foi liberado.} missing {Este aparelho não tem sensor de movimento.} insecure {O sensor só funciona em endereço seguro, com HTTPS.} other {O sensor de movimento não respondeu.}}"
+      },
+      "microphone": {
+        "name": "Microfone",
+        "use": "Usar o microfone",
+        "start": "Ligar o microfone",
+        "skip": "Agora não",
+        "stop": "Desligar o microfone",
+        "away": "O microfone foi desligado enquanto você estava fora.",
+        "trouble": "{why, select, denied {O microfone não foi liberado. Dá para mudar isso no cadeado, ao lado do endereço.} missing {Não achei um microfone neste aparelho.} busy {Outro programa está usando o microfone.} insecure {O microfone só funciona em endereço seguro, com HTTPS.} other {O microfone não abriu desta vez.}}"
+      },
+      "location": {
+        "name": "Localização",
+        "use": "Usar onde estou",
+        "start": "Usar onde estou",
+        "skip": "Escolher no globo",
+        "stop": "Escolher outro ponto",
+        "away": "A busca parou enquanto você estava fora.",
+        "trouble": "{why, select, denied {A localização não foi liberada. Dá para mudar isso no cadeado, ao lado do endereço.} insecure {A localização só funciona em endereço seguro, com HTTPS.} other {Não consegui saber onde você está.}}"
+      }
+    },
+    "items": {
+      "window": {
+        "title": "Janela",
+        "line": "Mexa a cabeça e a tela vira uma janela para um teatro de papel.",
+        "metaDescription": "Uma cena de papel recortado que muda de perspectiva com a posição da sua cabeça.",
+        "hint": "Mova o cursor, o dedo ou as setas para olhar por outro ângulo. Há algo escrito no fundo.",
+        "scene": "Teatro de papel recortado em camadas, com árvores, uma casa, nuvens penduradas e pássaros que saem da tela.",
+        "why": "Com a câmera, é a sua cabeça que muda o ângulo.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada.",
+        "without": "O cursor, o dedo e as setas continuam mexendo a cena.",
+        "secret": "você achou."
+      }
+    }
   }
 }

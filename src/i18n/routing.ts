@@ -17,6 +17,8 @@ export const routing = defineRouting({
     "/mira/como-foi-feito": { en: "/aim/making-of" },
     "/contato": { en: "/contact" },
     "/colofao": { en: "/colophon" },
+    "/lab": "/lab",
+    "/lab/janela": { en: "/lab/window" },
   },
 });
 

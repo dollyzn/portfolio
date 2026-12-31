@@ -1337,5 +1337,73 @@
     "metaDescription": "Every day with code is a piece of land, under the current sky and weather. Watch a whole year rise from the sea.",
     "lead": "Each square is a day, with today at the center. More code means higher ground.",
     "profile": "See the profile"
+  },
+  "lab": {
+    "title": "Lab",
+    "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
+    "lead": "Experiments built on what the browser already has: camera, microphone, motion and location. They all work without granting anything.",
+    "noSense": "No permission needed",
+    "next": "Next: {title}",
+    "mute": "Turn sound off",
+    "unmute": "Turn sound on",
+    "opening": "Opening.",
+    "asking": "Answer the browser's request.",
+    "loadingModel": "Downloading the model",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "dismiss": "Carry on",
+    "failed": "This experiment needs 3D graphics, and the browser couldn't open any just now.",
+    "reload": "Reload",
+    "senses": {
+      "camera": {
+        "name": "Camera",
+        "use": "Use the camera",
+        "start": "Turn on the camera",
+        "skip": "Not now",
+        "stop": "Turn off the camera",
+        "away": "The camera was turned off while you were away.",
+        "trouble": "{why, select, denied {The camera wasn't allowed. You can change that from the icon next to the address.} missing {I couldn't find a camera on this device.} busy {Another program is using the camera.} insecure {The camera only works on a secure address, with HTTPS.} other {The camera didn't open this time.}}"
+      },
+      "motion": {
+        "name": "Motion",
+        "use": "Use motion",
+        "start": "Use motion",
+        "skip": "Not now",
+        "stop": "Stop using motion",
+        "away": "The sensor was turned off while you were away.",
+        "trouble": "{why, select, denied {The motion sensor wasn't allowed.} missing {This device has no motion sensor.} insecure {The sensor only works on a secure address, with HTTPS.} other {The motion sensor didn't respond.}}"
+      },
+      "microphone": {
+        "name": "Microphone",
+        "use": "Use the microphone",
+        "start": "Turn on the microphone",
+        "skip": "Not now",
+        "stop": "Turn off the microphone",
+        "away": "The microphone was turned off while you were away.",
+        "trouble": "{why, select, denied {The microphone wasn't allowed. You can change that from the icon next to the address.} missing {I couldn't find a microphone on this device.} busy {Another program is using the microphone.} insecure {The microphone only works on a secure address, with HTTPS.} other {The microphone didn't open this time.}}"
+      },
+      "location": {
+        "name": "Location",
+        "use": "Use my location",
+        "start": "Use my location",
+        "skip": "Pick on the globe",
+        "stop": "Pick another point",
+        "away": "The search stopped while you were away.",
+        "trouble": "{why, select, denied {Location wasn't allowed. You can change that from the icon next to the address.} insecure {Location only works on a secure address, with HTTPS.} other {I couldn't find out where you are.}}"
+      }
+    },
+    "items": {
+      "window": {
+        "title": "Window",
+        "line": "Move your head and the screen becomes a window into a paper theatre.",
+        "metaDescription": "A cut-paper scene whose perspective follows the position of your head.",
+        "hint": "Move the cursor, a finger or the arrow keys to look from another angle. Something is written at the back.",
+        "scene": "A layered cut-paper theatre with trees, a house, hanging clouds and birds that fly out of the screen.",
+        "why": "With the camera, your head changes the angle.",
+        "privacy": "The image is read on this device and is never sent or stored.",
+        "without": "The cursor, a finger and the arrow keys still move the scene.",
+        "secret": "found it."
+      }
+    }
   }
 }

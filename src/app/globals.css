@@ -610,6 +610,10 @@
   background: #0b0d11;
 }
 
+:root:has([data-full="themed"]:not([data-moving], [data-closing])) {
+  background: var(--page);
+}
+
 :root:has([data-panel]:not([data-closing])) {
   overflow: hidden;
 }
