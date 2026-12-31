@@ -18,6 +18,7 @@ function Loading() {
 /** O código de cada um só desce quando a página dele abre. */
 const STAGES: Record<ExperimentId, ComponentType> = {
   window: dynamic(() => import("./window"), { ssr: false, loading: Loading }),
+  conductor: dynamic(() => import("./conductor"), { ssr: false, loading: Loading }),
 };
 
 export function Experiment({ id }: { id: ExperimentId }) {

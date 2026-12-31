@@ -164,3 +164,77 @@
     transform: translateX(calc((2.4 - var(--deep, 4)) * 9px));
   }
 }
+
+/* ── Maestro: partitura gravada ───────────────────────────────── */
+
+.lab-conductor {
+  --page: #f6eddc;
+  --raised: #fffaf0;
+  --surface: #ecdfc8;
+  --ink: #2a0c10;
+  --soft: #69393d;
+  --quiet: #8a5d5c;
+  --line: #dcc9ab;
+  --accent: #a51f31;
+}
+
+.dark .lab-conductor {
+  --page: #17060a;
+  --raised: #2a0e15;
+  --surface: #3d1720;
+  --ink: #f3e3c3;
+  --soft: #d6b9a0;
+  --quiet: #b0917f;
+  --line: #532430;
+  --accent: #f0b64e;
+}
+
+.lab-conductor-marks {
+  position: absolute;
+  inset: 4.25rem 1.25rem auto;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--accent);
+  font-size: clamp(2.25rem, 8cqw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+
+@media (width >= 48rem) {
+  .lab-conductor-marks {
+    inset-inline: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-conductor-marks dd {
+    animation: lab-mark 260ms var(--ease-out-expo);
+  }
+}
+
+@keyframes lab-mark {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em);
+  }
+}
+
+.lab-conductor-string {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-conductor-tune {
+    animation: lab-tune 8s linear infinite;
+  }
+}
+
+@keyframes lab-tune {
+  to {
+    transform: translateX(-640px);
+  }
+}

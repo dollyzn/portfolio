@@ -1403,7 +1403,21 @@
         "privacy": "The image is read on this device and is never sent or stored.",
         "without": "The cursor, a finger and the arrow keys still move the scene.",
         "secret": "found it."
+      },
+      "conductor": {
+        "title": "Conductor",
+        "line": "One hand asks for volume, the other beats time, and the orchestra obeys.",
+        "metaDescription": "Conduct an orchestra made in the browser: one hand for volume, the other for tempo.",
+        "hint": "Up for louder. Right for faster. Use the cursor, a finger or the arrow keys.",
+        "scene": "A staff of five strings. Notes run along it and make the strings vibrate.",
+        "play": "Start the music",
+        "volume": "Volume",
+        "tempo": "Tempo",
+        "why": "With the camera you conduct with your hands: the left one raises and lowers the volume, the right one beats time in the air.",
+        "privacy": "The image is read on this device and is never sent or stored. The model is 22 MB.",
+        "without": "The cursor, a finger and the arrow keys still conduct."
       }
-    }
+    },
+    "warming": "Getting ready"
   }
 }

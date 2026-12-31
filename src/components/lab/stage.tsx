@@ -68,7 +68,7 @@ export function SenseCard<T>({ id, sense, why, privacy, without }: { id: Exclude
         ) : state === "loading" ? (
           <p className="flex items-center gap-2 font-medium">
             <LoaderCircle aria-hidden className="size-4.5 motion-safe:animate-spin" />
-            {t("loadingModel")}
+            {t(part < 1 ? "loadingModel" : "warming")}
           </p>
         ) : state === "asking" ? (
           <p className="font-medium">{t("asking")}</p>

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { beamAt, melodyAt, placeOn } from "@/lab/conductor/score";
 import type { ExperimentId } from "@/lab/experiments";
 
 /** Folhas que deslizam em ritmos diferentes, como quem olha de um lado e do outro. */
@@ -22,4 +23,33 @@ function WindowPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview };
+/** A primeira frase da música correndo pela pauta. */
+function ConductorPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      {[-2, -1, 0, 1, 2].map((line) => (
+        <path key={line} className="lab-conductor-string" d={`M-200 ${200 + line * 34}H800`} />
+      ))}
+      <g className="lab-conductor-tune">
+        {Array.from({ length: 32 }, (_, step) => {
+          const note = melodyAt(step % 16);
+          if (!note) return null;
+          const x = step * 40 - 70;
+          const y = 200 - placeOn(note.pitch) * 17;
+          const { up, place } = beamAt(step % 16);
+          const stem = x + (up ? 10.5 : -12.5);
+          const tip = 200 - place * 17;
+          return (
+            <g key={step} fill={step % 4 === 0 ? "var(--accent)" : "var(--ink)"}>
+              <ellipse cx={x} cy={y} rx="14" ry="9.5" transform={`rotate(-20 ${x} ${y})`} />
+              <rect x={stem} y={Math.min(y, tip)} width="2.4" height={Math.abs(y - tip)} />
+              {note.length === 1 && step % 4 < 3 && <rect x={stem} y={up ? tip : tip - 10} width="42.4" height="10" fill="var(--ink)" />}
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview };

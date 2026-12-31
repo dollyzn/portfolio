@@ -1403,7 +1403,21 @@
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada.",
         "without": "O cursor, o dedo e as setas continuam mexendo a cena.",
         "secret": "você achou."
+      },
+      "conductor": {
+        "title": "Maestro",
+        "line": "Uma mão pede o volume, a outra marca o tempo, e a orquestra obedece.",
+        "metaDescription": "Reja uma orquestra feita no navegador: uma mão no volume, a outra no andamento.",
+        "hint": "Para cima, mais forte. Para a direita, mais rápido. Vale o cursor, o dedo ou as setas.",
+        "scene": "Uma pauta com cinco cordas. As notas correm por ela e fazem as cordas vibrar.",
+        "play": "Começar a música",
+        "volume": "Volume",
+        "tempo": "Andamento",
+        "why": "Com a câmera, você rege com as mãos: a esquerda sobe e desce o volume, a direita marca os tempos no ar.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 22 MB.",
+        "without": "O cursor, o dedo e as setas continuam regendo."
       }
-    }
+    },
+    "warming": "Preparando a leitura"
   }
 }

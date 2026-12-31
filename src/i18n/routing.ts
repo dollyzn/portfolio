@@ -19,6 +19,7 @@ export const routing = defineRouting({
     "/colofao": { en: "/colophon" },
     "/lab": "/lab",
     "/lab/janela": { en: "/lab/window" },
+    "/lab/maestro": { en: "/lab/conductor" },
   },
 });
 

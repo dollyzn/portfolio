@@ -42,10 +42,8 @@ async function load(model: Model) {
   const real = scope.fetch;
   scope.fetch = (input, init) => (String(input) === binary ? Promise.resolve(new Response(program, { headers: { "Content-Type": "application/wasm" } })) : real(input, init));
   const files = { wasmLoaderPath: loader, wasmBinaryPath: binary };
-  // No processador: a placa de vídeo fica para o desenho, e estes modelos são pequenos.
-  const baseOptions = { modelAssetBuffer: weights, delegate: "CPU" as const };
   if (model === "face") {
-    const detector = await FaceDetector.createFromOptions(files, { baseOptions, runningMode: "VIDEO", minDetectionConfidence: 0.5 });
+    const detector = await FaceDetector.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights, delegate: "CPU" }, runningMode: "VIDEO", minDetectionConfidence: 0.5 });
     look = (image, at) => {
       const faces = detector.detectForVideo(image, at).detections;
       const size = (face: (typeof faces)[number]) => face.boundingBox?.width ?? 0;
@@ -53,10 +51,18 @@ async function load(model: Model) {
       return nearest ? [nearest.keypoints.map(({ x, y }) => ({ x, y }))] : [];
     };
   } else {
-    const landmarker = await HandLandmarker.createFromOptions(files, { baseOptions, runningMode: "VIDEO", numHands: 2 });
+    const open = (delegate: "GPU" | "CPU") => HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights.slice(), delegate }, runningMode: "VIDEO", numHands: 2, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3 });
+    // Mão que rege é rápida: na placa de vídeo a leitura sai três vezes mais vezes por segundo. Sem ela, o processador dá conta.
+    const landmarker = await open("GPU").catch(() => open("CPU"));
     look = (image, at) => landmarker.detectForVideo(image, at).landmarks.map((hand) => hand.map(({ x, y }) => ({ x, y })));
   }
   scope.fetch = real;
+  // A primeira leitura prepara a placa de vídeo e leva segundos: melhor agora, com o aviso de carregando na tela.
+  const blank = new OffscreenCanvas(64, 48);
+  blank.getContext("2d")!.fillRect(0, 0, 64, 48);
+  const image = blank.transferToImageBitmap();
+  look(image, 0);
+  image.close();
   tell({ type: "ready" });
 }
 

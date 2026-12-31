@@ -8,6 +8,7 @@ type Experiment = { id: string; path: AppPath & `/lab/${string}`; sense: SenseId
 /** Na ordem da galeria, que também é a do botão de próximo. O endereço em português é o nome do arquivo interno. */
 export const EXPERIMENTS = [
   { id: "window", path: "/lab/janela", sense: "camera" },
+  { id: "conductor", path: "/lab/maestro", sense: "camera", sound: true },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];
