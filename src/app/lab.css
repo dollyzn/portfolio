@@ -382,13 +382,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -402,5 +402,59 @@
 @keyframes lab-slosh {
   to {
     transform: translateX(-600px);
+  }
+}
+
+/* ── Sopro: fim de tarde no campo ─────────────────────────────── */
+
+.lab-breath {
+  --page: #a9c6b6;
+  --raised: #fdf6e9;
+  --surface: #efe3cc;
+  --ink: #14302a;
+  --soft: #3f5a50;
+  --quiet: #566b60;
+  --line: #dccfb4;
+  --accent: #8a4a00;
+  --meadow: #a9c6b6;
+  --meadow-light: #ffd993;
+  --meadow-stem: #2f5d46;
+}
+
+.dark .lab-breath {
+  --page: #0b2a2e;
+  --raised: #0f2f32;
+  --surface: #1a4346;
+  --ink: #eef8f0;
+  --soft: #b9d3c8;
+  --quiet: #94b3a7;
+  --line: #255255;
+  --accent: #ffcf3f;
+  --meadow: #0b2a2e;
+  --meadow-light: #bfe0d0;
+  --meadow-stem: #3f7a63;
+}
+
+.lab-breath-seed {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-breath-seed {
+    animation: lab-seed 8.4s linear infinite;
+    animation-delay: var(--late);
+  }
+}
+
+@keyframes lab-seed {
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(310px, var(--fall)) rotate(24deg);
   }
 }

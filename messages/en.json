@@ -1465,6 +1465,21 @@
         "privacy": "The sensor reading stays on this device and is never sent.",
         "without": "The cursor, a finger and the arrow keys still move the liquid.",
         "hintTouch": "Stir with a finger. With the sensor on, tilt and shake the phone."
+      },
+      "breath": {
+        "title": "Breath",
+        "line": "Blow into the microphone and the dandelion's seeds fly away.",
+        "metaDescription": "A dandelion that comes apart when you blow into the microphone.",
+        "hint": "Hold the mouse button, or the space bar, to blow. Take every seed.",
+        "hintTouch": "Hold a finger on the screen to blow. Take every seed.",
+        "scene": "A dandelion in a field. When you blow, the seeds come loose, fly and write a phrase.",
+        "wish": {
+          "first": "make a",
+          "second": "wish"
+        },
+        "why": "With the microphone, just blow for real, close to the device.",
+        "privacy": "The sound is measured on this device and is never recorded or sent.",
+        "without": "Holding the click, a touch or the space bar blows just the same."
       }
     },
     "warming": "Getting ready"

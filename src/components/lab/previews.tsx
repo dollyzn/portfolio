@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { seedsOf } from "@/lab/breath/plant";
 import { beamAt, melodyAt, placeOn } from "@/lab/conductor/score";
 import type { ExperimentId } from "@/lab/experiments";
 
@@ -87,4 +88,30 @@ function LiquidPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview };
+/** Um dente-de-leão perdendo algumas sementes para o vento. */
+function BreathPreview() {
+  const tuft = Array.from({ length: 11 }, (_, ray) => `M0 0L${(Math.cos((ray / 11) * Math.PI * 2) * 13).toFixed(1)} ${(Math.sin((ray / 11) * Math.PI * 2) * 13).toFixed(1)}`).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none" strokeLinecap="round">
+      <rect width="600" height="380" fill="var(--meadow)" />
+      <circle cx="418" cy="108" r="58" fill="var(--meadow-light)" />
+      <path d="M252 400Q262 290 250 178" stroke="var(--meadow-stem)" strokeWidth="6" />
+      <g stroke="#fff" strokeWidth="1.3">
+        {seedsOf(84).map(({ x, y, z }, at) => (
+          <g key={at} opacity={z > 0 ? 0.95 : 0.4} transform={`translate(${(250 + x * 82).toFixed(1)} ${(178 + y * 82).toFixed(1)})`}>
+            <path d={`M0 0L${(-x * 74).toFixed(1)} ${(-y * 74).toFixed(1)}`} opacity="0.5" />
+            <path d={tuft} />
+          </g>
+        ))}
+        {[0, 1, 2, 3, 4, 5].map((seed) => (
+          <g key={seed} className="lab-breath-seed" style={{ "--late": `${seed * -1.4}s`, "--fall": `${(seed % 3) * 46 - 70}px` } as React.CSSProperties}>
+            <path d={`${tuft}M0 0L-4 24`} transform={`translate(330 ${140 + seed * 13})`} />
+          </g>
+        ))}
+      </g>
+      <circle cx="250" cy="178" r="9" fill="#5b3f22" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview };

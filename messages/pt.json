@@ -1465,6 +1465,21 @@
         "privacy": "A leitura do sensor fica neste aparelho e nunca é enviada.",
         "without": "O cursor, o dedo e as setas continuam mexendo o líquido.",
         "hintTouch": "Mexa com o dedo. Com o sensor ligado, incline e sacuda o celular."
+      },
+      "breath": {
+        "title": "Sopro",
+        "line": "Sopre o microfone e as sementes do dente-de-leão saem voando.",
+        "metaDescription": "Um dente-de-leão que se desfaz quando você sopra no microfone.",
+        "hint": "Segure o clique, ou a barra de espaço, para soprar. Leve todas as sementes.",
+        "hintTouch": "Segure o dedo na tela para soprar. Leve todas as sementes.",
+        "scene": "Um dente-de-leão no campo. Com o sopro, as sementes se soltam, voam e escrevem uma frase.",
+        "wish": {
+          "first": "faça um",
+          "second": "pedido"
+        },
+        "why": "Com o microfone, é só soprar de verdade, bem perto do aparelho.",
+        "privacy": "O som é medido neste aparelho e nunca é gravado nem enviado.",
+        "without": "Segurar o clique, o toque ou a barra de espaço sopra do mesmo jeito."
       }
     },
     "warming": "Preparando a leitura"

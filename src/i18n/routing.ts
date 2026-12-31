@@ -22,6 +22,7 @@ export const routing = defineRouting({
     "/lab/maestro": { en: "/lab/conductor" },
     "/lab/cor-do-mundo": { en: "/lab/world-colour" },
     "/lab/liquido": { en: "/lab/liquid" },
+    "/lab/sopro": { en: "/lab/breath" },
   },
 });
 

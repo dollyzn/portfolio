@@ -21,6 +21,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   conductor: dynamic(() => import("./conductor"), { ssr: false, loading: Loading }),
   colour: dynamic(() => import("./colour"), { ssr: false, loading: Loading }),
   liquid: dynamic(() => import("./liquid"), { ssr: false, loading: Loading }),
+  breath: dynamic(() => import("./breath"), { ssr: false, loading: Loading }),
 };
 
 export function Experiment({ id }: { id: ExperimentId }) {
