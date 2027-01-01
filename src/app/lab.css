@@ -2917,20 +2917,33 @@
   width: fit-content;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 1.25rem;
   background: var(--raised);
 }
 
 .lab-oneline-looks > button {
+  display: grid;
+  justify-items: center;
   min-height: 2.75rem;
-  padding-inline: 1rem;
-  border-radius: 999px;
+  padding: 0.25rem 0.625rem 0.375rem;
+  border-radius: 1rem;
   font-size: 0.9375rem;
+}
+
+.lab-oneline-looks svg {
+  width: 4rem;
+  color: var(--ink);
 }
 
 .lab-oneline-looks > button[aria-pressed="true"] {
   background: var(--surface);
   font-weight: 500;
+}
+
+@media (height < 46rem) {
+  .lab-oneline-looks svg {
+    width: 2.75rem;
+  }
 }
 
 @media (width >= 48rem) {

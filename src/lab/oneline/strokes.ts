@@ -25,9 +25,9 @@ export function flowOf(light: Float32Array, width: number, height: number) {
 
 type Look = { /** A distância entre traços onde há mais e menos tinta, em pontos. */ tight: number; loose: number; /** Abaixo deste peso, papel em branco. */ least: number };
 export const LOOKS = {
-  free: { tight: 4.6, loose: 13, least: 0.3 },
-  sketch: { tight: 2.9, loose: 9, least: 0.17 },
-  full: { tight: 1.9, loose: 6, least: 0.1 },
+  least: { tight: 4.6, loose: 13, least: 0.3 },
+  loose: { tight: 2.9, loose: 9, least: 0.17 },
+  rich: { tight: 1.9, loose: 6, least: 0.1 },
 } as const satisfies Record<string, Look>;
 export type LookId = keyof typeof LOOKS;
 

@@ -1,28 +1,13 @@
-import type { Mask, Point } from "../senses/reader";
-import { facePieces } from "./face";
+import { PARTS, type Mask, type Point } from "../senses/vision.worker";
+import { frameOf, SHEET } from "./frame";
 import type { Order } from "./portrait.worker";
-import type { LookId } from "./strokes";
+import type { Drawn, Style } from "./sketch";
 
-/** A folha onde a linha é calculada. O desenho na tela cresce a partir dela sem perder nada: é só um caminho. */
-export const SHEET = { width: 300, height: 375 };
-export type Sitting = Omit<Order, "look">;
+export { SHEET };
+export type Sitting = Order;
+export type Drawings = Record<Style, Drawn>;
 
-/** O pedaço da imagem que vira retrato: o rosto com cabelo e ombros, ou o meio da foto se não houver rosto. */
-export function frameOf(face: readonly Point[] | undefined, width: number, height: number) {
-  const ratio = SHEET.width / SHEET.height;
-  if (!face) {
-    const across = Math.min(width, height * ratio);
-    return { x: (width - across) / 2, y: (height - across / ratio) / 2, width: across, height: across / ratio };
-  }
-  const xs = face.map(({ x }) => x * width);
-  const ys = face.map(({ y }) => y * height);
-  const [left, right, top, low] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  // De perfil a largura encolhe; a altura do rosto é mais firme.
-  const tall = Math.max(low - top, (right - left) * 1.2) * 2.05;
-  return { x: (left + right) / 2 - (tall * ratio) / 2, y: (top + low) / 2 - tall * 0.47, width: tall * ratio, height: tall };
-}
-
-/** Prepara a folha: recorta, espelha, separa a pessoa do fundo e acha os traços do rosto. */
+/** Prepara a folha: recorta, espelha e leva para ela o claro, as partes e os pontos do rosto. */
 export function sit(image: ImageBitmap, face: readonly Point[] | undefined, mask: Mask | null, mirrored: boolean): Sitting {
   const { width, height } = SHEET;
   const frame = frameOf(face, image.width, image.height);
@@ -44,42 +29,61 @@ export function sit(image: ImageBitmap, face: readonly Point[] | undefined, mask
     light[at] = ((red * 0.3 + green * 0.59 + blue * 0.11) / 255) * clear + (1 - clear);
     inside[at] = clear;
   }
-  let cut: Float32Array | null = null;
-  if (mask) {
-    const cloth = new OffscreenCanvas(mask.width, mask.height);
-    const pixels = new ImageData(mask.width, mask.height);
-    mask.data.forEach((part, at) => pixels.data.set([part * 255, 0, 0, 255], at * 4));
-    cloth.getContext("2d")!.putImageData(pixels, 0, 0);
+  const maps = mask && readMask(mask, (cloth) => {
     paint.clearRect(0, 0, width, height);
-    const shape = lay(cloth, mask.width);
-    let sum = 0;
-    cut = light.map((_, at) => {
-      const part = (shape[at * 4] / 255) * (shape[at * 4 + 3] / 255);
-      sum += part;
-      return part;
+    return lay(cloth, mask.width);
+  });
+  if (face) {
+    const spots = face.map(({ x, y }) => {
+      const across = ((x * image.width - frame.x) / frame.width) * width;
+      return { x: mirrored ? width - across : across, y: ((y * image.height - frame.y) / frame.height) * height };
     });
-    // Sem gente na foto, o recorte sai vazio: um bicho ou uma paisagem é desenhado inteiro.
-    if (sum < cut.length * 0.06) cut = null;
+    const none = () => new Float32Array(light.length);
+    const skin = maps ? maps.face.map((value, at) => Math.max(value, maps.skin[at])) : none();
+    return { kind: "face", scene: { width, height, light, face: mirrored ? flip(spots) : spots, parts: { hair: maps?.hair ?? none(), face: maps?.face ?? none(), skin, cloth: maps?.cloth ?? none(), other: maps?.other ?? none() } } };
   }
-  if (!cut && inside.some((part) => part < 1)) cut = inside;
-  if (!face) return { plate: { width, height, light, mask: cut }, pieces: [], marks: [] };
-  const at = (index: number) => {
-    const x = ((face[index].x * image.width - frame.x) / frame.width) * width;
-    return { x: mirrored ? width - x : x, y: ((face[index].y * image.height - frame.y) / frame.height) * height };
-  };
-  const wide = Math.hypot(at(454).x - at(234).x, at(454).y - at(234).y);
-  const spot = (a: number, b: number, far: number, loud: number) => ({ x: (at(a).x + at(b).x) / 2, y: (at(a).y + at(b).y) / 2, far: wide * far, loud });
-  return { plate: { width, height, light, mask: cut }, pieces: facePieces(at), marks: [spot(33, 133, 0.14, 1.5), spot(362, 263, 0.14, 1.5), spot(61, 291, 0.2, 1.3), spot(48, 278, 0.12, 1.2)] };
+  // Sem rosto, um bicho ou uma paisagem é desenhado inteiro, seguindo a luz da foto.
+  let person: Float32Array | null = maps ? maps.back.map((value, at) => (1 - value) * inside[at]) : null;
+  if (person && person.reduce((sum, part) => sum + part, 0) < light.length * 0.06) person = null;
+  if (!person && inside.some((part) => part < 1)) person = inside;
+  return { kind: "thing", plate: { width, height, light, mask: person } };
 }
 
-/** A linha sai de uma linha de trabalho, para a caneta não parar no meio. */
-export function draw(sitting: Sitting, look: LookId, signal: AbortSignal) {
-  return new Promise<Float32Array>((done, fail) => {
+/** Três partes por vez cabem nas cores de uma imagem, e o navegador faz o resto do trabalho. */
+function readMask(mask: Mask, lay: (cloth: OffscreenCanvas) => Uint8ClampedArray) {
+  const out = {} as Record<(typeof PARTS)[number], Float32Array>;
+  for (const trio of [PARTS.slice(0, 3), PARTS.slice(3)]) {
+    const cloth = new OffscreenCanvas(mask.width, mask.height);
+    const pixels = new ImageData(mask.width, mask.height);
+    for (let at = 0; at < mask.width * mask.height; at++) pixels.data.set([mask[trio[0]][at] * 255, mask[trio[1]][at] * 255, mask[trio[2]][at] * 255, 255], at * 4);
+    cloth.getContext("2d")!.putImageData(pixels, 0, 0);
+    const shape = lay(cloth);
+    trio.forEach((part, colour) => {
+      const map = new Float32Array(SHEET.width * SHEET.height);
+      for (let at = 0; at < map.length; at++) map[at] = (shape[at * 4 + colour] / 255) * (shape[at * 4 + 3] / 255);
+      out[part] = map;
+    });
+  }
+  return out;
+}
+
+/** No espelho, o olho esquerdo vira o direito: os pontos trocam de nome para o desenhista não se perder. */
+function flip<Spot>(spots: readonly Spot[]): Spot[] {
+  const out = [...spots];
+  for (const [left, right] of PAIRS) [out[left], out[right]] = [spots[right], spots[left]];
+  return out;
+}
+// prettier-ignore
+const PAIRS: readonly (readonly [number, number])[] = [[7, 249], [18, 18], [21, 251], [33, 263], [37, 267], [39, 269], [40, 270], [46, 276], [48, 278], [50, 280], [52, 282], [53, 283], [54, 284], [55, 285], [58, 288], [61, 291], [63, 293], [64, 294], [65, 295], [66, 296], [67, 297], [70, 300], [78, 308], [80, 310], [81, 311], [91, 321], [93, 323], [97, 326], [98, 327], [101, 330], [103, 332], [105, 334], [107, 336], [108, 337], [109, 338], [127, 356], [132, 361], [133, 362], [136, 365], [144, 373], [145, 374], [146, 375], [148, 377], [149, 378], [150, 379], [153, 380], [154, 381], [155, 382], [157, 384], [158, 385], [159, 386], [160, 387], [161, 388], [162, 389], [163, 390], [172, 397], [173, 398], [176, 400], [178, 402], [181, 405], [185, 409], [191, 415], [193, 417], [196, 419], [205, 425], [210, 430], [212, 432], [214, 434], [234, 454], [245, 465], [246, 466], [3, 248], [236, 456], [468, 473], [469, 476], [470, 475], [471, 474], [472, 477]];
+
+/** As três versões saem juntas, em uma linha de trabalho, para a caneta não parar no meio. */
+export function draw(sitting: Sitting, signal: AbortSignal) {
+  return new Promise<Drawings>((done, fail) => {
     const worker = new Worker(new URL("./portrait.worker.ts", import.meta.url), { type: "module" });
     signal.addEventListener("abort", () => (worker.terminate(), fail(signal.reason)));
     worker.onerror = () => (worker.terminate(), fail(new Error("retrato")));
-    worker.onmessage = ({ data }: MessageEvent<Float32Array>) => (worker.terminate(), done(data));
-    worker.postMessage({ ...sitting, look } satisfies Order);
+    worker.onmessage = ({ data }: MessageEvent<Drawings>) => (worker.terminate(), done(data));
+    worker.postMessage(sitting);
   });
 }
 
@@ -87,9 +91,13 @@ export function draw(sitting: Sitting, look: LookId, signal: AbortSignal) {
 const A4 = 0.19;
 export const metresOf = (long: number) => (long / SHEET.width) * A4;
 
-/** O mesmo caminho em SVG: um elemento só. */
-export function svgOf(line: Float32Array, ink: string, page: string) {
+const pathOf = (line: Float32Array) => {
   let path = `M${line[0].toFixed(1)} ${line[1].toFixed(1)}L`;
   for (let at = 4; at < line.length; at += 4) path += `${line[at].toFixed(1)} ${line[at + 1].toFixed(1)} `;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.width} ${SHEET.height}"><path fill="${page}" d="M0 0h${SHEET.width}v${SHEET.height}H0z"/><path fill="none" stroke="${ink}" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" d="${path.trim()}"/></svg>`;
-}
+  return path.trim();
+};
+export const thumbOf = pathOf;
+
+/** O mesmo caminho em SVG: um elemento só. */
+export const svgOf = (line: Float32Array, ink: string, page: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.width} ${SHEET.height}"><path fill="${page}" d="M0 0h${SHEET.width}v${SHEET.height}H0z"/><path fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="${pathOf(line)}"/></svg>`;

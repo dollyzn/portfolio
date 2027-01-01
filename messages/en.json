@@ -2058,12 +2058,10 @@
         "hintTouch": "Tap the face to change its expression. To draw yours, turn on the camera or upload a photo.",
         "scene": "A ruled notebook with a face drawn in a single blue pen line. It looks at the cursor and blinks. With the camera on, the line becomes the face of whoever is in front of it.",
         "sceneDone": "A portrait drawn with one continuous blue pen line in a notebook.",
-        "why": "The camera shows your face to the line, and the pen draws the portrait.",
+        "why": "The camera shows your face to the line, and the pen makes three versions of the same moment. An arm's length and light from the front help.",
         "privacy": "The image is read on this device and is never sent or stored. The camera turns off when the drawing starts.",
         "without": "You can upload a photo instead. It does not leave the device either.",
         "nobody": "This is nobody",
-        "you": "Is that you?",
-        "lost": "Where are you?",
         "reading": "Taking a good look…",
         "loading": "Sharpening the pen, {part}",
         "long": "One line, {metres} m long on A4",
@@ -2071,14 +2069,22 @@
         "upload": "Upload a photo",
         "broken": "This image could not be drawn. Try another one, with the face well lit.",
         "finish": "Finish",
-        "again": "Another portrait",
-        "look": "Stroke",
+        "again": "Try again",
+        "look": "Three versions of the same moment",
         "looks": {
-          "free": "Loose",
-          "sketch": "Sketch",
-          "full": "Dense"
+          "least": "Minimal",
+          "loose": "Loose",
+          "rich": "Detailed"
         },
-        "file": "one-line-portrait"
+        "file": "one-line-portrait",
+        "advice": {
+          "lost": "Where are you?",
+          "near": "Move back a little",
+          "far": "Come closer",
+          "dark": "Your face needs light",
+          "side": "Turn to the light",
+          "ready": "That looks good"
+        }
       },
       "fold": {
         "title": "Origami",

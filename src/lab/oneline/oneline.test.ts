@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { faceLine, facePieces, nobody } from "./face.ts";
+import average from "./average.json" with { type: "json" };
+import { REACH, sketchOf, STYLES } from "./sketch.ts";
+import { adviceOf, openOf, steady, unlens } from "./steady.ts";
 import { LOOKS, strokesOf } from "./strokes.ts";
 import { even, lengthOf, threadOf } from "./thread.ts";
+import { traitsOf, type Scene } from "./traits.ts";
 import { blur, weigh } from "./weigh.ts";
 
 const [width, height] = [160, 200];
@@ -28,7 +32,7 @@ test("o fundo fica em branco, e o cabelo e os olhos pedem tinta", () => {
 test("é uma linha só: passa por todos os traços e nunca salta", () => {
   const weights = weigh({ width, height, light, mask });
   let before = 0;
-  for (const look of ["free", "sketch", "full"] as const) {
+  for (const look of ["least", "loose", "rich"] as const) {
     const strokes = strokesOf({ weights, light, width, height }, LOOKS[look]);
     assert.ok(strokes.length > 5);
     const line = threadOf(strokes, width, height, 0);
@@ -63,4 +67,86 @@ test("o rosto de ninguém pisca, vira e não tem buracos", () => {
   assert.ok(put({ yaw: 0.5, pitch: 0 })(4).x > front(4).x + 10);
   assert.equal(facePieces(front).length - facePieces(shut).length, 2, "olho fechado não tem pupila");
   for (const curls of [0, 1]) for (const value of faceLine(front, { curls })) assert.ok(Number.isFinite(value));
+});
+
+/** A média dos rostos de teste: não é ninguém. De 0 a 1 na folha. */
+const face = average.map(([x, y, z]) => ({ x, y, z }));
+const sheet = { width: 300, height: 375 };
+type Paint = { hair?: number; /** Até onde o cabelo desce. */ fall?: number; hat?: boolean; veil?: boolean; glasses?: boolean; beard?: boolean; curly?: boolean };
+function scene({ hair = 0, fall = 190, hat, veil, glasses, beard, curly }: Paint = {}): Scene {
+  const make = () => new Float32Array(sheet.width * sheet.height);
+  const [light, top, mask, skin, cloth, other] = [make().fill(0.7), make(), make(), make(), make(), make()];
+  const spots = face.map(({ x, y }) => ({ x: x * sheet.width, y: y * sheet.height }));
+  const eyes = [spots[468], spots[473]];
+  for (let y = 0; y < sheet.height; y++)
+    for (let x = 0; x < sheet.width; x++) {
+      const at = y * sheet.width + x;
+      const far = Math.hypot((x - 150) / 62, (y - 185) / 86);
+      if (far < 1) mask[at] = skin[at] = 1;
+      else if (Math.abs(x - 150) < 36 && y > 230 && y < 310) skin[at] = 1;
+      else if (y > 300 - 20 * Math.cos((x - 150) / 60)) cloth[at] = 1;
+      const shell = Math.hypot((x - 150) / (62 + hair), (y - 185) / (86 + hair));
+      if ((hair || hat || veil) && shell < 1 && (y < 130 || far >= 1) && y < fall) {
+        const layer = hat ? other : veil ? cloth : top;
+        layer[at] = 1;
+        skin[at] = mask[at] = 0;
+        if (!hat && !veil) light[at] = 0.2 + (curly ? 0.12 * Math.sin(x * 0.9) * Math.sin(y * 0.9) : 0.12 * Math.sin(x * 0.9));
+      }
+      if (glasses && eyes.some((eye) => Math.abs(Math.hypot(x - eye.x, (y - eye.y) * 1.2) - 21) < 2)) other[at] = 1;
+      if (beard && y > spots[2].y + 3 && far < 1.05 && Math.hypot(x - 150, y - spots[13].y) > 9) light[at] = 0.22 + 0.2 * ((x * 7 + y * 13) % 5 > 2 ? 1 : 0);
+    }
+  return { ...sheet, light, face: spots, parts: { hair: top, face: mask, skin, cloth, other } };
+}
+
+test("lê o que cobre a cabeça, os óculos e a barba", () => {
+  const kind = (paint: Paint) => traitsOf(scene(paint)).crown.kind;
+  assert.equal(kind({}), "bare");
+  assert.equal(kind({ hair: 30 }), "hair");
+  assert.equal(kind({ hair: 30, hat: true }), "hat");
+  assert.equal(kind({ hair: 30, veil: true, fall: 375 }), "veil");
+  assert.ok(traitsOf(scene({ glasses: true })).glasses);
+  assert.equal(traitsOf(scene({ hair: 30 })).glasses, null);
+  const [clean, full] = [traitsOf(scene()).beard, traitsOf(scene({ beard: true })).beard];
+  assert.ok(full.rough > 2.3 && full.chin > 0.35, JSON.stringify(full));
+  assert.ok(clean.rough < 2.3 && clean.lip < 0.3, JSON.stringify(clean));
+  assert.ok(traitsOf(scene({ hair: 40, curly: true })).crown.curl > traitsOf(scene({ hair: 40 })).crown.curl + 0.3);
+});
+
+test("o retrato é uma linha só em qualquer rosto, e as três versões são diferentes", () => {
+  for (const paint of [{}, { hair: 30 }, { hair: 45, fall: 320 }, { hair: 50, curly: true }, { hair: 30, hat: true }, { hair: 30, veil: true, fall: 375 }, { hair: 20, glasses: true, beard: true }] satisfies Paint[]) {
+    const room = scene(paint);
+    const traits = traitsOf(room);
+    const drawn = STYLES.map((style) => sketchOf(room, traits, style));
+    for (const { line, force } of drawn) {
+      assert.equal(force.length, line.length / 2);
+      for (let at = 2; at < line.length; at += 2) assert.ok(Math.hypot(line[at] - line[at - 2], line[at + 1] - line[at - 1]) < 1.6, `salto em ${at / 2} com ${JSON.stringify(paint)}`);
+      assert.ok(line.every((value) => Number.isFinite(value) && value > -REACH - 5 && value < sheet.height + REACH));
+    }
+    assert.ok(lengthOf(drawn[0].line) < lengthOf(drawn[2].line));
+  }
+});
+
+test("olho fechado sai da conta, o tremor some e o rosto fica onde estava no fim", () => {
+  const shut = face.map((spot) => ({ ...spot }));
+  for (const [top, low] of [[159, 145], [386, 374]]) shut[top].y = shut[low].y;
+  const shaken = [0.01, -0.01, 0.02, 0].map((by, at) => face.map(({ x, y, z }, index) => ({ x: x + by + (index % 7 === at ? 0.004 : 0), y: y - by, z })));
+  const calm = steady([shut, ...shaken, shut], shut);
+  assert.ok(openOf(calm) > openOf(face) * 0.95);
+  for (const at of [10, 61, 291, 454]) assert.ok(Math.hypot(calm[at].x - face[at].x, calm[at].y - face[at].y) < 0.004);
+});
+
+test("a câmera de perto deixa de aumentar o nariz, e o contorno do rosto não muda", () => {
+  const near = unlens(face, 640, 480);
+  const wide = (spots: { x: number }[], a: number, b: number) => Math.abs(spots[a].x - spots[b].x);
+  assert.ok(wide(near, 48, 278) < wide(face, 48, 278));
+  assert.ok(Math.abs(wide(near, 234, 454) / wide(face, 234, 454) - 1) < 0.15);
+});
+
+test("orienta a distância e a luz", () => {
+  const at = (size: number) => face.map(({ x, y }) => ({ x: 0.5 + (x - 0.5) * size, y: 0.5 + (y - 0.5) * size }));
+  assert.equal(adviceOf(at(2), null), "near");
+  assert.equal(adviceOf(at(0.4), null), "far");
+  assert.equal(adviceOf(at(1), [0.1, 0.12]), "dark");
+  assert.equal(adviceOf(at(1), [0.2, 0.7]), "side");
+  assert.equal(adviceOf(at(1), [0.5, 0.55]), "ready");
 });

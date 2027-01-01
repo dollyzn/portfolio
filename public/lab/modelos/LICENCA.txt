@@ -2,7 +2,8 @@ rosto.tflite  BlazeFace (short range), do MediaPipe
 mao.task      Hand Landmarker, do MediaPipe
 olhos.task    Face Landmarker, do MediaPipe
 corpo.task    Pose Landmarker (lite), do MediaPipe
-recorte.tflite  Selfie Segmenter, do MediaPipe
+partes.bin    Selfie Multiclass Segmenter (256x256), do MediaPipe. Modificado: os pesos
+              foram guardados em meia precisão, e o site remonta o arquivo ao abrir.
 
 Copyright The MediaPipe Authors.
 Licença Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0

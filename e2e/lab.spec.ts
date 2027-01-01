@@ -1012,10 +1012,10 @@ test("uma foto vira uma linha só, que sai em SVG e em PNG", async ({ page }) =>
   expect(svg.match(/d="M[^"]*"/g)?.at(-1)?.match(/M/g)).toHaveLength(1);
   const [picture] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PNG" }).click()]);
   expect(picture.suggestedFilename()).toBe("retrato-de-uma-linha.png");
-  await page.getByRole("button", { name: "Solto" }).click();
+  await page.getByRole("button", { name: "Detalhada" }).click();
   await expect(page.getByRole("button", { name: "Terminar" })).toBeVisible();
   await page.getByRole("button", { name: "Terminar" }).click();
-  await page.getByRole("button", { name: "Outro retrato" }).click();
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
   await expect(page.locator(".lab-oneline-says")).toHaveText("Este não é ninguém");
 });
 

@@ -1,11 +1,13 @@
 import { FaceDetector, FaceLandmarker, HandLandmarker, ImageSegmenter, PoseLandmarker } from "@mediapipe/tasks-vision";
+import { unpackHalf } from "./half";
 import { MODELS, VISION_FILES, VISION_PATH, VISION_SIZES, type Model } from "../vision-files";
 
-export type Point = { x: number; y: number; /** Só no corpo: de 0 a 1, o quanto este ponto está mesmo na imagem. */ seen?: number };
+export type Point = { x: number; y: number; /** Só no retrato: a profundidade, na mesma medida de x. Negativa é mais perto. */ z?: number; /** Só no corpo: de 0 a 1, o quanto este ponto está mesmo na imagem. */ seen?: number };
 /** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. Corpo: um grupo de 33 pontos. */
-/** De 0, fundo, a 1, pessoa. */
-export type Mask = { width: number; height: number; data: Float32Array };
-export type Told = { type: "progress"; part: number } | { type: "ready" } | { type: "failed" } | { type: "seen"; groups: Point[][] } | { type: "cut"; groups: Point[][]; mask: Mask | null };
+/** O que o recorte separa, nesta ordem. De 0 a 1 em cada ponto. */
+export const PARTS = ["back", "hair", "skin", "face", "cloth", "other"] as const;
+export type Mask = { width: number; height: number } & Record<(typeof PARTS)[number], Float32Array>;
+export type Told = { type: "progress"; part: number } | { type: "extra"; part: number } | { type: "ready" } | { type: "failed" } | { type: "seen"; groups: Point[][] } | { type: "cut"; groups: Point[][]; mask: Mask | null };
 export type Asked = { type: "load"; model: Model } | { type: "look" | "cut"; image: ImageBitmap; at: number };
 
 type Scope = { postMessage(message: Told): void; onmessage: ((event: MessageEvent<Asked>) => void) | null; fetch: typeof fetch };
@@ -16,7 +18,7 @@ const tell = (message: Told) => scope.postMessage(message);
 const report = console.error;
 console.error = (...words: unknown[]) => void (String(words[0]).startsWith("INFO:") || report(...words));
 
-let cut: ((image: ImageBitmap) => Mask | null) | undefined;
+let cut: ((image: ImageBitmap) => Promise<Mask | null>) | undefined;
 let look: ((image: ImageBitmap, at: number) => Point[][]) | undefined;
 
 /** Baixa contando os bytes. O tamanho vem anotado: com compressão, o servidor não informa. */
@@ -34,13 +36,14 @@ async function download(url: string, count: (bytes: number) => void) {
 
 async function load(model: Model) {
   const total = VISION_SIZES.program + VISION_SIZES[model];
+  const [first, second] = MODELS[model] as readonly string[];
   let loaded = 0;
   const count = (bytes: number) => {
     loaded += bytes;
     tell({ type: "progress", part: Math.min(1, loaded / total) });
   };
   const [loader, binary] = VISION_FILES.map((file) => `${location.origin}${VISION_PATH}/${file}`);
-  const [program, weights, extra] = await Promise.all([download(binary, count), ...MODELS[model].map((url) => download(url, count))]);
+  const [program, weights] = await Promise.all([download(binary, count), download(first, count)]);
   // O pacote pediria o programa outra vez: recebe o que já desceu.
   const real = scope.fetch;
   scope.fetch = (input, init) => (String(input) === binary ? Promise.resolve(new Response(program, { headers: { "Content-Type": "application/wasm" } })) : real(input, init));
@@ -62,12 +65,25 @@ async function load(model: Model) {
     };
   } else if (model === "portrait") {
     const landmarker = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights, delegate: "CPU" }, runningMode: "VIDEO", numFaces: 1 });
-    const segmenter = await ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetBuffer: extra, delegate: "CPU" }, runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false });
-    look = (image, at) => landmarker.detectForVideo(image, at).faceLandmarks.map((face) => face.map(({ x, y }) => ({ x, y })));
-    cut = (image) => {
-      const result = segmenter.segment(image);
-      const mask = result.confidenceMasks?.at(-1);
-      const told = mask ? { width: mask.width, height: mask.height, data: mask.getAsFloat32Array().slice() } : null;
+    // O recorte só é usado na hora do retrato: desce depois, sem segurar a câmera.
+    const segmenter = (async () => {
+      let got = 0;
+      const packed = await download(second, (bytes) => tell({ type: "extra", part: Math.min(0.99, (got += bytes) / VISION_SIZES.parts) }));
+      // O pacote busca o programa de novo para cada modelo: recebe o que já desceu.
+      const answer = scope.fetch;
+      scope.fetch = (input, init) => (String(input) === binary ? Promise.resolve(new Response(program, { headers: { "Content-Type": "application/wasm" } })) : answer(input, init));
+      const opened = await ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetBuffer: unpackHalf(packed), delegate: "CPU" }, runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false });
+      scope.fetch = answer;
+      tell({ type: "extra", part: 1 });
+      return opened;
+    })();
+    // Sem ele o rosto ainda sai; quem espera pelo recorte recebe vazio.
+    segmenter.catch(() => tell({ type: "extra", part: 1 }));
+    look = (image, at) => landmarker.detectForVideo(image, at).faceLandmarks.map((face) => face.map(({ x, y, z }) => ({ x, y, z })));
+    cut = async (image) => {
+      const result = (await segmenter).segment(image);
+      const masks = result.confidenceMasks;
+      const told = masks?.length === PARTS.length ? ({ width: masks[0].width, height: masks[0].height, ...Object.fromEntries(PARTS.map((part, at) => [part, masks[at].getAsFloat32Array().slice()])) } as Mask) : null;
       result.close();
       return told;
     };
@@ -97,7 +113,7 @@ scope.onmessage = async ({ data }) => {
   let mask: Mask | null = null;
   try {
     groups = look?.(data.image, data.at) ?? [];
-    if (data.type === "cut") mask = cut?.(data.image) ?? null;
+    if (data.type === "cut") mask = (await cut?.(data.image).catch(() => null)) ?? null;
   } finally {
     data.image.close();
     tell(data.type === "cut" ? { type: "cut", groups, mask } : { type: "seen", groups });

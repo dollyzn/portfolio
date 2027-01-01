@@ -2058,12 +2058,10 @@
         "hintTouch": "Toque no rosto para mudar a cara dele. Para desenhar o seu, ligue a câmera ou envie uma foto.",
         "scene": "Um caderno pautado com um rosto desenhado em uma linha só de caneta azul. Ele olha para o cursor e pisca. Com a câmera, a linha vira o rosto de quem está na frente dela.",
         "sceneDone": "Um retrato desenhado com uma única linha contínua de caneta azul em um caderno.",
-        "why": "A câmera mostra seu rosto para a linha, e a caneta faz o retrato.",
+        "why": "A câmera mostra seu rosto para a linha, e a caneta faz três versões do mesmo momento. Um braço de distância e luz de frente ajudam.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. A câmera se desliga quando o desenho começa.",
         "without": "Dá para enviar uma foto. Ela também não sai do aparelho.",
         "nobody": "Este não é ninguém",
-        "you": "É você?",
-        "lost": "Cadê você?",
         "reading": "Olhando bem…",
         "loading": "Apontando a caneta, {part}",
         "long": "Uma linha só de {metres} m, em A4",
@@ -2071,14 +2069,22 @@
         "upload": "Enviar uma foto",
         "broken": "Não deu para desenhar esta imagem. Tente outra, com o rosto bem iluminado.",
         "finish": "Terminar",
-        "again": "Outro retrato",
-        "look": "Traço",
+        "again": "Tentar de novo",
+        "look": "Três versões do mesmo momento",
         "looks": {
-          "free": "Solto",
-          "sketch": "Esboço",
-          "full": "Cheio"
+          "least": "Mínima",
+          "loose": "Solta",
+          "rich": "Detalhada"
         },
-        "file": "retrato-de-uma-linha"
+        "file": "retrato-de-uma-linha",
+        "advice": {
+          "lost": "Cadê você?",
+          "near": "Afaste um pouco",
+          "far": "Chegue mais perto",
+          "dark": "Falta luz no seu rosto",
+          "side": "Vire para a luz",
+          "ready": "Assim está bom"
+        }
       },
       "fold": {
         "title": "Origami",
