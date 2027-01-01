@@ -480,4 +480,33 @@ function TorchPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, fold: FoldPreview };
+/** As cordas dos dois lados do piano, que se cruzam e acendem. */
+function DuetPreview() {
+  const low = [70, 180, 290, 400, 510];
+  const high = [40, 100, 160, 220, 280, 340, 400, 460, 520, 580];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--duet-ground)" />
+      <path d="M0 62h600v70C500 150 470 280 290 300H0Z" fill="var(--duet-frame)" />
+      <g stroke="var(--duet-low)" strokeWidth="3">
+        {low.flatMap((x) => [-16, 0, 16].map((by) => <path key={x + by} d={`M${x + by} 62L${x * 0.72 + by + 150} 300`} opacity="0.6" />))}
+      </g>
+      <g stroke="var(--duet-high)" strokeWidth="2">
+        {high.map((x) => (
+          <path key={x} d={`M${x} 300L${x * 0.86 + 8} 62`} opacity="0.7" />
+        ))}
+      </g>
+      <path className="lab-duet-hum" d="M286 62Q344 170 358 300Q300 190 286 62Z" fill="var(--duet-low)" />
+      <path className="lab-duet-hum lab-duet-late" d="M340 300Q302 170 300 62Q340 180 340 300Z" fill="var(--duet-high)" />
+      <circle className="lab-duet-glow" cx="318" cy="178" r="24" fill="var(--duet-glow)" />
+      {low.map((x, at) => (
+        <rect key={x} x={x - 50} y="-20" width="100" height="82" rx="10" fill={at === 2 ? "var(--duet-low)" : "#fff6ee"} />
+      ))}
+      {high.map((x, at) => (
+        <rect key={x} x={x - 27} y="300" width="54" height="100" rx="8" fill={at === 5 ? "var(--duet-high)" : "#fff6ee"} />
+      ))}
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, fold: FoldPreview };

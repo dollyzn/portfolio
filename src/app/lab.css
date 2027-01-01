@@ -264,8 +264,8 @@
 
 /* Em tela muito pequena, a dica dá lugar à cena. */
 @media (max-height: 43rem) and (max-width: 24rem) {
-  .lab-slit .lab-dock h1 + p,
-  .lab-slit .lab-dock h1 ~ p {
+  :is(.lab-slit, .lab-duet) .lab-dock h1 + p,
+  :is(.lab-slit, .lab-duet) .lab-dock h1 ~ p {
     display: none;
   }
 }
@@ -619,13 +619,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3287,5 +3287,96 @@
 
   to {
     transform: translate(180px, 50px);
+  }
+}
+
+/* Piano a dois: o feltro verde e as cordas cruzadas, sobre rosa. */
+.lab-duet {
+  --page: #f7c3d0;
+  --raised: #fff6ee;
+  --surface: #f7ded9;
+  --ink: #3b0f1f;
+  --soft: #74384c;
+  --quiet: #8b4a5f;
+  --line: #ebbfc7;
+  --accent: #b0231a;
+  --duet-ground: #f7c3d0;
+  --duet-frame: #f0a9bd;
+  --duet-low: #0c4b3b;
+  --duet-high: #c3281c;
+  --duet-glow: #fffbe6;
+}
+
+.lab-duet .button-primary {
+  background: #0c4b3b;
+  color: #fff6ee;
+}
+
+.dark .lab-duet {
+  --page: #0a3129;
+  --raised: #0d3a30;
+  --surface: #14493d;
+  --ink: #f6eadb;
+  --soft: #c3d2c3;
+  --quiet: #9db5a8;
+  --line: #24594c;
+  --accent: #ffaac4;
+  --duet-ground: #0a3129;
+  --duet-frame: #0f4438;
+  --duet-low: #ffaac4;
+  --duet-high: #ffe08a;
+  --duet-glow: #ffffff;
+}
+
+.dark .lab-duet .button-primary {
+  background: #ffaac4;
+  color: #0a3129;
+}
+
+.lab-duet-hum {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-duet-hum {
+    animation: lab-duet-hum 2.4s ease-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-duet-late {
+    animation-delay: -1.9s;
+  }
+
+  :root:not([data-motion="off"]) .lab-duet-glow {
+    animation: lab-duet-glow 2.4s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes lab-duet-hum {
+  from {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: scaleX(0.12);
+    opacity: 0.5;
+  }
+}
+
+@keyframes lab-duet-glow {
+  0%,
+  18% {
+    transform: scale(0.25);
+  }
+
+  32% {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(0.3);
   }
 }

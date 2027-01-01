@@ -2169,6 +2169,21 @@
         "privacy": "Only the direction of the aim goes to the other device. Nothing is stored.",
         "without": "Drag your finger on the lens to move the light.",
         "pairWhy": "The phone becomes the torch, and the museum stays on the larger screen."
+      },
+      "duet": {
+        "title": "Piano for two",
+        "line": "Two screens, one piano. On your own, a partner plays along with you.",
+        "metaDescription": "A piano split between two devices: each person plays on one screen, and the other's notes arrive in time with the beat.",
+        "hint": "Play the keys at the bottom or sweep the strings. The ones at the top are your partner's.",
+        "hintTouch": "Play the keys at the bottom or sweep the strings. The ones at the top are your partner's.",
+        "scene": "A piano seen from inside. Your keys are at the bottom, your partner's at the top, and the strings cross in the middle. On a keyboard, the A row plays your half and the Q row plays the other.",
+        "loading": "Tuning the piano: {part}",
+        "lost": "The piano did not arrive. Check your connection and reload the page.",
+        "role": "{half, select, low {You play the chords} other {You play the melody}}. {with, select, person {The other person} other {The virtual partner}} plays {half, select, low {the melody} other {the chords}}.",
+        "swap": "Swap sides",
+        "baseOn": "Mute the beat",
+        "baseOff": "Bring in the beat",
+        "pairWhy": "Each screen becomes half of the same piano. The other person's notes arrive in time with the beat."
       }
     },
     "warming": "Getting ready",

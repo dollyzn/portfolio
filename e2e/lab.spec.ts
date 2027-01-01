@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Da sala à pista", "Retrato de uma linha", "Origami", "Assobio", "Janela", "Cabine", "Céu de agora", "Corpo na pista", "Letras com peso", "Não pisque", "Banda de uma voz", "Líquido", "Outro lado do mundo", "Maestro", "Digital do teclado", "Sopro", "Cor do mundo", "Piano que responde", "Câmera do tempo", "Duas janelas", "Cofre", "Teatro de sombras", "Lanterna"];
+const ALL = ["Da sala à pista", "Retrato de uma linha", "Origami", "Assobio", "Lanterna", "Janela", "Cabine", "Céu de agora", "Piano a dois", "Corpo na pista", "Letras com peso", "Não pisque", "Banda de uma voz", "Líquido", "Outro lado do mundo", "Maestro", "Digital do teclado", "Sopro", "Cor do mundo", "Piano que responde", "Câmera do tempo", "Duas janelas", "Cofre", "Teatro de sombras"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -105,14 +105,14 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Movimento" }).click();
-  await expect(titles).toHaveText(["Céu de agora", "Corpo na pista", "Líquido", "Cofre"]);
+  await expect(titles).toHaveText(["Céu de agora", "Piano a dois", "Corpo na pista", "Líquido", "Cofre"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
   await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
 });
 test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
-  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch"]);
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet"]);
   await page.goto("/lab");
   await page.getByRole("button", { name: "Me surpreenda" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");

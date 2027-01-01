@@ -2169,6 +2169,21 @@
         "privacy": "Só a direção da mira vai para o outro aparelho. Nada é guardado.",
         "without": "Arraste o dedo na lente para mover a luz.",
         "pairWhy": "O celular vira a lanterna, e o museu fica na tela maior."
+      },
+      "duet": {
+        "title": "Piano a dois",
+        "line": "Duas telas, um piano só. Sozinho, um parceiro acompanha você.",
+        "metaDescription": "Um piano dividido entre dois aparelhos: cada pessoa toca em uma tela, e as notas do outro chegam encaixadas na batida.",
+        "hint": "Toque nas teclas de baixo ou passe pelas cordas. As de cima são do parceiro.",
+        "hintTouch": "Toque nas teclas de baixo ou passe o dedo pelas cordas. As de cima são do parceiro.",
+        "scene": "Um piano visto por dentro. As suas teclas ficam embaixo, as do parceiro em cima, e as cordas se cruzam no meio. No teclado, a fileira do A toca a sua metade, e a do Q, a outra.",
+        "loading": "Afinando o piano: {part}",
+        "lost": "O piano não chegou. Confira a internet e recarregue a página.",
+        "role": "{half, select, low {Você faz os acordes} other {Você faz a melodia}}. {with, select, person {A outra pessoa} other {O parceiro virtual}} faz {half, select, low {a melodia} other {os acordes}}.",
+        "swap": "Trocar de lado",
+        "baseOn": "Tirar a base",
+        "baseOff": "Pôr a base",
+        "pairWhy": "Cada tela vira metade do mesmo piano. As notas do outro chegam no tempo da batida."
       }
     },
     "warming": "Preparando a leitura",

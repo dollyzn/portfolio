@@ -25,9 +25,11 @@ export const EXPERIMENTS = [
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
   { id: "fold", path: "/lab/origami", sense: "none", sound: true },
   { id: "whistle", path: "/lab/assobio", sense: "microphone", sound: true },
+  { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
   { id: "window", path: "/lab/janela", sense: "camera", sound: true, deep: true },
   { id: "booth", path: "/lab/cabine", sense: "none", sound: true },
   { id: "sky", path: "/lab/ceu-de-agora", sense: "location", also: "motion", sound: true },
+  { id: "duet", path: "/lab/piano-a-dois", sense: "none", sound: true, pair: "best" },
   { id: "body", path: "/lab/corpo-na-pista", sense: "camera", also: "motion", sound: true },
   { id: "letters", path: "/lab/letras-com-peso", sense: "none", sound: true },
   { id: "blink", path: "/lab/nao-pisque", sense: "camera", sound: true },
@@ -43,7 +45,6 @@ export const EXPERIMENTS = [
   { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", sound: true },
-  { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];
