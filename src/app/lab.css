@@ -253,6 +253,8 @@
   color: var(--ink);
   /* Cartaz fora da vista não custa nada. A altura é fixa, então a lista não muda de tamanho. */
   content-visibility: auto;
+  /* O cartaz e o que se mexe nele rolam na mesma camada: sem isto, o desenho atrasava um quadro e o fundo vazava. */
+  will-change: transform;
 }
 
 .lab-poster svg {
@@ -3536,7 +3538,8 @@
   color: #16130a;
 }
 
-.lab-glass-finger {
+.lab-glass-finger,
+.lab-glass-run {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
@@ -3571,24 +3574,32 @@
   }
 }
 
+/* A gota nasce na curva do sorriso, hesita e desce. */
 @keyframes lab-glass-run {
   0%,
-  42% {
-    transform: translateY(-40px) scaleY(0.2);
+  43% {
+    stroke-dashoffset: 1;
     opacity: 0;
   }
 
   44% {
+    stroke-dashoffset: 0.96;
     opacity: 1;
   }
 
+  54% {
+    stroke-dashoffset: 0.78;
+  }
+
+  84%,
   86% {
-    transform: none;
+    stroke-dashoffset: 0;
     opacity: 1;
   }
 
   96%,
   100% {
+    stroke-dashoffset: 0;
     opacity: 0;
   }
 }

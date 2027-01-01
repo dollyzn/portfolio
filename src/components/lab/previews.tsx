@@ -563,7 +563,7 @@ function GlassPreview() {
       <rect width="600" height="380" fill="var(--glass-mist)" opacity="0.86" />
       <mask id="lab-finger">
         <path className="lab-glass-finger" pathLength="1" d={face} stroke="#fff" strokeWidth="30" strokeLinecap="round" />
-        <path className="lab-glass-run" d="M300 268v70" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
+        <path className="lab-glass-run" pathLength="1" d="M300 262v84" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
       </mask>
       <g mask="url(#lab-finger)">{street}</g>
     </svg>
