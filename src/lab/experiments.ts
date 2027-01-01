@@ -27,6 +27,7 @@ export const EXPERIMENTS = [
   { id: "living", path: "/lab/coisas-com-vida", sense: "camera", also: "microphone", sound: true },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
+  { id: "pong", path: "/lab/pingue-pongue-no-escuro", sense: "motion", sound: true, pair: "best" },
   { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true },
   { id: "cans", path: "/lab/telefone-de-lata", sense: "microphone", sound: true, pair: "best" },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },

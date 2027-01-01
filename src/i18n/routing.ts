@@ -45,6 +45,7 @@ export const routing = defineRouting({
     "/lab/vaga-lumes": { en: "/lab/fireflies" },
     "/lab/disco-desenhado": { en: "/lab/drawn-record" },
     "/lab/coisas-com-vida": { en: "/lab/living-things" },
+    "/lab/pingue-pongue-no-escuro": { en: "/lab/ping-pong-in-the-dark" },
     "/lab/telefone-de-lata": { en: "/lab/tin-can-phone" },
     "/lab/trem-da-madrugada": { en: "/lab/night-train" },
     "/lab/kintsugi": { en: "/lab/kintsugi" },

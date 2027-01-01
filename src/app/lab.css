@@ -621,13 +621,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-living-live, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -4467,5 +4467,149 @@
 
   90%, 100% {
     transform: none;
+  }
+}
+
+/* ── Pingue-pongue no escuro: só o som acende a mesa ───────────── */
+
+.lab-pong {
+  --page: #0c3440;
+  --raised: #eaf6f4;
+  --surface: #d2e7e5;
+  --ink: #0b2a33;
+  --soft: #34535b;
+  --quiet: #47656c;
+  --line: #a9c9c8;
+  --accent: #96480a;
+}
+
+.lab-pong .button-primary {
+  color: var(--raised);
+}
+
+.dark .lab-pong {
+  --page: #020305;
+  --raised: #12161d;
+  --surface: #222934;
+  --ink: #f2f0ea;
+  --soft: #b9bcc2;
+  --quiet: #969ba4;
+  --line: #2c343f;
+  --accent: #ffb04a;
+}
+
+.lab-pong-board {
+  position: absolute;
+  top: max(4rem, 9%);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: calc(100% - 2rem);
+  color: #f4f1e8;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.lab-pong-score {
+  display: flex;
+  gap: 0.6em;
+  font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #ffc36b;
+}
+
+.lab-pong-theirs {
+  color: #9fe8ff;
+}
+
+.lab-pong-call {
+  min-height: 1.3em;
+  margin-top: 0.25rem;
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 500;
+}
+
+.lab-pong-call[data-loud] {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 600;
+}
+
+.lab-pong-rally {
+  font-size: 1.125rem;
+}
+
+.lab-pong-rivals {
+  display: flex;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lab-pong-rivals > button {
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.lab-pong-rivals > button:hover {
+  background: var(--surface);
+}
+
+.lab-pong-rivals > button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-pong-call {
+    animation: lab-pong-call 0.25s ease-out;
+  }
+
+  :root:not([data-motion="off"]) .lab-pong-wave {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-pong-wave 3s linear infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-pong-wave + .lab-pong-wave {
+    animation-delay: -1.5s;
+  }
+
+  :root:not([data-motion="off"]) .lab-pong-eyes {
+    animation: lab-pong-eyes 3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-pong-call {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes lab-pong-wave {
+  from {
+    opacity: 1;
+    transform: scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes lab-pong-eyes {
+  from {
+    transform: translate(-7px, 5px);
+  }
+
+  to {
+    transform: translate(7px, 7px);
   }
 }

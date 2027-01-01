@@ -858,4 +858,39 @@ function LivingPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** A mesa no escuro, acesa só pela onda do quique, e quem espera do outro lado. */
+function PongPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" className="fill-[#0f4350] dark:fill-[#04060a]" />
+      <g fill="none" stroke="#ffb04a" strokeLinecap="round" opacity="0.5">
+        <path d="M40 346L214 176H386L560 346Z" strokeWidth="5" />
+        <path d="M300 346V176" strokeWidth="3.500" />
+      </g>
+      <path d="M128 236H472M128 212H472" stroke="#dff6ff" strokeWidth="2.500" opacity="0.55" />
+      <g fill="none" stroke="#ffb04a">
+        <ellipse className="lab-pong-wave" cx="352" cy="292" rx="190" ry="62" strokeWidth="7" />
+        <ellipse className="lab-pong-wave" cx="352" cy="292" rx="190" ry="62" strokeWidth="7" />
+      </g>
+      <circle cx="352" cy="286" r="10" fill="#fffaf0" />
+      <g fill="#8fdcf8">
+        <ellipse cx="268" cy="106" rx="24" ry="26" />
+        <ellipse cx="332" cy="106" rx="24" ry="26" />
+      </g>
+      <g className="lab-pong-eyes" fill="#04060a">
+        <circle cx="270" cy="112" r="12" />
+        <circle cx="334" cy="112" r="12" />
+      </g>
+      <g fill="#dfe9ef" opacity="0.5">
+        <circle cx="92" cy="84" r="7" />
+        <circle cx="112" cy="84" r="7" />
+        <circle cx="492" cy="62" r="8" />
+        <circle cx="515" cy="62" r="8" />
+        <circle cx="436" cy="118" r="6" />
+        <circle cx="453" cy="118" r="6" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e quatro experimentos com câmera, som e movimento."
+      "body": "Trinta e cinco experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e quatro brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e cinco brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2488,6 +2488,41 @@
         "table": "Voltar para a mesa",
         "broken": "Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.",
         "file": "coisas-com-vida"
+      },
+      "pong": {
+        "title": "Pingue-pongue no escuro",
+        "line": "O celular é a raquete, e a bola só existe no som.",
+        "metaDescription": "Um pingue-pongue em que a bola não se vê: você a ouve chegar, rebate no tempo certo e ela vai para o outro celular. Sozinho, três adversários esperam no escuro.",
+        "hint": "Escute: a bola quica na mesa e chega em você. Clique na hora de bater. Ela some aos poucos, e com fone fica melhor.",
+        "hintTouch": "Escute: a bola quica na mesa e chega em você. Toque na hora de bater. Ela some aos poucos, e com fone fica melhor.",
+        "scene": "Uma mesa de pingue-pongue no escuro. Ela só acende por onde o som da bola passa. Do outro lado, um par de olhos segue a bola. Espaço ou Enter rebate: a bola quica na mesa e, logo depois, é a hora.",
+        "goal": "O jogo vai até {goal} pontos.",
+        "serve": "Toque para sacar",
+        "serveMove": "Mexa a raquete para sacar",
+        "theirServe": "{name} vai sacar",
+        "exact": "No tempo!",
+        "early": "Cedo",
+        "late": "Tarde",
+        "point": "Ponto seu",
+        "theirPoint": "Ponto de {name}",
+        "won": "Você ganhou",
+        "lost": "{name} ganhou",
+        "rally": "{count, plural, one {# batida} other {# batidas}}",
+        "score": "{mine} a {theirs}",
+        "again": "Jogar de novo",
+        "against": "Contra quem jogar",
+        "other": "outro lado",
+        "left": "O outro saiu. Toque para sacar",
+        "rivals": {
+          "lurdes": "Lurdes",
+          "tonho": "Tonho",
+          "wall": "A Parede"
+        },
+        "help": "Ver a bola",
+        "why": "Com o movimento, o celular vira a raquete: vire o punho de leve na hora de bater. Não precisa de força.",
+        "privacy": "Segure firme e deixe um braço de espaço em volta. O movimento fica neste aparelho.",
+        "without": "Dá para jogar tocando na tela, no mesmo tempo.",
+        "pairWhy": "Com outro celular, a bola vai de um para o outro. Fiquem de frente, segurem firme e deixem espaço em volta."
       }
     },
     "warming": "Preparando a leitura",
