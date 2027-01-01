@@ -651,4 +651,36 @@ function KintsugiPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, fold: FoldPreview };
+/** A janela do trem: serra, postes e luzes que passam, cada um no passo da distância dele. */
+function TrainPreview() {
+  const ridge = "M0 214q60-46 130-22t120-26 130 18 120-22 100 52q60-46 130-22t120-26 130 18 120-22 100 52V400H0Z";
+  const lights = [22, 74, 96, 168, 214, 262, 330, 352, 418, 476, 520, 574];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="var(--train-high)" />
+      <rect y="110" width="600" height="160" fill="var(--train-low)" opacity="0.55" />
+      <circle cx="452" cy="96" r="30" fill="#fff0cf" />
+      <g className="lab-train-pass" style={{ "--pass": "34s" } as React.CSSProperties}>
+        <path d={ridge} fill="var(--train-fog)" />
+      </g>
+      <g className="lab-train-pass" style={{ "--pass": "13s" } as React.CSSProperties}>
+        <path d={ridge} transform="translate(0 56)" fill="var(--train-ink)" />
+        {[0, 600].map((shift) => lights.map((x, at) => <rect key={`${shift}-${x}`} x={x + shift} y={268 + ((at * 37) % 40)} width="6" height="7" fill="var(--train-lamp)" />))}
+      </g>
+      <g className="lab-train-pass" style={{ "--pass": "3.2s" } as React.CSSProperties} stroke="var(--train-ink)" fill="none">
+        {[0, 600].map((shift) => (
+          <g key={shift} transform={`translate(${shift} 0)`}>
+            <path d="M0 92q300 74 600 0M0 108q300 78 600 0" strokeWidth="2" />
+            <path d="M0 70V380M-26 92h52" strokeWidth="9" />
+          </g>
+        ))}
+      </g>
+      <path d="M0 132H600" stroke="var(--train-metal)" strokeWidth="13" />
+      <rect x="262" y="138" width="76" height="17" rx="8" fill="var(--train-metal)" />
+      <path d="M0 0H66q16 190-22 380H0ZM600 0H534q-16 190 22 380h44Z" fill="var(--train-cloth)" />
+      <path d="M18 0q10 190-8 380M42 0q12 190-16 380M582 0q-10 190 8 380M558 0q-12 190 16 380" stroke="#000" strokeWidth="5" opacity="0.18" fill="none" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, fold: FoldPreview };

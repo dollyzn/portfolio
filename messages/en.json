@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Twenty-nine experiments with camera, sound and motion."
+      "body": "Thirty experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Twenty-nine toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2300,6 +2300,29 @@
         "clear": "Clear the table",
         "loading": "Tuning the piano",
         "full": "That is every tile. Knock them down!"
+      },
+      "train": {
+        "title": "Night train",
+        "line": "The rhythm of the rails turns into house music, and no trip repeats.",
+        "metaDescription": "You are at the window of a train at night. The rhythm of the rails slowly turns into deep house that changes with the speed, the rain and the window.",
+        "hint": "Drag the window down and the music opens up. Speed and rain play along too. Click the landscape to blow the horn.",
+        "hintTouch": "Drag the window down and the music opens up. Speed and rain play along too. Tap the landscape to blow the horn.",
+        "scene": "The window of a train at night. Fields, villages, cities, sea and tunnels go by, and the rhythm of the rails slowly turns into music. Space blows the horn.",
+        "leave": "Depart",
+        "speed": "Speed",
+        "rain": "Rain",
+        "open": "Window",
+        "places": {
+          "fields": "Open fields.",
+          "forest": "A pine forest.",
+          "village": "A village.",
+          "city": "The city.",
+          "coast": "The sea.",
+          "river": "A bridge over the river.",
+          "station": "A station.",
+          "tunnel": "A tunnel.",
+          "works": "Factories and cranes."
+        }
       },
       "kintsugi": {
         "title": "Kintsugi",

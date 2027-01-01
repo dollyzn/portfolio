@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Vinte e nove experimentos com câmera, som e movimento."
+      "body": "Trinta experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Vinte e nove brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2300,6 +2300,29 @@
         "clear": "Limpar a mesa",
         "loading": "Afinando o piano",
         "full": "Acabaram as peças. Derrube!"
+      },
+      "train": {
+        "title": "Trem da madrugada",
+        "line": "O ritmo dos trilhos vira house, e a viagem nunca se repete.",
+        "metaDescription": "Você está na janela de um trem à noite. O ritmo dos trilhos vira, aos poucos, um deep house que muda com a velocidade, a chuva e a janela.",
+        "hint": "Arraste a janela para baixo e a música se abre. A velocidade e a chuva também tocam. Um clique na paisagem apita.",
+        "hintTouch": "Arraste a janela para baixo e a música se abre. A velocidade e a chuva também tocam. Um toque na paisagem apita.",
+        "scene": "A janela de um trem à noite. Lá fora passam campos, vilas, cidades, mar e túneis, e o ritmo dos trilhos vira música aos poucos. Espaço apita.",
+        "leave": "Partir",
+        "speed": "Velocidade",
+        "rain": "Chuva",
+        "open": "Janela",
+        "places": {
+          "fields": "Campo aberto.",
+          "forest": "Floresta de pinheiros.",
+          "village": "Uma vila.",
+          "city": "A cidade.",
+          "coast": "O mar.",
+          "river": "Uma ponte sobre o rio.",
+          "station": "Uma estação.",
+          "tunnel": "Um túnel.",
+          "works": "Fábricas e guindastes."
+        }
       },
       "kintsugi": {
         "title": "Kintsugi",

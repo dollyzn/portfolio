@@ -24,6 +24,7 @@ export const EXPERIMENTS = [
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can" },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
+  { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
   { id: "faces", path: "/lab/caretas", sense: "camera", sound: true, deep: true },
   { id: "kintsugi", path: "/lab/kintsugi", sense: "none", sound: true, deep: true },
