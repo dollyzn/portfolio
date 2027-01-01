@@ -7,8 +7,8 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  // No CI são quatro núcleos sem placa de vídeo: três páginas 3D ao mesmo tempo se atropelam.
-  workers: process.env.CI ? 2 : 3,
+  // Sem placa de vídeo, cada página 3D usa todos os núcleos que houver: com três ao mesmo tempo, uma deixa a outra sem processador.
+  workers: 2,
   // As máquinas do CI não têm placa de vídeo: o 3D do treino de mira roda no processador, bem devagar.
   timeout: process.env.CI ? 100_000 : 30_000,
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },

@@ -11,6 +11,8 @@ const MOST = 9;
 
 for (const { id, path } of EXPERIMENTS)
   test(`dá para ler tudo o que aparece em ${id}, nos dois temas e depois de mexer`, async ({ page }) => {
+    // Uma segunda janela aberta ficaria desenhando até o fim, e é outra página: aqui só interessa esta.
+    page.on("popup", (other) => void other.close());
     await page.goto(TOGETHER + path);
     const buttons = page.locator("[data-panel] button:visible:enabled");
     await expect(buttons.first()).toBeVisible();
