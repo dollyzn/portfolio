@@ -22,7 +22,15 @@ for (const { id, path } of EXPERIMENTS)
         await page.waitForTimeout(120);
         // Texto no meio da entrada ainda não é para ler.
         await page.evaluate(() => document.getAnimations().forEach((one) => Number.isFinite(one.effect?.getComputedTiming().endTime) && one.finish()));
-        bad.push(...(await faint(page, tone, known[tone])));
+        const before = [...known[tone]];
+        let found = await faint(page, tone, known[tone]);
+        // A cena pode ainda estar com as cores do tema anterior: o que acusou é olhado de novo depois de ela se pintar.
+        for (let again = 0; again < 3 && found.length; again++) {
+          await page.evaluate(() => new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ready, 250)))));
+          const next = await faint(page, tone, [...before]);
+          found = found.filter(({ name }) => next.some((one) => one.name === name));
+        }
+        bad.push(...found);
       }
     };
     await look();

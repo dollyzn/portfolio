@@ -10,9 +10,12 @@ import type { ExperimentId } from "@/lab/experiments";
 function Loading() {
   const t = useTranslations("lab");
   return (
-    <p role="status" className="absolute inset-0 grid place-items-center text-ink">
-      {t("opening")}
-    </p>
+    <div className="absolute inset-0 grid place-items-center">
+      {/* A cor da página é da cena, e nem sempre combina com a do texto: ele traz a própria. */}
+      <p role="status" className="rounded-full bg-raised px-5 py-2.5 text-ink">
+        {t("opening")}
+      </p>
+    </div>
   );
 }
 

@@ -4,11 +4,13 @@ import { useTranslations } from "next-intl";
 export function Failed() {
   const t = useTranslations("lab");
   return (
-    <div role="alert" className="absolute inset-0 grid place-content-center justify-items-center gap-4 px-6 text-center">
-      <p className="max-w-[24rem]">{t("failed")}</p>
-      <button type="button" onClick={() => location.reload()} className="button button-quiet">
-        {t("reload")}
-      </button>
+    <div className="absolute inset-0 grid place-items-center px-6">
+      <div role="alert" className="grid justify-items-center gap-4 rounded-3xl bg-raised p-6 text-center text-ink">
+        <p className="max-w-[24rem]">{t("failed")}</p>
+        <button type="button" onClick={() => location.reload()} className="button button-quiet">
+          {t("reload")}
+        </button>
+      </div>
     </div>
   );
 }
