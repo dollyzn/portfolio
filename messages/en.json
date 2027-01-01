@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty experiments with camera, sound and motion."
+      "body": "Thirty-one experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty-one toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2300,6 +2300,30 @@
         "clear": "Clear the table",
         "loading": "Tuning the piano",
         "full": "That is every tile. Knock them down!"
+      },
+      "cans": {
+        "title": "Tin can phone",
+        "line": "Two cans and a string. You see your voice travel, and a parrot answers.",
+        "metaDescription": "A tin can phone between two devices: your voice travels along the string as a wave. Slack, it arrives muffled. Taut, it arrives clear. Alone, a parrot answers.",
+        "hint": "Knock on the can, pluck the string and pull the can back: the tighter the string, the clearer the voice.",
+        "hintTouch": "Knock on the can, pluck the string and pull the can back: the tighter the string, the clearer the voice.",
+        "scene": "A hillside of colourful houses. Your can is at your window, and a string runs to the window across the street, where a parrot holds the other one. Space knocks on the can or, with the microphone, records while you hold it. The arrow keys tighten the string.",
+        "tomato": "TOMATO",
+        "corn": "CORN",
+        "knock": "Knock on the can",
+        "talk": "Hold and talk",
+        "left": "Let go to send: {left}",
+        "listen": "Listen",
+        "wire": "String",
+        "pulled": "{how, select, slack {slack} half {halfway} other {taut}}",
+        "why": "With the microphone, hold the can and talk for up to 10 seconds. Your voice runs along the string and the parrot repeats it.",
+        "privacy": "Your voice stays on this device and is gone after the echo. Nothing is recorded or sent.",
+        "privacyPair": "Only what you say while holding the can is sent.",
+        "without": "You can still knock on the can and pluck the string. All of it reaches the other side.",
+        "pairWhy": "Each person holds a can, and the voice goes from one to the other. The macaw at the window is whoever is on the other side.",
+        "viaDirect": "Your voice goes straight from one device to the other. Nothing is recorded.",
+        "viaServer": "Your voice goes through this site's server, which only passes it on. Nothing is recorded there.",
+        "whyPair": "With the microphone, hold the can and talk for up to 10 seconds. When you let go, your voice runs along the string to the other person."
       },
       "train": {
         "title": "Night train",

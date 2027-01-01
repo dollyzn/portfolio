@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta experimentos com câmera, som e movimento."
+      "body": "Trinta e um experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e um brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2300,6 +2300,30 @@
         "clear": "Limpar a mesa",
         "loading": "Afinando o piano",
         "full": "Acabaram as peças. Derrube!"
+      },
+      "cans": {
+        "title": "Telefone de lata",
+        "line": "Duas latas e um fio. Você vê a voz ir, e um papagaio responde.",
+        "metaDescription": "Um telefone de lata entre dois aparelhos: a voz viaja pelo fio como uma onda. Com o fio frouxo chega abafada, e esticado, clara. Sozinho, um papagaio responde.",
+        "hint": "Bata na lata, belisque o fio e puxe a lata para trás: quanto mais esticado, mais clara a voz chega.",
+        "hintTouch": "Bata na lata, belisque o fio e puxe a lata para trás: quanto mais esticado, mais clara a voz chega.",
+        "scene": "Uma ladeira de casas coloridas. A sua lata está na sua janela, e um fio vai até a janela da frente, onde um papagaio segura a outra. Espaço bate na lata ou, com o microfone, grava enquanto você segura. As setas esticam o fio.",
+        "tomato": "TOMATE",
+        "corn": "MILHO",
+        "knock": "Bater na lata",
+        "talk": "Segure e fale",
+        "left": "Solte para mandar: {left}",
+        "listen": "Escute",
+        "wire": "Fio",
+        "pulled": "{how, select, slack {frouxo} half {no meio} other {esticado}}",
+        "why": "Com o microfone, segure a lata e fale até 10 segundos. A voz vai pelo fio e o papagaio repete.",
+        "privacy": "A voz fica neste aparelho e some depois do eco. Nada é gravado nem enviado.",
+        "privacyPair": "Só vai o que você fala com a lata na mão.",
+        "without": "Dá para bater na lata e beliscar o fio. Do outro lado, tudo isso chega.",
+        "pairWhy": "Cada pessoa segura uma lata, e a voz vai de uma para a outra. A arara na janela é quem está do outro lado.",
+        "viaDirect": "A voz vai direto de um aparelho para o outro. Nada fica gravado.",
+        "viaServer": "A voz passa pelo servidor do site, que só repassa. Nada fica gravado nele.",
+        "whyPair": "Com o microfone, segure a lata e fale até 10 segundos. Ao soltar, a voz vai pelo fio até a outra pessoa."
       },
       "train": {
         "title": "Trem da madrugada",

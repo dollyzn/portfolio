@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Trem da madrugada", "Dominó", "Sintetizador de caretas", "Kintsugi", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Não pisque", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Câmera do tempo", "Digital do teclado", "Sopro", "Outro lado do mundo", "Cor do mundo", "Cofre"];
+const ALL = ["Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Trem da madrugada", "Dominó", "Sintetizador de caretas", "Kintsugi", "Lanterna", "Janela", "Telefone de lata", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Não pisque", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Câmera do tempo", "Digital do teclado", "Sopro", "Outro lado do mundo", "Cor do mundo", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -107,14 +107,14 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.getByRole("button", { name: "Movimento" }).click();
   await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
   await page.getByRole("button", { name: "Para dois" }).click();
-  await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
+  await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Telefone de lata", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
   await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
 });
 test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
-  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "kintsugi", "train", "quiet"]);
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "kintsugi", "train", "cans", "quiet"]);
   await page.goto("/lab");
   await page.getByRole("button", { name: "Me surpreenda" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");
@@ -131,7 +131,7 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
   await page.reload();
   const box = page.locator("section", { has: page.locator("#achados") });
-  await expect(box.getByText("7 de 30")).toBeVisible();
+  await expect(box.getByText("7 de 31")).toBeVisible();
   await box.getByRole("button", { name: "Sacudir" }).click();
   await box.getByRole("button", { name: "Esvaziar" }).click();
   await expect(box).toHaveCount(0);

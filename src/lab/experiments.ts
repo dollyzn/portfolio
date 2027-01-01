@@ -30,6 +30,7 @@ export const EXPERIMENTS = [
   { id: "kintsugi", path: "/lab/kintsugi", sense: "none", sound: true, deep: true },
   { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
   { id: "window", path: "/lab/janela", sense: "camera", sound: true, deep: true },
+  { id: "cans", path: "/lab/telefone-de-lata", sense: "microphone", sound: true, pair: "best" },
   { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },
   { id: "whistle", path: "/lab/assobio", sense: "microphone", sound: true },
   { id: "floor", path: "/lab/da-sala-a-pista", sense: "none", sound: true, deep: true },
