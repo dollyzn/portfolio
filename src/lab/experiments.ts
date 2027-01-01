@@ -12,6 +12,8 @@ type Experiment = {
   sound?: boolean;
   /** Precisa de gráficos 3D para abrir. */
   deep?: boolean;
+  /** Dois aparelhos juntos: `best` é onde ele foi feito para isso, e `can`, onde é um extra. */
+  pair?: "best" | "can";
 };
 
 /**
@@ -38,9 +40,10 @@ export const EXPERIMENTS = [
   { id: "colour", path: "/lab/cor-do-mundo", sense: "camera", sound: true },
   { id: "reply", path: "/lab/piano-que-responde", sense: "none", sound: true },
   { id: "slit", path: "/lab/camera-do-tempo", sense: "camera", sound: true, deep: true },
-  { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true },
+  { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", sound: true },
+  { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];

@@ -2135,6 +2135,40 @@
         "undo": "Undo",
         "flip": "Turn over",
         "renew": "New sheet"
+      },
+      "torch": {
+        "title": "Torch",
+        "line": "A museum in the dark, and a torch in your hand. Something in there only moves in the dark.",
+        "metaDescription": "A dark museum to explore with a torch: your phone becomes the torch and lights up the computer screen.",
+        "hint": "Move the cursor to light things up. Connect your phone and it becomes the torch.",
+        "hintTouch": "Drag your finger to light things up. With a computer nearby, this phone becomes the torch.",
+        "scene": "A museum at night. A circle of light passes over six paintings on the wall. The arrow keys move the light.",
+        "works": {
+          "sitter": "The one who notices",
+          "moons": "Three moons",
+          "grapes": "Snack",
+          "sea": "Sea with nothing in it",
+          "empty": "Untitled",
+          "sparks": "Daytime shapes"
+        },
+        "count": "{found} of {all}",
+        "start": "Six things here only show up if you go looking.",
+        "finds": {
+          "bird": "A bronze bird. Was it there before?",
+          "grapes": "There were more grapes on this plate.",
+          "lamp": "The lighthouse only lights up when nobody is looking.",
+          "stars": "The canvas kept the light and drew in the dark.",
+          "whale": "At an angle, the light shows the whale under the paint.",
+          "home": "The bird found an empty frame and stayed."
+        },
+        "lamp": "Torch",
+        "point": "Point it at the computer screen.",
+        "drag": "Drag your finger on the lens to move the light.",
+        "centre": "Recentre the aim",
+        "why": "Moving the phone aims the torch. Hold it like a real one and tap recentre.",
+        "privacy": "Only the direction of the aim goes to the other device. Nothing is stored.",
+        "without": "Drag your finger on the lens to move the light.",
+        "pairWhy": "The phone becomes the torch, and the museum stays on the larger screen."
       }
     },
     "warming": "Getting ready",

@@ -619,13 +619,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3174,5 +3174,118 @@
   66%,
   88% {
     rotate: -9deg;
+  }
+}
+
+/* ── Lanterna: um museu de noite ──────────────────────────────── */
+
+.lab-torch {
+  --page: #fbf1e0;
+  --raised: #fbf1e0;
+  --surface: #efdfc4;
+  --ink: #2b1610;
+  --soft: #5f4536;
+  --quiet: #745a48;
+  --line: #dcc6a2;
+  --accent: #9a3a1c;
+  --torch-wall: #7d3a30;
+  --torch-floor: #4a2d1a;
+  --torch-gold: #d3a24a;
+  --torch-lamp: #ffdc9a;
+}
+
+/* Na sala escura, o botão principal é a própria luz. */
+.lab-torch .button-primary {
+  background: var(--torch-lamp);
+  color: #2b1610;
+}
+
+.dark .lab-torch {
+  --page: #06100f;
+  --raised: #12211f;
+  --surface: #1e322f;
+  --ink: #eaf4ee;
+  --soft: #b4c8c1;
+  --quiet: #93aaa2;
+  --line: #2b443f;
+  --accent: #f2c46a;
+  --torch-wall: #2c5a5c;
+  --torch-floor: #23302c;
+  --torch-gold: #c9a24e;
+  --torch-lamp: #e6f4ff;
+}
+
+.lab-torch-plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+/* O celular na mão, visto pela frente da lente. */
+.lab-torch-hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding-bottom: 9rem;
+  background: radial-gradient(circle at 50% 38%, #2a2622, #0b0a09 70%);
+  color: #f6ead6;
+}
+
+.lab-torch-lens {
+  position: relative;
+  width: min(68vw, 40vh, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.75rem solid #35302b;
+  background: repeating-radial-gradient(circle at calc(50% + var(--aim-x, 0) * 12%) calc(50% + var(--aim-y, 0) * 12%), #6d675f 0 0.35rem, #8f887d 0.4rem 0.75rem);
+  box-shadow:
+    inset 0 0 2.5rem rgb(0 0 0 / 0.7),
+    0 0 0 0.25rem #17130f;
+  touch-action: none;
+}
+
+.lab-torch-lens[aria-pressed="true"] {
+  background: repeating-radial-gradient(circle at calc(50% + var(--aim-x, 0) * 12%) calc(50% + var(--aim-y, 0) * 12%), color-mix(in oklab, var(--torch-lamp), white 40%) 0 0.35rem, var(--torch-lamp) 0.4rem 0.75rem);
+  box-shadow:
+    inset 0 0 1.5rem rgb(255 255 255 / 0.9),
+    0 0 0 0.25rem #17130f,
+    0 0 6rem 1.5rem color-mix(in oklab, var(--torch-lamp), transparent 45%);
+}
+
+.lab-torch-bulb {
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #b9b1a4, #4b453d 72%);
+  transform: translate(calc(var(--aim-x, 0) * 24%), calc(var(--aim-y, 0) * 24%));
+}
+
+[aria-pressed="true"] > .lab-torch-bulb {
+  background: radial-gradient(circle, white 30%, rgb(255 255 255 / 0) 72%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-torch-beam {
+    animation: lab-torch-beam 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-torch-beam {
+  from {
+    transform: translate(-190px, 40px);
+  }
+
+  55% {
+    transform: translate(20px, -10px);
+  }
+
+  to {
+    transform: translate(180px, 50px);
   }
 }

@@ -441,4 +441,43 @@ function FoldPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, fold: FoldPreview };
+/** O círculo de luz passa pela parede, e o pássaro de bronze nunca está onde estava. */
+function TorchPreview() {
+  const scene = (
+    <>
+      <rect width="600" height="380" fill="var(--torch-wall)" />
+      <path d="M0 322h600v58H0z" fill="var(--torch-floor)" />
+      {[[52, 92, 150, 176], [248, 70, 126, 126], [424, 84, 132, 184]].map(([x, y, wide, tall], at) => (
+        <g key={x}>
+          <rect x={x - 12} y={y - 12} width={wide + 24} height={tall + 24} fill="var(--torch-gold)" />
+          <rect x={x - 3} y={y - 3} width={wide + 6} height={tall + 6} fill="none" stroke="#5f3d10" strokeWidth="2" opacity="0.6" />
+          <rect x={x} y={y} width={wide} height={tall} fill={["#3b2c22", "#24407c", "#d9cdb4"][at]} />
+        </g>
+      ))}
+      <path d="M72 268c2-44 24-62 46-66h20c22 4 42 22 44 66Z" fill="#3d2c4e" />
+      <ellipse cx="128" cy="168" rx="30" ry="38" fill="#dda172" />
+      <path d="M96 168c-4-40 14-56 34-56s36 14 32 56c-8-22-18-30-32-30s-28 10-34 30Z" fill="#1c110c" />
+      <circle cx="290" cy="106" r="17" fill="#f5dd9a" />
+      <path d="M248 162c40-18 84-12 126-2v36H248Z" fill="#16224e" />
+      <path d="M440 110h58v80h-58z" fill="#1f3a5f" />
+      <circle cx="512" cy="134" r="28" fill="#e3a92f" />
+      <path d="M470 176l74 18-32 62-56-24Z" fill="#c8502f" />
+    </>
+  );
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#07090c" />
+      <g opacity="0.1">{scene}</g>
+      <clipPath id="lab-beam">
+        <circle className="lab-torch-beam" cx="310" cy="140" r="118" />
+      </clipPath>
+      <g clipPath="url(#lab-beam)">
+        {scene}
+        <path d="M292 56c-22 0-34-12-34-26 0-12 8-20 20-22 2-8 10-12 18-10 8 2 12 8 12 16l10 4-10 5c0 20-4 33-16 33Zm-34-16-20 8 24 2ZM288 56v4m8-4v4" transform="translate(10 -4)" fill="#9c6a33" stroke="#5f3d10" strokeWidth="2" />
+      </g>
+      <circle className="lab-torch-beam" cx="310" cy="140" r="118" fill="none" stroke="#ffe3b0" strokeWidth="3" opacity="0.5" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, fold: FoldPreview };

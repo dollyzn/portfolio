@@ -38,14 +38,14 @@ const isTrouble = (state: string): state is Trouble => (TROUBLES as readonly str
  * O pedido de permissão: diz para que serve e o que acontece com os dados antes
  * de o navegador perguntar. Recusar, ou não ter o sensor, nunca impede de usar.
  */
-export function SenseCard<T>({ id, sense, why, privacy, without, folded }: { id: Exclude<SenseId, "none">; sense: Sense<T>; why: string; /** O que acontece com a imagem, o som ou a posição. */ privacy: string; /** O que fazer sem o sensor. */ without: string; /** Já está em uso sem o sensor: o pedido encolhe para não cobrir. */ folded?: boolean }) {
+export function SenseCard<T>({ id, sense, why, privacy, without, folded, next }: { id: Exclude<SenseId, "none">; sense: Sense<T>; why: string; /** O que acontece com a imagem, o som ou a posição. */ privacy: string; /** O que fazer sem o sensor. */ without: string; /** Já está em uso sem o sensor: o pedido encolhe para não cobrir. */ folded?: boolean; /** É o próximo passo: abre mesmo em tela estreita. */ next?: boolean }) {
   const t = useTranslations("lab");
   const format = useFormatter();
   // Em tela estreita o pedido começa recolhido: aberto, ele cobriria o experimento.
   const [wide] = useState(() => matchMedia("(width >= 48rem)").matches);
   const [asked, setOpen] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
-  const open = asked ?? (wide && !folded && !busy);
+  const open = asked ?? (next || (wide && !folded && !busy));
   // Quem já está mexendo na cena não precisa do pedido por cima dela.
   useEffect(() => {
     const use = ({ target }: Event) => (target as Element).closest?.(".lab-stage") && setBusy(true);

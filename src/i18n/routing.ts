@@ -40,6 +40,7 @@ export const routing = defineRouting({
     "/lab/corpo-na-pista": { en: "/lab/body-on-the-floor" },
     "/lab/retrato-de-uma-linha": { en: "/lab/one-line-portrait" },
     "/lab/origami": "/lab/origami",
+    "/lab/lanterna": { en: "/lab/torch" },
   },
 });
 
