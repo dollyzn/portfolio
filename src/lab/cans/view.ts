@@ -42,6 +42,8 @@ export function mountStreet(host: HTMLElement, { paint: first, labels, font, sti
   const clock = () => performance.now() / 1000;
 
   const draft = () => {
+    // Quem sai do experimento esconde a cena antes de desmontar: sem largura, os frisos da ladeira andariam de zero em zero, para sempre.
+    if (!host.clientWidth || !host.clientHeight) return;
     plan = planOf(host.clientWidth, host.clientHeight, foot());
     for (const sheet of [canvas, back]) Object.assign(sheet, { width: Math.round(plan.width * sharp), height: Math.round(plan.height * sharp) });
     const ink = back.getContext("2d")!;
