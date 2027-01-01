@@ -9,6 +9,10 @@ export type Tile = Spot & {
   degree: number;
   /** De qual traço ela é. */
   chain: number;
+  /** A que altura está, em cima de uma ponte. Sem isto, na mesa. */
+  high?: number;
+  /** Passa outra fila por baixo. */
+  open?: boolean;
 };
 /** Altura, largura e espessura de uma peça. */
 export const SIZE = { tall: 1, wide: 0.5, thick: 0.15 };
@@ -64,10 +68,17 @@ export function createTrail(chain: number, from: Spot, room: number) {
       // Parado não é lento: sem caminho novo, a velocidade não conta.
       if (far > 0.005) pace += (Math.min(40, far / Math.max(0.0005, seconds)) - pace) * Math.min(1, 0.06 + far * 0.5);
       const gap = pace < FAST[0] ? 0 : pace < FAST[1] ? 1 : 2;
+      let wide = 0;
       for (;;) {
         const left = Math.hypot(to.x - last.x, to.z - last.z);
         if (left < GAPS[gap] || tiles.length >= room) break;
-        const turn = Math.atan2(to.z - last.z, to.x - last.x);
+        // Em curva fechada demais, as peças se atravessariam do lado de dentro: a fila faz a volta mais aberta.
+        const aim = Math.atan2(to.z - last.z, to.x - last.x);
+        const most = 2 * Math.atan((GAPS[gap] - SIZE.thick - 0.03) / SIZE.wide);
+        const bend = heading === null ? 0 : wrap(aim - heading);
+        const turn = heading === null ? aim : heading + Math.max(-most, Math.min(most, bend));
+        // O dedo está dentro da volta: a fila espera ele se afastar, em vez de girar em torno dele.
+        if (Math.abs(bend) > most && (left < GAPS[gap] / Math.sin(most / 2) || ++wide > 2)) break;
         const spot = { x: last.x + Math.cos(turn) * GAPS[gap], z: last.z + Math.sin(turn) * GAPS[gap] };
         if (!tiles.length) put({ ...last }, turn, 1);
         if (tiles.length < room) put(spot, turn, gap + 1);
@@ -106,7 +117,8 @@ export function topple(tiles: readonly Tile[], first: number): Fall[] {
       // Quem está na frente, mesmo de outro traço, leva a pancada.
       const [dx, dz] = [Math.cos(here.turn) * way, Math.sin(here.turn) * way];
       tiles.forEach((other, index) => {
-        if (index === tile || (other.chain === here.chain && Math.abs(index - tile) < 4)) return;
+        // De um andar para o outro ninguém se alcança.
+        if (index === tile || Math.abs((other.high ?? 0) - (here.high ?? 0)) > SIZE.tall * 0.7 || (other.chain === here.chain && Math.abs(index - tile) < 4)) return;
         const [ox, oz] = [other.x - here.x, other.z - here.z];
         const ahead = ox * dx + oz * dz;
         if (ahead <= 0.05 || ahead > SIZE.tall * 0.85 || Math.abs(ox * dz - oz * dx) > SIZE.wide * 0.8) return;
@@ -127,14 +139,23 @@ export function topple(tiles: readonly Tile[], first: number): Fall[] {
   return [...down.values()].sort((a, b) => a.at - b.at);
 }
 
-/** Até onde a peça deita, em radianos, com a seguinte a `away` de distância e inclinada em `lean`: a quina dela encosta nas costas da outra. */
-export const leanOn = (away: number, lean: number) => lean + Math.asin(Math.min(1, Math.max(-1, (away * Math.cos(lean) - SIZE.thick) / SIZE.tall)));
+/**
+ * Até onde a peça deita, em radianos, com a seguinte a `away` de distância e inclinada em `lean`: a quina dela
+ * encosta nas costas da outra. Na escada, `up` é quanto a seguinte está acima, ou abaixo se for negativo.
+ */
+export function leanOn(away: number, lean: number, up = 0) {
+  const rest = lean + Math.asin(Math.min(1, Math.max(-1, (away * Math.cos(lean) - up * Math.sin(lean) - SIZE.thick) / SIZE.tall)));
+  if (!up) return rest;
+  // Subindo, a quina do degrau segura a peça. Descendo, ela passa um pouco da horizontal.
+  return up > 0 ? Math.max(0.05, Math.min(rest, Math.atan2(Math.max(0.05, away / 2 - SIZE.thick / 2), up))) : Math.min(rest, Math.PI / 2 + Math.min(0.5, -up * 0.9));
+}
 /** A folga de verdade entre duas peças: na curva, o lado de dentro fica mais perto. */
 export const roomOf = (one: Tile, two: Tile) => Math.max(SIZE.thick + 0.02, Math.hypot(two.x - one.x, two.z - one.z) - (SIZE.wide / 2) * Math.abs(Math.sin(two.turn - one.turn)));
 
 /** Um caminho pronto, para começar e para quem não desenha. Cabe em `wide` por `deep`. */
 export function readyPath(kind: number, wide: number, deep: number): Tile[] {
   const [a, b] = [wide / 2, deep / 2];
+  const petals = Math.min(wide, deep) > 8 ? 5 : 3;
   const shapes: ((part: number) => Spot)[] = [
     // Um S deitado.
     (part) => ({ x: (part * 2 - 1) * a, z: Math.sin(part * Math.PI * 2) * b }),
@@ -142,13 +163,13 @@ export function readyPath(kind: number, wide: number, deep: number): Tile[] {
     (part) => ({ x: Math.cos(part * 13) * a * (1 - part * 0.72), z: Math.sin(part * 13) * b * (1 - part * 0.72) }),
     // Um coração, a partir da ponta.
     (part) => {
-      const at = Math.PI * (1 + part * 1.97);
+      const at = Math.PI * (1.04 + part * 1.8);
       return { x: Math.sin(at) ** 3 * Math.min(a, b * 1.5), z: (-(13 * Math.cos(at) - 5 * Math.cos(2 * at) - 2 * Math.cos(3 * at) - Math.cos(4 * at)) / 14.5 - 0.17) * b };
     },
-    // Uma flor de cinco voltas.
-    (part) => ({ x: Math.cos(part * 6.15) * a * (0.62 + 0.38 * Math.cos(part * 30.7)), z: Math.sin(part * 6.15) * b * (0.62 + 0.38 * Math.cos(part * 30.7)) }),
-    // Serra que se acalma.
-    (part) => ({ x: (part * 2 - 1) * a, z: Math.sin(part * 25) * b * (1 - part) }),
+    // Uma flor: cinco pétalas, ou três em mesa estreita.
+    (part) => ({ x: Math.cos(part * 6.15) * a * (0.62 + 0.38 * Math.cos(part * 6.15 * petals)), z: Math.sin(part * 6.15) * b * (0.62 + 0.38 * Math.cos(part * 6.15 * petals)) }),
+    // Serra que se acalma, com tantos dentes quantos cabem lado a lado.
+    (part) => ({ x: (part * 2 - 1) * a, z: Math.sin(part * Math.min(25, wide * 1.55)) * b * (1 - part) }),
   ];
   const shape = shapes[((kind % shapes.length) + shapes.length) % shapes.length];
   const trail = createTrail(0, shape(0), MOST);

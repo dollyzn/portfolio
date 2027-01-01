@@ -8,13 +8,14 @@ import { Failed } from "@/components/lab/failed";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill, useTone } from "@/components/lab/use-tone";
 import { loadPiano, PIANO_CREDIT } from "@/lab/audio/piano";
+import { lift } from "@/lab/domino/bridge";
 import { createTrail, MOST, readyPath, topple, type Tile } from "@/lab/domino/path";
 import { createClatter, type Clatter } from "@/lab/domino/sound";
 import { mountTable, type Inks, type Table } from "@/lab/domino/table";
 
 const INKS: Record<"light" | "dark", Inks> = {
-  light: { table: "#e23d28", tile: "#fff4dc", dot: "#241512", lit: "#ffc21f", sun: "#fff1d8", sky: "#ffe9dc", shade: "#c2452f", bright: 2.3, fill: 1.5 },
-  dark: { table: "#5a1119", tile: "#f7e6c8", dot: "#1a0c0c", lit: "#ffb400", sun: "#ffd9a6", sky: "#c98a86", shade: "#3c0d12", bright: 2.9, fill: 1.15 },
+  light: { table: "#e23d28", tile: "#fff4dc", dot: "#241512", lit: "#ffc21f", wood: "#e9b061", sun: "#fff1d8", sky: "#ffe9dc", shade: "#c2452f", bright: 2.3, fill: 1.5 },
+  dark: { table: "#5a1119", tile: "#f7e6c8", dot: "#1a0c0c", lit: "#ffb400", wood: "#a86f38", sun: "#ffd9a6", sky: "#c98a86", shade: "#3c0d12", bright: 2.9, fill: 1.15 },
 };
 /** Depois que tudo cai, quanto espera para levantar, em ms. */
 const PAUSE = 1100;
@@ -33,7 +34,10 @@ export default function DominoLab() {
   const clatter = useRef<Clatter | null>(null);
   const live = useRef({ tiles: [] as Tile[], ready: true, kind: 0, chain: 0, trail: null as ReturnType<typeof createTrail> | null, id: -1, from: { x: 0, y: 0 }, at: 0, raise: 0 });
 
-  const lay = (tiles: Tile[], parade = false) => {
+  const lay = (drawn: Tile[], parade = false) => {
+    // Onde o caminho se cruza, a fila nova passa por cima.
+    const lifts = lift(drawn);
+    const tiles = drawn.map((tile, at) => Object.assign(tile, { high: lifts[at].high, open: lifts[at].open })).filter((_, at) => !lifts[at].out);
     live.current.tiles = tiles;
     table.current?.lay(tiles, parade);
     setCount(tiles.length);
