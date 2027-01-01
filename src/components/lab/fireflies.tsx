@@ -14,7 +14,7 @@ import { Xray } from "@/components/lab/xray";
 import { readMail, type Mail } from "@/lab/fireflies/mail";
 import { CALLS } from "@/lab/fireflies/song";
 import { createVoice, type FireflyVoice, type Player } from "@/lab/fireflies/sound";
-import { driftOf, orderOf, partsOf, scare, type Fly } from "@/lab/fireflies/swarm";
+import { driftOf, orderOf, partsOf, scare, scatter, type Fly } from "@/lab/fireflies/swarm";
 import { drawCircle } from "@/lab/fireflies/xray";
 import { mountNight, type NightView } from "@/lab/fireflies/view";
 import { keepCanvas } from "@/lab/keep";
@@ -58,7 +58,7 @@ export default function FirefliesLab() {
       const { flies } = live.current;
       if (mail.t === "fly") flies.set(from, mail.fly);
       if (mail.t === "spark") voice.current?.spark(mail.at, callOf(seatOf(from)), 0.8);
-      if (mail.t === "boo") startle(ME);
+      if (mail.t === "boo") startle(ME, ring.read()?.view.seat ?? ring.view.seat);
       if (mail.t === "turn" && mail.turn > live.current.turn) pass(mail.turn);
     },
   });
@@ -84,17 +84,18 @@ export default function FirefliesLab() {
   const size = () => (live.current.linked ? (ring.read()?.view.mates.length ?? 0) + 1 : GHOSTS.length + 1);
   const partOf = (seat: number, count = size()) => partsOf(count, seat, live.current.turn);
 
-  function startle(id: string) {
+  /** Com o lugar na roda, é o susto de todos: cada um vai para um lado. */
+  function startle(id: string, seat?: number) {
     const { flies, linked } = live.current;
     const before = flies.get(id);
-    flies.set(id, scare(now(), (before?.twist ?? 0) + 1));
+    const twist = (before?.twist ?? 0) + 1;
+    flies.set(id, seat === undefined ? scare(now(), twist) : scatter(now(), twist, seat));
     voice.current?.flutter(id === ME ? 1 : 0.6);
     if (id === ME && linked) ring.read()?.send({ t: "fly", fly: flies.get(ME)! });
   }
   function startleAll() {
     if (live.current.linked) ring.read()?.send({ t: "boo" });
-    else GHOSTS.forEach(startle);
-    startle(ME);
+    everyone().forEach(({ id, seat, mine }) => (mine || !live.current.linked) && startle(id, seat));
   }
   /** Um toque no meu: solta uma corrida de notas e muda o jeito de tocar, sem sair do tempo. */
   function flare() {
@@ -122,7 +123,7 @@ export default function FirefliesLab() {
     if (!voice.current?.playing) return;
     setPlaying(true);
     // Sozinho, a música começa do começo: cada um no seu tempo.
-    if (!live.current.linked) everyone().forEach(({ id }) => startle(id));
+    if (!live.current.linked) everyone().forEach(({ id, seat }) => startle(id, seat));
   }
 
   const labels = (seat: number, mine: boolean, count: number) => {

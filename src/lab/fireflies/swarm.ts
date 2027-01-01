@@ -42,6 +42,12 @@ export function glowOf(now: number, drift: number, period = PERIOD) {
 /** Espantado, ele sai do tempo para algum lado, e nunca fica exatamente do lado oposto, de onde não se volta. */
 export const scare = (now: number, twist: number, luck = Math.random()): Fly => ({ since: now, start: (luck < 0.5 ? -1 : 1) * (1.7 + ((luck * 2) % 1) * 1.15), twist });
 
+/**
+ * O susto de todos. Se cada um sorteasse a direção, às vezes iriam todos para o mesmo lado e continuariam juntos:
+ * aqui o lugar na roda decide, metade se atrasa e metade se adianta, cada um a seu tanto.
+ */
+export const scatter = (now: number, twist: number, seat: number, luck = Math.random()): Fly => scare(now, twist, (seat % 2) * 0.5 + ((Math.floor(seat / 2) * 0.37 + 0.02 + luck * 0.2) % 1) * 0.5);
+
 /** As partes da música, da que mais faz falta à que menos faz. */
 export const LAYERS = ["drums", "bass", "chords", "keys", "hats", "pad"] as const;
 export type Layer = (typeof LAYERS)[number];

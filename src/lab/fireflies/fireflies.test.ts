@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readMail } from "./mail.ts";
 import { CHORDS, hitsOf, TWISTS } from "./song.ts";
-import { alignedOf, BAR, driftOf, glowOf, LAYERS, lateOf, orderOf, partsOf, PERIOD, scare } from "./swarm.ts";
+import { alignedOf, BAR, driftOf, glowOf, LAYERS, lateOf, orderOf, partsOf, PERIOD, scare, scatter } from "./swarm.ts";
 
 test("espantado, o vaga-lume volta ao passo sozinho, sem passar do ponto", () => {
   for (let luck = 0; luck < 1; luck += 0.05) {
@@ -80,4 +80,14 @@ test("recado torto de outro aparelho não entra", () => {
   assert.deepEqual(readMail({ t: "fly", fly, more: 1 }), { t: "fly", fly });
   assert.deepEqual(readMail({ t: "turn", turn: 3 }), { t: "turn", turn: 3 });
   for (const bad of [null, 3, "fly", {}, { t: "fly" }, { t: "fly", fly: { ...fly, start: 9 } }, { t: "fly", fly: { ...fly, since: NaN } }, { t: "fly", fly: { ...fly, twist: 0.5 } }, { t: "spark", at: "1" }, { t: "turn", turn: -1 }, { t: "turn", turn: 1e9 }]) assert.equal(readMail(bad), null);
+});
+
+test("o susto de todos tira a roda do passo, com qualquer sorte e de dois a seis", () => {
+  const lucks = [0, 0.25, 0.5, 0.75, 0.999];
+  for (let count = 2; count <= 6; count++)
+    for (const first of lucks)
+      for (const rest of lucks) {
+        const flies = Array.from({ length: count }, (_, seat) => scatter(0, 0, seat, seat ? rest : first));
+        assert.ok(orderOf(flies.map((fly) => driftOf(fly, 0))) < 0.9, `${count} aparelhos, ${first} e ${rest}`);
+      }
 });

@@ -22,7 +22,10 @@ for (const { id, path } of EXPERIMENTS)
 /** Quanto da chapa está pintado, em pontos. */
 const painted = () => {
   const canvas = document.querySelector<HTMLCanvasElement>(".lab-xray canvas")!;
-  const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+  // Lê de uma cópia: ler o próprio desenho várias vezes o tiraria da placa de vídeo, e o navegador avisa.
+  const copy = Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height }).getContext("2d", { willReadFrequently: true })!;
+  copy.drawImage(canvas, 0, 0);
+  const { data } = copy.getImageData(0, 0, canvas.width, canvas.height);
   let count = 0;
   for (let at = 3; at < data.length; at += 4) if (data[at] > 60) count++;
   return count;
