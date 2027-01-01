@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Twenty-eight experiments with camera, sound and motion."
+      "body": "Twenty-nine experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Twenty-eight toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Twenty-nine toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2300,6 +2300,27 @@
         "clear": "Clear the table",
         "loading": "Tuning the piano",
         "full": "That is every tile. Knock them down!"
+      },
+      "kintsugi": {
+        "title": "Kintsugi",
+        "line": "Knock over a vase, join the pieces and watch the seams turn to gold.",
+        "metaDescription": "Knock over a ceramic vase and put the pieces back together. It breaks in a unique way every time, and the seams turn to gold.",
+        "hint": "Click the vase to knock it over. Then drag each piece to its place, or just click it and it goes by itself. Drag anywhere else to turn the vase.",
+        "hintTouch": "Tap the vase to knock it over. Then drag each piece to its place, or just tap it and it goes by itself. Drag anywhere else to turn the vase.",
+        "scene": "A ceramic vase on a table. It falls, breaks into pieces, and each piece goes back to its place with a gold seam. Space knocks it over and joins one piece at a time. The arrow keys turn the vase.",
+        "push": "Knock it over",
+        "again": "Knock it over again",
+        "join": "Join a piece",
+        "another": "Another vase",
+        "keep": "Save image",
+        "left": "{count, plural, one {# piece left} other {# pieces left}}",
+        "phases": {
+          "whole": "The vase is whole.",
+          "falling": "The vase is falling.",
+          "loose": "The vase broke.",
+          "done": "The vase is whole again, with gold seams."
+        },
+        "drag": "Drag the pieces to the vase"
       },
       "quiet": {
         "title": "Do nothing",

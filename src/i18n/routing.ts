@@ -42,6 +42,7 @@ export const routing = defineRouting({
     "/lab/origami": "/lab/origami",
     "/lab/nao-faca-nada": { en: "/lab/do-nothing" },
     "/lab/domino": { en: "/lab/dominoes" },
+    "/lab/kintsugi": { en: "/lab/kintsugi" },
     "/lab/bilhete-no-vidro": { en: "/lab/note-on-glass" },
     "/lab/caretas": { en: "/lab/face-synth" },
     "/lab/piano-a-dois": { en: "/lab/piano-for-two" },

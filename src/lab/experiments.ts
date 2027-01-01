@@ -26,6 +26,7 @@ export const EXPERIMENTS = [
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
   { id: "faces", path: "/lab/caretas", sense: "camera", sound: true, deep: true },
+  { id: "kintsugi", path: "/lab/kintsugi", sense: "none", sound: true, deep: true },
   { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
   { id: "window", path: "/lab/janela", sense: "camera", sound: true, deep: true },
   { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },

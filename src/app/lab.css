@@ -621,13 +621,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3779,6 +3779,82 @@
   66%,
   100% {
     transform: none;
+  }
+}
+
+/* Kintsugi: barro, esmalte e ouro em uma mesa de linho azulado. */
+.lab-kintsugi {
+  --page: #a9b8c9;
+  --raised: #f6f8fb;
+  --surface: #dde5ee;
+  --ink: #17212e;
+  --soft: #465468;
+  --quiet: #55637a;
+  --line: #c6d1de;
+  --accent: #7d5206;
+  --kintsugi-table: #a9b8c9;
+  --kintsugi-shade: #8797ac;
+  --kintsugi-gold: #f2b632;
+}
+
+.lab-kintsugi .button-primary {
+  background: #17212e;
+  color: #f8d68a;
+}
+
+.dark .lab-kintsugi {
+  --page: #1d1a2b;
+  --raised: #2a2640;
+  --surface: #38334f;
+  --ink: #f4efe2;
+  --soft: #c4bfd2;
+  --quiet: #a49eb8;
+  --line: #474163;
+  --accent: #ffc24a;
+  --kintsugi-table: #1d1a2b;
+  --kintsugi-shade: #120f1c;
+  --kintsugi-gold: #ffc24a;
+}
+
+.dark .lab-kintsugi .button-primary {
+  background: #ffc24a;
+  color: #241a06;
+}
+
+/* No celular, com os cacos na mesa, a dica dá lugar a eles. */
+@media (width < 48rem) {
+  .lab-kintsugi:has([data-phase="loose"], [data-phase="done"]) .lab-dock h1 ~ p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-kintsugi-seam {
+    stroke-dasharray: 1;
+    animation: lab-kintsugi-gold 7s ease-in-out infinite backwards;
+  }
+}
+
+@keyframes lab-kintsugi-gold {
+  0%,
+  6% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  7% {
+    opacity: 1;
+  }
+
+  34%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
 }
 

@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Vinte e oito experimentos com câmera, som e movimento."
+      "body": "Vinte e nove experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Vinte e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Vinte e nove brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2300,6 +2300,27 @@
         "clear": "Limpar a mesa",
         "loading": "Afinando o piano",
         "full": "Acabaram as peças. Derrube!"
+      },
+      "kintsugi": {
+        "title": "Kintsugi",
+        "line": "Derrube um vaso, junte os cacos e veja as emendas virarem ouro.",
+        "metaDescription": "Derrube um vaso de cerâmica e junte os cacos. Ele se parte de um jeito único a cada queda, e as emendas viram ouro.",
+        "hint": "Clique no vaso para derrubar. Depois arraste cada caco até o lugar dele, ou só clique e ele vai sozinho. Arraste no vazio para girar o vaso.",
+        "hintTouch": "Toque no vaso para derrubar. Depois arraste cada caco até o lugar dele, ou só toque e ele vai sozinho. Arraste no vazio para girar o vaso.",
+        "scene": "Um vaso de cerâmica em uma mesa. Ele cai, se parte em cacos, e cada caco volta para o lugar com uma emenda de ouro. Espaço derruba e junta um caco por vez. As setas giram o vaso.",
+        "push": "Derrubar",
+        "again": "Derrubar de novo",
+        "join": "Juntar um caco",
+        "another": "Outro vaso",
+        "keep": "Guardar imagem",
+        "left": "{count, plural, one {Falta # caco} other {Faltam # cacos}}",
+        "phases": {
+          "whole": "O vaso está inteiro.",
+          "falling": "O vaso está caindo.",
+          "loose": "O vaso se partiu.",
+          "done": "O vaso está inteiro de novo, com emendas de ouro."
+        },
+        "drag": "Arraste os cacos até o vaso"
       },
       "quiet": {
         "title": "Não faça nada",

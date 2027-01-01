@@ -622,4 +622,33 @@ function QuietPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, fold: FoldPreview };
+/** O vaso inteiro na mesa, e o ouro que corre pelas emendas dele. */
+function KintsugiPreview() {
+  const vase = "M262 62h76c0 32-16 42-10 66 54 22 86 62 86 112 0 62-46 100-114 100s-114-38-114-100c0-50 32-90 86-112 6-24-10-34-10-66Z";
+  const seams = ["M276 128 318 178 286 226 336 262 312 340", "M318 178 405 196", "M286 226 188 262", "M336 262 412 258", "M262 62 318 178"];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--kintsugi-table)" />
+      <ellipse cx="356" cy="338" rx="168" ry="22" fill="var(--kintsugi-shade)" />
+      <clipPath id="lab-kintsugi-vase">
+        <path d={vase} />
+      </clipPath>
+      <g clipPath="url(#lab-kintsugi-vase)">
+        <rect width="600" height="380" fill="#15383f" />
+        <path d="M0 0H600V228q-22 40-44 0t-44 0-44 26-44-8-44 40-44-36-44 20-44-26-44 34-44-30V0Z" fill="#7fb4a6" />
+        <path d="M0 0H600V196q-22 30-44 0t-44 0-44 16-44-6-44 30-44-26-44 12-44-18-44 22-44-20V0Z" fill="#a9d0c2" opacity="0.5" />
+        <path d="M206 210q18-52 62-70" stroke="#fff" strokeWidth="13" strokeLinecap="round" opacity="0.5" />
+        <path d="M0 316H600V380H0Z" fill="#7d5a42" />
+      </g>
+      {seams.map((seam, at) => (
+        <path key={seam} className="lab-kintsugi-seam" pathLength="1" style={{ animationDelay: `${at * 0.35}s` }} d={seam} stroke="var(--kintsugi-gold)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+      <path d="M478 318l44-30 34 22-22 30-44 4Z" fill="#15383f" />
+      <path d="M478 318l44-30 34 22-40 8Z" fill="#7fb4a6" />
+      <path d="M62 330l30-42 48 14-12 38Z" fill="#7fb4a6" />
+      <path d="M62 330l66 10-4 8-58-8Z" fill="#7d5a42" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, fold: FoldPreview };

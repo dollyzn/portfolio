@@ -46,6 +46,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   domino: dynamic(() => import("./domino"), { ssr: false, loading: Loading }),
   quiet: dynamic(() => import("./quiet"), { ssr: false, loading: Loading }),
   fold: dynamic(() => import("./fold"), { ssr: false, loading: Loading }),
+  kintsugi: dynamic(() => import("./kintsugi"), { ssr: false, loading: Loading }),
 };
 
 const Vitals = dynamic(() => import("./vitals"), { ssr: false });
