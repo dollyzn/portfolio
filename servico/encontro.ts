@@ -7,7 +7,7 @@ import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocketServer, type WebSocket } from "ws";
-import { CODE_LENGTH, CODE_LETTERS, GRACE, LARGEST, MEETING_PATH, readAsk, type Ask, type Tell, type Why } from "../src/lab/link/protocol.ts";
+import { CODE_LENGTH, CODE_LETTERS, GRACE, LARGEST, MEETING_PATH, readAsk, seatsOf, type Ask, type Tell, type Why } from "../src/lab/link/protocol.ts";
 import { openStun } from "./stun.ts";
 
 const MINUTE = 60_000;
@@ -30,7 +30,7 @@ export const LIMITS = {
   code: 5 * MINUTE,
   /** Sala com um só. */
   alone: 10 * MINUTE,
-  /** Sala com dois. */
+  /** Sala com mais gente. */
   life: 120 * MINUTE,
   grace: GRACE,
   /** Quem conecta e não diz nada sai. */
@@ -92,8 +92,16 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     socket.send(JSON.stringify(said));
   };
   const other = (room: Room, seat: Seat) => room.seats.find((one) => one !== seat);
+  /** Uma roda: a sala de quem aceita mais de dois. */
+  const many = (room: Room) => seatsOf(room.toy) > 2;
+  const full = (room: Room) => room.seats.length >= seatsOf(room.toy);
   const firstOf = (room: Room) => room.seats.reduce((old, one) => (one.joined < old.joined ? one : old));
   const introduce = (room: Room) => {
+    if (many(room)) {
+      const mates = room.seats.toSorted((a, b) => a.joined - b.joined).map(({ life, socket }) => ({ life, here: !!socket }));
+      for (const { socket, life } of room.seats) tell(socket, { is: "crowd", me: life, mates, ...(room.pair ? { pair: room.pair } : {}), ...(room.renews ? { part: true } : {}) });
+      return;
+    }
     for (const seat of room.seats) {
       const peer = other(room, seat);
       if (peer) tell(seat.socket, { is: "peer", here: !!peer.socket, life: peer.life, first: firstOf(room) === seat, ...(room.pair ? { pair: room.pair } : {}) });
@@ -104,6 +112,9 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     room.code = null;
   };
   const giveCode = (room: Room, seat: Seat) => {
+    // Em uma roda, todos mostram o mesmo código, e ele só troca perto de vencer.
+    const left = room.codeUntil - Date.now();
+    if (many(room) && room.code && left > Math.min(20_000, most.code / 4)) return tell(seat.socket, { is: "code", code: room.code, lasts: left });
     dropCode(room);
     let code: string;
     do code = Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
@@ -111,7 +122,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     room.code = code;
     room.codeUntil = Date.now() + most.code;
     codes.set(code, room);
-    tell(seat.socket, { is: "code", code, lasts: most.code });
+    for (const { socket } of many(room) ? room.seats : [seat]) tell(socket, { is: "code", code, lasts: most.code });
   };
   const close = (room: Room) => {
     dropCode(room);
@@ -129,6 +140,11 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     room.seats = room.seats.filter((one) => one !== seat);
     if (!room.seats.length) return close(room);
     room.aloneSince = Date.now();
+    if (many(room)) {
+      // Quem saiu não volta com o segredo antigo.
+      room.pair = secret();
+      return introduce(room);
+    }
     tell(room.seats[0].socket, { is: "gone" });
   };
   const greet = (socket: WebSocket, room: Room, seat: Seat) => tell(socket, { is: "room", room: room.id, seat: seat.token, first: firstOf(room) === seat, stun, run });
@@ -152,7 +168,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     if (!again || again.run === run) return "lost";
     const id = derive("sala", again.pair);
     let room = rooms.get(id);
-    if (room && (room.toy !== again.toy || room.seats.length !== 1)) return "lost";
+    if (room && (room.toy !== again.toy || full(room))) return "lost";
     if (!room) {
       if (rooms.size >= most.rooms || opened.count(guest.who, now) >= most.roomsEach) return "busy";
       opened.add(guest.who, now);
@@ -161,13 +177,15 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
       // O outro tem o prazo de sempre para voltar também.
       made.renews = setTimeout(() => {
         made.renews = undefined;
-        tell(made.seats[0]?.socket, { is: "gone" });
+        // Da roda, quem não voltou até aqui saiu.
+        if (many(made)) introduce(made);
+        else tell(made.seats[0]?.socket, { is: "gone" });
       }, most.grace);
-    } else {
+    } else if (!many(room)) {
       clearTimeout(room.renews);
       room.renews = undefined;
     }
-    sit(socket, guest, room, token, again.first ? 0 : performance.now());
+    sit(socket, guest, room, token, again.place ?? (again.first ? 0 : performance.now()));
     introduce(room);
     return null;
   };
@@ -182,7 +200,8 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         if (rooms.size >= most.rooms || opened.count(guest.who, now) >= most.roomsEach) return no("busy");
         opened.add(guest.who, now);
         const made = make(ask.toy, now);
-        return giveCode(made, sit(socket, guest, made));
+        giveCode(made, sit(socket, guest, made));
+        return many(made) ? introduce(made) : undefined;
       }
       case "join": {
         if (room) return;
@@ -194,14 +213,16 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
           return no("lost");
         }
         if (wanted.toy !== ask.toy) return no("toy");
-        if (wanted.seats.length > 1) return no("full");
+        if (full(wanted)) return no("full");
         sit(socket, guest, wanted);
-        clearTimeout(wanted.renews);
-        wanted.renews = undefined;
+        if (!many(wanted)) {
+          clearTimeout(wanted.renews);
+          wanted.renews = undefined;
+        }
         // Dupla nova, segredo novo: quem já saiu não volta com o antigo.
         wanted.pair = secret();
-        // O código vale uma entrada só.
-        dropCode(wanted);
+        // O código vale uma entrada só. Em uma roda, vale enquanto couber gente.
+        if (!many(wanted) || full(wanted)) dropCode(wanted);
         return introduce(wanted);
       }
       case "back": {
@@ -223,11 +244,11 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         mine.socket = socket;
         Object.assign(guest, { room: old, seat: mine });
         greet(socket, old, mine);
-        if (old.seats.length < 2) return old.renews ? undefined : tell(socket, { is: "gone" });
+        if (old.seats.length < 2 && !many(old)) return old.renews ? undefined : tell(socket, { is: "gone" });
         return introduce(old);
       }
       case "code":
-        if (room && seat && room.seats.length < 2) giveCode(room, seat);
+        if (room && seat && !full(room)) giveCode(room, seat);
         return;
       case "leave":
         if (room && seat) vacate(room, seat);
@@ -237,7 +258,10 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         return tell(socket, { is: "pong" });
       case "sign":
       case "pass":
-        if (room && seat) tell(other(room, seat)?.socket, { is: ask.do, data: ask.data });
+        if (!room || !seat) return;
+        if (!many(room)) return tell(other(room, seat)?.socket, { is: ask.do, data: ask.data });
+        // Em uma roda, cada recado tem um destino, e chega dizendo de quem é.
+        return tell(room.seats.find((one) => one !== seat && one.life === ask.to)?.socket, { is: ask.do, data: ask.data, from: seat.life });
     }
   };
 
