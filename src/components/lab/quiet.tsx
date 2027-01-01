@@ -11,6 +11,7 @@ import { record } from "@/lab/quiet/record";
 import { mountRiver, type River } from "@/lab/quiet/river";
 import { createBankside, type Bankside } from "@/lab/quiet/sound";
 import { BEASTS, createVisit, TREMOR, type BeastId } from "@/lab/quiet/visit";
+import { trailStore } from "@/lab/trail";
 import { cn } from "@/lib/utils";
 
 const INKS: Record<"light" | "dark", Inks> = {
@@ -47,6 +48,8 @@ export default function QuietLab() {
         for (const id of visit.step(seconds)) {
           bank.arrive(id);
           setNews(id);
+          // Aqui, usar é esperar.
+          if (id === "capybara") trailStore.mark("quiet", 2);
         }
         bank.feel(visit.here, visit.patience);
         const patience = Math.floor(visit.patience);

@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Vinte e dois experimentos com câmera, som e movimento."
+      "body": "Vinte e oito experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Vinte e dois brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Vinte e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2274,7 +2274,7 @@
     "warming": "Preparando a leitura",
     "gallery": {
       "surprise": "Me surpreenda",
-      "filter": "Mostrar por sensor",
+      "filter": "Filtrar experimentos",
       "all": "Todos",
       "count": "{count, plural, one {# experimento} other {# experimentos}}",
       "box": {
@@ -2289,7 +2289,8 @@
         "scene": "Uma caixa com lembranças dos experimentos: {list}.",
         "from": "Veio de {title}.",
         "count": "{count} de {total}"
-      }
+      },
+      "pair": "Para dois"
     },
     "pair": {
       "use": "Usar outro aparelho",
