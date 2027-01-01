@@ -163,7 +163,8 @@ test.describe("no celular", () => {
       localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 2]))));
       Object.assign(window, { __push: 0 });
       setInterval(() => {
-        const push = (window as unknown as { __push: number }).__push;
+        // Uma mão sacode para os dois lados, umas quatro vezes por segundo.
+        const push = (window as unknown as { __push: number }).__push * (Math.sin(performance.now() / 40) > 0 ? 1 : -1);
         dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 90, gamma: 0 }));
         dispatchEvent(new DeviceMotionEvent("devicemotion", { acceleration: { x: push, y: 0, z: 0 }, accelerationIncludingGravity: { x: push, y: 9.81, z: 0 } }));
       }, 16);
@@ -175,7 +176,7 @@ test.describe("no celular", () => {
     await page.waitForTimeout(2200);
     const before = await spots();
     await page.evaluate(() => void Object.assign(window, { __push: 20 }));
-    await expect.poll(async () => Math.max(...(await spots()).map((y, at) => Math.abs(y - before[at])))).toBeGreaterThan(40);
+    await expect.poll(async () => Math.max(...(await spots()).map((y, at) => Math.abs(y - before[at])))).toBeGreaterThan(60);
   });
 });
 

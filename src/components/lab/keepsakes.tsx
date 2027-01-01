@@ -45,7 +45,7 @@ const PULL = 2200;
 const JOLT = 1.7;
 /** Acima desta força, em m/s², a sacudida joga as coisas para o alto, uma vez a cada tantos segundos. */
 const HARD = 7;
-const BEAT = 0.13;
+const BEAT = 0.16;
 /** Da tampa começar a abrir até as coisas pularem, e o tempo de fechar tudo, em ms. */
 const HOP = 780;
 const SHUT = 950;
@@ -132,10 +132,11 @@ export default function Keepsakes({ used, titles, quick }: { used: readonly Expe
         tossed -= seconds;
         if (tilt && tilt.shake > HARD && tossed <= 0) {
           tossed = BEAT;
-          const kick = Math.min(1, tilt.shake / 30);
+          const kick = Math.min(1, tilt.shake / 18);
           for (const box of boxes) {
-            box.vy -= kick * (260 + Math.random() * 420);
-            box.vx += (Math.random() - 0.5) * kick * 700;
+            // Troca a velocidade em vez de somar: sacudir sem parar não manda nada embora.
+            box.vy = Math.min(box.vy, -kick * (420 + Math.random() * 520));
+            box.vx += (Math.random() - 0.5) * kick * 900;
             box.spin += (Math.random() - 0.5) * kick * 9;
           }
           navigator.vibrate?.(8);
