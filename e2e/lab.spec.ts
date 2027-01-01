@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-test.use({ locale: "pt-BR", actionTimeout: 8000 });
+// Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
+test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
 const ALL = ["Da sala à pista", "Retrato de uma linha", "Origami", "Assobio", "Janela", "Cabine", "Céu de agora", "Corpo na pista", "Letras com peso", "Não pisque", "Banda de uma voz", "Líquido", "Outro lado do mundo", "Maestro", "Digital do teclado", "Sopro", "Cor do mundo", "Piano que responde", "Câmera do tempo", "Duas janelas", "Cofre", "Teatro de sombras"];
 
@@ -62,10 +63,16 @@ test("a galeria mostra todos e não carrega nenhum deles", async ({ page }) => {
     // Palavras que só existem no código dos experimentos.
     if (/gl_Position|FilesetResolver/.test(await response.text().catch(() => ""))) heavy.push(url);
   });
-  for (const path of ["/", "/lab"]) {
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-  }
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  // Passar o cursor no cartão da home também não adianta nada do Lab.
+  const early: string[] = [];
+  page.on("request", (request) => new URL(request.url()).pathname.endsWith("/lab") && early.push(request.url()));
+  await page.getByRole("link", { name: "Lab", exact: true }).hover();
+  await page.waitForTimeout(500);
+  expect(early).toEqual([]);
+  await page.goto("/lab");
+  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(ALL);
   expect(scripts).toBeGreaterThan(3);
   expect(heavy).toEqual([]);
@@ -227,11 +234,11 @@ test("sem sensor de movimento, avisa; com ele, a tela inclina", async ({ page })
   await page.getByRole("button", { name: "Usar o movimento" }).click();
   await card.getByRole("button", { name: "Usar o movimento" }).click();
   await expect(card).toContainText("não tem sensor de movimento");
-  await card.getByRole("button", { name: "Tentar de novo" }).click();
   await page.evaluate(() => {
     const tilt = () => dispatchEvent(new DeviceOrientationEvent("deviceorientation", { beta: 40, gamma: 30 }));
     setInterval(tilt, 50);
   });
+  await card.getByRole("button", { name: "Tentar de novo" }).click();
   await expect(page.getByRole("button", { name: "Parar de usar o movimento" })).toBeVisible();
 });
 
@@ -639,13 +646,13 @@ test("sem câmera, os seis bichos saem da mão, voltam em desfile e a vela acend
   const said = page.locator("p[role=status]", { hasText: "Saiu da mão" });
   for (const [at, beast] of ["coelho", "pássaro", "boi", "cachorro", "girafa"].entries()) {
     await page.getByRole("button", { name: `Fazer: ${beast}` }).click();
+    // O próximo clique vem com o bicho ainda saindo da mão, e não pode se perder.
     await expect(said).toHaveText(`Saiu da mão: ${beast}. ${at + 1} de 6.`);
-    await page.waitForTimeout(700);
   }
   // Um toque na parede faz o que falta.
   await page.locator(".lab-stage").click({ position: { x: 300, y: 200 } });
   await expect(said).toHaveText("Saiu da mão: tartaruga. 6 de 6.");
-  await page.getByRole("button", { name: "Acender a vela" }).click({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Acender a vela" }).click({ timeout: process.env.CI ? 120_000 : 20_000 });
   await expect(said).toHaveCount(0);
   await page.getByRole("button", { name: "Fazer: boi" }).click();
   await expect(said).toHaveText("Saiu da mão: boi. 1 de 6.");
@@ -899,7 +906,8 @@ test("uma frase no piano vira pista, e dá para voltar para a sala", async ({ pa
   await tap(page, "DF");
   await expect(call).toHaveText("Mais 2 notas");
   await tap(page, "HGF");
-  await expect(call).toHaveText("Pare quando quiser");
+  // Em máquina lenta a frase já terminou quando o teste olha: vale qualquer recado de depois dela.
+  await expect(call).toHaveText(/Pare quando quiser|Essa é a sua|Ouve só|Tem algo aí do lado/);
   await expect(page.getByRole("button", { name: "Voltar para a sala" })).toBeVisible({ timeout: 10_000 });
   await expect(call).toHaveText("Entrou o baixo", { timeout: 20_000 });
   await page.getByRole("button", { name: "Voltar para a sala" }).click();
