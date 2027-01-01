@@ -264,8 +264,8 @@
 
 /* Em tela muito pequena, a dica dá lugar à cena. */
 @media (max-height: 43rem) and (max-width: 24rem) {
-  :is(.lab-slit, .lab-duet) .lab-dock h1 + p,
-  :is(.lab-slit, .lab-duet) .lab-dock h1 ~ p {
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch) .lab-dock h1 + p,
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch) .lab-dock h1 ~ p {
     display: none;
   }
 }
