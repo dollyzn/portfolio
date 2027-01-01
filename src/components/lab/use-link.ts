@@ -3,7 +3,7 @@ import { useAwakeScreen } from "@/components/lab/use-awake-screen";
 import { createLink, type Link, type LinkView } from "@/lab/link/link";
 import { isRoom } from "@/lab/link/protocol";
 
-const INVITE = "sala";
+export const INVITE = "sala";
 const OFF: LinkView = { state: "off", why: null, room: null, code: null, path: null, want: "auto", first: false };
 
 /** O convite fica depois do #: essa parte do endereço não chega ao servidor do site nem aos registros dele. */

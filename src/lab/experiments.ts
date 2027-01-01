@@ -21,6 +21,7 @@ type Experiment = {
  * vizinhos com cor, sentido e ritmo diferentes. O endereço em português é o nome do arquivo interno.
  */
 export const EXPERIMENTS = [
+  { id: "fireflies", path: "/lab/vaga-lumes", sense: "none", sound: true, pair: "best" },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can" },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },

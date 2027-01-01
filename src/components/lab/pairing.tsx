@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const LinkVitals = dynamic(() => import("./link-vitals"), { ssr: false });
 
 /** O convite em desenho. Sempre escuro no claro: muita câmera não lê o contrário. */
-function Qr({ text, label }: { text: string; label: string }) {
+export function Qr({ text, label }: { text: string; label: string }) {
   const { data, size } = encode(text, { ecc: "M", border: 3 });
   const path = data.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x} ${y}h1v1h-1z`] : []))).join("");
   return (

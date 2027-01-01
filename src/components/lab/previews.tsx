@@ -733,4 +733,48 @@ function CansPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** O campo no escuro: cada luz no seu tempo, e o capim que aparece com elas. */
+function FirefliesPreview() {
+  const flies = [[300, 196, 1, 2.4, "#dcff5c"], [120, 128, 0.62, 2.9, "#ffcf52"], [214, 84, 0.46, 3.3, "#9dff7a"], [404, 92, 0.5, 2.7, "#ffa94d"], [498, 142, 0.66, 3.1, "#7dffc8"]] as const;
+  const grass = Array.from({ length: 46 }, (_, at) => {
+    const [x, tall, lean] = [at * 13.5 - 4, 74 + ((at * 53) % 88), ((at * 29) % 44) - 22];
+    return `M${x - 5} 384Q${x + lean * 0.2} ${384 - tall * 0.6} ${x + lean} ${384 - tall}Q${x + lean * 0.3 + 4} ${384 - tall * 0.55} ${x + 6} 384Z`;
+  }).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        {flies.map(([x, , , , tint]) => (
+          <radialGradient key={x} id={`fly-${x}`}>
+            <stop offset="0" stopColor="#fffde0" />
+            <stop offset="0.14" stopColor={tint} />
+            <stop offset="0.45" stopColor={tint} stopOpacity="0.28" />
+            <stop offset="1" stopColor={tint} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
+      <rect width="600" height="380" fill="#06141c" />
+      <path d="M0 214q40-54 92-34 34-46 88-20 40-40 96-6 52-44 104-4 46-36 98 6 52-26 122 22v202H0z" fill="#04100f" />
+      <path d={grass} fill="#0d2a1c" />
+      {flies.map(([x, y, size, pace, tint]) => (
+        <g key={x} className="lab-fireflies-glow" style={{ "--pace": `${pace}s` } as React.CSSProperties}>
+          <circle cx={x} cy={y} r={150 * size} fill={`url(#fly-${x})`} opacity="0.75" />
+          <clipPath id={`grass-${x}`}>
+            <circle cx={x} cy={y + 60 * size} r={170 * size} />
+          </clipPath>
+          <path d={grass} fill={tint} opacity="0.34" clipPath={`url(#grass-${x})`} />
+        </g>
+      ))}
+      <path d="M262 384Q282 290 318 214Q302 300 284 384Z" fill="#8fb53c" />
+      <g transform="translate(302 200) rotate(-26)">
+        <path d="M-30 4Q-8-14 14-2L10 8Q-10 14-30 4Z" fill="#17110b" />
+        <ellipse cx="15" cy="0" rx="9" ry="7.500" fill="#e9d9a0" />
+        <circle cx="15" cy="0" r="3.500" fill="#c4452c" />
+        <circle cx="25" cy="1" r="5" fill="#17110b" />
+        <path d="M28-2q8-9 15-8M28 0q9-4 16 0" stroke="#17110b" strokeWidth="1.500" fill="none" />
+        <ellipse cx="-24" cy="6" rx="9" ry="6" fill="#f4ffb0" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

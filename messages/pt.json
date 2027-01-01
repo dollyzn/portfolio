@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e um experimentos com câmera, som e movimento."
+      "body": "Trinta e dois experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e um brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e dois brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2393,6 +2393,37 @@
           "fireflies": "Vaga-lumes. Está anoitecendo.",
           "jaguar": "Uma onça. Ninguém se mexe."
         }
+      },
+      "fireflies": {
+        "title": "Vaga-lumes",
+        "line": "Cada celular é um vaga-lume. Juntos no escuro, eles acertam o passo e viram música.",
+        "metaDescription": "De dois a seis celulares no escuro, cada um é um vaga-lume fora de ritmo. Aos poucos eles se acertam, e o brilho e o som viram um deep house tocado por todos.",
+        "hint": "Cada vaga-lume toca uma parte. Um clique no seu muda o jeito dele. Um clique nos outros espanta, e eles precisam se achar de novo.",
+        "hintTouch": "Cada vaga-lume toca uma parte. Um toque no seu muda o jeito dele. Um toque nos outros espanta, e eles precisam se achar de novo.",
+        "scene": "Um campo escuro à noite. Vaga-lumes acendem fora de ritmo e, aos poucos, todos juntos, e a luz deles mostra o capim em volta. Espaço mexe com o seu.",
+        "light": "Acender",
+        "scare": "Espantar todos",
+        "pass": "Trocar de parte",
+        "photo": "Guardar a foto",
+        "file": "vaga-lumes",
+        "mine": "você: {part}",
+        "yours": "A sua parte: {parts}.",
+        "together": "Todos no mesmo passo.",
+        "apart": "Cada um no seu tempo.",
+        "parts": {
+          "drums": "bumbo e sapo",
+          "bass": "baixo",
+          "chords": "acordes",
+          "keys": "melodia",
+          "hats": "grilos",
+          "pad": "névoa"
+        },
+        "nudge": "Acertar o som deste aparelho",
+        "late": "Som atrasado?",
+        "sooner": "Adiantar o som",
+        "later": "Atrasar o som",
+        "ms": "{ms} ms",
+        "pairWhy": "De dois a seis aparelhos. Cada um vira um vaga-lume e toca uma parte da mesma música. Dá para entrar e sair a qualquer momento."
       }
     },
     "warming": "Preparando a leitura",
@@ -2445,6 +2476,20 @@
       "again": "Criar outro convite",
       "back": "Seguir com um só",
       "why": "{why, select, lost {O convite venceu ou não existe mais.} full {Este convite já tem dois aparelhos.} toy {Este código é de outro experimento.} tries {Foram tentativas demais. Espere dez minutos.} busy {O serviço está cheio agora. Tente daqui a pouco.} other {Não deu para falar com o serviço de encontro.}}"
+    },
+    "crowd": {
+      "use": "Chamar outros celulares",
+      "title": "Juntar aparelhos",
+      "privacy": "Os aparelhos se ligam direto uns aos outros, sem cadastro. Por isso, um pode ver o endereço de internet (IP) do outro. Nada fica guardado.",
+      "scan": "Aponte a câmera dos outros aparelhos para o desenho. O mesmo convite serve para todos.",
+      "count": "{count} aparelhos juntos",
+      "more": "Chamar mais",
+      "hide": "Recolher",
+      "leave": "Sair",
+      "away": "Um aparelho caiu. Voltando.",
+      "waiting": "Esperando os outros aparelhos.",
+      "full": "Este grupo já tem seis aparelhos.",
+      "alone": "Seguir sozinho"
     }
   }
 }

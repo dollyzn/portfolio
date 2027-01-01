@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-one experiments with camera, sound and motion."
+      "body": "Thirty-two experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-one toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty-two toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2393,6 +2393,37 @@
           "fireflies": "Fireflies. Night is falling.",
           "jaguar": "A jaguar. Nobody moves."
         }
+      },
+      "fireflies": {
+        "title": "Fireflies",
+        "line": "Every phone is a firefly. Together in the dark, they fall into step and become music.",
+        "metaDescription": "Two to six phones in the dark, each one a firefly out of rhythm. Little by little they sync up, and the glow and the sound become a deep house played by everyone.",
+        "hint": "Each firefly plays one part. Click yours to change how it plays. Click the others to startle them, and they have to find each other again.",
+        "hintTouch": "Each firefly plays one part. Tap yours to change how it plays. Tap the others to startle them, and they have to find each other again.",
+        "scene": "A dark field at night. Fireflies glow out of rhythm and, little by little, all together, and their light shows the grass around them. Space plays with yours.",
+        "light": "Light up",
+        "scare": "Startle them all",
+        "pass": "Switch parts",
+        "photo": "Keep the photo",
+        "file": "fireflies",
+        "mine": "you: {part}",
+        "yours": "Your part: {parts}.",
+        "together": "All in step.",
+        "apart": "Each at its own pace.",
+        "parts": {
+          "drums": "kick and frog",
+          "bass": "bass",
+          "chords": "chords",
+          "keys": "melody",
+          "hats": "crickets",
+          "pad": "mist"
+        },
+        "nudge": "Adjust the sound of this device",
+        "late": "Sound late?",
+        "sooner": "Play sooner",
+        "later": "Play later",
+        "ms": "{ms} ms",
+        "pairWhy": "Two to six devices. Each one becomes a firefly and plays one part of the same song. People can come and go at any time."
       }
     },
     "warming": "Getting ready",
@@ -2445,6 +2476,20 @@
       "again": "Create another invite",
       "back": "Carry on with one",
       "why": "{why, select, lost {The invite has expired or no longer exists.} full {This invite already has two devices.} toy {This code belongs to another experiment.} tries {Too many attempts. Wait ten minutes.} busy {The service is full right now. Try again shortly.} other {Could not reach the meeting service.}}"
+    },
+    "crowd": {
+      "use": "Bring other phones",
+      "title": "Join devices",
+      "privacy": "The devices connect straight to each other, with no sign-up. That means one can see the internet address (IP) of another. Nothing is kept.",
+      "scan": "Point the camera of the other devices at the drawing. The same invite works for everyone.",
+      "count": "{count} devices together",
+      "more": "Bring more",
+      "hide": "Hide",
+      "leave": "Leave",
+      "away": "One device dropped. Coming back.",
+      "waiting": "Waiting for the other devices.",
+      "full": "This group already has six devices.",
+      "alone": "Carry on alone"
     }
   }
 }

@@ -621,13 +621,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -4212,5 +4212,51 @@
 
   49% {
     transform: scaleY(0.1);
+  }
+}
+
+/* ── Vaga-lumes: a noite, e a luz que mostra o capim ───────────── */
+
+.lab-fireflies {
+  --page: #f4f6df;
+  --raised: #f4f6df;
+  --surface: #e2e8bf;
+  --ink: #14241b;
+  --soft: #3d5244;
+  --quiet: #53675a;
+  --line: #c8d2a2;
+  --accent: #42690f;
+  --fly-glow: #dcff5c;
+}
+
+.dark .lab-fireflies {
+  --page: #04100d;
+  --raised: #0c1f1a;
+  --surface: #173229;
+  --ink: #f0f6dc;
+  --soft: #b9cbb4;
+  --quiet: #98ac96;
+  --line: #264438;
+  --accent: #d6f46a;
+}
+
+.lab-fireflies .button-primary {
+  background: var(--fly-glow);
+  color: #14241b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-fireflies-glow {
+    animation: lab-fireflies-glow var(--pace) ease-in-out infinite;
+  }
+}
+
+@keyframes lab-fireflies-glow {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 1;
   }
 }
