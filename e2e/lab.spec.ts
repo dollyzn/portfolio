@@ -632,7 +632,7 @@ test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recus
 });
 
 test("sem câmera, os seis bichos saem da mão, voltam em desfile e a vela acende de novo", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lab/teatro-de-sombras");
   await ready(page);
@@ -692,7 +692,7 @@ test("um som vira a banda inteira, com o microfone ou sem, e baixa em áudio", a
 });
 
 test("sem microfone, as setas voam até a linha virar uma serra para salvar; chiado não é assobio", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   await fakeMedia(page);
   await page.goto("/lab/assobio");
   await ready(page);
@@ -732,7 +732,7 @@ async function crack(page: Page, step: () => Promise<void>) {
   }
 }
 test("o cofre abre pelas setas, o gato acorda e outro segredo tranca", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   // A reação ao abrir é sorteada: aqui, ele está sempre dormindo.
   await page.addInitScript(() => {
     const read = Storage.prototype.getItem;
@@ -762,7 +762,7 @@ test("o cofre abre pelas setas, o gato acorda e outro segredo tranca", async ({ 
   await expect(page.locator(".lab-safe-pin[data-on]")).toHaveCount(0);
 });
 test("o cofre abre arrastando o botão com o cursor", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   await page.goto("/lab/cofre");
   await ready(page);
   const dial = page.getByRole("slider", { name: "Botão do cofre" });
@@ -777,7 +777,7 @@ test("o cofre abre arrastando o botão com o cursor", async ({ page }) => {
   await expect(page.getByText("O cofre abriu.")).toBeAttached();
 });
 test("girar o celular gira o botão do cofre", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   await page.addInitScript(() => {
     for (const event of [DeviceOrientationEvent, DeviceMotionEvent]) Object.assign(event, { requestPermission: () => Promise.resolve("granted") });
     Object.assign(window, { __turn: 0 });
@@ -891,7 +891,7 @@ async function tap(page: Page, codes: string, gap = 160) {
   }
 }
 test("uma frase no piano vira pista, e dá para voltar para a sala", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   await page.goto("/lab/da-sala-a-pista");
   await ready(page);
   const call = page.locator(".lab-floor-call");
@@ -912,7 +912,7 @@ test("uma frase no piano vira pista, e dá para voltar para a sala", async ({ pa
   await expect(call).toHaveText("Toque uma frase", { timeout: 8000 });
 });
 test("o piano escuta, responde no humor pedido e guarda a conversa", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow();
   await page.goto("/lab/piano-que-responde");
   await ready(page);
   const line = page.locator(".lab-reply-line");
