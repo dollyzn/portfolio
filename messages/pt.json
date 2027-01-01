@@ -2231,6 +2231,20 @@
         "why": "Tem um bilhete neste vidro. Sopre no microfone para embaçar.",
         "privacy": "O som é ouvido neste aparelho e descartado na hora. Nada é enviado nem gravado.",
         "without": "Passe o dedo ou o cursor no vidro, ou use o botão Soprar."
+      },
+      "domino": {
+        "title": "Dominó",
+        "line": "Desenhe um caminho, derrube a primeira peça e ouça o desenho tocar.",
+        "metaDescription": "Desenhe um caminho e ele vira uma fila de dominós. Um toque derruba tudo, e cada peça toca uma nota de piano.",
+        "hint": "Arraste para desenhar um caminho de peças e clique em uma para derrubar. As curvas mudam a melodia, e a velocidade da mão muda o ritmo.",
+        "hintTouch": "Arraste o dedo para desenhar um caminho de peças e toque em uma para derrubar. As curvas mudam a melodia, e a velocidade do dedo muda o ritmo.",
+        "scene": "Uma mesa vista de cima, com uma fila de dominós em pé. Quando a primeira cai, todas caem, e cada uma toca uma nota. Espaço ou Enter derruba.",
+        "knock": "Derrubar",
+        "stand": "Levantar",
+        "another": "Outro caminho",
+        "clear": "Limpar a mesa",
+        "loading": "Afinando o piano",
+        "full": "Acabaram as peças. Derrube!"
       }
     },
     "warming": "Preparando a leitura",

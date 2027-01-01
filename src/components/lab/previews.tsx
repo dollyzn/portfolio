@@ -570,4 +570,31 @@ function GlassPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, fold: FoldPreview };
+/** As peças de uma fila em curva, de trás para a frente: onde ficam e o tamanho. */
+const ROW = Array.from({ length: 15 }, (_, at) => {
+  const part = at / 14;
+  return { x: Math.round(70 + part * 440 + Math.sin(part * 6) * 18), y: Math.round(150 + Math.sin(part * Math.PI * 1.9 + 0.3) * 62 + part * 70), at };
+});
+function DominoPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--domino-table)" />
+      {[...ROW].sort((a, b) => a.y - b.y).map(({ x, y, at }) => (
+        <g key={at} transform={`translate(${x} ${y})`}>
+          <path d="M0 78h40l34 26H34Z" fill="#000" opacity="0.16" />
+          <g className="lab-domino-tile" style={{ animationDelay: `${at * 90}ms` }}>
+            <path d="M40 4l9 6v74l-9-6Z" fill="var(--domino-edge)" />
+            <rect width="42" height="80" rx="5" fill="var(--domino-tile)" />
+            <path d="M8 40h26" stroke="var(--domino-dot)" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="12" cy="12" r="4" fill="var(--domino-dot)" />
+            <circle cx="30" cy="28" r="4" fill="var(--domino-dot)" />
+            <circle cx="21" cy={at % 2 ? 60 : 52} r="4" fill="var(--domino-dot)" />
+            {at % 3 > 0 && <circle cx="12" cy="68" r="4" fill="var(--domino-dot)" />}
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, fold: FoldPreview };

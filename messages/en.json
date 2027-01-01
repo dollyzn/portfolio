@@ -2231,6 +2231,20 @@
         "why": "There is a note on this glass. Blow into the microphone to fog it up.",
         "privacy": "The sound is heard on this device and thrown away at once. Nothing is sent or recorded.",
         "without": "Rub the glass with your finger or cursor, or use the Breathe button."
+      },
+      "domino": {
+        "title": "Dominoes",
+        "line": "Draw a path, knock the first tile over and hear your drawing play.",
+        "metaDescription": "Draw a path and it becomes a line of dominoes. One tap knocks them all down, and every tile plays a piano note.",
+        "hint": "Drag to draw a path of tiles and click one to knock it over. Curves change the melody, and the speed of your hand changes the rhythm.",
+        "hintTouch": "Drag your finger to draw a path of tiles and tap one to knock it over. Curves change the melody, and the speed of your finger changes the rhythm.",
+        "scene": "A table seen from above, with a line of dominoes standing. When the first one falls they all fall, and each one plays a note. Space or Enter knocks them over.",
+        "knock": "Knock them down",
+        "stand": "Stand them up",
+        "another": "Another path",
+        "clear": "Clear the table",
+        "loading": "Tuning the piano",
+        "full": "That is every tile. Knock them down!"
       }
     },
     "warming": "Getting ready",

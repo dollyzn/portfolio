@@ -36,6 +36,7 @@ export const EXPERIMENTS = [
   { id: "band", path: "/lab/banda-de-uma-voz", sense: "microphone", sound: true },
   { id: "glass", path: "/lab/bilhete-no-vidro", sense: "none", also: "microphone", sound: true, deep: true },
   { id: "liquid", path: "/lab/liquido", sense: "motion", sound: true, deep: true },
+  { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
   { id: "antipode", path: "/lab/outro-lado-do-mundo", sense: "location", sound: true, deep: true },
   { id: "conductor", path: "/lab/maestro", sense: "camera", sound: true },
   { id: "typing", path: "/lab/digital-do-teclado", sense: "none", sound: true, deep: true },

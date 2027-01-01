@@ -619,13 +619,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3590,5 +3590,71 @@
   96%,
   100% {
     opacity: 0;
+  }
+}
+
+/* Dominó: peças de osso em uma mesa vermelha. */
+.lab-domino {
+  --page: #e23d28;
+  --raised: #fff8ea;
+  --surface: #f6e7cf;
+  --ink: #33120c;
+  --soft: #6b3b30;
+  --quiet: #7d4b3f;
+  --line: #ecd6b8;
+  --accent: #b3260f;
+  --domino-table: #e23d28;
+  --domino-tile: #fff4dc;
+  --domino-edge: #d5bf95;
+  --domino-dot: #241512;
+}
+
+.lab-domino .button-primary {
+  background: #241512;
+  color: #fff4dc;
+}
+
+.dark .lab-domino {
+  --page: #3c0d12;
+  --raised: #2a0b10;
+  --surface: #47161c;
+  --ink: #ffeedd;
+  --soft: #dcb3a8;
+  --quiet: #c7968c;
+  --line: #5e242b;
+  --accent: #ffb400;
+  --domino-table: #5a1119;
+  --domino-tile: #f7e6c8;
+  --domino-edge: #b59c74;
+  --domino-dot: #1a0c0c;
+}
+
+.dark .lab-domino .button-primary {
+  background: #ffb400;
+  color: #2a0b10;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-domino-tile {
+    transform-box: fill-box;
+    transform-origin: 90% 100%;
+    animation: lab-domino-fall 4.8s cubic-bezier(0.6, 0, 0.9, 0.4) infinite;
+  }
+}
+
+@keyframes lab-domino-fall {
+  0%,
+  10% {
+    transform: none;
+  }
+
+  17%,
+  58% {
+    transform: rotate(62deg) translateY(6px);
+  }
+
+  66%,
+  100% {
+    transform: none;
   }
 }
