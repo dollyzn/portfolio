@@ -1,0 +1,70 @@
+# Serviço de encontro
+
+Dois aparelhos não têm como se achar sozinhos na internet. Este serviço apresenta um ao outro e, se a conexão direta não abrir, repassa os recados. Usam ele o lago em "Duas janelas", a "Lanterna" e o "Piano a dois".
+
+Ele guarda só na memória: salas com dois lugares, por no máximo duas horas. Não registra conteúdo, códigos nem endereços.
+
+| Porta | Para quê | Quem alcança |
+| --- | --- | --- |
+| 3004/tcp | WebSocket e verificação de saúde | só o nginx, no próprio servidor |
+| 3478/udp | STUN: diz a cada aparelho o endereço com que ele aparece na internet | a internet |
+
+## Instalar
+
+O site não muda em nenhum passo. Os comandos são na VPS, na pasta do portfólio, depois de publicada uma versão que já tenha estes arquivos.
+
+1. Abra a porta **3478/udp**. Se houver um Firewall no painel da Hetzner, ele precisa de uma regra de entrada: UDP, porta 3478, de qualquer origem. O Docker abre a porta por conta própria no servidor, mesmo com o `ufw` ligado.
+
+2. Suba o serviço e confira a saúde. Deve responder `ok`.
+
+   ```sh
+   docker compose -f docker-compose.encontro.yml up -d
+   curl http://127.0.0.1:3004/encontro/saude
+   ```
+
+3. Guarde uma cópia da configuração do nginx. O caminho abaixo é o do comentário em `deploy/nginx.nsantos.dev.conf`; confirme o nome com `ls /etc/nginx/sites-enabled`.
+
+   ```sh
+   sudo cp /etc/nginx/sites-available/nsantos.dev ~/nsantos.dev.antes-do-encontro
+   ```
+
+4. Cole o bloco de `deploy/nginx.encontro.conf` dentro do `server` que tem `listen 443`, antes do `location /`. Teste antes de recarregar: com erro, o `-t` avisa e nada muda.
+
+   ```sh
+   sudo nginx -t && sudo systemctl reload nginx
+   curl https://nsantos.dev/encontro/saude
+   ```
+
+5. Abra `https://nsantos.dev/lab/duas-janelas?diagnostico=1` em dois aparelhos. O painel diz se a conexão é direta ou pela VPS.
+
+## Atualizar
+
+O deploy do site não mexe neste serviço. Ele só precisa de atualização quando algo em `servico/` ou em `src/lab/link/protocol.ts` mudar:
+
+```sh
+docker compose -f docker-compose.encontro.yml pull
+docker compose -f docker-compose.encontro.yml up -d
+```
+
+Quem estiver conectado pela VPS nessa hora perde a sala. Quem estiver na conexão direta nem nota.
+
+## Desfazer
+
+```sh
+sudo cp ~/nsantos.dev.antes-do-encontro /etc/nginx/sites-available/nsantos.dev
+sudo nginx -t && sudo systemctl reload nginx
+docker compose -f docker-compose.encontro.yml down
+```
+
+Feche a porta 3478/udp no painel da Hetzner. O site continua como estava, e "Usar outro aparelho" passa a dizer que não conseguiu falar com o serviço.
+
+A cópia do nginx só serve se nada mais mudou nele desde então. Se mudou, apague à mão o bloco `location /encontro`.
+
+## Testar no computador
+
+```sh
+pnpm build
+pnpm test:e2e e2e/pond-pair.spec.ts
+```
+
+O Playwright sobe o site, o serviço e `servico/porta.ts`, que faz o papel do nginx.

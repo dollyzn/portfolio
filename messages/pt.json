@@ -1589,7 +1589,21 @@
         "split": "Duas na mesma tela",
         "whole": "Lago inteiro",
         "feed": "Jogar comida",
-        "blocked": "O navegador não deixou abrir outra janela. Aqui vão duas na mesma tela."
+        "blocked": "O navegador não deixou abrir outra janela. Aqui vão duas na mesma tela.",
+        "sceneFar": "Um lago visto de cima, com carpas coloridas e folhas de lótus. Um dos lados continua na tela do outro aparelho.",
+        "countFar": "peixes, aqui e no outro aparelho.",
+        "countOne": "peixes, todos de volta aqui.",
+        "why": "O lago passa a ocupar as duas telas, e os peixes nadam de uma para a outra.",
+        "sides": "Onde está o outro aparelho",
+        "swipe": "Encoste as telas e arraste o dedo desta para a outra. Ou escolha o lado em que ela está:",
+        "where": "De que lado está o outro aparelho?",
+        "side": {
+          "left": "Esquerda",
+          "right": "Direita",
+          "top": "Em cima",
+          "bottom": "Embaixo"
+        },
+        "move": "Mudar de lado"
       },
       "typing": {
         "title": "Digital do teclado",
@@ -2141,6 +2155,36 @@
         "from": "Veio de {title}.",
         "count": "{count} de {total}"
       }
+    },
+    "pair": {
+      "use": "Usar outro aparelho",
+      "title": "Ligar outro aparelho",
+      "privacy": "Os dois se ligam direto um ao outro, sem cadastro. Por isso, um aparelho pode ver o endereço de internet (IP) do outro. Nada fica guardado.",
+      "invited": "Você foi convidado",
+      "make": "Criar convite",
+      "have": "Tenho um código",
+      "enter": "Entrar",
+      "code": "Código do outro aparelho",
+      "codeBad": "São 6 letras, sem vogais.",
+      "close": "Agora não",
+      "cancel": "Cancelar",
+      "opening": "Abrindo o encontro.",
+      "meeting": "O outro aparelho chegou. Ligando os dois.",
+      "scan": "Aponte a câmera do outro aparelho para o desenho.",
+      "orType": "Ou abra esta página nele e digite:",
+      "qr": "QR code do convite",
+      "spell": "Código: {code}",
+      "copy": "Copiar o link",
+      "share": "Mandar o link",
+      "copied": "Link copiado",
+      "waiting": "Esperando o outro aparelho.",
+      "on": "Dois aparelhos ligados",
+      "away": "A conexão caiu. Voltando.",
+      "alone": "O outro aparelho saiu.",
+      "leave": "Desligar",
+      "again": "Criar outro convite",
+      "back": "Seguir com um só",
+      "why": "{why, select, lost {O convite venceu ou não existe mais.} full {Este convite já tem dois aparelhos.} toy {Este código é de outro experimento.} tries {Foram tentativas demais. Espere dez minutos.} busy {O serviço está cheio agora. Tente daqui a pouco.} other {Não deu para falar com o serviço de encontro.}}"
     }
   }
 }

@@ -13,6 +13,8 @@ const isDev = process.env.NODE_ENV === "development";
  * e no contador de visitas do Cloudflare. O `wasm-unsafe-eval` só deixa compilar
  * WebAssembly: é o que roda os modelos de rosto e mão do Lab.
  */
+/** Safari antigo não entende que o `'self'` vale também para WebSocket. */
+const socketHost = process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https:") ? ` wss://${new URL(process.env.NEXT_PUBLIC_SITE_URL).host}` : "";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js${isDev ? " 'unsafe-eval'" : ""}`,
@@ -21,7 +23,7 @@ const csp = [
   // O vídeo que a pessoa escolhe na câmera do tempo abre no próprio aparelho.
   "media-src 'self' blob:",
   "font-src 'self'",
-  `connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com${isDev ? " ws:" : ""}`,
+  `connect-src 'self'${socketHost} https://challenges.cloudflare.com https://cloudflareinsights.com${isDev ? " ws:" : ""}`,
   "frame-src https://challenges.cloudflare.com https://dollyzn.github.io",
   "object-src 'none'",
   "base-uri 'self'",

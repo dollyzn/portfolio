@@ -1,0 +1,38 @@
+# O serviço que apresenta dois aparelhos no Lab. É um projeto separado do site de
+# propósito: sobe, cai e sai sem encostar no outro. Passo a passo: servico/LEIAME.md
+name: portfolio-encontro
+
+services:
+  encontro:
+    image: ghcr.io/dollyzn/portfolio:${IMAGE_TAG:-latest}
+    working_dir: /encontro
+    command: ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "servico/encontro.ts"]
+    restart: unless-stopped
+    ports:
+      # Só o nginx deste servidor chega ao WebSocket.
+      - "127.0.0.1:3004:3004"
+      # O STUN é UDP e fala direto com os aparelhos.
+      - "0.0.0.0:3478:3478/udp"
+    environment:
+      PORT: "3004"
+      ORIGENS: ${ENCONTRO_ORIGENS:-https://nsantos.dev,https://www.nsantos.dev}
+      STUN_PORTA: "3478"
+      STUN_URL: ${ENCONTRO_STUN_URL:-stun:nsantos.dev:3478}
+      ATRAS_DO_NGINX: "1"
+      NODE_OPTIONS: --max-old-space-size=96
+    # Passou disso, o Docker reinicia o serviço, e o site nem percebe.
+    mem_limit: 160m
+    cpus: 0.5
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 1m, max-file: "2" }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/encontro/saude').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
