@@ -638,12 +638,15 @@ test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recus
   await page.getByRole("button", { name: "Usar a câmera" }).click();
   await page.getByRole("button", { name: "Ligar a câmera" }).click();
   await expect(page.getByRole("button", { name: "Desligar a câmera" })).toBeVisible();
-  // A câmera de mentira é toda vermelha.
+  // A câmera de mentira é toda vermelha. A tela guarda quatro segundos: o prazo de cinco era curto com a máquina cheia.
   await expect
-    .poll(async () => {
-      const [red, green] = await corner();
-      return red - green;
-    })
+    .poll(
+      async () => {
+        const [red, green] = await corner();
+        return red - green;
+      },
+      { timeout: 20_000 },
+    )
     .toBeGreaterThan(100);
 });
 
