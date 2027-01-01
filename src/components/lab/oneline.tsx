@@ -15,9 +15,8 @@ import { createSpeaker } from "@/lab/audio/speaker";
 import { keep, keepCanvas } from "@/lab/keep";
 import { faceLine, nobody } from "@/lab/oneline/face";
 import { mountPaper, PACE, type Live, type Paint, type Paper } from "@/lab/oneline/paper";
-import { draw, metresOf, SHEET, sit, svgOf, thumbOf, type Drawings } from "@/lab/oneline/portrait";
+import { draw, LOOK_IDS, metresOf, SHEET, sit, svgOf, thumbOf, type Drawings, type LookId } from "@/lab/oneline/portrait";
 import { createScratch } from "@/lab/oneline/scratch";
-import { STYLES, type Style } from "@/lab/oneline/sketch";
 import { adviceOf, steady, unlens, type Advice } from "@/lab/oneline/steady";
 import { lengthOf } from "@/lab/oneline/thread";
 import { openReader, type Point } from "@/lab/senses/reader";
@@ -69,7 +68,7 @@ export default function OnelineLab() {
   const doll = useRef({ x: 0, y: 0, yaw: 0.3, pitch: 0, smile: 0, gape: 0, face: 0, clock: 0, wink: 2, wild: 0 });
   const work = useRef<AbortController | null>(null);
   const [drawn, setDrawn] = useState<Drawings | null>(null);
-  const [look, setLook] = useState<Style>("loose");
+  const [look, setLook] = useState<LookId>("loose");
   const [phase, setPhase] = useState<"open" | "reading" | "drawing" | "done">("open");
   const [part, setPart] = useState(0);
   const [count, setCount] = useState(0);
@@ -111,12 +110,12 @@ export default function OnelineLab() {
     const mine = new AbortController();
     work.current = mine;
     try {
-      const three = await draw(who, mine.signal);
+      const made = await draw(who, mine.signal);
       if (mine.signal.aborted) return;
-      if (three.loose.line.length < 40) throw new Error("vazio");
-      setDrawn(three);
+      if (made.loose.line.length < 40) throw new Error("vazio");
+      setDrawn(made);
       setPhase("drawing");
-      paper.current?.trace(three[look], PACE[look]);
+      paper.current?.trace(made[look], PACE[look]);
     } catch {
       if (mine.signal.aborted) return;
       again();
@@ -277,7 +276,7 @@ export default function OnelineLab() {
         )}
         {(phase === "done" || phase === "drawing") && (
           <div role="group" aria-label={t("look")} className="lab-oneline-looks">
-            {STYLES.map((one) => (
+            {LOOK_IDS.map((one) => (
               <button
                 key={one}
                 type="button"
@@ -290,7 +289,7 @@ export default function OnelineLab() {
                 }}
               >
                 {drawn && (
-                  <svg viewBox={`0 0 ${SHEET.width} ${SHEET.height}`} aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox={`0 0 ${SHEET.width} ${SHEET.height}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={one === "full" ? 0.9 : 2.4} strokeLinecap="round" strokeLinejoin="round">
                     <path d={thumbOf(drawn[one].line)} />
                   </svg>
                 )}

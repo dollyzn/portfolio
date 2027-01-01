@@ -32,7 +32,7 @@ test("o fundo fica em branco, e o cabelo e os olhos pedem tinta", () => {
 test("é uma linha só: passa por todos os traços e nunca salta", () => {
   const weights = weigh({ width, height, light, mask });
   let before = 0;
-  for (const look of ["least", "loose", "rich"] as const) {
+  for (const look of ["least", "loose", "rich", "full"] as const) {
     const strokes = strokesOf({ weights, light, width, height }, LOOKS[look]);
     assert.ok(strokes.length > 5);
     const line = threadOf(strokes, width, height, 0);

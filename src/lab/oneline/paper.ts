@@ -6,7 +6,7 @@ export type Paint = { page: string; ink: string; rule: string; margin: string; p
 export type Live = { line: Float32Array; /** O quadro em que a linha foi feita. */ box: { x: number; y: number; width: number; height: number } };
 
 /** Quanto tempo a caneta leva, em segundos. */
-export const PACE = { least: 8, loose: 11, rich: 15 } as const;
+export const PACE = { least: 8, loose: 11, rich: 15, full: 18 } as const;
 /** O espaço entre as pautas, em px. */
 const RULE = 34;
 

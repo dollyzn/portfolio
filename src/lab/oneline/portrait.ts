@@ -1,11 +1,14 @@
 import { PARTS, type Mask, type Point } from "../senses/vision.worker";
 import { frameOf, SHEET } from "./frame";
 import type { Order } from "./portrait.worker";
-import type { Drawn, Style } from "./sketch";
+import { STYLES, type Drawn } from "./sketch";
 
 export { SHEET };
 export type Sitting = Order;
-export type Drawings = Record<Style, Drawn>;
+/** As três desenhadas a partir das formas do rosto, e a cheia, que segue cada claro e escuro da foto. */
+export const LOOK_IDS = [...STYLES, "full"] as const;
+export type LookId = (typeof LOOK_IDS)[number];
+export type Drawings = Record<LookId, Drawn>;
 
 /** Prepara a folha: recorta, espelha e leva para ela o claro, as partes e os pontos do rosto. */
 export function sit(image: ImageBitmap, face: readonly Point[] | undefined, mask: Mask | null, mirrored: boolean): Sitting {
@@ -76,7 +79,7 @@ function flip<Spot>(spots: readonly Spot[]): Spot[] {
 // prettier-ignore
 const PAIRS: readonly (readonly [number, number])[] = [[7, 249], [18, 18], [21, 251], [33, 263], [37, 267], [39, 269], [40, 270], [46, 276], [48, 278], [50, 280], [52, 282], [53, 283], [54, 284], [55, 285], [58, 288], [61, 291], [63, 293], [64, 294], [65, 295], [66, 296], [67, 297], [70, 300], [78, 308], [80, 310], [81, 311], [91, 321], [93, 323], [97, 326], [98, 327], [101, 330], [103, 332], [105, 334], [107, 336], [108, 337], [109, 338], [127, 356], [132, 361], [133, 362], [136, 365], [144, 373], [145, 374], [146, 375], [148, 377], [149, 378], [150, 379], [153, 380], [154, 381], [155, 382], [157, 384], [158, 385], [159, 386], [160, 387], [161, 388], [162, 389], [163, 390], [172, 397], [173, 398], [176, 400], [178, 402], [181, 405], [185, 409], [191, 415], [193, 417], [196, 419], [205, 425], [210, 430], [212, 432], [214, 434], [234, 454], [245, 465], [246, 466], [3, 248], [236, 456], [468, 473], [469, 476], [470, 475], [471, 474], [472, 477]];
 
-/** As três versões saem juntas, em uma linha de trabalho, para a caneta não parar no meio. */
+/** As quatro versões saem juntas, em uma linha de trabalho, para a caneta não parar no meio. */
 export function draw(sitting: Sitting, signal: AbortSignal) {
   return new Promise<Drawings>((done, fail) => {
     const worker = new Worker(new URL("./portrait.worker.ts", import.meta.url), { type: "module" });
