@@ -41,8 +41,8 @@ const isTrouble = (state: string): state is Trouble => (TROUBLES as readonly str
 export function SenseCard<T>({ id, sense, why, privacy, without, folded, next }: { id: Exclude<SenseId, "none">; sense: Sense<T>; why: string; /** O que acontece com a imagem, o som ou a posição. */ privacy: string; /** O que fazer sem o sensor. */ without: string; /** Já está em uso sem o sensor: o pedido encolhe para não cobrir. */ folded?: boolean; /** É o próximo passo: abre mesmo em tela estreita. */ next?: boolean }) {
   const t = useTranslations("lab");
   const format = useFormatter();
-  // Em tela estreita o pedido começa recolhido: aberto, ele cobriria o experimento.
-  const [wide] = useState(() => matchMedia("(width >= 48rem)").matches);
+  // Em tela estreita, ou com o celular deitado, o pedido começa recolhido: aberto, ele cobriria o experimento.
+  const [wide] = useState(() => matchMedia("(width >= 48rem) and (height >= 30rem)").matches);
   const [asked, setOpen] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const open = asked ?? (next || (wide && !folded && !busy));
