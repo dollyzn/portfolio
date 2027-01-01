@@ -50,13 +50,18 @@ Quem estiver conectado pela VPS nessa hora perde a sala. Quem estiver na conexã
 
 ### Atualizar junto com o site
 
-A instalação acima é feita uma vez só. Depois dela, a atualização pode ir no mesmo deploy de cada versão: acrescente isto no fim do script da VPS que a chave do GitHub tem permissão de rodar, depois da parte do site.
+O deploy pode subir e atualizar este serviço a cada versão. O usuário do deploy não roda Docker direto, então é preciso autorizar um comando só, uma vez:
 
-```sh
-docker compose -f docker-compose.encontro.yml up -d --pull always || echo "O encontro não atualizou. O site segue no ar."
-```
+1. Crie `/usr/local/sbin/portfolio-encontro`, do root, que entra na pasta do portfólio e roda:
 
-O `||` faz uma falha aqui não derrubar o deploy do site. Para deixar de atualizar junto, apague a linha.
+   ```sh
+   timeout 180 docker compose -f docker-compose.encontro.yml up -d --pull always
+   ```
+
+2. Autorize o usuário do deploy a rodar esse arquivo, sem argumentos, em `/etc/sudoers.d/`.
+3. No script de deploy, chame o comando depois da verificação de saúde do site, com `|| echo ...` no fim: uma falha aqui não pode derrubar o deploy.
+
+Para deixar de atualizar junto, apague o comando autorizado e a linha do script.
 
 ## Desfazer
 
