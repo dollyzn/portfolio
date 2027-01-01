@@ -305,6 +305,7 @@ export function mountLiquid(host: HTMLElement, { inks, words, liquid, font, stil
   let frame = { x: screenX, y: screenY, dx: 0, dy: 0 };
   const loop = createLoop({
     levels: 3,
+    heavy: true,
     onLevel(next) {
       quality = next;
       resize();

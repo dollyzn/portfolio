@@ -1,5 +1,5 @@
 import { onStrain, vitals } from "./audio/vitals";
-import { createGovernor } from "./quality";
+import { createGovernor, tooSoon } from "./quality";
 
 /** O maior passo, em segundos: depois de uma pausa, nada dá um salto. */
 const LEAP = 1 / 20;
@@ -9,10 +9,13 @@ type Loop = {
   /** Quantos níveis de qualidade existem, e o que fazer quando um cai. */
   levels?: number;
   onLevel?(level: number): void;
+  /** O quadro é caro: em tela rápida, calcula um sim, um não. Em celular, todos são assim, para sobrar máquina para o som e bateria. */
+  heavy?: boolean;
 };
 
 /** O relógio de um experimento. Para com a aba escondida e desce a qualidade em aparelho lento. */
-export function createLoop({ step, levels = 1, onLevel }: Loop) {
+export function createLoop({ step, levels = 1, onLevel, heavy }: Loop) {
+  const spare = heavy || matchMedia("(pointer: coarse)").matches;
   const governor = createGovernor(levels);
   let frame = 0;
   let last = 0;
@@ -22,6 +25,7 @@ export function createLoop({ step, levels = 1, onLevel }: Loop) {
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     const passed = last ? now - last : 0;
+    if (spare && tooSoon(passed)) return;
     last = now;
     step(Math.min(LEAP, passed / 1000), now);
     if (governor.feed(passed)) onLevel?.(governor.level);

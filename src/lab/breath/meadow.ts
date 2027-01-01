@@ -192,6 +192,7 @@ export function mountMeadow(host: HTMLElement, { dusk, still, wish, air, onLoose
   let wrote = false;
 
   const loop = createLoop({
+    heavy: true,
     levels: 3,
     onLevel(next) {
       level = next;

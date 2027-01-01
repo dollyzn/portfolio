@@ -507,6 +507,7 @@ export function mountDome(host: HTMLElement, atlas: Atlas, options: Options) {
   };
   const loop = createLoop({
     step,
+    heavy: true,
     levels: DENSITY.length,
     onLevel(next) {
       level = next;

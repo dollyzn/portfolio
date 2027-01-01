@@ -58,6 +58,7 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
   let idle = 0;
   let flash = 0;
   let covered = 0;
+  let seats: number[][] = [];
   let tense = 0;
   let burst: { x: number; y: number; since: number } | null = null;
   let wasHeld = false;
@@ -74,6 +75,7 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
 
   const loop = createLoop({
     levels: 3,
+    heavy: true,
     onLevel(next) {
       level = next;
       resize();
@@ -140,7 +142,8 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
         const away = (part - (which + 0.5) / GROUPS.length) * GROUPS.length;
         return Math.exp(-away * away * 2.6);
       };
-      const seats = Array.from({ length: points + 1 }, (_, at) => GROUPS.map((__, which) => seat(at / points, which)));
+      // Só muda com a qualidade: não precisa ser refeito a cada quadro.
+      if (seats.length !== points + 1) seats = Array.from({ length: points + 1 }, (_, at) => GROUPS.map((__, which) => seat(at / points, which)));
       const lift = (0.12 + lead.force) * gap * (still ? 0.9 : 2.1);
       const breathe = still ? 0 : clock / 1000;
       const open = burst ? (clock - burst.since) / 1000 : 9;
@@ -214,7 +217,12 @@ export function mountConductor(host: HTMLElement, { colours, still, speaker, bat
     gradient.addColorStop(1, mixed(glow[GROUPS.length - 1], base));
     return gradient;
   }
-  const parse = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const known = new Map<string, number[]>();
+  function parse(hex: string) {
+    let rgb = known.get(hex);
+    if (!rgb) known.set(hex, (rgb = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))));
+    return rgb;
+  }
   function mixed(heat: number, base: number) {
     const [from, to] = [parse(paint.ink), parse(paint.gold)];
     const part = Math.min(1, Math.max(0, heat * 1.2 + warmth * 0.35));

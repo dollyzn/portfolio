@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, type MouseEvent, ty
 import { ArrowLeft, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { closePanel, leavePanel, openPanel } from "@/lib/morph";
+import { closePanel, leavePanel, openPanel, rouseHome } from "@/lib/morph";
 import type { AppPath } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +72,7 @@ export function Panel({ name, label, full, up, skin, className, children }: { na
             </header>
           ) : (
             <header className={cn("absolute z-2", full ? "right-3 top-2.5 sm:right-6" : "right-4 top-4 sm:right-6 sm:top-6")}>
-              <Link href="/" onClick={onClose} aria-keyshortcuts="Escape" className={cn("icon-button", full ? "hover:bg-white/10" : "bg-page")}>
+              <Link href="/" onClick={onClose} onPointerEnter={rouseHome} onPointerDown={rouseHome} onFocus={rouseHome} aria-keyshortcuts="Escape" className={cn("icon-button", full ? "hover:bg-white/10" : "bg-page")}>
                 <X aria-hidden className="size-5" />
                 <span className="sr-only">{t("close")}</span>
               </Link>

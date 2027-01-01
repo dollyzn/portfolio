@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TECHS, type TechId } from "@/components/tech/logos";
 import { TechLogo } from "@/components/tech/tech-logo";
 import { Expand } from "@/components/home/expand";
 import { Link } from "@/i18n/navigation";
-import { motionFlag } from "@/lib/flag";
+import { useAwake } from "@/lib/pipo/use-awake";
 import { cn } from "@/lib/utils";
 
 const IDS = Object.keys(TECHS) as TechId[];
@@ -17,17 +17,18 @@ const idAt = (position: number) => IDS[position % IDS.length];
 /** Como a abertura de caixa de um FPS: a esteira corre, freia e para em uma tecnologia. */
 export function TechCard({ title }: { title: string }) {
   const [position, setPosition] = useState(IDS.length);
-  const spin = () => {
-    if (motionFlag.read() && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) setPosition((now) => now + STEP);
-  };
+  const card = useRef<HTMLElement>(null);
+  const awake = useAwake(card);
+  const spin = () => setPosition((now) => now + STEP);
 
   useEffect(() => {
-    const timer = setInterval(spin, 4200);
+    if (!awake) return;
+    const timer = setInterval(() => !document.hidden && spin(), 4200);
     return () => clearInterval(timer);
-  }, []);
+  }, [awake]);
 
   return (
-    <article data-morph="tech" className="card group bento-strip rise flex flex-col justify-between py-3.5" style={{ "--i": 11 } as React.CSSProperties} onPointerEnter={spin}>
+    <article ref={card} data-morph="tech" className="card group bento-strip rise flex flex-col justify-between py-3.5" style={{ "--i": 11 } as React.CSSProperties} onPointerEnter={() => awake && spin()}>
       <Expand />
       <h2 className="px-4.5 text-lg sm:px-5.5 tracking-tight">
         <Link href="/tecnologias" className="card-link">

@@ -7,6 +7,10 @@ const PAUSE = 250;
 /** Mas várias seguidas são o próprio aparelho, que não dá conta. */
 const STUCK = 4;
 
+/** Um quadro mais curto do que isto, em ms, pode ser pulado: 120 Hz vira 60, 144 vira 72, e 90 Hz ou menos fica como está. */
+const SOON = 9.5;
+export const tooSoon = (passed: number) => passed > 0 && passed < SOON;
+
 /** Vigia o ritmo e avisa quando é hora de desenhar menos. Só desce: subir e descer sem parar chamaria mais atenção. */
 export function createGovernor(levels: number) {
   let level = 0;

@@ -591,8 +591,14 @@
 
 /* ── Home atrás da tela aberta (o movimento está em `lib/morph`) ── */
 
+/* Atrás de outra tela, a home não gasta nada: nem animação, nem medida, nem desenho. A altura fica guardada para a rolagem não se perder. */
+[data-home] {
+  contain-intrinsic-size: auto 60rem;
+}
+
 [data-home="behind"] {
   visibility: hidden;
+  content-visibility: hidden;
 }
 
 /* Um site inteiro rodando dentro da tela pesa no movimento: enquanto isso, fica a imagem dele. */

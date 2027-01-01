@@ -237,6 +237,8 @@
   border-radius: 1.5rem;
   background: var(--page);
   color: var(--ink);
+  /* Cartaz fora da vista não custa nada. A altura é fixa, então a lista não muda de tamanho. */
+  content-visibility: auto;
 }
 
 .lab-poster svg {

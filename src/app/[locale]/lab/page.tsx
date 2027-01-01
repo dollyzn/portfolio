@@ -5,9 +5,9 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { Gallery } from "@/components/lab/gallery";
 import { PREVIEWS } from "@/components/lab/previews";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
+import { HoverLink } from "@/components/site/hover-link";
 import { Panel } from "@/components/site/panel";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { EXPERIMENTS, sensesOf, type ExperimentId, type SenseId } from "@/lab/experiments";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -32,9 +32,9 @@ export default async function LabPage({ params }: LocaleParams) {
             <Preview />
           </div>
           <h2 className="mt-4 text-2xl">
-            <Link href={path} className="after:absolute after:inset-0 after:rounded-[1.75rem] group-hover:text-accent">
+            <HoverLink href={path} className="after:absolute after:inset-0 after:rounded-[1.75rem] group-hover:text-accent">
               {t(`items.${id}.title`)}
-            </Link>
+            </HoverLink>
           </h2>
           <p className="mt-1 max-w-[30rem] text-soft">{t(`items.${id}.line`)}</p>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-soft">

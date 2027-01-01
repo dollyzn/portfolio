@@ -4,7 +4,7 @@ import { Expand } from "@/components/home/expand";
 import { Slats } from "@/components/home/slats";
 import { BandFace } from "@/components/lab/band-face";
 import { PREVIEWS } from "@/components/lab/previews";
-import { Link } from "@/i18n/navigation";
+import { HoverLink } from "@/components/site/hover-link";
 
 const { fold: Fold, body: Body, liquid: Liquid, booth: Booth } = PREVIEWS;
 
@@ -24,9 +24,9 @@ export async function LabCard({ style }: { style: CSSProperties }) {
       </Slats>
       <Expand />
       <h2 className="m-3.5 text-sm tracking-normal">
-        <Link href="/lab" className="card-link inline-block">
+        <HoverLink href="/lab" className="card-link inline-block">
           <span className="relative block rounded-full bg-raised px-3.5 py-2">{t("lab.title")}</span>
-        </Link>
+        </HoverLink>
       </h2>
       <p className="sr-only">{t("lab.body")}</p>
     </article>
