@@ -820,4 +820,42 @@ function VinylPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** Uma caneca acordada olha para a pera, que dorme. */
+function LivingPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" className="fill-[#8dcabd] dark:fill-[#2c2347]" />
+      <path d="M60 0h130L120 190H-10ZM210 0h130L270 190H140Z" className="fill-[#fff8d8]/40 dark:fill-[#ffb25c]/15" />
+      <rect y="292" width="600" height="88" className="fill-[#f6d9ae] dark:fill-[#5c3733]" />
+      <ellipse cx="262" cy="332" rx="160" ry="14" opacity="0.18" />
+      <ellipse cx="482" cy="330" rx="70" ry="9" opacity="0.18" />
+      <path d="M352 150q88-22 88 50t-98 66" fill="none" stroke="#a92d1d" strokeWidth="30" strokeLinecap="round" />
+      <path d="M118 84H362C362 230 360 290 350 308Q342 330 306 330H174Q138 330 130 308C120 290 118 230 118 84Z" fill="#dc4a34" />
+      <path d="M118 84H152C152 230 156 300 176 330H174Q138 330 130 308C120 290 118 230 118 84Z" fill="#f27b64" />
+      <ellipse cx="240" cy="84" rx="122" ry="20" fill="#f6836c" />
+      <ellipse cx="240" cy="85" rx="108" ry="14" fill="#3a1a10" />
+      <g className="lab-living-blink">
+        <circle cx="192" cy="176" r="39" fill="#fffaf0" stroke="#5a150c" strokeWidth="6" />
+        <circle cx="288" cy="176" r="39" fill="#fffaf0" stroke="#5a150c" strokeWidth="6" />
+        <g className="lab-living-look">
+          <circle cx="197" cy="179" r="21" fill="#7a4a22" />
+          <circle cx="283" cy="179" r="21" fill="#7a4a22" />
+          <circle cx="197" cy="179" r="11" fill="#12080a" />
+          <circle cx="283" cy="179" r="11" fill="#12080a" />
+          <circle cx="190" cy="171" r="6" fill="#fff" />
+          <circle cx="276" cy="171" r="6" fill="#fff" />
+        </g>
+      </g>
+      <path d="M168 124q24-16 46-4M266 120q24-12 46 4" fill="none" stroke="#5a150c" strokeWidth="9" strokeLinecap="round" />
+      <path d="M190 240q50 14 100 0-8 62-50 62t-50-62Z" fill="#3a0a12" stroke="#5a150c" strokeWidth="7" strokeLinejoin="round" />
+      <path d="M204 246q36 9 72 0l-3 12q-33 9-66 0Z" fill="#fff8ea" />
+      <path d="M212 288q28-22 56 0-12 12-28 12t-28-12Z" fill="#e0606a" />
+      <path d="M482 178c20 0 24 22 27 40 5 22 33 32 33 68 0 30-26 42-60 42s-60-12-60-42c0-36 28-46 33-68 3-18 7-40 27-40Z" fill="#bcc645" />
+      <path d="M482 178q0-18 12-28" fill="none" stroke="#4b2e17" strokeWidth="6" strokeLinecap="round" />
+      <path d="M448 264q14 10 28 0M490 264q14 10 28 0" fill="none" stroke="#4d5a14" strokeWidth="5" strokeLinecap="round" />
+      <path d="M474 294q9 5 18 0" fill="none" stroke="#4d5a14" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

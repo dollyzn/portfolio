@@ -627,7 +627,7 @@
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-living-live, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1636,7 +1636,7 @@
     padding: 0.625rem 1rem;
   }
 
-  :root[data-lab-busy] .lab-shadows .lab-dock > div:first-child {
+  :root[data-lab-busy] :is(.lab-shadows, .lab-living) .lab-dock > div:first-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1651,7 +1651,7 @@
   }
 }
 
-.lab-shadows-clip {
+.lab-clip {
   position: absolute;
   top: 4.5rem;
   left: 50%;
@@ -4369,5 +4369,103 @@
 @keyframes lab-vinyl-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ── Coisas com vida: cozinha de dia, cozinha de noite ─────────── */
+
+.lab-living {
+  --page: #f0cda0;
+  --raised: #fff6e6;
+  --surface: #f3e0c2;
+  --ink: #2f1a16;
+  --soft: #5c423a;
+  --quiet: #6f5347;
+  --line: #e0c39b;
+  --accent: #b5331f;
+}
+
+.dark .lab-living {
+  --page: #2b1b26;
+  --raised: #20131f;
+  --surface: #3d2835;
+  --ink: #fff0e2;
+  --soft: #d9bfb4;
+  --quiet: #b79a92;
+  --line: #543846;
+  --accent: #ffb36b;
+}
+
+/* Sobre a câmera ou uma foto não há mesa embaixo do texto: ele ganha a própria. */
+.lab-living-live .lab-dock > div:first-child {
+  padding: 0.625rem 1rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--raised) 90%, transparent);
+}
+
+.lab-living-point {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.lab-living-case {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 100%;
+  padding: 0.3125rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-living-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-living-blink 4.6s infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-living-look {
+    animation: lab-living-look 7s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-living-blink {
+  0%, 93%, 100% {
+    transform: none;
+  }
+
+  96% {
+    transform: scaleY(0.06);
+  }
+}
+
+@keyframes lab-living-look {
+  0%, 30% {
+    transform: none;
+  }
+
+  36%, 58% {
+    transform: translateX(13px);
+  }
+
+  64%, 82% {
+    transform: translate(-12px, 4px);
+  }
+
+  90%, 100% {
+    transform: none;
   }
 }

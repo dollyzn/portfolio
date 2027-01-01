@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-three experiments with camera, sound and motion."
+      "body": "Thirty-four experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-three toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty-four toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2454,6 +2454,40 @@
         "cover": "Drawn record",
         "coverLine": "{count, plural, one {# note per turn} other {# notes per turn}}",
         "file": "drawn-record"
+      },
+      "living": {
+        "title": "Living things",
+        "line": "Tap a mug and it opens its eyes, looks at you and speaks with your voice.",
+        "metaDescription": "Point the camera at a mug, a shoe or a plant and tap the screen: the thing gets eyes and a mouth, looks around and speaks with your voice. All on your device.",
+        "hint": "Tap a thing and it wakes up. Drag its eyes and mouth, poke it, and speak for it.",
+        "hintTouch": "Tap a thing and it wakes up. Drag its eyes and mouth, poke it, and speak for it.",
+        "scene": "A table with a plant pot, a mug, a kettle, a boot and a pear. Some have eyes and a mouth, blink and look around. Enter wakes the next one, V moves to another, the arrows move the face, plus and minus change its size, and Delete removes it.",
+        "sceneCamera": "The image from your camera. Enter gives life to whatever is in the middle, V moves to another, the arrows move the face, plus and minus change its size, and Delete removes it.",
+        "point": "Point at a thing and tap it.",
+        "cast": "{count, plural, =0 {Nobody awake.} one {One thing awake.} other {# things awake.}}",
+        "why": "With the camera, the things in your home come to life. Point at a mug, a shoe or a plant.",
+        "privacy": "The image is read on this device. Nothing is sent or stored.",
+        "without": "You can play with the example table or upload a photo.",
+        "micWhy": "With the microphone, hold the button and speak: the chosen thing repeats it in its own voice.",
+        "micPrivacy": "Your voice stays on this device and is gone once spoken.",
+        "micWithout": "They keep chatting with each other, in their own language.",
+        "lend": "Speak for it",
+        "hold": "Hold and speak",
+        "holding": "I am listening…",
+        "again": "Say it again",
+        "change": "Change the face",
+        "remove": "Remove the face",
+        "picture": "Keep the picture",
+        "film": "Record a video",
+        "stopFilm": "Stop recording",
+        "filmed": "Video ready",
+        "filmNote": "Made on this device, with only the scene and their voices.",
+        "keep": "Keep",
+        "discard": "Discard",
+        "upload": "Upload a photo",
+        "table": "Back to the table",
+        "broken": "I could not open that file. Try a JPG, PNG or WebP image.",
+        "file": "living-things"
       }
     },
     "warming": "Getting ready",

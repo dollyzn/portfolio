@@ -5,8 +5,8 @@ export const videoKind = () => (typeof MediaRecorder === "undefined" || !("captu
 export const LONGEST = 10;
 
 /**
- * Filma só a parede, aqui mesmo, com a música junto. A imagem da câmera nunca passa por este
- * quadro: nele só existem sombras.
+ * Filma um quadro, aqui mesmo, com o som do experimento junto. Entra no vídeo só o que foi
+ * desenhado nele: no Teatro de sombras, por exemplo, a imagem da câmera nunca passa por ali.
  */
 export function film(canvas: HTMLCanvasElement, sound: { audio: AudioContext; end: AudioNode } | null, done: (blob: Blob | null) => void) {
   const kind = videoKind();

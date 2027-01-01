@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e três experimentos com câmera, som e movimento."
+      "body": "Trinta e quatro experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e três brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e quatro brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2454,6 +2454,40 @@
         "cover": "Disco desenhado",
         "coverLine": "{count, plural, one {# nota por volta} other {# notas por volta}}",
         "file": "disco-desenhado"
+      },
+      "living": {
+        "title": "Coisas com vida",
+        "line": "Toque em uma caneca e ela abre os olhos, olha para você e fala com a sua voz.",
+        "metaDescription": "Aponte a câmera para uma caneca, um sapato ou uma planta e toque na tela: o objeto ganha olhos e boca, olha em volta e fala com a sua voz. Tudo no aparelho.",
+        "hint": "Toque em uma coisa e ela acorda. Arraste os olhos e a boca, cutuque, e fale por ela.",
+        "hintTouch": "Toque em uma coisa e ela acorda. Arraste os olhos e a boca, cutuque, e fale por ela.",
+        "scene": "Uma mesa com um vaso, uma caneca, uma chaleira, uma bota e uma pera. Alguns têm olhos e boca, piscam e olham em volta. Enter acorda o próximo, V passa para outro, as setas mudam o rosto de lugar, mais e menos mudam o tamanho, e Delete tira o rosto.",
+        "sceneCamera": "A imagem da sua câmera. Enter dá vida ao que está no meio, V passa para outro, as setas mudam o rosto de lugar, mais e menos mudam o tamanho, e Delete tira o rosto.",
+        "point": "Aponte para uma coisa e toque nela.",
+        "cast": "{count, plural, =0 {Ninguém acordado.} one {Uma coisa acordada.} other {# coisas acordadas.}}",
+        "why": "Com a câmera, as coisas da sua casa ganham vida. Aponte para uma caneca, um sapato ou uma planta.",
+        "privacy": "A imagem é lida neste aparelho. Nada é enviado nem guardado.",
+        "without": "Dá para brincar com a mesa de exemplo ou enviar uma foto.",
+        "micWhy": "Com o microfone, segure o botão e fale: a coisa escolhida repete com a voz dela.",
+        "micPrivacy": "A voz fica neste aparelho e some depois de falada.",
+        "micWithout": "Elas continuam conversando entre si, na língua delas.",
+        "lend": "Falar por ela",
+        "hold": "Segure e fale",
+        "holding": "Estou ouvindo…",
+        "again": "Repetir",
+        "change": "Trocar de cara",
+        "remove": "Tirar o rosto",
+        "picture": "Guardar a foto",
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filmed": "Vídeo pronto",
+        "filmNote": "Feito neste aparelho, só com o que está na cena e a voz delas.",
+        "keep": "Guardar",
+        "discard": "Descartar",
+        "upload": "Enviar uma foto",
+        "table": "Voltar para a mesa",
+        "broken": "Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.",
+        "file": "coisas-com-vida"
       }
     },
     "warming": "Preparando a leitura",

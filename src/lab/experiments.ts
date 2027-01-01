@@ -23,6 +23,8 @@ type Experiment = {
 export const EXPERIMENTS = [
   { id: "fireflies", path: "/lab/vaga-lumes", sense: "none", sound: true, pair: "best" },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can" },
+  { id: "vinyl", path: "/lab/disco-desenhado", sense: "none", sound: true },
+  { id: "living", path: "/lab/coisas-com-vida", sense: "camera", also: "microphone", sound: true },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
   { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true },
@@ -51,7 +53,6 @@ export const EXPERIMENTS = [
   { id: "breath", path: "/lab/sopro", sense: "microphone", sound: true },
   { id: "typing", path: "/lab/digital-do-teclado", sense: "none", sound: true, deep: true },
   { id: "antipode", path: "/lab/outro-lado-do-mundo", sense: "location", sound: true, deep: true },
-  { id: "vinyl", path: "/lab/disco-desenhado", sense: "none", sound: true },
   { id: "colour", path: "/lab/cor-do-mundo", sense: "camera", sound: true },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
 ] as const satisfies readonly Experiment[];
