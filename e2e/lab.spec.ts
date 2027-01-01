@@ -114,7 +114,7 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
 });
 test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
-  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["fireflies", "window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "kintsugi", "train", "cans", "quiet"]);
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["fireflies", "window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "kintsugi", "train", "cans", "quiet", "vinyl", "living", "pong"]);
   await page.goto("/lab");
   await page.getByRole("button", { name: "Me surpreenda" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");
@@ -131,7 +131,7 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["fireflies", "window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
   await page.reload();
   const box = page.locator("section", { has: page.locator("#achados") });
-  await expect(box.getByText("7 de 35")).toBeVisible();
+  await expect(box.getByText("8 de 35")).toBeVisible();
   await box.getByRole("button", { name: "Sacudir" }).click();
   await box.getByRole("button", { name: "Esvaziar" }).click();
   await expect(box).toHaveCount(0);
@@ -939,6 +939,7 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   await page.keyboard.press("2");
   await expect(page.getByRole("button", { name: /^Baixo/ })).toHaveAccessibleName("Baixo, versão 1 de 3");
   await page.getByRole("button", { name: "Gravar 1 minuto" }).click();
+  const began = Date.now();
   const filter = page.getByRole("slider", { name: "Filtro" });
   await filter.fill("-0.5");
   await expect(filter).toHaveAttribute("aria-valuetext", /Só o grave, 50/);
@@ -951,6 +952,8 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   await page.waitForTimeout(700);
   await page.keyboard.up("Enter");
   await expect(page.locator(".lab-booth-line")).toHaveText("Virou", { timeout: 9000 });
+  // A virada espera o compasso, então quanto se grava varia: o arquivo tem de ter o tempo que passou, e não um número fixo.
+  const passed = (Date.now() - began) / 1000;
   await page.getByRole("button", { name: /^Parar/ }).click();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar" }).click()]);
   expect(file.suggestedFilename()).toBe("cabine.wav");
@@ -958,7 +961,7 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   expect(wav.toString("latin1", 0, 4)).toBe("RIFF");
   let top = 0;
   for (let at = 44; at + 1 < wav.length; at += 2) top = Math.max(top, Math.abs(wav.readInt16LE(at)));
-  expect(wav.length).toBeGreaterThan(2 * 2 * 44_100 * 2);
+  expect((wav.length - 44) / (2 * 2 * 44_100)).toBeGreaterThan(passed - 0.4);
   expect(top).toBeGreaterThan(6000);
   expect(top).toBeLessThan(32_700);
 });
