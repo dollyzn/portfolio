@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Vinte e dois experimentos com câmera, som e movimento."
+      "body": "Vinte e oito experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Vinte e dois brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Vinte e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -1589,7 +1589,21 @@
         "split": "Duas na mesma tela",
         "whole": "Lago inteiro",
         "feed": "Jogar comida",
-        "blocked": "O navegador não deixou abrir outra janela. Aqui vão duas na mesma tela."
+        "blocked": "O navegador não deixou abrir outra janela. Aqui vão duas na mesma tela.",
+        "sceneFar": "Um lago visto de cima, com carpas coloridas e folhas de lótus. Um dos lados continua na tela do outro aparelho.",
+        "countFar": "peixes, aqui e no outro aparelho.",
+        "countOne": "peixes, todos de volta aqui.",
+        "why": "O lago passa a ocupar as duas telas, e os peixes nadam de uma para a outra.",
+        "sides": "Onde está o outro aparelho",
+        "swipe": "Encoste as telas e arraste o dedo desta para a outra. Ou escolha o lado em que ela está:",
+        "where": "De que lado está o outro aparelho?",
+        "side": {
+          "left": "Esquerda",
+          "right": "Direita",
+          "top": "Em cima",
+          "bottom": "Embaixo"
+        },
+        "move": "Mudar de lado"
       },
       "typing": {
         "title": "Digital do teclado",
@@ -2058,12 +2072,10 @@
         "hintTouch": "Toque no rosto para mudar a cara dele. Para desenhar o seu, ligue a câmera ou envie uma foto.",
         "scene": "Um caderno pautado com um rosto desenhado em uma linha só de caneta azul. Ele olha para o cursor e pisca. Com a câmera, a linha vira o rosto de quem está na frente dela.",
         "sceneDone": "Um retrato desenhado com uma única linha contínua de caneta azul em um caderno.",
-        "why": "A câmera mostra seu rosto para a linha, e a caneta faz o retrato.",
+        "why": "A câmera mostra seu rosto para a linha, e a caneta faz quatro versões do mesmo momento. Um braço de distância e luz de frente ajudam.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. A câmera se desliga quando o desenho começa.",
         "without": "Dá para enviar uma foto. Ela também não sai do aparelho.",
         "nobody": "Este não é ninguém",
-        "you": "É você?",
-        "lost": "Cadê você?",
         "reading": "Olhando bem…",
         "loading": "Apontando a caneta, {part}",
         "long": "Uma linha só de {metres} m, em A4",
@@ -2071,14 +2083,23 @@
         "upload": "Enviar uma foto",
         "broken": "Não deu para desenhar esta imagem. Tente outra, com o rosto bem iluminado.",
         "finish": "Terminar",
-        "again": "Outro retrato",
-        "look": "Traço",
+        "again": "Tentar de novo",
+        "look": "Quatro versões do mesmo momento",
         "looks": {
-          "free": "Solto",
-          "sketch": "Esboço",
-          "full": "Cheio"
+          "least": "Mínima",
+          "loose": "Solta",
+          "rich": "Detalhada",
+          "full": "Cheia"
         },
-        "file": "retrato-de-uma-linha"
+        "file": "retrato-de-uma-linha",
+        "advice": {
+          "lost": "Cadê você?",
+          "near": "Afaste um pouco",
+          "far": "Chegue mais perto",
+          "dark": "Falta luz no seu rosto",
+          "side": "Vire para a luz",
+          "ready": "Assim está bom"
+        }
       },
       "fold": {
         "title": "Origami",
@@ -2114,12 +2135,146 @@
         "undo": "Desfazer",
         "flip": "Virar",
         "renew": "Folha nova"
+      },
+      "torch": {
+        "title": "Lanterna",
+        "line": "Um museu às escuras, e uma lanterna na sua mão. Alguma coisa lá dentro só se mexe no escuro.",
+        "metaDescription": "Um museu escuro para explorar com uma lanterna: o celular vira a lanterna e ilumina a tela do computador.",
+        "hint": "Mova o cursor para iluminar. Ligue o celular e ele vira a lanterna.",
+        "hintTouch": "Arraste o dedo para iluminar. Com um computador ao lado, este celular vira a lanterna.",
+        "scene": "Um museu de noite. Um círculo de luz passa por seis quadros na parede. As setas movem a luz.",
+        "works": {
+          "sitter": "A que repara",
+          "moons": "Três luas",
+          "grapes": "Lanche",
+          "sea": "Mar sem nada",
+          "empty": "Sem título",
+          "sparks": "Formas de dia"
+        },
+        "count": "{found} de {all}",
+        "start": "Seis coisas aqui só aparecem para quem procura.",
+        "finds": {
+          "bird": "Um pássaro de bronze. Ele estava aí antes?",
+          "grapes": "Tinha mais uvas neste prato.",
+          "lamp": "O farol só acende quando ninguém olha.",
+          "stars": "A tela guardou a luz e desenhou no escuro.",
+          "whale": "De raspão, a luz mostra a baleia embaixo da tinta.",
+          "home": "O pássaro achou uma moldura vazia e ficou."
+        },
+        "lamp": "Lanterna",
+        "point": "Aponte para a tela do computador.",
+        "drag": "Arraste o dedo na lente para mover a luz.",
+        "centre": "Recentrar a mira",
+        "why": "O movimento do celular aponta a lanterna. Segure como uma de verdade e toque em recentrar.",
+        "privacy": "Só a direção da mira vai para o outro aparelho. Nada é guardado.",
+        "without": "Arraste o dedo na lente para mover a luz.",
+        "pairWhy": "O celular vira a lanterna, e o museu fica na tela maior."
+      },
+      "duet": {
+        "title": "Piano a dois",
+        "line": "Duas telas, um piano só. Sozinho, um parceiro acompanha você.",
+        "metaDescription": "Um piano dividido entre dois aparelhos: cada pessoa toca em uma tela, e as notas do outro chegam encaixadas na batida.",
+        "hint": "Toque nas teclas de baixo ou passe pelas cordas. As de cima são do parceiro.",
+        "hintTouch": "Toque nas teclas de baixo ou passe o dedo pelas cordas. As de cima são do parceiro.",
+        "scene": "Um piano visto por dentro. As suas teclas ficam embaixo, as do parceiro em cima, e as cordas se cruzam no meio. No teclado, a fileira do A toca a sua metade, e a do Q, a outra.",
+        "loading": "Afinando o piano: {part}",
+        "lost": "O piano não chegou. Confira a internet e recarregue a página.",
+        "role": "{half, select, low {Você faz os acordes} other {Você faz a melodia}}. {with, select, person {A outra pessoa} other {O parceiro virtual}} faz {half, select, low {a melodia} other {os acordes}}.",
+        "swap": "Trocar de lado",
+        "baseOn": "Tirar a base",
+        "baseOff": "Pôr a base",
+        "pairWhy": "Cada tela vira metade do mesmo piano. As notas do outro chegam no tempo da batida."
+      },
+      "faces": {
+        "title": "Sintetizador de caretas",
+        "line": "Seu rosto é o instrumento: a boca canta, e a sobrancelha escolhe a nota.",
+        "metaDescription": "Um sintetizador tocado com caretas: a boca abre o filtro, a sobrancelha muda a nota e inclinar a cabeça muda o efeito.",
+        "hint": "Segure o clique para abrir a boca dele. Para cima e para baixo muda a nota, e para os lados, o efeito.",
+        "hintTouch": "Segure o dedo na tela para abrir a boca dele. Para cima e para baixo muda a nota, e para os lados, o efeito.",
+        "scene": "Um bicho de massinha violeta, de chifres, que faz caretas e canta. Atrás dele, sete arcos mostram a nota. Espaço abre a boca, as setas para cima e para baixo mudam a nota, e as dos lados, o efeito.",
+        "why": "Com a câmera, ele imita você. Abra a boca para cantar, mexa a sobrancelha para mudar a nota e incline a cabeça para o efeito.",
+        "privacy": "A imagem é lida neste aparelho e descartada na hora. Nada é enviado nem gravado.",
+        "without": "Segure o clique ou o dedo na tela: ele canta do mesmo jeito.",
+        "learning": "Faça uma cara neutra por um segundo.",
+        "again": "Aprender meu rosto de novo",
+        "baseOn": "Tirar a base",
+        "baseOff": "Pôr a base",
+        "missing": "Não achei seu rosto. Fique de frente, com luz no rosto."
+      },
+      "glass": {
+        "title": "Bilhete no vidro",
+        "line": "Escreva com o dedo na janela embaçada. Quem receber só lê se soprar.",
+        "metaDescription": "Escreva ou desenhe um bilhete no vidro embaçado e mande por link. Quem abre precisa soprar a tela para ler.",
+        "hint": "Escreva ou desenhe no vidro. O bilhete vira um link, e só aparece para quem soprar a janela.",
+        "hintTouch": "Escreva ou desenhe no vidro com o dedo. O bilhete vira um link, e só aparece para quem soprar a janela.",
+        "sceneWrite": "Uma janela embaçada, com a rua e a chuva lá fora. O dedo abre um caminho no vapor. Para escrever pelo teclado, use o campo de texto.",
+        "sceneRead": "Uma janela limpa, com a rua e a chuva lá fora. Há um bilhete no vidro que só aparece quando ele embaça.",
+        "type": "Ou digite aqui",
+        "clear": "Limpar o vidro",
+        "make": "Criar o link",
+        "made": "O bilhete está no link.",
+        "anyone": "Ele não passa por este site. Qualquer pessoa com o link consegue ler, então não escreva senha nem segredo.",
+        "copy": "Copiar o link",
+        "copied": "Copiado",
+        "share": "Mandar",
+        "preview": "Ver como chega",
+        "more": "Mudar",
+        "full": "O vidro está cheio. Crie o link ou limpe para recomeçar.",
+        "broken": "Este link chegou incompleto. Peça de novo, ou escreva o seu.",
+        "blow": "Soprar",
+        "answer": "Responder",
+        "back": "Voltar a escrever",
+        "stranger": "Quem escreveu foi a pessoa que mandou o link, e não este site.",
+        "again": "É assim que ele chega. O vapor some, e dá para soprar de novo.",
+        "says": "O bilhete diz: {text}",
+        "drawing": "Apareceu um desenho.",
+        "why": "Tem um bilhete neste vidro. Sopre no microfone para embaçar.",
+        "privacy": "O som é ouvido neste aparelho e descartado na hora. Nada é enviado nem gravado.",
+        "without": "Passe o dedo ou o cursor no vidro, ou use o botão Soprar."
+      },
+      "domino": {
+        "title": "Dominó",
+        "line": "Desenhe um caminho, derrube a primeira peça e ouça o desenho tocar.",
+        "metaDescription": "Desenhe um caminho e ele vira uma fila de dominós. Um toque derruba tudo, e cada peça toca uma nota de piano.",
+        "hint": "Arraste para desenhar um caminho de peças e clique em uma para derrubar. As curvas mudam a melodia, e a velocidade da mão muda o ritmo.",
+        "hintTouch": "Arraste o dedo para desenhar um caminho de peças e toque em uma para derrubar. As curvas mudam a melodia, e a velocidade do dedo muda o ritmo.",
+        "scene": "Uma mesa vista de cima, com uma fila de dominós em pé. Quando a primeira cai, todas caem, e cada uma toca uma nota. Espaço ou Enter derruba.",
+        "knock": "Derrubar",
+        "stand": "Levantar",
+        "another": "Outro caminho",
+        "clear": "Limpar a mesa",
+        "loading": "Afinando o piano",
+        "full": "Acabaram as peças. Derrube!"
+      },
+      "quiet": {
+        "title": "Não faça nada",
+        "line": "Uma beira de rio que só ganha vida enquanto você fica parado.",
+        "metaDescription": "Uma paisagem em gravura que só ganha vida enquanto você não toca em nada. Qualquer movimento assusta os bichos.",
+        "hint": "Solte o mouse e espere. Qualquer movimento assusta os bichos, e os mais raros só confiam em quem tem paciência.",
+        "hintTouch": "Apoie o celular e espere. Qualquer toque assusta os bichos, e os mais raros só confiam em quem tem paciência.",
+        "scene": "Uma beira de rio em gravura. Enquanto ninguém mexe em nada, os bichos chegam, um de cada vez, e as cores também. Cada chegada é avisada em texto.",
+        "start": "Fique parado.",
+        "best": "Recorde {time}",
+        "news": {
+          "scared": "Todo mundo se escondeu. Fique parado.",
+          "butterflies": "Borboletas azuis.",
+          "frog": "Um sapo.",
+          "kiskadee": "Um bem-te-vi.",
+          "capybara": "Uma capivara saiu do rio.",
+          "heron": "Uma garça.",
+          "caiman": "Um jacaré. Só os olhos de fora.",
+          "pups": "Os filhotes da capivara.",
+          "toucan": "Um tucano.",
+          "anteater": "Um tamanduá, com o filhote nas costas.",
+          "fireflies": "Vaga-lumes. Está anoitecendo.",
+          "jaguar": "Uma onça. Ninguém se mexe."
+        }
       }
     },
     "warming": "Preparando a leitura",
     "gallery": {
       "surprise": "Me surpreenda",
-      "filter": "Mostrar por sensor",
+      "filter": "Filtrar experimentos",
       "all": "Todos",
       "count": "{count, plural, one {# experimento} other {# experimentos}}",
       "box": {
@@ -2134,7 +2289,38 @@
         "scene": "Uma caixa com lembranças dos experimentos: {list}.",
         "from": "Veio de {title}.",
         "count": "{count} de {total}"
-      }
+      },
+      "pair": "Para dois"
+    },
+    "pair": {
+      "use": "Usar outro aparelho",
+      "title": "Ligar outro aparelho",
+      "privacy": "Os dois se ligam direto um ao outro, sem cadastro. Por isso, um aparelho pode ver o endereço de internet (IP) do outro. Nada fica guardado.",
+      "invited": "Você foi convidado",
+      "make": "Criar convite",
+      "have": "Tenho um código",
+      "enter": "Entrar",
+      "code": "Código do outro aparelho",
+      "codeBad": "São 6 letras, sem vogais.",
+      "close": "Agora não",
+      "cancel": "Cancelar",
+      "opening": "Abrindo o encontro.",
+      "meeting": "O outro aparelho chegou. Ligando os dois.",
+      "scan": "Aponte a câmera do outro aparelho para o desenho.",
+      "orType": "Ou abra esta página nele e digite:",
+      "qr": "QR code do convite",
+      "spell": "Código: {code}",
+      "copy": "Copiar o link",
+      "share": "Mandar o link",
+      "copied": "Link copiado",
+      "waiting": "Esperando o outro aparelho.",
+      "on": "Dois aparelhos ligados",
+      "away": "A conexão caiu. Voltando.",
+      "alone": "O outro aparelho saiu.",
+      "leave": "Desligar",
+      "again": "Criar outro convite",
+      "back": "Seguir com um só",
+      "why": "{why, select, lost {O convite venceu ou não existe mais.} full {Este convite já tem dois aparelhos.} toy {Este código é de outro experimento.} tries {Foram tentativas demais. Espere dez minutos.} busy {O serviço está cheio agora. Tente daqui a pouco.} other {Não deu para falar com o serviço de encontro.}}"
     }
   }
 }

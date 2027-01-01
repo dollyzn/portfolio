@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Da sala à pista", "Retrato de uma linha", "Origami", "Assobio", "Janela", "Cabine", "Céu de agora", "Corpo na pista", "Letras com peso", "Não pisque", "Banda de uma voz", "Líquido", "Outro lado do mundo", "Maestro", "Digital do teclado", "Sopro", "Cor do mundo", "Piano que responde", "Câmera do tempo", "Duas janelas", "Cofre", "Teatro de sombras"];
+const ALL = ["Não faça nada", "Retrato de uma linha", "Dominó", "Sintetizador de caretas", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Não pisque", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Câmera do tempo", "Digital do teclado", "Sopro", "Outro lado do mundo", "Cor do mundo", "Cofre", "Teatro de sombras"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -100,19 +100,21 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.goto("/lab");
   const titles = page.getByRole("main").getByRole("heading", { level: 2 });
   await page.getByRole("button", { name: "Sem permissão" }).click();
-  await expect(titles).toHaveText(["Da sala à pista", "Origami", "Cabine", "Letras com peso", "Digital do teclado", "Piano que responde", "Duas janelas"]);
+  await expect(titles).toHaveText(["Não faça nada", "Dominó", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado"]);
   await page.getByRole("link", { name: "Letras com peso" }).click();
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Movimento" }).click();
-  await expect(titles).toHaveText(["Céu de agora", "Corpo na pista", "Líquido", "Cofre"]);
+  await expect(titles).toHaveText(["Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
+  await page.getByRole("button", { name: "Para dois" }).click();
+  await expect(titles).toHaveText(["Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
   await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
 });
 test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
-  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold"]);
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "quiet"]);
   await page.goto("/lab");
   await page.getByRole("button", { name: "Me surpreenda" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");
@@ -129,7 +131,7 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
   await page.reload();
   const box = page.locator("section", { has: page.locator("#achados") });
-  await expect(box.getByText("7 de 22")).toBeVisible();
+  await expect(box.getByText("7 de 28")).toBeVisible();
   await box.getByRole("button", { name: "Sacudir" }).click();
   await box.getByRole("button", { name: "Esvaziar" }).click();
   await expect(box).toHaveCount(0);
@@ -202,6 +204,7 @@ const DENIED = [
   ["/lab/ceu-de-agora", "Usar onde estou", "A localização não foi liberada"],
   ["/lab/corpo-na-pista", "Ligar a câmera", "A câmera não foi liberada."],
   ["/lab/retrato-de-uma-linha", "Ligar a câmera", "A câmera não foi liberada"],
+  ["/lab/caretas", "Ligar a câmera", "A câmera não foi liberada"],
 ] as const;
 for (const [path, start, says] of DENIED)
   test(`permissão negada em ${path} deixa seguir sem o sensor`, async ({ page }) => {
@@ -323,7 +326,7 @@ test("o diagnóstico do som só aparece quando pedem, e mostra as vozes e os pic
   await expect(panel).toContainText("O som ainda não começou");
   await page.getByRole("button", { name: "Começar" }).click();
   await expect(panel).toContainText(/[1-9]\d* máximo/);
-  await expect(panel).toContainText("100% prontos, 0 ausentes");
+  await expect(panel).toContainText("100% prontos, 0 ausentes", { timeout: 20_000 });
   const most = Number((await panel.textContent())!.match(/(\d+) máximo/)![1]);
   // Já foram mais de cem osciladores ao vivo: era o que fazia o celular estalar.
   expect(most).toBeLessThan(40);
@@ -476,7 +479,9 @@ test("os peixes passam para a segunda janela e continuam quando ela fecha", asyn
   await second.evaluate(() => void Object.defineProperty(window, "screenX", { get: () => 1500 }));
   await expect(plate).toContainText("aqui e na outra janela");
   const count = async (which: Page) => Number.parseInt(await which.locator(".lab-pond-plate").innerText());
-  await expect.poll(() => count(second), { timeout: 30_000 }).toBeGreaterThan(0);
+  // A comida chama os peixes. Sem placa de vídeo, o lago anda bem mais devagar que o relógio.
+  await second.getByRole("button", { name: "Jogar comida" }).click();
+  await expect.poll(() => count(second), { timeout: process.env.CI ? 120_000 : 30_000 }).toBeGreaterThan(0);
   expect(await count(page)).toBeLessThan(13);
   await second.close();
   await expect(plate).toContainText("Abra outra janela");
@@ -617,10 +622,13 @@ test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recus
   await page.locator('input[type="file"]').setInputFiles({ name: "verde.webm", mimeType: "video/webm", buffer: Buffer.from(green) });
   await expect(page.getByRole("button", { name: "Tirar o vídeo" })).toBeVisible();
   await expect
-    .poll(async () => {
-      const [red, tint] = await corner();
-      return tint - red;
-    })
+    .poll(
+      async () => {
+        const [red, tint] = await corner();
+        return tint - red;
+      },
+      { timeout: 20_000 },
+    )
     .toBeGreaterThan(80);
 
   await page.locator('input[type="file"]').setInputFiles({ name: "nada.mp4", mimeType: "video/mp4", buffer: Buffer.from("isto não é um vídeo") });
@@ -1012,10 +1020,11 @@ test("uma foto vira uma linha só, que sai em SVG e em PNG", async ({ page }) =>
   expect(svg.match(/d="M[^"]*"/g)?.at(-1)?.match(/M/g)).toHaveLength(1);
   const [picture] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PNG" }).click()]);
   expect(picture.suggestedFilename()).toBe("retrato-de-uma-linha.png");
-  await page.getByRole("button", { name: "Solto" }).click();
+  await expect(page.getByRole("group", { name: "Quatro versões do mesmo momento" }).getByRole("button")).toHaveText(["Mínima", "Solta", "Detalhada", "Cheia"]);
+  await page.getByRole("button", { name: "Cheia" }).click();
   await expect(page.getByRole("button", { name: "Terminar" })).toBeVisible();
   await page.getByRole("button", { name: "Terminar" }).click();
-  await page.getByRole("button", { name: "Outro retrato" }).click();
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
   await expect(page.locator(".lab-oneline-says")).toHaveText("Este não é ninguém");
 });
 

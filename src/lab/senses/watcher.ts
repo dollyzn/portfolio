@@ -14,7 +14,7 @@ const PAUSE = { fine: 12, coarse: 45 };
 const SLOWEST = 180;
 
 /** Câmera e modelo juntos. A imagem vai para uma linha de trabalho deste aparelho, vira pontos e é descartada. */
-export async function openWatcher(model: Model, { signal, progress, lost }: Opening, onSeen: (groups: Point[][], at: number, video: HTMLVideoElement) => void): Promise<Watcher> {
+export async function openWatcher(model: Model, { signal, progress, lost }: Opening, onSeen: (groups: Point[][], at: number, video: HTMLVideoElement) => void, onExtra?: (part: number) => void): Promise<Watcher> {
   const camera = await openCamera({ signal, lost });
   let reader: Reader | null = null;
   let stopped = false;
@@ -42,7 +42,7 @@ export async function openWatcher(model: Model, { signal, progress, lost }: Open
     vitals.readings += (1000 / Math.max(1, at - since) - vitals.readings) * 0.15;
     since = at;
     onSeen(groups, at, camera.video);
-  }).catch((error) => {
+  }, onExtra).catch((error) => {
     stop();
     throw error;
   });

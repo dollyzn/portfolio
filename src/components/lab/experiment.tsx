@@ -39,6 +39,12 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   booth: dynamic(() => import("./booth"), { ssr: false, loading: Loading }),
   body: dynamic(() => import("./body"), { ssr: false, loading: Loading }),
   oneline: dynamic(() => import("./oneline"), { ssr: false, loading: Loading }),
+  torch: dynamic(() => import("./torch"), { ssr: false, loading: Loading }),
+  duet: dynamic(() => import("./duet"), { ssr: false, loading: Loading }),
+  faces: dynamic(() => import("./faces"), { ssr: false, loading: Loading }),
+  glass: dynamic(() => import("./glass"), { ssr: false, loading: Loading }),
+  domino: dynamic(() => import("./domino"), { ssr: false, loading: Loading }),
+  quiet: dynamic(() => import("./quiet"), { ssr: false, loading: Loading }),
   fold: dynamic(() => import("./fold"), { ssr: false, loading: Loading }),
 };
 

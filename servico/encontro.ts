@@ -1,0 +1,289 @@
+/**
+ * O serviço de encontro: apresenta dois aparelhos um ao outro e, se a conexão direta
+ * não abrir, repassa os recados. Não guarda nada em disco e não registra conteúdo,
+ * códigos nem endereços. Como instalar: `servico/LEIAME.md`.
+ */
+import { createHmac, randomBytes, randomInt } from "node:crypto";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+import { WebSocketServer, type WebSocket } from "ws";
+import { CODE_LENGTH, CODE_LETTERS, GRACE, LARGEST, MEETING_PATH, readAsk, type Ask, type Tell, type Why } from "../src/lab/link/protocol.ts";
+import { openStun } from "./stun.ts";
+
+const MINUTE = 60_000;
+export const LIMITS = {
+  /** Conexões abertas, ao todo e por endereço. */
+  sockets: 300,
+  socketsEach: 12,
+  rooms: 120,
+  /** Salas abertas por endereço em uma hora. */
+  roomsEach: 40,
+  /** Códigos errados em dez minutos, por endereço e ao todo. */
+  tries: 8,
+  triesAll: 400,
+  /** Recados por segundo, com uma folga para rajadas. */
+  rate: 90,
+  burst: 240,
+  /** Caracteres por segundo, também com folga. */
+  flow: 60_000,
+  flood: 240_000,
+  code: 5 * MINUTE,
+  /** Sala com um só. */
+  alone: 10 * MINUTE,
+  /** Sala com dois. */
+  life: 120 * MINUTE,
+  grace: GRACE,
+  /** Quem conecta e não diz nada sai. */
+  silence: 10_000,
+  /** O que um aparelho lento pode acumular sem ler. */
+  backlog: 512_000,
+};
+type Limits = typeof LIMITS;
+
+type Seat = { token: string; life: string; socket: WebSocket | null; joined: number; leaves?: NodeJS.Timeout };
+type Room = { id: string; toy: string; seats: Seat[]; code: string | null; codeUntil: number; born: number; aloneSince: number };
+type Guest = { who: string; room: Room | null; seat: Seat | null; tokens: number; flow: number; at: number; alive: boolean };
+
+export type MeetingOptions = { port?: number; origins: string[]; stun?: string | null; /** O endereço de verdade vem do nginx. Só ligar atrás dele. */ proxied?: boolean; limits?: Partial<Limits> };
+
+/** Conta acontecimentos por chave dentro de uma janela de tempo. */
+function createCounter(window: number) {
+  const marks = new Map<string, number[]>();
+  const fresh = (key: string, now: number) => (marks.get(key) ?? []).filter((at) => now - at < window);
+  return {
+    count: (key: string, now: number) => fresh(key, now).length,
+    add: (key: string, now: number) => void marks.set(key, [...fresh(key, now), now]),
+    sweep(now: number) {
+      for (const key of marks.keys()) if (!fresh(key, now).length) marks.delete(key);
+    },
+  };
+}
+
+export async function startMeeting({ port = 3004, origins, stun = null, proxied = false, limits }: MeetingOptions) {
+  const most = { ...LIMITS, ...limits };
+  const rooms = new Map<string, Room>();
+  const codes = new Map<string, Room>();
+  const guests = new Map<WebSocket, Guest>();
+  const opened = createCounter(60 * MINUTE);
+  const missed = createCounter(10 * MINUTE);
+  // O endereço nunca fica guardado: só um resumo dele, com uma chave que morre com o processo.
+  const key = randomBytes(32);
+  const whoIs = (request: IncomingMessage) => {
+    const told = proxied ? request.headers["x-real-ip"] : undefined;
+    return createHmac("sha256", key).update(String(told ?? request.socket.remoteAddress)).digest("base64url");
+  };
+  let stopped = false;
+  const secret = () => randomBytes(16).toString("base64url");
+
+  const server = createServer((request, response) => {
+    const well = request.method === "GET" && request.url === `${MEETING_PATH}/saude`;
+    response.writeHead(well ? 200 : 404, { "Content-Type": "text/plain", "Cache-Control": "no-store" }).end(well ? "ok" : "");
+  });
+  const sockets = new WebSocketServer({ noServer: true, maxPayload: LARGEST + 500, perMessageDeflate: false, clientTracking: false });
+
+  const tell = (socket: WebSocket | null | undefined, said: Tell) => {
+    if (socket?.readyState !== 1) return;
+    // Quem não lê não pode encher a memória dos outros.
+    if (socket.bufferedAmount > most.backlog) return socket.terminate();
+    socket.send(JSON.stringify(said));
+  };
+  const other = (room: Room, seat: Seat) => room.seats.find((one) => one !== seat);
+  const firstOf = (room: Room) => room.seats.reduce((old, one) => (one.joined < old.joined ? one : old));
+  const introduce = (room: Room) => {
+    for (const seat of room.seats) {
+      const peer = other(room, seat);
+      if (peer) tell(seat.socket, { is: "peer", here: !!peer.socket, life: peer.life, first: firstOf(room) === seat });
+    }
+  };
+  const dropCode = (room: Room) => {
+    if (room.code) codes.delete(room.code);
+    room.code = null;
+  };
+  const giveCode = (room: Room, seat: Seat) => {
+    dropCode(room);
+    let code: string;
+    do code = Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
+    while (codes.has(code));
+    room.code = code;
+    room.codeUntil = Date.now() + most.code;
+    codes.set(code, room);
+    tell(seat.socket, { is: "code", code, lasts: most.code });
+  };
+  const close = (room: Room) => {
+    dropCode(room);
+    rooms.delete(room.id);
+    for (const seat of room.seats) {
+      clearTimeout(seat.leaves);
+      const guest = seat.socket && guests.get(seat.socket);
+      if (guest) Object.assign(guest, { room: null, seat: null });
+      tell(seat.socket, { is: "no", why: "lost" });
+    }
+  };
+  const vacate = (room: Room, seat: Seat) => {
+    clearTimeout(seat.leaves);
+    room.seats = room.seats.filter((one) => one !== seat);
+    if (!room.seats.length) return close(room);
+    room.aloneSince = Date.now();
+    tell(room.seats[0].socket, { is: "gone" });
+  };
+  const sit = (socket: WebSocket, guest: Guest, room: Room) => {
+    const seat: Seat = { token: secret(), life: secret(), socket, joined: performance.now() };
+    room.seats.push(seat);
+    Object.assign(guest, { room, seat });
+    tell(socket, { is: "room", room: room.id, seat: seat.token, first: firstOf(room) === seat, stun });
+    return seat;
+  };
+
+  const hear = (socket: WebSocket, guest: Guest, ask: Ask) => {
+    const now = Date.now();
+    const no = (why: Why) => tell(socket, { is: "no", why });
+    const { room, seat } = guest;
+    switch (ask.do) {
+      case "open": {
+        if (room) return;
+        if (rooms.size >= most.rooms || opened.count(guest.who, now) >= most.roomsEach) return no("busy");
+        opened.add(guest.who, now);
+        const made: Room = { id: secret(), toy: ask.toy, seats: [], code: null, codeUntil: 0, born: now, aloneSince: now };
+        rooms.set(made.id, made);
+        return giveCode(made, sit(socket, guest, made));
+      }
+      case "join": {
+        if (room) return;
+        if (missed.count(guest.who, now) >= most.tries || missed.count("todos", now) >= most.triesAll) return no("tries");
+        const wanted = "code" in ask ? codes.get(ask.code) : rooms.get(ask.room);
+        if (!wanted || ("code" in ask && wanted.codeUntil < now)) {
+          missed.add(guest.who, now);
+          missed.add("todos", now);
+          return no("lost");
+        }
+        if (wanted.toy !== ask.toy) return no("toy");
+        if (wanted.seats.length > 1) return no("full");
+        sit(socket, guest, wanted);
+        // O código vale uma entrada só.
+        dropCode(wanted);
+        return introduce(wanted);
+      }
+      case "back": {
+        const old = rooms.get(ask.room);
+        const mine = old?.seats.find(({ token }) => token === ask.seat);
+        if (room || !old || !mine) return no("lost");
+        // A conexão antiga pode nem saber que caiu.
+        if (mine.socket) {
+          const before = guests.get(mine.socket);
+          if (before) Object.assign(before, { room: null, seat: null });
+          mine.socket.terminate();
+        }
+        clearTimeout(mine.leaves);
+        mine.socket = socket;
+        Object.assign(guest, { room: old, seat: mine });
+        tell(socket, { is: "room", room: old.id, seat: mine.token, first: firstOf(old) === mine, stun });
+        if (old.seats.length < 2) return tell(socket, { is: "gone" });
+        return introduce(old);
+      }
+      case "code":
+        if (room && seat && room.seats.length < 2) giveCode(room, seat);
+        return;
+      case "leave":
+        if (room && seat) vacate(room, seat);
+        Object.assign(guest, { room: null, seat: null });
+        return;
+      case "ping":
+        return tell(socket, { is: "pong" });
+      case "sign":
+      case "pass":
+        if (room && seat) tell(other(room, seat)?.socket, { is: ask.do, data: ask.data });
+    }
+  };
+
+  const welcome = (socket: WebSocket, who: string) => {
+    const guest: Guest = { who, room: null, seat: null, tokens: most.burst, flow: most.flood, at: Date.now(), alive: true };
+    guests.set(socket, guest);
+    const silent = setTimeout(() => !guest.room && socket.terminate(), most.silence);
+    socket.on("message", (data, binary) => {
+      const now = Date.now();
+      const passed = (now - guest.at) / 1000;
+      const size = (data as Buffer).length;
+      guest.at = now;
+      guest.tokens = Math.min(most.burst, guest.tokens + passed * most.rate) - 1;
+      guest.flow = Math.min(most.flood, guest.flow + passed * most.flow) - size;
+      if (binary || guest.tokens < 0 || guest.flow < 0) return socket.close(1008);
+      const ask = readAsk(String(data));
+      if (!ask) return socket.close(1008);
+      hear(socket, guest, ask);
+    });
+    socket.on("pong", () => (guest.alive = true));
+    socket.on("error", () => {});
+    socket.on("close", () => {
+      clearTimeout(silent);
+      guests.delete(socket);
+      const { room, seat } = guest;
+      if (!room || !seat) return;
+      seat.socket = null;
+      if (stopped) return;
+      seat.leaves = setTimeout(() => vacate(room, seat), most.grace);
+      introduce(room);
+    });
+  };
+
+  server.on("upgrade", (request, socket, head) => {
+    const refuse = (status: string) => socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+    socket.on("error", () => {});
+    if (request.url !== MEETING_PATH) return refuse("404 Not Found");
+    if (!origins.includes(request.headers.origin ?? "")) return refuse("403 Forbidden");
+    const who = whoIs(request);
+    let same = 0;
+    for (const guest of guests.values()) if (guest.who === who) same++;
+    if (guests.size >= most.sockets || same >= most.socketsEach) return refuse("503 Service Unavailable");
+    sockets.handleUpgrade(request, socket, head, (open) => welcome(open, who));
+  });
+  // Cabeçalhos pela metade não seguram conexão.
+  server.headersTimeout = server.requestTimeout = 10_000;
+
+  const beat = setInterval(() => {
+    for (const [socket, guest] of guests) {
+      if (!guest.alive) socket.terminate();
+      guest.alive = false;
+      if (socket.readyState === 1) socket.ping();
+    }
+  }, 15_000);
+  const sweep = setInterval(() => {
+    const now = Date.now();
+    opened.sweep(now);
+    missed.sweep(now);
+    for (const room of rooms.values()) if (now - room.born > most.life || (room.seats.length < 2 && now - room.aloneSince > most.alone)) close(room);
+  }, Math.min(5000, most.alone));
+
+  await new Promise<void>((done, failed) => server.once("error", failed).listen(port, done));
+  return {
+    port: (server.address() as AddressInfo).port,
+    get rooms() {
+      return rooms.size;
+    },
+    async stop() {
+      stopped = true;
+      clearInterval(beat);
+      clearInterval(sweep);
+      for (const room of rooms.values()) for (const seat of room.seats) clearTimeout(seat.leaves);
+      for (const socket of guests.keys()) socket.terminate();
+      server.closeAllConnections();
+      await new Promise((done) => server.close(done));
+    },
+  };
+}
+
+if (import.meta.main) {
+  const { PORT, ORIGENS = "", STUN_PORTA = "3478", STUN_URL, ATRAS_DO_NGINX, LIMITE_POR_ENDERECO } = process.env;
+  const origins = ORIGENS.split(",").map((origin) => origin.trim()).filter(Boolean);
+  if (!origins.length) throw new Error("Falta ORIGENS: os endereços do site que podem usar o serviço.");
+  const each = Number(LIMITE_POR_ENDERECO) || undefined;
+  const meeting = await startMeeting({ port: Number(PORT) || undefined, origins, stun: STUN_URL || null, proxied: ATRAS_DO_NGINX === "1", limits: each ? { socketsEach: each, roomsEach: each * 4 } : undefined });
+  const stun = Number(STUN_PORTA) ? await openStun(Number(STUN_PORTA)) : null;
+  console.info(`Encontro na porta ${meeting.port}${stun ? `, STUN na ${STUN_PORTA}/udp` : ", sem STUN"}.`);
+  const leave = async () => {
+    stun?.close();
+    await meeting.stop();
+    process.exit(0);
+  };
+  process.once("SIGTERM", leave);
+  process.once("SIGINT", leave);
+}

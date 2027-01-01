@@ -6,7 +6,7 @@ import { surpriseOf } from "./surprise.ts";
 import { readTrail, usedOf } from "./trail.ts";
 
 test("nenhuma fileira da galeria fica com buraco, com qualquer filtro", () => {
-  for (let count = 1; count <= 24; count++) {
+  for (let count = 1; count <= 30; count++) {
     const spans = spansOf(count);
     assert.equal(spans.length, count);
     let row = 0;
@@ -28,15 +28,15 @@ test("a surpresa é nova e serve no aparelho", () => {
     drawn.add(id);
   }
   // Todos os que servem têm a sua vez.
-  assert.deepEqual([...drawn].sort(), ["booth", "fold", "reply", "sky"]);
+  assert.deepEqual([...drawn].sort(), ["booth", "duet", "fold", "quiet", "reply", "sky"]);
 });
 test("vizinhos na galeria pedem coisas diferentes", () => {
   EXPERIMENTS.forEach(({ id, sense }, at) => assert.notEqual(sense, EXPERIMENTS[(at + 1) % EXPERIMENTS.length].sense, id));
 });
 test("sem nada novo que sirva por inteiro, vem um que funciona sem o sensor; sem nada novo, qualquer um", () => {
   const only = { senses: ["none", "location"], deep: false } as const;
-  const next = EXPERIMENTS.find(({ id }) => id === surpriseOf({ letters: 1, sky: 2, booth: 1, fold: 1, reply: 2 }, only, () => 0))!;
-  assert.ok(!["letters", "sky", "booth", "fold", "reply"].includes(next.id) && !("deep" in next));
+  const next = EXPERIMENTS.find(({ id }) => id === surpriseOf({ letters: 1, sky: 2, booth: 1, fold: 1, reply: 2, duet: 1, quiet: 1 }, only, () => 0))!;
+  assert.ok(!["letters", "sky", "booth", "fold", "reply", "duet", "quiet"].includes(next.id) && !("deep" in next));
   const all = Object.fromEntries(EXPERIMENTS.map(({ id }) => [id, 2]));
   const again = surpriseOf(all, only);
   assert.ok(EXPERIMENTS.some(({ id }) => id === again));

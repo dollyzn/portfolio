@@ -17,10 +17,20 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "celular", use: { ...devices["Pixel 7"] }, testMatch: /pages\.spec/ },
   ],
-  webServer: {
-    command: "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
-    env: { PORT: String(port) },
-    port,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
+      env: { PORT: String(port) },
+      port,
+      reuseExistingServer: !process.env.CI,
+    },
+    // Os experimentos para dois aparelhos: o serviço de verdade, e um endereço só para ele e o site, como faz o nginx.
+    {
+      command: "node servico/encontro.ts",
+      env: { PORT: "3004", STUN_PORTA: "0", ORIGENS: "http://localhost:3211", LIMITE_POR_ENDERECO: "200" },
+      port: 3004,
+      reuseExistingServer: !process.env.CI,
+    },
+    { command: "node servico/porta.ts", env: { PORT: "3211", SITE: String(port), ENCONTRO: "3004" }, port: 3211, reuseExistingServer: !process.env.CI },
+  ],
 });

@@ -1,11 +1,12 @@
 import { createLoop, onSize } from "../loop";
-import { SHEET } from "./portrait";
+import { SHEET } from "./frame";
+import { REACH, type Drawn } from "./sketch";
 
 export type Paint = { page: string; ink: string; rule: string; margin: string; pen: string; tip: string };
 export type Live = { line: Float32Array; /** O quadro em que a linha foi feita. */ box: { x: number; y: number; width: number; height: number } };
 
 /** Quanto tempo a caneta leva, em segundos. */
-export const PACE = { free: 9, sketch: 13, full: 18 } as const;
+export const PACE = { least: 8, loose: 11, rich: 15, full: 18 } as const;
 /** O espaço entre as pautas, em px. */
 const RULE = 34;
 
@@ -17,7 +18,7 @@ export function mountPaper(host: HTMLElement, { paint: first, still, live, onPen
   const dry = layer.getContext("2d")!;
   let colours = first;
   let [width, height, sharp, foot] = [1, 1, 1, 0.24];
-  let drawing: { line: Float32Array; at: number; clock: number; seconds: number; over: boolean } | null = null;
+  let drawing: { line: Float32Array; force: Float32Array; at: number; clock: number; seconds: number; over: boolean } | null = null;
   let fade = 0;
 
   const box = () => {
@@ -28,15 +29,17 @@ export function mountPaper(host: HTMLElement, { paint: first, still, live, onPen
     return { x: (width - wide) / 2, y: top + (low - top - tall) / 2, width: wide, height: tall };
   };
   /** Um trecho da linha pronta, na tinta que não se mexe mais. */
-  const lay = (to: CanvasRenderingContext2D, line: Float32Array, from: number, until: number, scale: number, x: number, y: number) => {
+  const lay = (to: CanvasRenderingContext2D, { line, force }: Drawn, from: number, until: number, scale: number, x: number, y: number) => {
     to.strokeStyle = colours.ink;
     to.lineCap = to.lineJoin = "round";
     const EACH = 10;
     for (let at = from; at < until; at += EACH) {
       const end = Math.min(until, at + EACH);
       // A pressão da mão muda devagar.
-      to.globalAlpha = 0.86;
-      to.lineWidth = scale * (0.62 + 0.2 * Math.sin(at * 0.011) + 0.12 * Math.sin(at * 0.037));
+      // Fora da folha a linha some aos poucos: ela vem de algum lugar e continua.
+      const out = Math.max(-line[at * 2], line[at * 2] - SHEET.width);
+      to.globalAlpha = 0.9 * Math.min(1, Math.max(0, 1 - out / (REACH - 8)));
+      to.lineWidth = scale * force[at] * (1.5 + 0.2 * Math.sin(at * 0.011) + 0.09 * Math.sin(at * 0.037));
       to.beginPath();
       to.moveTo(x + line[at * 2] * scale, y + line[at * 2 + 1] * scale);
       for (let spot = at + 1; spot <= end; spot++) to.lineTo(x + line[spot * 2] * scale, y + line[spot * 2 + 1] * scale);
@@ -53,7 +56,7 @@ export function mountPaper(host: HTMLElement, { paint: first, still, live, onPen
     wipe();
     if (!drawing) return;
     const { x, y, width: wide } = box();
-    lay(dry, drawing.line, 0, drawing.at, wide / SHEET.width, x, y);
+    lay(dry, drawing, 0, drawing.at, wide / SHEET.width, x, y);
   };
   const unsize = onSize(host, (across, down) => {
     [width, height] = [across, down];
@@ -137,7 +140,7 @@ export function mountPaper(host: HTMLElement, { paint: first, still, live, onPen
         const part = Math.min(1, drawing.clock / drawing.seconds);
         const eased = part < 1 ? part ** 1.7 * (1 - part) + (1 - (1 - part) ** 1.5) * part : 1;
         drawing.at = still ? count : Math.min(count, Math.max(before, Math.round(eased * count)));
-        lay(dry, line, before, drawing.at, scale, x, y);
+        lay(dry, drawing, before, drawing.at, scale, x, y);
         const turn = drawing.at > 8 ? Math.abs(Math.atan2(line[drawing.at * 2 + 1] - line[drawing.at * 2 - 7], line[drawing.at * 2] - line[drawing.at * 2 - 8]) - Math.atan2(line[drawing.at * 2 - 7] - line[drawing.at * 2 - 15], line[drawing.at * 2 - 8] - line[drawing.at * 2 - 16])) : 0;
         onPen(still ? 0 : ((drawing.at - before) * scale) / Math.max(seconds, 0.004) / Math.min(width, height), turn);
         if (drawing.at >= count) {
@@ -167,8 +170,8 @@ export function mountPaper(host: HTMLElement, { paint: first, still, live, onPen
       redo();
     },
     /** Põe a caneta no papel. */
-    trace(line: Float32Array, seconds: number) {
-      drawing = { line, at: 0, clock: 0, seconds, over: false };
+    trace({ line, force }: Drawn, seconds: number) {
+      drawing = { line, force, at: 0, clock: 0, seconds, over: false };
       wipe();
     },
     /** Termina de uma vez. */
@@ -183,7 +186,7 @@ export function mountPaper(host: HTMLElement, { paint: first, still, live, onPen
       const to = sheet.getContext("2d")!;
       to.fillStyle = colours.page;
       to.fillRect(0, 0, sheet.width, sheet.height);
-      if (drawing) lay(to, drawing.line, 0, drawing.line.length / 2 - 1, 5, 0, 0);
+      if (drawing) lay(to, drawing, 0, drawing.line.length / 2 - 1, 5, 0, 0);
       return sheet;
     },
     stop() {

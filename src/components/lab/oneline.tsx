@@ -15,9 +15,9 @@ import { createSpeaker } from "@/lab/audio/speaker";
 import { keep, keepCanvas } from "@/lab/keep";
 import { faceLine, nobody } from "@/lab/oneline/face";
 import { mountPaper, PACE, type Live, type Paint, type Paper } from "@/lab/oneline/paper";
-import { draw, metresOf, sit, svgOf, type Sitting } from "@/lab/oneline/portrait";
+import { draw, LOOK_IDS, metresOf, SHEET, sit, svgOf, thumbOf, type Drawings, type LookId } from "@/lab/oneline/portrait";
 import { createScratch } from "@/lab/oneline/scratch";
-import type { LookId } from "@/lab/oneline/strokes";
+import { adviceOf, steady, unlens, type Advice } from "@/lab/oneline/steady";
 import { lengthOf } from "@/lab/oneline/thread";
 import { openReader, type Point } from "@/lab/senses/reader";
 import { openWatcher } from "@/lab/senses/watcher";
@@ -29,11 +29,28 @@ const PAINT: Record<"light" | "dark", Paint> = {
   light: { page: "#f7f4ea", ink: "#1d3fbb", rule: "#d5e0ea", margin: "#eeb3ae", pen: "rgb(29 63 187 / 0.22)", tip: "#c9a24a" },
   dark: { page: "#0f1430", ink: "#dfe6ff", rule: "#1c2450", margin: "#5b2f52", pen: "rgb(223 230 255 / 0.22)", tip: "#c9a24a" },
 };
-const LOOKS: readonly LookId[] = ["free", "sketch", "full"];
 /** Maior que isto, a foto só pesa: o desenho sai de uma folha pequena. */
 const LARGEST = 1100;
+/** Quantos quadros viram um retrato: um pouco mais de meio segundo. */
+const FRAMES = 14;
 /** As caras que o rosto de ninguém sabe fazer. */
 const FACES = [{ smile: 0.15, gape: 0 }, { smile: 0.95, gape: 0 }, { smile: -0.3, gape: 1 }, { smile: -0.75, gape: 0 }] as const;
+
+type Gauge = { paint: CanvasRenderingContext2D | null; at: number; light: [number, number] | null };
+/** O claro de cada metade do rosto, lido quatro vezes por segundo em uma cópia de poucos pontos. */
+function lightOn(meter: Gauge, face: Point[], video: HTMLVideoElement) {
+  const now = performance.now();
+  if (now - meter.at < 250) return meter.light;
+  meter.at = now;
+  meter.paint ??= Object.assign(document.createElement("canvas"), { width: 16, height: 8 }).getContext("2d", { willReadFrequently: true });
+  if (!meter.paint) return null;
+  const [left, right, top, low] = [Math.min(face[234].x, face[454].x), Math.max(face[234].x, face[454].x), face[151].y, face[17].y];
+  meter.paint.drawImage(video, left * video.videoWidth, top * video.videoHeight, (right - left) * video.videoWidth, (low - top) * video.videoHeight, 0, 0, 16, 8);
+  const { data } = meter.paint.getImageData(0, 0, 16, 8);
+  const halves: [number, number] = [0, 0];
+  for (let at = 0; at < 128; at++) halves[at % 16 < 8 ? 0 : 1] += (data[at * 4] * 0.3 + data[at * 4 + 1] * 0.59 + data[at * 4 + 2] * 0.11) / 255 / 64;
+  return (meter.light = halves);
+}
 
 export default function OnelineLab() {
   const t = useTranslations("lab.items.oneline");
@@ -46,54 +63,59 @@ export default function OnelineLab() {
   const scratch = useRef<ReturnType<typeof createScratch> | null>(null);
   const seen = useRef<{ face: Point[]; ratio: number } | null>(null);
   const shown = useRef<Point[] | null>(null);
+  const frames = useRef<Point[][]>([]);
+  const gauge = useRef<Gauge>({ paint: null, at: 0, light: null });
   const doll = useRef({ x: 0, y: 0, yaw: 0.3, pitch: 0, smile: 0, gape: 0, face: 0, clock: 0, wink: 2, wild: 0 });
   const work = useRef<AbortController | null>(null);
-  const [sitting, setSitting] = useState<Sitting | null>(null);
-  const [line, setLine] = useState<Float32Array | null>(null);
-  const [look, setLook] = useState<LookId>("sketch");
+  const [drawn, setDrawn] = useState<Drawings | null>(null);
+  const [look, setLook] = useState<LookId>("loose");
   const [phase, setPhase] = useState<"open" | "reading" | "drawing" | "done">("open");
   const [part, setPart] = useState(0);
   const [count, setCount] = useState(0);
-  const [found, setFound] = useState(false);
+  const [extra, setExtra] = useState(1);
+  const [advice, setAdvice] = useState<Advice | "lost">("lost");
+  const [byCamera, setByCamera] = useState(false);
   const [broken, setBroken] = useState(false);
 
   const camera = useSense(
     (opening) =>
       openWatcher("portrait", opening, ([face], _, video) => {
         seen.current = face ? { face, ratio: video.videoWidth / video.videoHeight } : null;
-        setFound(!!face);
-      }),
+        frames.current = face ? [...frames.current.slice(1 - FRAMES), face] : [];
+        setAdvice(face ? adviceOf(face, lightOn(gauge.current, face, video)) : "lost");
+      }, setExtra),
     {
       onStart: () => again(),
       onStop() {
         seen.current = shown.current = null;
-        setFound(false);
+        frames.current = [];
+        setAdvice("lost");
         setCount(0);
       },
     },
   );
   const watched = camera.state === "on";
+  const found = advice !== "lost";
+  const line = drawn?.[look].line ?? null;
 
   const again = () => {
     work.current?.abort();
     paper.current?.clear();
     setPhase("open");
-    setLine(null);
-    setSitting(null);
+    setDrawn(null);
     setBroken(false);
   };
-  const trace = async (who: Sitting, how: LookId) => {
+  const trace = async (who: ReturnType<typeof sit>) => {
     work.current?.abort();
     const mine = new AbortController();
     work.current = mine;
     try {
-      const drawn = await draw(who, how, mine.signal);
+      const made = await draw(who, mine.signal);
       if (mine.signal.aborted) return;
-      if (drawn.length < 40) throw new Error("vazio");
-      setSitting(who);
-      setLine(drawn);
+      if (made.loose.line.length < 40) throw new Error("vazio");
+      setDrawn(made);
       setPhase("drawing");
-      paper.current?.trace(drawn, PACE[how]);
+      paper.current?.trace(made[look], PACE[look]);
     } catch {
       if (mine.signal.aborted) return;
       again();
@@ -104,13 +126,17 @@ export default function OnelineLab() {
     const eye = camera.read();
     if (!eye || !seen.current) return;
     setPhase("reading");
+    setByCamera(true);
+    // Vários quadros viram um rosto só: nem tremor, nem olho fechado.
+    const before = frames.current;
     const image = await createImageBitmap(eye.video);
     const { groups, mask } = await eye.reader.cut(await createImageBitmap(image));
-    const who = sit(image, groups[0], mask, true);
+    const face = groups[0] ?? before.at(-1);
+    const who = sit(image, face && unlens(steady(before, face), image.width, image.height), mask, true);
     image.close();
     // A foto já está no papel: a câmera não tem mais o que fazer.
     camera.stop();
-    await trace(who, look);
+    await trace(who);
   };
   const showFile = async (chosen: Blob | undefined) => {
     if (!chosen) return;
@@ -118,6 +144,7 @@ export default function OnelineLab() {
     camera.stop();
     again();
     setPhase("reading");
+    setByCamera(false);
     const mine = new AbortController();
     work.current = mine;
     try {
@@ -126,14 +153,14 @@ export default function OnelineLab() {
       const image = await createImageBitmap(whole, { resizeWidth: Math.round(whole.width * size), resizeHeight: Math.round(whole.height * size), resizeQuality: "high" });
       whole.close();
       // Sem o modelo dá para desenhar: só não dá para separar a pessoa do fundo.
-      const reader = await openReader("portrait", { signal: mine.signal, progress: setPart }).catch(() => null);
+      const reader = await openReader("portrait", { signal: mine.signal, progress: (value) => setPart(value * 0.7) }, undefined, (value) => setPart(0.7 + value * 0.3)).catch(() => null);
       if (mine.signal.aborted) return;
       const { groups, mask } = reader ? await reader.cut(await createImageBitmap(image)) : { groups: [], mask: null };
       reader?.stop();
       if (mine.signal.aborted) return;
       const who = sit(image, groups[0], mask, false);
       image.close();
-      await trace(who, look);
+      await trace(who);
     } catch {
       if (mine.signal.aborted) return;
       setPhase("open");
@@ -214,7 +241,8 @@ export default function OnelineLab() {
     return !!paper.current;
   });
 
-  const says = count ? String(count) : phase === "reading" ? (part > 0 && part < 1 ? t("loading", { part: format.number(part, { style: "percent" }) }) : t("reading")) : phase === "done" && line ? t("long", { metres: format.number(metresOf(lengthOf(line)), { maximumFractionDigits: 1 }) }) : phase === "open" ? (watched ? t(found ? "you" : "lost") : t("nobody")) : null;
+  const waiting = byCamera ? extra : part;
+  const says = count ? String(count) : phase === "reading" ? (waiting > 0 && waiting < 1 ? t("loading", { part: format.number(waiting, { style: "percent" }) }) : t("reading")) : phase === "done" && line ? t("long", { metres: format.number(metresOf(lengthOf(line)), { maximumFractionDigits: 1 }) }) : phase === "open" ? (watched ? t(`advice.${advice}`) : t("nobody")) : null;
 
   return (
     <div
@@ -236,7 +264,7 @@ export default function OnelineLab() {
         onClick={() => void (doll.current.face = (doll.current.face + 1) % FACES.length)}
       />
       <p role="status" className={cn(scrawl.className, "lab-oneline-says")} data-big={count || undefined}>
-        {says && <span key={count || phase}>{says}</span>}
+        {says && <span key={count || (phase === "open" && watched ? advice : phase)}>{says}</span>}
       </p>
       {failed && <Failed />}
       <Controls>
@@ -248,16 +276,23 @@ export default function OnelineLab() {
         )}
         {(phase === "done" || phase === "drawing") && (
           <div role="group" aria-label={t("look")} className="lab-oneline-looks">
-            {LOOKS.map((one) => (
+            {LOOK_IDS.map((one) => (
               <button
                 key={one}
                 type="button"
                 aria-pressed={look === one}
                 onClick={() => {
                   setLook(one);
-                  if (sitting) void trace(sitting, one);
+                  if (!drawn) return;
+                  setPhase("drawing");
+                  paper.current?.trace(drawn[one], PACE[one]);
                 }}
               >
+                {drawn && (
+                  <svg viewBox={`0 0 ${SHEET.width} ${SHEET.height}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={one === "full" ? 0.9 : 2.4} strokeLinecap="round" strokeLinejoin="round">
+                    <path d={thumbOf(drawn[one].line)} />
+                  </svg>
+                )}
                 {t(`looks.${one}`)}
               </button>
             ))}
@@ -280,7 +315,14 @@ export default function OnelineLab() {
                 <Download aria-hidden className="size-4.5" />
                 SVG
               </button>
-              <button type="button" onClick={again} className="button border border-line bg-raised text-[0.9375rem]">
+              <button
+                type="button"
+                onClick={() => {
+                  again();
+                  if (byCamera) camera.start();
+                }}
+                className="button border border-line bg-raised text-[0.9375rem]"
+              >
                 <RotateCcw aria-hidden className="size-4.5" />
                 {t("again")}
               </button>

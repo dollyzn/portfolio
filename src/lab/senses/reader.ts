@@ -5,7 +5,7 @@ import type { Asked, Mask, Point, Told } from "./vision.worker";
 export type { Mask, Point };
 
 /** O modelo em uma linha de trabalho deste aparelho: entra imagem, saem pontos. Serve à câmera e à foto. */
-export async function openReader(model: Model, { signal, progress }: Pick<Opening, "signal" | "progress">, onSeen: (groups: Point[][]) => void = () => {}) {
+export async function openReader(model: Model, { signal, progress }: Pick<Opening, "signal" | "progress">, onSeen: (groups: Point[][]) => void = () => {}, onExtra: (part: number) => void = () => {}) {
   progress(0);
   const worker = new Worker(new URL("./vision.worker.ts", import.meta.url), { type: "module" });
   const ask = (message: Asked, move: Transferable[] = []) => worker.postMessage(message, move);
@@ -17,6 +17,7 @@ export async function openReader(model: Model, { signal, progress }: Pick<Openin
     worker.onerror = () => fail(new SenseError("failed"));
     worker.onmessage = ({ data }: MessageEvent<Told>) => {
       if (data.type === "progress") progress(data.part);
+      else if (data.type === "extra") onExtra(data.part);
       else if (data.type === "ready") done();
       else if (data.type === "failed") fail(new SenseError("failed"));
       else if (data.type === "cut") answer?.(data);

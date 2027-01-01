@@ -441,4 +441,185 @@ function FoldPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, fold: FoldPreview };
+/** O círculo de luz passa pela parede, e o pássaro de bronze nunca está onde estava. */
+function TorchPreview() {
+  const scene = (
+    <>
+      <rect width="600" height="380" fill="var(--torch-wall)" />
+      <path d="M0 322h600v58H0z" fill="var(--torch-floor)" />
+      {[[52, 92, 150, 176], [248, 70, 126, 126], [424, 84, 132, 184]].map(([x, y, wide, tall], at) => (
+        <g key={x}>
+          <rect x={x - 12} y={y - 12} width={wide + 24} height={tall + 24} fill="var(--torch-gold)" />
+          <rect x={x - 3} y={y - 3} width={wide + 6} height={tall + 6} fill="none" stroke="#5f3d10" strokeWidth="2" opacity="0.6" />
+          <rect x={x} y={y} width={wide} height={tall} fill={["#3b2c22", "#24407c", "#d9cdb4"][at]} />
+        </g>
+      ))}
+      <path d="M72 268c2-44 24-62 46-66h20c22 4 42 22 44 66Z" fill="#3d2c4e" />
+      <ellipse cx="128" cy="168" rx="30" ry="38" fill="#dda172" />
+      <path d="M96 168c-4-40 14-56 34-56s36 14 32 56c-8-22-18-30-32-30s-28 10-34 30Z" fill="#1c110c" />
+      <circle cx="290" cy="106" r="17" fill="#f5dd9a" />
+      <path d="M248 162c40-18 84-12 126-2v36H248Z" fill="#16224e" />
+      <path d="M440 110h58v80h-58z" fill="#1f3a5f" />
+      <circle cx="512" cy="134" r="28" fill="#e3a92f" />
+      <path d="M470 176l74 18-32 62-56-24Z" fill="#c8502f" />
+    </>
+  );
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#07090c" />
+      <g opacity="0.1">{scene}</g>
+      <clipPath id="lab-beam">
+        <circle className="lab-torch-beam" cx="310" cy="140" r="118" />
+      </clipPath>
+      <g clipPath="url(#lab-beam)">
+        {scene}
+        <path d="M292 56c-22 0-34-12-34-26 0-12 8-20 20-22 2-8 10-12 18-10 8 2 12 8 12 16l10 4-10 5c0 20-4 33-16 33Zm-34-16-20 8 24 2ZM288 56v4m8-4v4" transform="translate(10 -4)" fill="#9c6a33" stroke="#5f3d10" strokeWidth="2" />
+      </g>
+      <circle className="lab-torch-beam" cx="310" cy="140" r="118" fill="none" stroke="#ffe3b0" strokeWidth="3" opacity="0.5" />
+    </svg>
+  );
+}
+
+/** As cordas dos dois lados do piano, que se cruzam e acendem. */
+function DuetPreview() {
+  const low = [70, 180, 290, 400, 510];
+  const high = [40, 100, 160, 220, 280, 340, 400, 460, 520, 580];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--duet-ground)" />
+      <path d="M0 62h600v70C500 150 470 280 290 300H0Z" fill="var(--duet-frame)" />
+      <g stroke="var(--duet-low)" strokeWidth="3">
+        {low.flatMap((x) => [-16, 0, 16].map((by) => <path key={x + by} d={`M${x + by} 62L${x * 0.72 + by + 150} 300`} opacity="0.6" />))}
+      </g>
+      <g stroke="var(--duet-high)" strokeWidth="2">
+        {high.map((x) => (
+          <path key={x} d={`M${x} 300L${x * 0.86 + 8} 62`} opacity="0.7" />
+        ))}
+      </g>
+      <path className="lab-duet-hum" d="M286 62Q344 170 358 300Q300 190 286 62Z" fill="var(--duet-low)" />
+      <path className="lab-duet-hum lab-duet-late" d="M340 300Q302 170 300 62Q340 180 340 300Z" fill="var(--duet-high)" />
+      <circle className="lab-duet-glow" cx="318" cy="178" r="24" fill="var(--duet-glow)" />
+      {low.map((x, at) => (
+        <rect key={x} x={x - 50} y="-20" width="100" height="82" rx="10" fill={at === 2 ? "var(--duet-low)" : "#fff6ee"} />
+      ))}
+      {high.map((x, at) => (
+        <rect key={x} x={x - 27} y="300" width="54" height="100" rx="8" fill={at === 5 ? "var(--duet-high)" : "#fff6ee"} />
+      ))}
+    </svg>
+  );
+}
+
+/** O bicho de massinha que canta, e os arcos que acendem com a nota. */
+function FacesPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--faces-ground)" />
+      <g strokeWidth="9" strokeLinecap="round">
+        {[0, 1, 2, 3, 4].map((at) => (
+          <path key={at} className={at === 1 || at === 3 ? "lab-faces-arc" : undefined} style={{ animationDelay: `${at * -0.8}s` }} d={`M${150 - at * 26} ${212 - at * 8}A${156 + at * 27} ${156 + at * 27} 0 0 1 ${450 + at * 26} ${212 - at * 8}`} stroke="var(--faces-ring)" />
+        ))}
+      </g>
+      <g className="lab-faces-head">
+        <path d="M222 130C196 96 186 74 190 48M378 130C404 96 414 74 410 48" stroke="#7644e6" strokeWidth="26" strokeLinecap="round" />
+        <circle cx="190" cy="46" r="19" fill="#ff5f7e" />
+        <circle cx="410" cy="46" r="19" fill="#ff5f7e" />
+        <path d="M300 84c92 0 132 50 132 122 0 110-50 190-132 190S168 316 168 206c0-72 40-122 132-122Z" fill="#8350f2" />
+        <path d="M300 84c92 0 132 50 132 122 0 40-7 76-20 106 8-110-50-190-178-210 18-12 40-18 66-18Z" fill="#9b6dff" opacity="0.6" />
+        <circle cx="252" cy="186" r="33" fill="#fffdf6" />
+        <circle cx="348" cy="186" r="33" fill="#fffdf6" />
+        <circle cx="260" cy="188" r="16" fill="#140a22" />
+        <circle cx="340" cy="188" r="16" fill="#140a22" />
+        <circle cx="255" cy="181" r="5" fill="#fff" />
+        <circle cx="335" cy="181" r="5" fill="#fff" />
+        <g className="lab-faces-brow" stroke="var(--faces-brow)" strokeWidth="18" strokeLinecap="round">
+          <path d="M216 136q26-16 62-6M322 130q36-10 62 6" />
+        </g>
+        <g className="lab-faces-mouth">
+          <ellipse cx="300" cy="288" rx="52" ry="40" fill="#ff5f7e" />
+          <ellipse cx="300" cy="288" rx="43" ry="32" fill="#33051a" />
+          <ellipse cx="300" cy="308" rx="26" ry="11" fill="#ff7d8f" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/** A janela embaçada à noite, e o dedo que desenha nela. */
+function GlassPreview() {
+  const lights = [[70, 90, 34, 0], [150, 210, 46, 1], [250, 70, 28, 2], [330, 250, 52, 3], [430, 120, 40, 0], [520, 230, 44, 1], [560, 70, 30, 2], [210, 310, 36, 1], [460, 330, 40, 3]] as const;
+  const street = (
+    <>
+      <rect width="600" height="380" fill="var(--glass-sky)" />
+      <path d="M0 200h80v-70h70v90h60v-130h90v150h70V120h80v110h60v-60h90v210H0Z" fill="var(--glass-wall)" />
+      {lights.map(([x, y, size, colour]) => (
+        <circle key={x} cx={x} cy={y} r={size} fill={["#ffb347", "#ff5d6c", "#5ad1ff", "#ffe9a8"][colour]} opacity="0.75" />
+      ))}
+    </>
+  );
+  const face = "M232 118v52M368 118v52M196 216q104 110 208 0";
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      {street}
+      <rect width="600" height="380" fill="var(--glass-mist)" opacity="0.86" />
+      <mask id="lab-finger">
+        <path className="lab-glass-finger" pathLength="1" d={face} stroke="#fff" strokeWidth="30" strokeLinecap="round" />
+        <path className="lab-glass-run" pathLength="1" d="M300 262v84" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
+      </mask>
+      <g mask="url(#lab-finger)">{street}</g>
+    </svg>
+  );
+}
+
+/** As peças de uma fila em curva, de trás para a frente: onde ficam e o tamanho. */
+const ROW = Array.from({ length: 15 }, (_, at) => {
+  const part = at / 14;
+  return { x: Math.round(70 + part * 440 + Math.sin(part * 6) * 18), y: Math.round(150 + Math.sin(part * Math.PI * 1.9 + 0.3) * 62 + part * 70), at };
+});
+function DominoPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--domino-table)" />
+      {[...ROW].sort((a, b) => a.y - b.y).map(({ x, y, at }) => (
+        <g key={at} transform={`translate(${x} ${y})`}>
+          <path d="M0 78h40l34 26H34Z" fill="#000" opacity="0.16" />
+          <g className="lab-domino-tile" style={{ animationDelay: `${at * 90}ms` }}>
+            <path d="M40 4l9 6v74l-9-6Z" fill="var(--domino-edge)" />
+            <rect width="42" height="80" rx="5" fill="var(--domino-tile)" />
+            <path d="M8 40h26" stroke="var(--domino-dot)" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="12" cy="12" r="4" fill="var(--domino-dot)" />
+            <circle cx="30" cy="28" r="4" fill="var(--domino-dot)" />
+            <circle cx="21" cy={at % 2 ? 60 : 52} r="4" fill="var(--domino-dot)" />
+            {at % 3 > 0 && <circle cx="12" cy="68" r="4" fill="var(--domino-dot)" />}
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** A capivara na água, e o bem-te-vi que pousa nela quando ninguém mexe. */
+function QuietPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--quiet-sky)" />
+      <circle cx="170" cy="118" r="58" fill="var(--quiet-sun)" />
+      <path d="M0 196C90 130 170 190 260 168S430 110 600 172V240H0Z" fill="var(--quiet-leaf)" />
+      <path d="M0 214q22-26 44-4t40-2 46-6 42 6 50-8 44 8 48-6 46 4 52-8 44 6 50-4 46 4 48-4V250H0Z" fill="var(--quiet-ink)" />
+      <rect y="240" width="600" height="140" fill="var(--quiet-water)" />
+      <path d="M40 268q60 5 120 0q-60-5-120 0M430 262q50 5 110 0q-60-5-110 0M90 344q70 6 150 0q-70-6-150 0M380 340q60 6 140 0q-70-6-140 0" fill="var(--quiet-paper)" />
+      <g transform="translate(310 346) scale(1.55)">
+        <path d="M-77 -30C-87 -46 -84 -78 -52 -88C-20 -98 18 -92 38 -86C44 -92 50 -100 62 -102C78 -104 96 -98 106 -92C114 -86 114 -66 108 -60C96 -54 80 -54 68 -52C64 -42 60 -35 56 -30Z" fill="var(--quiet-ink)" />
+        <path d="M-60 -70q9 3 18 1q-9-4-18-1M-34 -78q9 3 18 1q-9-4-18-1M-4 -74q9 4 18 3q-8-5-18-3M-50 -50q9 3 18 1q-9-4-18-1M-18 -56q9 4 18 3q-8-5-18-3M12 -52q9 4 18 4q-8-6-18-4" fill="var(--quiet-sun)" />
+        <path d="M52 -98C48 -112 60 -116 64 -104Z" fill="var(--quiet-ink)" />
+        <circle className="lab-quiet-eye" cx="80" cy="-88" r="4" fill="var(--quiet-paper)" />
+      </g>
+      <g className="lab-quiet-bird">
+        <g transform="translate(262 208) scale(0.95)">
+          <path d="M-20 -30L-62 2L-50 8L-12 -14Z" fill="var(--quiet-ink)" /><path d="M-24 -22C-26 -44 -8 -58 12 -60C30 -62 40 -50 36 -38C34 -18 20 -6 2 -6C-12 -6 -22 -12 -24 -22Z" fill="var(--quiet-gold)" /><path d="M-26 -18C-30 -42 -14 -58 8 -58C2 -44 -2 -28 -26 -18Z" fill="var(--quiet-ink)" /><path d="M2 -56C6 -72 22 -78 34 -72C42 -68 44 -60 42 -54C32 -46 14 -46 2 -56Z" fill="var(--quiet-paper)" /><path d="M4 -62C10 -78 28 -80 38 -70C28 -72 14 -70 4 -62ZM0 -56C12 -66 30 -66 44 -60C34 -52 16 -50 0 -56ZM42 -63L62 -60L42 -58Z" fill="var(--quiet-ink)" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, fold: FoldPreview };

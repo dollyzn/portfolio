@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Twenty-two experiments with camera, sound and motion."
+      "body": "Twenty-eight experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Twenty-two toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Twenty-eight toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -1589,7 +1589,21 @@
         "split": "Two on one screen",
         "whole": "Whole pond",
         "feed": "Throw food",
-        "blocked": "The browser did not allow another window. Here are two on the same screen."
+        "blocked": "The browser did not allow another window. Here are two on the same screen.",
+        "sceneFar": "A pond seen from above, with colourful koi and lotus leaves. One side continues on the other device's screen.",
+        "countFar": "fish, here and on the other device.",
+        "countOne": "fish, all back here.",
+        "why": "The pond spreads over both screens, and the fish swim from one to the other.",
+        "sides": "Where the other device is",
+        "swipe": "Put the screens together and drag your finger from this one to the other. Or choose the side it is on:",
+        "where": "Which side is the other device on?",
+        "side": {
+          "left": "Left",
+          "right": "Right",
+          "top": "Above",
+          "bottom": "Below"
+        },
+        "move": "Change side"
       },
       "typing": {
         "title": "Typing print",
@@ -2058,12 +2072,10 @@
         "hintTouch": "Tap the face to change its expression. To draw yours, turn on the camera or upload a photo.",
         "scene": "A ruled notebook with a face drawn in a single blue pen line. It looks at the cursor and blinks. With the camera on, the line becomes the face of whoever is in front of it.",
         "sceneDone": "A portrait drawn with one continuous blue pen line in a notebook.",
-        "why": "The camera shows your face to the line, and the pen draws the portrait.",
+        "why": "The camera shows your face to the line, and the pen makes four versions of the same moment. An arm's length and light from the front help.",
         "privacy": "The image is read on this device and is never sent or stored. The camera turns off when the drawing starts.",
         "without": "You can upload a photo instead. It does not leave the device either.",
         "nobody": "This is nobody",
-        "you": "Is that you?",
-        "lost": "Where are you?",
         "reading": "Taking a good look…",
         "loading": "Sharpening the pen, {part}",
         "long": "One line, {metres} m long on A4",
@@ -2071,14 +2083,23 @@
         "upload": "Upload a photo",
         "broken": "This image could not be drawn. Try another one, with the face well lit.",
         "finish": "Finish",
-        "again": "Another portrait",
-        "look": "Stroke",
+        "again": "Try again",
+        "look": "Four versions of the same moment",
         "looks": {
-          "free": "Loose",
-          "sketch": "Sketch",
-          "full": "Dense"
+          "least": "Minimal",
+          "loose": "Loose",
+          "rich": "Detailed",
+          "full": "Full"
         },
-        "file": "one-line-portrait"
+        "file": "one-line-portrait",
+        "advice": {
+          "lost": "Where are you?",
+          "near": "Move back a little",
+          "far": "Come closer",
+          "dark": "Your face needs light",
+          "side": "Turn to the light",
+          "ready": "That looks good"
+        }
       },
       "fold": {
         "title": "Origami",
@@ -2114,12 +2135,146 @@
         "undo": "Undo",
         "flip": "Turn over",
         "renew": "New sheet"
+      },
+      "torch": {
+        "title": "Torch",
+        "line": "A museum in the dark, and a torch in your hand. Something in there only moves in the dark.",
+        "metaDescription": "A dark museum to explore with a torch: your phone becomes the torch and lights up the computer screen.",
+        "hint": "Move the cursor to light things up. Connect your phone and it becomes the torch.",
+        "hintTouch": "Drag your finger to light things up. With a computer nearby, this phone becomes the torch.",
+        "scene": "A museum at night. A circle of light passes over six paintings on the wall. The arrow keys move the light.",
+        "works": {
+          "sitter": "The one who notices",
+          "moons": "Three moons",
+          "grapes": "Snack",
+          "sea": "Sea with nothing in it",
+          "empty": "Untitled",
+          "sparks": "Daytime shapes"
+        },
+        "count": "{found} of {all}",
+        "start": "Six things here only show up if you go looking.",
+        "finds": {
+          "bird": "A bronze bird. Was it there before?",
+          "grapes": "There were more grapes on this plate.",
+          "lamp": "The lighthouse only lights up when nobody is looking.",
+          "stars": "The canvas kept the light and drew in the dark.",
+          "whale": "At an angle, the light shows the whale under the paint.",
+          "home": "The bird found an empty frame and stayed."
+        },
+        "lamp": "Torch",
+        "point": "Point it at the computer screen.",
+        "drag": "Drag your finger on the lens to move the light.",
+        "centre": "Recentre the aim",
+        "why": "Moving the phone aims the torch. Hold it like a real one and tap recentre.",
+        "privacy": "Only the direction of the aim goes to the other device. Nothing is stored.",
+        "without": "Drag your finger on the lens to move the light.",
+        "pairWhy": "The phone becomes the torch, and the museum stays on the larger screen."
+      },
+      "duet": {
+        "title": "Piano for two",
+        "line": "Two screens, one piano. On your own, a partner plays along with you.",
+        "metaDescription": "A piano split between two devices: each person plays on one screen, and the other's notes arrive in time with the beat.",
+        "hint": "Play the keys at the bottom or sweep the strings. The ones at the top are your partner's.",
+        "hintTouch": "Play the keys at the bottom or sweep the strings. The ones at the top are your partner's.",
+        "scene": "A piano seen from inside. Your keys are at the bottom, your partner's at the top, and the strings cross in the middle. On a keyboard, the A row plays your half and the Q row plays the other.",
+        "loading": "Tuning the piano: {part}",
+        "lost": "The piano did not arrive. Check your connection and reload the page.",
+        "role": "{half, select, low {You play the chords} other {You play the melody}}. {with, select, person {The other person} other {The virtual partner}} plays {half, select, low {the melody} other {the chords}}.",
+        "swap": "Swap sides",
+        "baseOn": "Mute the beat",
+        "baseOff": "Bring in the beat",
+        "pairWhy": "Each screen becomes half of the same piano. The other person's notes arrive in time with the beat."
+      },
+      "faces": {
+        "title": "Face synth",
+        "line": "Your face is the instrument: your mouth sings and your eyebrows pick the note.",
+        "metaDescription": "A synth played by pulling faces: your mouth opens the filter, your eyebrows change the note and tilting your head changes the effect.",
+        "hint": "Hold the button down to open its mouth. Up and down changes the note, and side to side, the effect.",
+        "hintTouch": "Hold a finger on the screen to open its mouth. Up and down changes the note, and side to side, the effect.",
+        "scene": "A violet clay creature with horns that pulls faces and sings. Seven arcs behind it show the note. Space opens its mouth, the up and down arrows change the note, and the side arrows change the effect.",
+        "why": "With the camera, it copies you. Open your mouth to sing, move your eyebrows to change the note and tilt your head for the effect.",
+        "privacy": "The image is read on this device and thrown away at once. Nothing is sent or recorded.",
+        "without": "Hold the button or a finger on the screen: it sings just the same.",
+        "learning": "Keep a straight face for one second.",
+        "again": "Learn my face again",
+        "baseOn": "Mute the beat",
+        "baseOff": "Bring in the beat",
+        "missing": "I can't find your face. Face the camera, with light on your face."
+      },
+      "glass": {
+        "title": "Note on glass",
+        "line": "Write on a foggy window with your finger. Whoever gets it has to breathe on it to read.",
+        "metaDescription": "Write or draw a note on foggy glass and send it as a link. Whoever opens it has to breathe on the screen to read it.",
+        "hint": "Write or draw on the glass. The note becomes a link, and only shows up for someone who breathes on the window.",
+        "hintTouch": "Write or draw on the glass with your finger. The note becomes a link, and only shows up for someone who breathes on the window.",
+        "sceneWrite": "A foggy window, with the street and the rain outside. Your finger clears a path through the fog. To write with the keyboard, use the text field.",
+        "sceneRead": "A clear window, with the street and the rain outside. There is a note on the glass that only shows when it fogs up.",
+        "type": "Or type here",
+        "clear": "Wipe the glass",
+        "make": "Make the link",
+        "made": "The note is in the link.",
+        "anyone": "It does not go through this site. Anyone with the link can read it, so don't write passwords or secrets.",
+        "copy": "Copy the link",
+        "copied": "Copied",
+        "share": "Send",
+        "preview": "See how it arrives",
+        "more": "Change it",
+        "full": "The glass is full. Make the link, or wipe it to start over.",
+        "broken": "This link arrived incomplete. Ask for it again, or write your own.",
+        "blow": "Breathe",
+        "answer": "Write back",
+        "back": "Keep writing",
+        "stranger": "This was written by whoever sent the link, not by this site.",
+        "again": "This is how it arrives. The fog fades, and you can breathe on it again.",
+        "says": "The note says: {text}",
+        "drawing": "A drawing appeared.",
+        "why": "There is a note on this glass. Blow into the microphone to fog it up.",
+        "privacy": "The sound is heard on this device and thrown away at once. Nothing is sent or recorded.",
+        "without": "Rub the glass with your finger or cursor, or use the Breathe button."
+      },
+      "domino": {
+        "title": "Dominoes",
+        "line": "Draw a path, knock the first tile over and hear your drawing play.",
+        "metaDescription": "Draw a path and it becomes a line of dominoes. One tap knocks them all down, and every tile plays a piano note.",
+        "hint": "Drag to draw a path of tiles and click one to knock it over. Curves change the melody, and the speed of your hand changes the rhythm.",
+        "hintTouch": "Drag your finger to draw a path of tiles and tap one to knock it over. Curves change the melody, and the speed of your finger changes the rhythm.",
+        "scene": "A table seen from above, with a line of dominoes standing. When the first one falls they all fall, and each one plays a note. Space or Enter knocks them over.",
+        "knock": "Knock them down",
+        "stand": "Stand them up",
+        "another": "Another path",
+        "clear": "Clear the table",
+        "loading": "Tuning the piano",
+        "full": "That is every tile. Knock them down!"
+      },
+      "quiet": {
+        "title": "Do nothing",
+        "line": "A riverbank that only comes to life while you stay still.",
+        "metaDescription": "A printed landscape that only comes to life while you touch nothing. Any movement scares the animals away.",
+        "hint": "Let go of the mouse and wait. Any movement scares the animals, and the rare ones only trust the patient.",
+        "hintTouch": "Put the phone down and wait. Any touch scares the animals, and the rare ones only trust the patient.",
+        "scene": "A riverbank in the style of a block print. While nobody moves, animals arrive one at a time, and so do the colours. Each arrival is announced in text.",
+        "start": "Stay still.",
+        "best": "Best {time}",
+        "news": {
+          "scared": "Everyone hid. Stay still.",
+          "butterflies": "Blue butterflies.",
+          "frog": "A frog.",
+          "kiskadee": "A great kiskadee.",
+          "capybara": "A capybara came out of the river.",
+          "heron": "An egret.",
+          "caiman": "A caiman. Just the eyes showing.",
+          "pups": "The capybara’s pups.",
+          "toucan": "A toucan.",
+          "anteater": "An anteater with a pup on its back.",
+          "fireflies": "Fireflies. Night is falling.",
+          "jaguar": "A jaguar. Nobody moves."
+        }
       }
     },
     "warming": "Getting ready",
     "gallery": {
       "surprise": "Surprise me",
-      "filter": "Show by sensor",
+      "filter": "Filter experiments",
       "all": "All",
       "count": "{count, plural, one {# experiment} other {# experiments}}",
       "box": {
@@ -2134,7 +2289,38 @@
         "scene": "A box with keepsakes from the experiments: {list}.",
         "from": "It came from {title}.",
         "count": "{count} of {total}"
-      }
+      },
+      "pair": "For two"
+    },
+    "pair": {
+      "use": "Use another device",
+      "title": "Connect another device",
+      "privacy": "The two connect straight to each other, with no sign-up. That means one device may see the other's internet address (IP). Nothing is stored.",
+      "invited": "You have been invited",
+      "make": "Create an invite",
+      "have": "I have a code",
+      "enter": "Join",
+      "code": "Code from the other device",
+      "codeBad": "It is 6 letters, with no vowels.",
+      "close": "Not now",
+      "cancel": "Cancel",
+      "opening": "Opening the meeting.",
+      "meeting": "The other device is here. Connecting the two.",
+      "scan": "Point the other device's camera at the drawing.",
+      "orType": "Or open this page on it and type:",
+      "qr": "Invite QR code",
+      "spell": "Code: {code}",
+      "copy": "Copy the link",
+      "share": "Send the link",
+      "copied": "Link copied",
+      "waiting": "Waiting for the other device.",
+      "on": "Two devices connected",
+      "away": "The connection dropped. Coming back.",
+      "alone": "The other device left.",
+      "leave": "Disconnect",
+      "again": "Create another invite",
+      "back": "Carry on with one",
+      "why": "{why, select, lost {The invite has expired or no longer exists.} full {This invite already has two devices.} toy {This code belongs to another experiment.} tries {Too many attempts. Wait ten minutes.} busy {The service is full right now. Try again shortly.} other {Could not reach the meeting service.}}"
     }
   }
 }

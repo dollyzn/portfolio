@@ -30,6 +30,9 @@ ENV NODE_ENV=production
 
 RUN pnpm build
 
+# O serviço de encontro é um arquivo só e uma dependência. A cópia troca o atalho do pnpm pela pasta de verdade.
+RUN mkdir -p /encontro/src/lab/link /encontro/node_modules && cp -r servico /encontro/ && cp src/lab/link/protocol.ts /encontro/src/lab/link/ && cp -rL node_modules/ws /encontro/node_modules/ws
+
 # ── Arquivos das versões anteriores ─────────────────────────────
 # Quem está com o site aberto na hora do deploy ainda pede o JS da versão que
 # carregou. O workflow de release troca este stage pela pasta com eles; em um
@@ -51,6 +54,8 @@ COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=anteriores --chown=node:node /static ./.next/static
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+# Só roda se o `docker-compose.encontro.yml` pedir: o site não depende dele.
+COPY --from=builder --chown=node:node /encontro /encontro
 
 USER node
 

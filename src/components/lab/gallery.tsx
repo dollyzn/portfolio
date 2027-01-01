@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
@@ -13,7 +13,7 @@ import { lookAround, surpriseOf } from "@/lab/surprise";
 import { ENOUGH, trailStore, usedOf } from "@/lab/trail";
 
 const Keepsakes = dynamic(() => import("./keepsakes"), { ssr: false });
-const FILTERS = ["all", "camera", "microphone", "motion", "location", "none"] as const;
+const FILTERS = ["all", "camera", "microphone", "motion", "location", "none", "pair"] as const;
 type Filter = (typeof FILTERS)[number];
 
 /** Quem abre um experimento e volta encontra o filtro onde deixou. */
@@ -29,7 +29,7 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
   const list = useRef<HTMLUListElement>(null);
   const trail = useSyncExternalStore(trailStore.subscribe, trailStore.read, trailStore.none);
   const used = useMemo(() => usedOf(trail), [trail]);
-  const shown = EXPERIMENTS.filter((one) => filter === "all" || (sensesOf(one) as SenseId[]).includes(filter));
+  const shown = EXPERIMENTS.filter((one) => filter === "all" || (filter === "pair" ? "pair" in one : (sensesOf(one) as SenseId[]).includes(filter)));
   const spans = spansOf(shown.length);
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
         </button>
         <div role="group" aria-label={t("gallery.filter")} className="lab-filter">
           {FILTERS.map((one) => {
-            const Icon = one === "all" || one === "none" ? null : SENSE_ICONS[one];
+            const Icon = one === "all" || one === "none" ? null : one === "pair" ? Users : SENSE_ICONS[one];
             return (
               <button
                 key={one}
@@ -86,7 +86,7 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
                 className="flex items-center gap-2"
               >
                 {Icon && <Icon aria-hidden className="size-4" />}
-                {one === "all" ? t("gallery.all") : one === "none" ? t("noSense") : t(`senses.${one}.name`)}
+                {one === "all" || one === "pair" ? t(`gallery.${one}`) : one === "none" ? t("noSense") : t(`senses.${one}.name`)}
               </button>
             );
           })}

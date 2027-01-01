@@ -51,6 +51,20 @@
   }
 }
 
+/* Com outro aparelho ligado, a tela é do experimento: o título fica só para quem ouve a página. */
+:root[data-lab-linked] .lab-dock > div:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:root[data-lab-linked] .lab-dock {
+  justify-content: flex-end;
+}
+
 /* ── Galeria ──────────────────────────────────────────────────── */
 
 .lab-gallery {
@@ -239,6 +253,8 @@
   color: var(--ink);
   /* Cartaz fora da vista não custa nada. A altura é fixa, então a lista não muda de tamanho. */
   content-visibility: auto;
+  /* O cartaz e o que se mexe nele rolam na mesma camada: sem isto, o desenho atrasava um quadro e o fundo vazava. */
+  will-change: transform;
 }
 
 .lab-poster svg {
@@ -250,8 +266,8 @@
 
 /* Em tela muito pequena, a dica dá lugar à cena. */
 @media (max-height: 43rem) and (max-width: 24rem) {
-  .lab-slit .lab-dock h1 + p,
-  .lab-slit .lab-dock h1 ~ p {
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch) .lab-dock h1 + p,
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch) .lab-dock h1 ~ p {
     display: none;
   }
 }
@@ -605,13 +621,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -801,6 +817,40 @@
 /* Na segunda janela sobra só o lago: a primeira já tem o resto. */
 :root[data-lab-second] .lab-pond :is([data-lab-tools], header, .lab-dock > div:first-child) {
   display: none;
+}
+
+/* Onde uma tela encosta na outra. */
+.lab-pond-seam {
+  position: absolute;
+  z-index: 1;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--pond-ring);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.lab-pond-seam[data-asking] {
+  opacity: 1;
+  box-shadow: 0 0 1.5rem 0.25rem var(--pond-ring);
+}
+
+.lab-pond-seam[data-side="left"] {
+  left: 0;
+}
+
+.lab-pond-seam[data-side="right"] {
+  right: 0;
+}
+
+.lab-pond-seam[data-side="top"] {
+  top: 0;
+}
+
+.lab-pond-seam[data-side="bottom"] {
+  bottom: 0;
 }
 
 .lab-pond-koi {
@@ -2917,20 +2967,39 @@
   width: fit-content;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 1.25rem;
   background: var(--raised);
 }
 
 .lab-oneline-looks > button {
+  display: grid;
+  justify-items: center;
   min-height: 2.75rem;
-  padding-inline: 1rem;
-  border-radius: 999px;
+  padding: 0.25rem 0.625rem 0.375rem;
+  border-radius: 1rem;
   font-size: 0.9375rem;
+}
+
+.lab-oneline-looks svg {
+  width: min(4rem, 14vw);
+  color: var(--ink);
+}
+
+@media (width < 30rem) {
+  .lab-oneline-looks > button {
+    padding-inline: 0.375rem;
+  }
 }
 
 .lab-oneline-looks > button[aria-pressed="true"] {
   background: var(--surface);
   font-weight: 500;
+}
+
+@media (height < 46rem) {
+  .lab-oneline-looks svg {
+    width: 2.75rem;
+  }
 }
 
 @media (width >= 48rem) {
@@ -3107,5 +3176,623 @@
   66%,
   88% {
     rotate: -9deg;
+  }
+}
+
+/* ── Lanterna: um museu de noite ──────────────────────────────── */
+
+.lab-torch {
+  --page: #fbf1e0;
+  --raised: #fbf1e0;
+  --surface: #efdfc4;
+  --ink: #2b1610;
+  --soft: #5f4536;
+  --quiet: #745a48;
+  --line: #dcc6a2;
+  --accent: #9a3a1c;
+  --torch-wall: #7d3a30;
+  --torch-floor: #4a2d1a;
+  --torch-gold: #d3a24a;
+  --torch-lamp: #ffdc9a;
+}
+
+/* Na sala escura, o botão principal é a própria luz. */
+.lab-torch .button-primary {
+  background: var(--torch-lamp);
+  color: #2b1610;
+}
+
+.dark .lab-torch {
+  --page: #06100f;
+  --raised: #12211f;
+  --surface: #1e322f;
+  --ink: #eaf4ee;
+  --soft: #b4c8c1;
+  --quiet: #93aaa2;
+  --line: #2b443f;
+  --accent: #f2c46a;
+  --torch-wall: #2c5a5c;
+  --torch-floor: #23302c;
+  --torch-gold: #c9a24e;
+  --torch-lamp: #e6f4ff;
+}
+
+.lab-torch-plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+/* O celular na mão, visto pela frente da lente. */
+.lab-torch-hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding-bottom: 9rem;
+  background: radial-gradient(circle at 50% 38%, #2a2622, #0b0a09 70%);
+  color: #f6ead6;
+}
+
+.lab-torch-lens {
+  position: relative;
+  width: min(68vw, 40vh, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.75rem solid #35302b;
+  background: repeating-radial-gradient(circle at calc(50% + var(--aim-x, 0) * 12%) calc(50% + var(--aim-y, 0) * 12%), #6d675f 0 0.35rem, #8f887d 0.4rem 0.75rem);
+  box-shadow:
+    inset 0 0 2.5rem rgb(0 0 0 / 0.7),
+    0 0 0 0.25rem #17130f;
+  touch-action: none;
+}
+
+.lab-torch-lens[aria-pressed="true"] {
+  background: repeating-radial-gradient(circle at calc(50% + var(--aim-x, 0) * 12%) calc(50% + var(--aim-y, 0) * 12%), color-mix(in oklab, var(--torch-lamp), white 40%) 0 0.35rem, var(--torch-lamp) 0.4rem 0.75rem);
+  box-shadow:
+    inset 0 0 1.5rem rgb(255 255 255 / 0.9),
+    0 0 0 0.25rem #17130f,
+    0 0 6rem 1.5rem color-mix(in oklab, var(--torch-lamp), transparent 45%);
+}
+
+.lab-torch-bulb {
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #b9b1a4, #4b453d 72%);
+  transform: translate(calc(var(--aim-x, 0) * 24%), calc(var(--aim-y, 0) * 24%));
+}
+
+[aria-pressed="true"] > .lab-torch-bulb {
+  background: radial-gradient(circle, white 30%, rgb(255 255 255 / 0) 72%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-torch-beam {
+    animation: lab-torch-beam 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-torch-beam {
+  from {
+    transform: translate(-190px, 40px);
+  }
+
+  55% {
+    transform: translate(20px, -10px);
+  }
+
+  to {
+    transform: translate(180px, 50px);
+  }
+}
+
+/* Piano a dois: o feltro verde e as cordas cruzadas, sobre rosa. */
+.lab-duet {
+  --page: #f7c3d0;
+  --raised: #fff6ee;
+  --surface: #f7ded9;
+  --ink: #3b0f1f;
+  --soft: #74384c;
+  --quiet: #8b4a5f;
+  --line: #ebbfc7;
+  --accent: #b0231a;
+  --duet-ground: #f7c3d0;
+  --duet-frame: #f0a9bd;
+  --duet-low: #0c4b3b;
+  --duet-high: #c3281c;
+  --duet-glow: #fffbe6;
+}
+
+.lab-duet .button-primary {
+  background: #0c4b3b;
+  color: #fff6ee;
+}
+
+.dark .lab-duet {
+  --page: #0a3129;
+  --raised: #0d3a30;
+  --surface: #14493d;
+  --ink: #f6eadb;
+  --soft: #c3d2c3;
+  --quiet: #9db5a8;
+  --line: #24594c;
+  --accent: #ffaac4;
+  --duet-ground: #0a3129;
+  --duet-frame: #0f4438;
+  --duet-low: #ffaac4;
+  --duet-high: #ffe08a;
+  --duet-glow: #ffffff;
+}
+
+.dark .lab-duet .button-primary {
+  background: #ffaac4;
+  color: #0a3129;
+}
+
+.lab-duet-hum {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-duet-hum {
+    animation: lab-duet-hum 2.4s ease-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-duet-late {
+    animation-delay: -1.9s;
+  }
+
+  :root:not([data-motion="off"]) .lab-duet-glow {
+    animation: lab-duet-glow 2.4s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes lab-duet-hum {
+  from {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: scaleX(0.12);
+    opacity: 0.5;
+  }
+}
+
+@keyframes lab-duet-glow {
+  0%,
+  18% {
+    transform: scale(0.25);
+  }
+
+  32% {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(0.3);
+  }
+}
+
+/* Sintetizador de caretas: massinha violeta sobre verde-limão. */
+.lab-faces {
+  --page: #c8f05a;
+  --raised: #fbffe9;
+  --surface: #e6f7b4;
+  --ink: #22103f;
+  --soft: #4f3f6b;
+  --quiet: #63537f;
+  --line: #cfe08c;
+  --accent: #6a34dd;
+  --faces-ground: #c8f05a;
+  --faces-ring: #a9d53b;
+  --faces-lit: #ff4f2e;
+  --faces-brow: #2c0f63;
+}
+
+.dark .lab-faces {
+  --page: #1b0f33;
+  --raised: #281848;
+  --surface: #352159;
+  --ink: #f4eeff;
+  --soft: #c9bbe4;
+  --quiet: #a899c8;
+  --line: #452e70;
+  --accent: #c8f05a;
+  --faces-ground: #1b0f33;
+  --faces-ring: #3a2468;
+  --faces-lit: #c8f05a;
+  --faces-brow: #d9ff6b;
+}
+
+.dark .lab-faces .button-primary {
+  background: #c8f05a;
+  color: #1b0f33;
+}
+
+.lab-faces-head,
+.lab-faces-mouth,
+.lab-faces-brow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.lab-faces-mouth {
+  transform-origin: 50% 20%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-faces-head {
+    animation: lab-faces-lean 4s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-faces-mouth {
+    animation: lab-faces-sing 2s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-faces-brow {
+    animation: lab-faces-brow 4s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-faces-arc {
+    animation: lab-faces-arc 2s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-faces-lean {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes lab-faces-sing {
+  0%,
+  44%,
+  100% {
+    transform: scale(1, 0.3);
+  }
+
+  20%,
+  30% {
+    transform: scale(0.94, 1.25);
+  }
+
+  70% {
+    transform: scale(1.3, 0.55);
+  }
+}
+
+@keyframes lab-faces-brow {
+  0%,
+  100% {
+    transform: translateY(8px);
+  }
+
+  40%,
+  60% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes lab-faces-arc {
+  0%,
+  44%,
+  100% {
+    stroke: var(--faces-ring);
+  }
+
+  20% {
+    stroke: var(--faces-lit);
+  }
+}
+
+/* Bilhete no vidro: a noite de chuva e o vapor. */
+.lab-glass {
+  --page: #8fa3b5;
+  --raised: #fbf8f2;
+  --surface: #ece6db;
+  --ink: #262a3d;
+  --soft: #545a72;
+  --quiet: #656b82;
+  --line: #d9d2c5;
+  --accent: #a8442f;
+  --glass-sky: #b9b6bd;
+  --glass-wall: #7c7a8c;
+  --glass-mist: #e9e8ea;
+}
+
+.lab-glass .button-primary {
+  color: #fff8ea;
+}
+
+.dark .lab-glass {
+  --page: #0b1430;
+  --raised: #18203f;
+  --surface: #252e54;
+  --ink: #eef1ff;
+  --soft: #b9c0de;
+  --quiet: #98a1c4;
+  --line: #333d68;
+  --accent: #ffb347;
+  --glass-sky: #1c1f48;
+  --glass-wall: #0b0f26;
+  --glass-mist: #6f7a9c;
+}
+
+.dark .lab-glass .button-primary {
+  background: #ffb347;
+  color: #16130a;
+}
+
+.lab-glass-finger,
+.lab-glass-run {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-glass-finger {
+    animation: lab-glass-finger 7s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-glass-run {
+    animation: lab-glass-run 7s ease-in infinite;
+  }
+}
+
+@keyframes lab-glass-finger {
+  0%,
+  4% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+
+  42%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* A gota nasce na curva do sorriso, hesita e desce. */
+@keyframes lab-glass-run {
+  0%,
+  43% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  44% {
+    stroke-dashoffset: 0.96;
+    opacity: 1;
+  }
+
+  54% {
+    stroke-dashoffset: 0.78;
+  }
+
+  84%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Dominó: peças de osso em uma mesa vermelha. */
+.lab-domino {
+  --page: #e23d28;
+  --raised: #fff8ea;
+  --surface: #f6e7cf;
+  --ink: #33120c;
+  --soft: #6b3b30;
+  --quiet: #7d4b3f;
+  --line: #ecd6b8;
+  --accent: #b3260f;
+  --domino-table: #e23d28;
+  --domino-tile: #fff4dc;
+  --domino-edge: #d5bf95;
+  --domino-dot: #241512;
+}
+
+.lab-domino .button-primary {
+  background: #241512;
+  color: #fff4dc;
+}
+
+.dark .lab-domino {
+  --page: #3c0d12;
+  --raised: #2a0b10;
+  --surface: #47161c;
+  --ink: #ffeedd;
+  --soft: #dcb3a8;
+  --quiet: #c7968c;
+  --line: #5e242b;
+  --accent: #ffb400;
+  --domino-table: #5a1119;
+  --domino-tile: #f7e6c8;
+  --domino-edge: #b59c74;
+  --domino-dot: #1a0c0c;
+}
+
+.dark .lab-domino .button-primary {
+  background: #ffb400;
+  color: #2a0b10;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-domino-tile {
+    transform-box: fill-box;
+    transform-origin: 90% 100%;
+    animation: lab-domino-fall 4.8s cubic-bezier(0.6, 0, 0.9, 0.4) infinite;
+  }
+}
+
+@keyframes lab-domino-fall {
+  0%,
+  10% {
+    transform: none;
+  }
+
+  17%,
+  58% {
+    transform: rotate(62deg) translateY(6px);
+  }
+
+  66%,
+  100% {
+    transform: none;
+  }
+}
+
+/* Não faça nada: gravura de beira de rio. */
+.lab-quiet {
+  --page: #f2e8d0;
+  --raised: #fbf4e2;
+  --surface: #ece0c2;
+  --ink: #16302c;
+  --soft: #435a51;
+  --quiet: #566a61;
+  --line: #dccfae;
+  --accent: #a83c17;
+  --quiet-sky: #f6cf8f;
+  --quiet-sun: #e0592b;
+  --quiet-leaf: #8fab55;
+  --quiet-water: #5fb0b4;
+  --quiet-ink: #16302c;
+  --quiet-gold: #eda92a;
+  --quiet-paper: #fbf4e2;
+}
+
+.dark .lab-quiet {
+  --page: #35507c;
+  --raised: #0f1c34;
+  --surface: #1b2c4c;
+  --ink: #f3ead3;
+  --soft: #b9c3da;
+  --quiet: #a2aeca;
+  --line: #2a3d62;
+  --accent: #f3b63c;
+  --quiet-sky: #6c62a0;
+  --quiet-sun: #ee6f3e;
+  --quiet-leaf: #4f8a66;
+  --quiet-water: #3f86ab;
+  --quiet-ink: #0a1426;
+  --quiet-gold: #f3b63c;
+  --quiet-paper: #f3ead3;
+}
+
+.lab-quiet-note {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.lab-quiet-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.lab-quiet-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lab-quiet-dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--quiet);
+  transition: background-color 0.4s;
+}
+
+.lab-quiet-dots .on {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.lab-quiet-dots .next {
+  border-color: var(--accent);
+}
+
+/* Quem fica parado vê só a paisagem. Um movimento, um toque ou uma tecla trazem tudo de volta. */
+.lab-quiet .lab-dock > div:first-child {
+  transition: opacity 0.9s;
+}
+
+.lab-quiet:has([data-hush="true"]) .lab-dock > div:first-child {
+  opacity: 0;
+  transition-duration: 2s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-quiet-bird {
+    animation: lab-quiet-land 9s ease-in-out infinite;
+  }
+
+  .lab-quiet-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-quiet-blink 4.5s infinite;
+  }
+}
+
+@keyframes lab-quiet-land {
+  0%,
+  100% {
+    transform: translate(220px, -230px);
+  }
+
+  22%,
+  82% {
+    transform: none;
+  }
+}
+
+@keyframes lab-quiet-blink {
+  0%,
+  46%,
+  52%,
+  100% {
+    transform: none;
+  }
+
+  49% {
+    transform: scaleY(0.1);
   }
 }
