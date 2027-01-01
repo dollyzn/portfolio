@@ -122,6 +122,8 @@ export function mountGlass(host: HTMLElement, { hour, font, still, space, air, o
   let known = "";
   /** As gotas que escorrem do fim de um traço enquanto se escreve. */
   let runs: { x: number; y: number; to: number; pace: number; wide: number }[] = [];
+  /** O traço que ainda está debaixo do dedo. */
+  let tracing: readonly Point[] | null = null;
 
   const settle = () => {
     const { top, bottom } = space();
@@ -201,8 +203,10 @@ export function mountGlass(host: HTMLElement, { hour, font, still, space, air, o
     for (const stroke of note.strokes) {
       drawStroke(stroke);
       const run = runOf(stroke);
-      if (run && !runs.some((one) => one.x === run.x && one.to === run.to)) drawRun(run, run.to);
+      // Quem ainda escorre aparece até onde chegou: um toque em outro canto não corta o caminho dele.
+      if (run) drawRun(run, runs.find((one) => one.x === run.x && one.to === run.to)?.y ?? run.to);
     }
+    if (tracing?.length) drawStroke(tracing);
     dirty = false;
   };
   const upload = (at: number, source: HTMLCanvasElement) => {
@@ -242,18 +246,13 @@ export function mountGlass(host: HTMLElement, { hour, font, still, space, air, o
         if (key !== known && !note.strokes.length) settle();
         known = key;
       }
+      if (runs.length) {
+        for (const run of runs) run.y = Math.min(run.to, run.y + run.pace * seconds);
+        runs = runs.filter((run) => run.y < run.to);
+        dirty = true;
+      }
       if (dirty) {
         redraw();
-        upload(2, sheet);
-      }
-      if (runs.length) {
-        inkOn();
-        runs = runs.filter((run) => {
-          const from = run.y;
-          run.y = Math.min(run.to, run.y + run.pace * seconds);
-          drawRun({ ...run, y: from }, run.y);
-          return run.y < run.to;
-        });
         upload(2, sheet);
       }
       const wind = air(seconds);
@@ -304,6 +303,7 @@ export function mountGlass(host: HTMLElement, { hour, font, still, space, air, o
       writing = mode === "write";
       note = next;
       runs = [];
+      tracing = null;
       fog.fill(writing ? 0.97 : 0);
       settle();
     },
@@ -316,11 +316,13 @@ export function mountGlass(host: HTMLElement, { hour, font, still, space, air, o
     toNote: (x: number, y: number): Point => ({ x: (x - fit.x) / fit.scale, y: (y - fit.y) / fit.scale }),
     /** O traço que está sendo feito: só a ponta nova é desenhada. */
     trace(stroke: readonly Point[], from: number) {
+      tracing = stroke;
       inkOn();
       drawStroke(stroke, from);
       upload(2, sheet);
     },
     finish(strokes: Point[][]) {
+      tracing = null;
       const run = still ? null : runOf(strokes[strokes.length - 1]);
       if (run) runs.push(run);
       note = { ...note, strokes };
@@ -333,6 +335,7 @@ export function mountGlass(host: HTMLElement, { hour, font, still, space, air, o
     },
     clear() {
       runs = [];
+      tracing = null;
       note = { text: note.text, strokes: [] };
       dirty = true;
     },
