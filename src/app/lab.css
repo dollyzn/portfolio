@@ -4260,3 +4260,114 @@
     opacity: 1;
   }
 }
+
+/* ── Disco desenhado: tinta sobre vinil ───────────────────────── */
+
+.lab-vinyl {
+  --page: #ffc61a;
+  --raised: #fff8e6;
+  --surface: #f4e6bd;
+  --ink: #24122b;
+  --soft: #574353;
+  --quiet: #6b5664;
+  --line: #e2cf98;
+  --accent: #b5261f;
+  --vinyl-disc: #fff8e6;
+  --vinyl-groove: #e3d3aa;
+  --vinyl-dark: #24122b;
+  --vinyl-label: #ff5a36;
+  --vinyl-piano: #2346e0;
+  --vinyl-bass: #24122b;
+  --vinyl-drums: #e3342f;
+  --vinyl-chords: #0a9367;
+}
+
+.dark .lab-vinyl {
+  --page: #321058;
+  --raised: #1a0a2c;
+  --surface: #321a4d;
+  --ink: #f9efff;
+  --soft: #cdb9dd;
+  --quiet: #ab95bf;
+  --line: #4a2b6c;
+  --accent: #ffd23f;
+  --vinyl-disc: #17101f;
+  --vinyl-groove: #31263f;
+  --vinyl-dark: #0c0612;
+  --vinyl-label: #ff7a4d;
+  --vinyl-piano: #7fa2ff;
+  --vinyl-bass: #ffd23f;
+  --vinyl-drums: #ff6b5e;
+  --vinyl-chords: #52e0a4;
+}
+
+.lab-vinyl-case {
+  display: grid;
+  gap: 0.125rem;
+  width: 25rem;
+  max-width: 100%;
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+.lab-vinyl-tool {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 0.25rem 0;
+  border-radius: 1.125rem;
+  color: var(--ink);
+  font-size: clamp(0.6875rem, 0.6rem + 0.4vw, 0.75rem);
+  line-height: 1.2;
+}
+
+.lab-vinyl-tool:hover {
+  background: var(--surface);
+}
+
+.lab-vinyl-pot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--ink-of, var(--surface));
+  color: var(--ink);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s;
+}
+
+.lab-vinyl-pot[data-ink] {
+  color: #fff;
+}
+
+.dark .lab-vinyl-pot[data-ink] {
+  color: #0c0612;
+}
+
+[aria-pressed="true"] > .lab-vinyl-pot {
+  outline-color: var(--ink);
+}
+
+[aria-pressed="true"].lab-vinyl-tool {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-vinyl-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-vinyl-spin 7s linear infinite;
+  }
+}
+
+@keyframes lab-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -777,4 +777,47 @@ function FirefliesPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** O disco visto de cima, com um sol desenhado nele, e o braço que lê do selo à borda. */
+function VinylPreview() {
+  const rays = Array.from({ length: 8 }, (_, at) => {
+    const [angle, far] = [(at / 8) * Math.PI * 2, at % 2 ? 150 : 122];
+    return `M${(Math.cos(angle) * 96).toFixed(1)} ${(Math.sin(angle) * 96).toFixed(1)}L${(Math.cos(angle + 0.14) * far).toFixed(1)} ${(Math.sin(angle + 0.14) * far).toFixed(1)}`;
+  }).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="var(--page)" />
+      <circle cx="306" cy="200" r="176" fill="#000" opacity="0.16" />
+      <circle cx="300" cy="190" r="174" fill="var(--vinyl-dark)" />
+      <g transform="translate(300 190)">
+        <g className="lab-vinyl-spin">
+          <circle r="168" fill="var(--vinyl-disc)" />
+          <g fill="none" stroke="var(--vinyl-groove)" strokeWidth="1.5">
+            {[66, 82, 98, 114, 130, 146, 160].map((r) => (
+              <circle key={r} r={r} />
+            ))}
+          </g>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <circle r="58" stroke="var(--vinyl-drums)" strokeWidth="7" strokeDasharray="0 11.400" />
+            <path d="M78 0Q88 44 52 58 30 92 0 78 -46 88 -58 52 -92 30 -78 0 -88 -46 -52 -58 -30 -92 0 -78 46 -88 58 -52 92 -30 78 0Z" stroke="var(--vinyl-bass)" strokeWidth="11" />
+            <path d={rays} stroke="var(--vinyl-piano)" strokeWidth="9" />
+            <path d="M-108-20A110 110 0 0 1-20-108M-116-20A118 118 0 0 1-20-116M-100-20A102 102 0 0 1-20-100" stroke="var(--vinyl-chords)" strokeWidth="3.500" />
+            <circle r="158" stroke="var(--vinyl-drums)" strokeWidth="9" strokeDasharray="0 124" />
+          </g>
+          <circle r="42" fill="var(--vinyl-label)" />
+          <path d="M-22-12h44M-14 14h28" stroke="var(--vinyl-dark)" strokeWidth="4" strokeLinecap="round" />
+          <circle r="5" fill="var(--vinyl-dark)" />
+        </g>
+      </g>
+      <g transform="translate(300 190) rotate(-35)">
+        <rect x="44" y="-6" width="158" height="12" rx="6" fill="var(--vinyl-dark)" />
+        {[58, 72, 86, 100, 114, 128, 142, 156].map((x, at) => (
+          <circle key={x} cx={x} r={at === 2 || at === 6 ? 5 : 2.6} fill={at === 2 ? "var(--vinyl-piano)" : at === 6 ? "var(--vinyl-drums)" : "#ffe9a8"} />
+        ))}
+        <circle cx="202" r="13" fill="#ffe9a8" />
+        <circle cx="202" r="5" fill="var(--vinyl-dark)" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-two experiments with camera, sound and motion."
+      "body": "Thirty-three experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-two toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty-three toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2424,6 +2424,36 @@
         "later": "Play later",
         "ms": "{ms} ms",
         "pairWhy": "Two to six devices. Each one becomes a firefly and plays one part of the same song. People can come and go at any time."
+      },
+      "vinyl": {
+        "title": "Drawn record",
+        "line": "Draw on a spinning record, and the drawing becomes music.",
+        "metaDescription": "A spinning record becomes a sheet of paper: each colour is an instrument, and the distance from the centre is the note. Draw, scratch with your finger and keep the cover.",
+        "hint": "Draw on the record. Closer to the rim, higher notes. Hold the pen still and the record draws the ring by itself. Grab the label to scratch.",
+        "hintTouch": "Draw on the record. Closer to the rim, higher notes. Hold your finger still and the record draws the ring by itself. Grab the label to scratch.",
+        "scene": "A turntable seen from above. The record spins slowly, covered in coloured strokes, and each stroke sounds as it passes under the needle. Up and down arrows pick the height, Space stamps a dot at the needle, the side arrows scratch, and numbers 1 to 4 change the colour.",
+        "side": "SIDE A",
+        "speed": "2 bars",
+        "drop": "Drop the needle",
+        "inks": "Colours",
+        "ink": {
+          "piano": "Piano",
+          "bass": "Bass",
+          "drums": "Drums",
+          "chords": "Chords"
+        },
+        "wipe": "Erase",
+        "scratch": "Scratch",
+        "brake": "Stop the record",
+        "spin": "Spin the record",
+        "undo": "Undo",
+        "clear": "Clear the record",
+        "another": "Another drawing",
+        "save": "Keep the cover",
+        "count": "{count, plural, =0 {Blank record.} one {# stroke on the record.} other {# strokes on the record.}}",
+        "cover": "Drawn record",
+        "coverLine": "{count, plural, one {# note per turn} other {# notes per turn}}",
+        "file": "drawn-record"
       }
     },
     "warming": "Getting ready",

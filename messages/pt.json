@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e dois experimentos com câmera, som e movimento."
+      "body": "Trinta e três experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e dois brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e três brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2424,6 +2424,36 @@
         "later": "Atrasar o som",
         "ms": "{ms} ms",
         "pairWhy": "De dois a seis aparelhos. Cada um vira um vaga-lume e toca uma parte da mesma música. Dá para entrar e sair a qualquer momento."
+      },
+      "vinyl": {
+        "title": "Disco desenhado",
+        "line": "Desenhe em um disco girando, e o desenho vira música.",
+        "metaDescription": "Um disco girando vira folha de papel: cada cor é um instrumento, e a distância do centro é a nota. Desenhe, arranhe com o dedo e guarde a capa.",
+        "hint": "Desenhe no disco. Mais perto da borda, mais agudo. Segure o lápis parado e o disco faz o anel sozinho. Pelo selo, você arranha.",
+        "hintTouch": "Desenhe no disco. Mais perto da borda, mais agudo. Segure o dedo parado e o disco faz o anel sozinho. Pelo selo, você arranha.",
+        "scene": "Um toca-discos visto de cima. O disco gira devagar, coberto de traços coloridos, e cada traço soa quando passa debaixo da agulha. Setas para cima e para baixo escolhem a altura, Espaço carimba um ponto na agulha, as setas dos lados arranham e os números de 1 a 4 trocam a cor.",
+        "side": "LADO A",
+        "speed": "2 compassos",
+        "drop": "Baixar a agulha",
+        "inks": "Cores",
+        "ink": {
+          "piano": "Piano",
+          "bass": "Baixo",
+          "drums": "Bateria",
+          "chords": "Acordes"
+        },
+        "wipe": "Apagar",
+        "scratch": "Arranhar",
+        "brake": "Frear o disco",
+        "spin": "Girar o disco",
+        "undo": "Desfazer",
+        "clear": "Limpar o disco",
+        "another": "Outro desenho",
+        "save": "Guardar a capa",
+        "count": "{count, plural, =0 {Disco em branco.} one {# traço no disco.} other {# traços no disco.}}",
+        "cover": "Disco desenhado",
+        "coverLine": "{count, plural, one {# nota por volta} other {# notas por volta}}",
+        "file": "disco-desenhado"
       }
     },
     "warming": "Preparando a leitura",

@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Vaga-lumes", "Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Cor do mundo", "Cofre"];
+const ALL = ["Vaga-lumes", "Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Disco desenhado", "Cor do mundo", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -100,7 +100,7 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.goto("/lab");
   const titles = page.getByRole("main").getByRole("heading", { level: 2 });
   await page.getByRole("button", { name: "Sem permissão" }).click();
-  await expect(titles).toHaveText(["Vaga-lumes", "Não faça nada", "Trem da madrugada", "Dominó", "Kintsugi", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado"]);
+  await expect(titles).toHaveText(["Vaga-lumes", "Não faça nada", "Trem da madrugada", "Dominó", "Kintsugi", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado", "Disco desenhado"]);
   await page.getByRole("link", { name: "Letras com peso" }).click();
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
@@ -131,7 +131,7 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["fireflies", "window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
   await page.reload();
   const box = page.locator("section", { has: page.locator("#achados") });
-  await expect(box.getByText("7 de 32")).toBeVisible();
+  await expect(box.getByText("7 de 33")).toBeVisible();
   await box.getByRole("button", { name: "Sacudir" }).click();
   await box.getByRole("button", { name: "Esvaziar" }).click();
   await expect(box).toHaveCount(0);
