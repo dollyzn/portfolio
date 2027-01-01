@@ -48,8 +48,47 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://nsantos.dev
           NEXT_TELEMETRY_DISABLED: "1"
 
+  # Sem placa de vídeo, cada página 3D é desenhada no processador. Divididos em máquinas, os testes
+  # não disputam os mesmos núcleos, e uma lentidão passageira deixa de parecer defeito.
+  e2e:
+    name: End-to-end tests (${{ matrix.part }} of 3)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://nsantos.dev
+          NEXT_TELEMETRY_DISABLED: "1"
+
       - name: Install browser
         run: pnpm exec playwright install --with-deps chromium
 
       - name: End-to-end tests
-        run: pnpm test:e2e
+        run: pnpm exec playwright test --shard=${{ matrix.part }}/3
+
+      - name: Keep the traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-${{ matrix.part }}
+          path: test-results
+          retention-days: 7
