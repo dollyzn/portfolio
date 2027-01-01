@@ -129,6 +129,75 @@ test("sair fecha o lugar na hora, e a sala vazia some", async (t) => {
   assert.equal(room.meeting.rooms, 0);
 });
 
+/** Os dois sentados, e o que cada um leva para voltar a um serviço que esqueceu tudo. */
+async function leftover(t: TestContext) {
+  const was = await pair(await start(t));
+  const ticket = (seat: string, first: boolean): Ask => ({ do: "back", room: was.room.room, seat, renew: { run: was.room.run!, pair: was.peers[0].pair!, toy: "lago", first } });
+  return { ...was, tickets: [ticket(was.room.seat, true), ticket(was.guest.seat, false)] as const };
+}
+
+test("o serviço reiniciou: os dois refazem a sala e continuam sendo os mesmos", async (t) => {
+  const was = await leftover(t);
+  assert.equal(was.peers[0].pair, was.peers[1].pair);
+  const room = await start(t);
+  const [two, one] = [await room.enter(), await room.enter()];
+  // Quem chegou por último volta primeiro, e a ordem de antes continua valendo.
+  two.say(was.tickets[1]);
+  const fresh = await two.next("room");
+  assert.notEqual(fresh.room, was.room.room, "o convite antigo não leva mais a lugar nenhum");
+  one.say(was.tickets[0]);
+  assert.equal((await one.next("room")).room, fresh.room);
+  const [left, right] = [await one.next("peer"), await two.next("peer")];
+  assert.deepEqual([left.life, right.life], [was.peers[0].life, was.peers[1].life]);
+  assert.deepEqual([left.first, right.first], [true, false]);
+  one.say({ do: "pass", data: "oi" });
+  assert.equal((await two.next("pass")).data, "oi");
+  // Caiu de novo antes de saber o nome novo: o bilhete antigo ainda serve, e o lugar é o mesmo.
+  two.socket.terminate();
+  await one.next("peer");
+  const again = await room.enter();
+  again.say(was.tickets[1]);
+  assert.equal((await again.next("room")).room, fresh.room);
+  assert.equal(room.meeting.rooms, 1);
+});
+
+test("depois de reiniciar, só a dupla volta: nem o convite, nem quem já tinha saído", async (t) => {
+  const was = await leftover(t);
+  const room = await start(t);
+  const [one, thief] = [await room.enter(), await room.enter()];
+  one.say(was.tickets[0]);
+  const fresh = await one.next("room");
+  const { renew } = was.tickets[0] as Extract<Ask, { do: "back" }>;
+  thief.say({ do: "join", toy: "lago", room: was.room.room });
+  assert.equal((await thief.next("no")).why, "lost");
+  thief.say({ do: "back", room: was.room.room, seat: "a".repeat(22) });
+  assert.equal((await thief.next("no")).why, "lost");
+  // Sem o segredo da dupla, ele só consegue uma sala vazia, longe da outra.
+  thief.say({ do: "back", room: was.room.room, seat: "a".repeat(22), renew: { ...renew!, pair: "b".repeat(22) } });
+  assert.notEqual((await thief.next("room")).room, fresh.room);
+  // Dupla nova, segredo novo.
+  const next = await start(t);
+  const { one: host, two, room: made, peers } = await pair(next);
+  two.say({ do: "leave" });
+  await host.next("gone");
+  const third = await next.enter();
+  third.say({ do: "join", toy: "lago", room: made.room });
+  assert.notEqual((await third.next("peer")).pair, peers[0].pair);
+});
+
+test("sala que acabou no mesmo serviço não renasce, e quem volta sozinho é avisado no prazo", async (t) => {
+  const was = await leftover(t);
+  was.one.say({ do: "leave" });
+  was.two.say({ do: "leave" });
+  was.one.say(was.tickets[0]);
+  assert.equal((await was.one.next("no")).why, "lost");
+  const room = await start(t, { grace: 30 });
+  const one = await room.enter();
+  one.say(was.tickets[0]);
+  await one.next("room");
+  await one.next("gone");
+});
+
 test("sala esquecida fecha sozinha", async (t) => {
   const room = await start(t, { alone: 40 });
   const one = await room.enter();

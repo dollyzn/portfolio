@@ -62,9 +62,9 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
   const clear: LinkView = { state: "off", why: null, room: null, code: null, path: null, want: "auto", first: false };
   let view = clear;
   let socket: WebSocket | null = null;
-  let seat: { room: string; token: string; stun: string | null } | null = null;
+  let seat: { room: string; token: string; stun: string | null; run?: string } | null = null;
   /** O outro: quem é, e se o serviço ainda o vê. */
-  let peer: { life: string; here: boolean } | null = null;
+  let peer: { life: string; here: boolean; pair?: string } | null = null;
   let direct: ReturnType<typeof createDirect> | null = null;
   let post = createPost();
   let tally = createTally();
@@ -205,7 +205,7 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
     heard.server = performance.now();
     switch (said.is) {
       case "room":
-        seat = { room: said.room, token: said.seat, stun: said.stun };
+        seat = { room: said.room, token: said.seat, stun: said.stun, run: said.run };
         asked = null;
         dials = 0;
         change({ room: said.room, why: null, ...(peer ? {} : { state: "waiting" }) });
@@ -222,7 +222,7 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
           if (peer) part();
           meet(said.life, said.first);
         }
-        if (peer) peer.here = said.here;
+        if (peer) Object.assign(peer, { here: said.here, pair: said.pair });
         tick();
         break;
       case "gone":
@@ -244,6 +244,12 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
           return hang();
         }
         const room = seat?.room;
+        // O serviço reiniciou com o convite ainda na tela: mostra um novo, sem ninguém pedir.
+        if (room && said.why === "lost" && !asked && !peer && view.state === "waiting" && view.code) {
+          seat = null;
+          asked = { do: "open", toy };
+          return void ask(asked);
+        }
         // O lugar venceu enquanto a tela estava bloqueada: a sala ainda pode estar lá.
         if (room && said.why === "lost" && !asked) {
           seat = null;
@@ -264,7 +270,7 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
     socket = line;
     heard.server = pinged.server = performance.now();
     line.onopen = () => {
-      if (seat) ask({ do: "back", room: seat.room, seat: seat.token });
+      if (seat) ask({ do: "back", room: seat.room, seat: seat.token, ...(seat.run && peer?.pair ? { renew: { run: seat.run, pair: peer.pair, toy, first: view.first } } : {}) });
       else if (asked) ask(asked);
     };
     line.onmessage = ({ data }) => {
@@ -274,6 +280,8 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
     line.onclose = () => {
       if (socket !== line) return;
       socket = null;
+      // Sem o serviço, ninguém sabe do outro por ele: só quando os dois voltarem.
+      if (peer) peer.here = false;
       // Nunca chegou a entrar: melhor dizer logo do que insistir em silêncio.
       if (!seat && !(peer && view.path) && dials >= 2) return end("over", "offline");
       reopen = setTimeout(connect, REOPEN[Math.min(dials++, REOPEN.length - 1)]);

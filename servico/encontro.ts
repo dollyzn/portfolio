@@ -3,7 +3,7 @@
  * não abrir, repassa os recados. Não guarda nada em disco e não registra conteúdo,
  * códigos nem endereços. Como instalar: `servico/LEIAME.md`.
  */
-import { createHmac, randomBytes, randomInt } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocketServer, type WebSocket } from "ws";
@@ -41,7 +41,7 @@ export const LIMITS = {
 type Limits = typeof LIMITS;
 
 type Seat = { token: string; life: string; socket: WebSocket | null; joined: number; leaves?: NodeJS.Timeout };
-type Room = { id: string; toy: string; seats: Seat[]; code: string | null; codeUntil: number; born: number; aloneSince: number };
+type Room = { id: string; toy: string; seats: Seat[]; code: string | null; codeUntil: number; born: number; aloneSince: number; pair: string | null; renews?: NodeJS.Timeout };
 type Guest = { who: string; room: Room | null; seat: Seat | null; tokens: number; flow: number; at: number; alive: boolean };
 
 export type MeetingOptions = { port?: number; origins: string[]; stun?: string | null; /** O endereço de verdade vem do nginx. Só ligar atrás dele. */ proxied?: boolean; limits?: Partial<Limits> };
@@ -74,6 +74,10 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
   };
   let stopped = false;
   const secret = () => randomBytes(16).toString("base64url");
+  /** Um segredo de mão única a partir de outro: o mesmo de antes de reiniciar, sem ter guardado nada. */
+  const derive = (what: string, from: string) => createHash("sha256").update(`${what}:${from}`).digest().subarray(0, 16).toString("base64url");
+  /** Muda a cada partida. Quem volta com outra marca estava aqui antes de reiniciar. */
+  const run = secret();
 
   const server = createServer((request, response) => {
     const well = request.method === "GET" && request.url === `${MEETING_PATH}/saude`;
@@ -92,7 +96,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
   const introduce = (room: Room) => {
     for (const seat of room.seats) {
       const peer = other(room, seat);
-      if (peer) tell(seat.socket, { is: "peer", here: !!peer.socket, life: peer.life, first: firstOf(room) === seat });
+      if (peer) tell(seat.socket, { is: "peer", here: !!peer.socket, life: peer.life, first: firstOf(room) === seat, ...(room.pair ? { pair: room.pair } : {}) });
     }
   };
   const dropCode = (room: Room) => {
@@ -111,6 +115,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
   };
   const close = (room: Room) => {
     dropCode(room);
+    clearTimeout(room.renews);
     rooms.delete(room.id);
     for (const seat of room.seats) {
       clearTimeout(seat.leaves);
@@ -126,12 +131,45 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     room.aloneSince = Date.now();
     tell(room.seats[0].socket, { is: "gone" });
   };
-  const sit = (socket: WebSocket, guest: Guest, room: Room) => {
-    const seat: Seat = { token: secret(), life: secret(), socket, joined: performance.now() };
+  const greet = (socket: WebSocket, room: Room, seat: Seat) => tell(socket, { is: "room", room: room.id, seat: seat.token, first: firstOf(room) === seat, stun, run });
+  const sit = (socket: WebSocket, guest: Guest, room: Room, token = secret(), joined = performance.now()) => {
+    const seat: Seat = { token, life: derive("quem", token), socket, joined };
     room.seats.push(seat);
     Object.assign(guest, { room, seat });
-    tell(socket, { is: "room", room: room.id, seat: seat.token, first: firstOf(room) === seat, stun });
+    greet(socket, room, seat);
     return seat;
+  };
+  const make = (toy: string, now: number, id = secret()) => {
+    const room: Room = { id, toy, seats: [], code: null, codeUntil: 0, born: now, aloneSince: now, pair: null };
+    rooms.set(id, room);
+    return room;
+  };
+  /**
+   * O serviço reiniciou e um dos dois voltou. A sala renasce com um nome tirado do segredo
+   * da dupla: só os dois chegam nela, e o convite antigo não abre mais nada.
+   */
+  const renew = (socket: WebSocket, guest: Guest, { seat: token, renew: again }: Extract<Ask, { do: "back" }>, now: number): Why | null => {
+    if (!again || again.run === run) return "lost";
+    const id = derive("sala", again.pair);
+    let room = rooms.get(id);
+    if (room && (room.toy !== again.toy || room.seats.length !== 1)) return "lost";
+    if (!room) {
+      if (rooms.size >= most.rooms || opened.count(guest.who, now) >= most.roomsEach) return "busy";
+      opened.add(guest.who, now);
+      const made = (room = make(again.toy, now, id));
+      made.pair = again.pair;
+      // O outro tem o prazo de sempre para voltar também.
+      made.renews = setTimeout(() => {
+        made.renews = undefined;
+        tell(made.seats[0]?.socket, { is: "gone" });
+      }, most.grace);
+    } else {
+      clearTimeout(room.renews);
+      room.renews = undefined;
+    }
+    sit(socket, guest, room, token, again.first ? 0 : performance.now());
+    introduce(room);
+    return null;
   };
 
   const hear = (socket: WebSocket, guest: Guest, ask: Ask) => {
@@ -143,8 +181,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         if (room) return;
         if (rooms.size >= most.rooms || opened.count(guest.who, now) >= most.roomsEach) return no("busy");
         opened.add(guest.who, now);
-        const made: Room = { id: secret(), toy: ask.toy, seats: [], code: null, codeUntil: 0, born: now, aloneSince: now };
-        rooms.set(made.id, made);
+        const made = make(ask.toy, now);
         return giveCode(made, sit(socket, guest, made));
       }
       case "join": {
@@ -159,14 +196,23 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         if (wanted.toy !== ask.toy) return no("toy");
         if (wanted.seats.length > 1) return no("full");
         sit(socket, guest, wanted);
+        clearTimeout(wanted.renews);
+        wanted.renews = undefined;
+        // Dupla nova, segredo novo: quem já saiu não volta com o antigo.
+        wanted.pair = secret();
         // O código vale uma entrada só.
         dropCode(wanted);
         return introduce(wanted);
       }
       case "back": {
-        const old = rooms.get(ask.room);
+        // Quem caiu antes de saber o nome novo da sala ainda volta com o antigo.
+        const old = rooms.get(ask.room) ?? (ask.renew && ask.renew.run !== run ? rooms.get(derive("sala", ask.renew.pair)) : undefined);
         const mine = old?.seats.find(({ token }) => token === ask.seat);
-        if (room || !old || !mine) return no("lost");
+        if (room) return no("lost");
+        if (!old || !mine) {
+          const why = renew(socket, guest, ask, now);
+          return why ? no(why) : undefined;
+        }
         // A conexão antiga pode nem saber que caiu.
         if (mine.socket) {
           const before = guests.get(mine.socket);
@@ -176,8 +222,8 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         clearTimeout(mine.leaves);
         mine.socket = socket;
         Object.assign(guest, { room: old, seat: mine });
-        tell(socket, { is: "room", room: old.id, seat: mine.token, first: firstOf(old) === mine, stun });
-        if (old.seats.length < 2) return tell(socket, { is: "gone" });
+        greet(socket, old, mine);
+        if (old.seats.length < 2) return old.renews ? undefined : tell(socket, { is: "gone" });
         return introduce(old);
       }
       case "code":
@@ -263,7 +309,10 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
       stopped = true;
       clearInterval(beat);
       clearInterval(sweep);
-      for (const room of rooms.values()) for (const seat of room.seats) clearTimeout(seat.leaves);
+      for (const room of rooms.values()) {
+        clearTimeout(room.renews);
+        for (const seat of room.seats) clearTimeout(seat.leaves);
+      }
       for (const socket of guests.keys()) socket.terminate();
       server.closeAllConnections();
       await new Promise((done) => server.close(done));

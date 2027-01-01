@@ -46,7 +46,9 @@ docker compose -f docker-compose.encontro.yml pull
 docker compose -f docker-compose.encontro.yml up -d
 ```
 
-Quem estiver conectado pela VPS nessa hora perde a sala. Quem estiver na conexão direta nem nota.
+Quem estiver conectado pela VPS nessa hora volta sozinho, em poucos segundos e sem convite novo. Quem estiver na conexão direta nem nota.
+
+O serviço não guarda nada para isso. Cada dupla recebe um segredo que só fica na memória dos dois aparelhos, não está no convite e muda quando entra outra pessoa. Depois de reiniciar, os dois mostram o segredo e a sala renasce com um nome tirado dele. O convite antigo deixa de valer.
 
 ### Atualizar junto com o site
 

@@ -100,7 +100,14 @@ test("nada torto passa pelos leitores", () => {
 // Daqui em diante, o serviço de verdade e duas ligações, pelo plano B: no Node não há WebRTC.
 type End = { link: Link<number>; got: number[]; met: boolean[]; parted: number; sockets: Dial[]; until(ready: () => boolean, seconds?: number): Promise<void> };
 async function ends(t: TestContext, grace = 5000) {
-  const meeting = await startMeeting({ port: 0, origins: ["x"], limits: { grace } });
+  let meeting = await startMeeting({ port: 0, origins: ["x"], limits: { grace } });
+  const { port } = meeting;
+  /** O serviço cai e volta vazio na mesma porta, como em uma atualização. */
+  const restart = async (gap = 0) => {
+    await meeting.stop();
+    await new Promise((done) => setTimeout(done, gap));
+    meeting = await startMeeting({ port, origins: ["x"], limits: { grace } });
+  };
   const make = (): End => {
     const end: End = {
       got: [],
@@ -109,10 +116,11 @@ async function ends(t: TestContext, grace = 5000) {
       sockets: [],
       link: createLink<number>({
         toy: "lago",
-        url: `ws://127.0.0.1:${meeting.port}/encontro`,
+        url: `ws://127.0.0.1:${port}/encontro`,
         read: (value) => (typeof value === "number" ? value : null),
         socket: (url) => {
           const made = new Dial(url, { origin: "x" });
+          made.on("error", () => {});
           end.sockets.push(made);
           return made as unknown as WebSocket;
         },
@@ -130,17 +138,18 @@ async function ends(t: TestContext, grace = 5000) {
     };
     return end;
   };
-  const [one, two] = [make(), make()];
+  const [one, two, three] = [make(), make(), make()];
   t.after(async () => {
     one.link.stop();
     two.link.stop();
+    three.link.stop();
     await meeting.stop();
   });
   one.link.open();
   await one.until(() => !!one.link.view.code);
   two.link.join({ code: one.link.view.code! });
   await Promise.all([one, two].map((end) => end.until(() => end.link.view.state === "on")));
-  return { one, two };
+  return { one, two, three, restart };
 }
 
 test("a queda no meio não perde nem repete recado, e a conexão volta sozinha", async (t) => {
@@ -153,6 +162,35 @@ test("a queda no meio não perde nem repete recado, e a conexão volta sozinha",
   assert.deepEqual(two.got, Array.from({ length: 20 }, (_, at) => at));
   await two.until(() => two.link.view.state === "on");
   assert.deepEqual([one.met.length, two.met.length, one.parted, two.parted], [1, 1, 0, 0]);
+});
+
+test("o serviço reinicia duas vezes no meio da conversa, e ninguém precisa de convite novo", async (t) => {
+  const { one, two, restart } = await ends(t);
+  let sent = 0;
+  for (const gap of [700, 0]) {
+    const room = one.link.view.room;
+    for (let n = 0; n < 5; n++) one.link.send(sent++);
+    const back = restart(gap);
+    for (let n = 0; n < 5; n++) one.link.send(sent++);
+    await back;
+    await two.until(() => two.got.length >= sent, 15);
+    await Promise.all([one, two].map((end) => end.until(() => end.link.view.state === "on" && end.link.view.room === one.link.view.room)));
+    assert.equal(one.link.view.room === room, gap === 0, "da segunda vez o nome da sala já vem do segredo da dupla");
+  }
+  assert.deepEqual(two.got, Array.from({ length: sent }, (_, at) => at));
+  // Para o experimento, ninguém saiu nem chegou.
+  assert.deepEqual([one.met, two.met, one.parted, two.parted], [[true], [false], 0, 0]);
+});
+
+test("com o convite ainda na tela, o serviço que reinicia ganha um convite novo", async (t) => {
+  const { three, two, restart } = await ends(t);
+  three.link.open();
+  await three.until(() => !!three.link.view.code);
+  const { code } = three.link.view;
+  await restart();
+  await three.until(() => three.link.view.state === "waiting" && !!three.link.view.code && three.link.view.code !== code);
+  two.link.join({ code: three.link.view.code! });
+  await three.until(() => three.link.view.state === "on");
 });
 
 test("com atraso e perda de mentira, os certos chegam todos", async (t) => {
