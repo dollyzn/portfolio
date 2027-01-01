@@ -39,21 +39,21 @@ test.describe("visita guiada", () => {
     await expect(page.getByRole("complementary", { name: "Visita guiada" })).toHaveCount(0);
   });
 
+  // Uma parada por teste: abrir as cinco cenas em seguida, sem placa de vídeo, gastava o tempo de um teste só.
   for (const width of [320, 390, 800])
-    test(`em ${width} px, a faixa cabe e não cobre o título`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 720 });
-      for (const stop of TOUR) {
+    for (const stop of TOUR)
+      test(`em ${width} px, a faixa cabe e não cobre o título em ${stop}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 720 });
         await page.goto(`${pathOf(stop)}?visita`);
         const guide = (await page.getByRole("complementary", { name: "Visita guiada" }).boundingBox())!;
         const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-        expect(guide.x, stop).toBeGreaterThanOrEqual(0);
-        expect(guide.x + guide.width, stop).toBeLessThanOrEqual(width);
-        expect(guide.y + guide.height, stop).toBeLessThan(title.y);
+        expect(guide.x).toBeGreaterThanOrEqual(0);
+        expect(guide.x + guide.width).toBeLessThanOrEqual(width);
+        expect(guide.y + guide.height).toBeLessThan(title.y);
         const back = (await page.getByRole("link", { name: "Lab", exact: true }).boundingBox())!;
         const tools = (await page.locator("[data-lab-tools]").boundingBox())!;
-        expect(back.x + back.width, stop).toBeLessThanOrEqual(tools.x);
-      }
-    });
+        expect(back.x + back.width).toBeLessThanOrEqual(tools.x);
+      });
 });
 
 test("em inglês, a visita fica em inglês", async ({ page }) => {
