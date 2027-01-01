@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { Sparkles, Users } from "lucide-react";
+import { Route, Sparkles, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { EXPERIMENTS, sensesOf, type ExperimentId, type SenseId } from "@/lab/experiments";
 import { place, scrollFor } from "@/lab/place";
 import { spansOf } from "@/lab/rows";
 import { lookAround, surpriseOf } from "@/lab/surprise";
+import { TOUR, VISIT } from "@/lab/tour";
 import { ENOUGH, trailStore, usedOf } from "@/lab/trail";
 
 const Keepsakes = dynamic(() => import("./keepsakes"), { ssr: false });
@@ -71,6 +72,10 @@ export function Gallery({ cards, titles }: { cards: Record<ExperimentId, ReactNo
           <Sparkles aria-hidden className="size-5" />
           {t("gallery.surprise")}
         </button>
+        <Link href={{ pathname: EXPERIMENTS.find(({ id }) => id === TOUR[0])!.path, query: { [VISIT]: "" } }} className="button button-quiet">
+          <Route aria-hidden className="size-5" />
+          {t("tour.start")}
+        </Link>
         <div role="group" aria-label={t("gallery.filter")} className="lab-filter">
           {FILTERS.map((one) => {
             const Icon = one === "all" || one === "none" ? null : one === "pair" ? Users : SENSE_ICONS[one];

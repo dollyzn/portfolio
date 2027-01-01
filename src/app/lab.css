@@ -151,6 +151,84 @@
   line-height: 1.5;
 }
 
+/* ── Visita guiada ────────────────────────────────────────────── */
+
+.lab-tour {
+  position: absolute;
+  top: 4.25rem;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  transform: translateX(-50%);
+}
+
+.lab-tour-steps {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+
+.lab-tour-steps > i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink), transparent 78%);
+}
+
+.lab-tour-steps > i[data-on] {
+  background: var(--ink);
+}
+
+/* Em tela estreita, os pontos vão para cima do texto, e a legenda do raio X toma o lugar da faixa. */
+@media (width < 75rem) {
+  .lab-tour:has(~ [data-lab-tools] [aria-pressed="true"]) {
+    display: none;
+  }
+}
+
+@media (width < 40rem) {
+  .lab-tour {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.5rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .lab-tour-steps {
+    grid-column: 1;
+  }
+
+  .lab-tour > p {
+    grid-area: 2 / 1;
+  }
+
+  .lab-tour > button {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+  }
+}
+
+@media (width >= 75rem) {
+  .lab-tour {
+    top: 1rem;
+  }
+
+  :has(> .lab-tour) .lab-xray-caption {
+    top: 4.5rem;
+  }
+}
+
 /* ── Galeria ──────────────────────────────────────────────────── */
 
 .lab-gallery {

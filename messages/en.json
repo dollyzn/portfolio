@@ -1363,6 +1363,28 @@
       "credits": "Lab credits",
       "close": "Close"
     },
+    "tour": {
+      "name": "Guided tour",
+      "start": "3-minute tour",
+      "step": "Stop {at} of {total}.",
+      "next": "Continue: {title}",
+      "finish": "Finish",
+      "leave": "Leave the tour",
+      "tips": {
+        "vinyl": "Draw on the record and listen to the drawing. Then scratch it with a finger on the label.",
+        "shadows": "Tap the wall to turn the hand into an animal, then let go. The camera is optional.",
+        "domino": "Draw a path and knock over the first piece.",
+        "train": "Open the window and speed up: the music changes with it.",
+        "fireflies": "Wait for the fireflies to get in step. Then turn on the X-ray up there."
+      },
+      "end": {
+        "title": "That was the tour",
+        "text": "Every experiment has a button that tells how it was made. The others are in the gallery, and my everyday work is on the home page.",
+        "all": "See the whole Lab",
+        "work": "See the projects",
+        "talk": "Talk to me"
+      }
+    },
     "opening": "Opening.",
     "asking": "Answer the browser's request.",
     "loadingModel": "Downloading the model",

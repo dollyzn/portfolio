@@ -8,6 +8,7 @@ import { Trace } from "@/components/lab/trace";
 import { Panel } from "@/components/site/panel";
 import { localeOf } from "@/i18n/locale";
 import { EXPERIMENTS, experimentAt, nextOf, slugOf } from "@/lab/experiments";
+import { stopOf, TOUR } from "@/lab/tour";
 import { pageMetadata } from "@/lib/metadata";
 
 type Params = { params: Promise<{ locale: string; experimento: string }> };
@@ -33,13 +34,15 @@ export default async function ExperimentPage({ params }: Params) {
   const t = await getTranslations({ locale, namespace: "lab" });
   const { lab } = await getMessages({ locale });
   const next = nextOf(id);
+  const at = stopOf(id);
+  const after = EXPERIMENTS.find((one) => one.id === TOUR[at + 1]);
   return (
     <Panel full="themed" up={{ href: "/lab", label: t("title") }} skin={`lab-${id}`} className="relative overflow-hidden">
       {/* Só os textos deste experimento: os outros não precisam vir junto. */}
       <NextIntlClientProvider messages={{ lab: { ...lab, items: { [id]: lab.items[id] } } } as never}>
         <Trace id={id} />
         <Experiment id={id} />
-        <StageTools id={id} plate={"xray" in experiment} next={{ href: next.path, title: t(`items.${next.id}.title`) }} sound={"sound" in experiment} />
+        <StageTools id={id} visit={at < 0 ? undefined : { at, stop: TOUR[at], next: after ? { href: after.path, title: t(`items.${after.id}.title`) } : null }} plate={"xray" in experiment} next={{ href: next.path, title: t(`items.${next.id}.title`) }} sound={"sound" in experiment} />
         <div className="lab-dock">
           <div>
             <h1 className="text-2xl">{t(`items.${id}.title`)}</h1>

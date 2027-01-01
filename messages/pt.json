@@ -1363,6 +1363,28 @@
       "credits": "Créditos do Lab",
       "close": "Fechar"
     },
+    "tour": {
+      "name": "Visita guiada",
+      "start": "Visita de 3 minutos",
+      "step": "Parada {at} de {total}.",
+      "next": "Seguir: {title}",
+      "finish": "Terminar",
+      "leave": "Sair da visita",
+      "tips": {
+        "vinyl": "Risque o disco e escute o desenho. Depois arranhe com o dedo no selo.",
+        "shadows": "Toque na parede para a mão virar um bicho, e solte. A câmera é opcional.",
+        "domino": "Desenhe um caminho e derrube a primeira peça.",
+        "train": "Abra a janela e acelere: a música muda junto.",
+        "fireflies": "Espere os vaga-lumes se acertarem. Depois, ligue o Raio X ali em cima."
+      },
+      "end": {
+        "title": "Foi a visita",
+        "text": "Cada experimento tem um botão que conta como ele foi feito. Os outros estão na galeria, e o trabalho do dia a dia, na página inicial.",
+        "all": "Ver o Lab inteiro",
+        "work": "Ver os projetos",
+        "talk": "Falar comigo"
+      }
+    },
     "opening": "Abrindo.",
     "asking": "Responda ao pedido do navegador.",
     "loadingModel": "Baixando o modelo",
