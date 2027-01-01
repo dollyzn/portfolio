@@ -291,9 +291,9 @@ export function mountTheatre(host: HTMLElement, { light: first, still, sounds, o
     nudge(x: number, y: number) {
       this.point(hand.toX + x, ((hand.toY + y) * ground) / height);
     },
-    /** Faz a pose pedida ou, sem pedido, a próxima que falta. */
+    /** Faz a pose pedida ou, sem pedido, a próxima que falta. Com um bicho ainda saindo da mão, ela espera a vez. */
     pose(beast?: Beast) {
-      if (act !== "play" || melting) return;
+      if (act !== "play") return;
       demo = 0;
       asked = beast ?? BEASTS.find((one) => !found.has(one)) ?? "bird";
     },
