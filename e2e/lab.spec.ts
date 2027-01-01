@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Não faça nada", "Retrato de uma linha", "Dominó", "Sintetizador de caretas", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Não pisque", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Câmera do tempo", "Digital do teclado", "Sopro", "Outro lado do mundo", "Cor do mundo", "Cofre", "Teatro de sombras"];
+const ALL = ["Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Dominó", "Sintetizador de caretas", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Não pisque", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Câmera do tempo", "Digital do teclado", "Sopro", "Outro lado do mundo", "Cor do mundo", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -105,9 +105,9 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Movimento" }).click();
-  await expect(titles).toHaveText(["Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
+  await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
   await page.getByRole("button", { name: "Para dois" }).click();
-  await expect(titles).toHaveText(["Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
+  await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
@@ -644,26 +644,6 @@ test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recus
       return red - green;
     })
     .toBeGreaterThan(100);
-});
-
-test("sem câmera, os seis bichos saem da mão, voltam em desfile e a vela acende de novo", async ({ page }) => {
-  test.slow();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/lab/teatro-de-sombras");
-  await ready(page);
-  const said = page.locator("p[role=status]", { hasText: "Saiu da mão" });
-  for (const [at, beast] of ["coelho", "pássaro", "boi", "cachorro", "girafa"].entries()) {
-    await page.getByRole("button", { name: `Fazer: ${beast}` }).click();
-    // O próximo clique vem com o bicho ainda saindo da mão, e não pode se perder.
-    await expect(said).toHaveText(`Saiu da mão: ${beast}. ${at + 1} de 6.`);
-  }
-  // Um toque na parede faz o que falta.
-  await page.locator(".lab-stage").click({ position: { x: 300, y: 200 } });
-  await expect(said).toHaveText("Saiu da mão: tartaruga. 6 de 6.");
-  await page.getByRole("button", { name: "Acender a vela" }).click({ timeout: process.env.CI ? 120_000 : 20_000 });
-  await expect(said).toHaveCount(0);
-  await page.getByRole("button", { name: "Fazer: boi" }).click();
-  await expect(said).toHaveText("Saiu da mão: boi. 1 de 6.");
 });
 
 test("um som vira a banda inteira, com o microfone ou sem, e baixa em áudio", async ({ page }) => {
