@@ -1768,7 +1768,7 @@
 
 /* No escuro, o branco vira tinta e a melodia canta em azul-petróleo. */
 .dark .lab-band-panel[data-player="melody"] {
-  --panel: #007a78;
+  --panel: #0a918e;
   --eye: #fffdf6;
   --pupil: #12080c;
   --blush: #ff4f8f;
