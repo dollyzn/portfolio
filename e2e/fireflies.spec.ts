@@ -47,7 +47,7 @@ async function shared(ring: Device[]) {
   const all = (await Promise.all(ring.map(({ page }) => partsOf(page)))).flat();
   expect(all.sort()).toEqual(["bass", "chords", "drums", "hats", "keys", "pad"]);
 }
-/** A hora comum, medida contra a do sistema, que no mesmo computador é igual para todos. */
+/** A hora comum, medida contra a do sistema, que no mesmo computador é igual para todos. O sistema às vezes acerta o próprio relógio aos saltos, bem no meio da leitura: por isso ela se repete. */
 async function spread(ring: Device[]) {
   const times = await Promise.all(ring.map(async ({ page }) => Number(await vitals(page).getAttribute("data-common"))));
   return Math.max(...times) - Math.min(...times);
@@ -69,7 +69,7 @@ for (const direct of [true, false])
     for (const { page } of ring) await expect(vitals(page)).toHaveAttribute("data-paths", direct ? "direct" : "relay", { timeout: 20_000 });
     for (const { page } of ring) await tap(page, "Acender");
     await inStep(ring);
-    expect(await spread(ring)).toBeLessThan(25);
+    await expect.poll(() => spread(ring)).toBeLessThan(25);
 
     // Chega mais um, com o convite que continua valendo.
     const late = await phone(browser, direct);
@@ -85,7 +85,7 @@ for (const direct of [true, false])
     await shared(three);
     // Ele vem de fora do tempo, e todos veem isso antes de ele se acertar.
     await inStep(three);
-    expect(await spread(three)).toBeLessThan(25);
+    await expect.poll(() => spread(three)).toBeLessThan(25);
 
     // O susto chega a todos.
     await tap(late.page, "Acender");
@@ -102,7 +102,7 @@ for (const direct of [true, false])
     await expect(stage(ring[0].page)).toHaveAttribute("data-flies", "6");
     await whole([ring[1], late]);
     await shared([ring[1], late]);
-    expect(await spread([ring[1], late])).toBeLessThan(25);
+    await expect.poll(() => spread([ring[1], late])).toBeLessThan(25);
     await close(three);
   });
 
@@ -121,7 +121,7 @@ test("seis aparelhos em uma roda: rede ruim em um e queda em outro não desfazem
   await expect.poll(async () => new Set((await Promise.all(ring.map(({ page }) => partsOf(page)))).flat()).size).toBe(6);
   await whole(ring);
   await inStep(ring);
-  expect(await spread(ring)).toBeLessThan(40);
+  await expect.poll(() => spread(ring)).toBeLessThan(40);
   await close(ring);
 });
 
