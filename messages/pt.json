@@ -78,7 +78,8 @@
     "metaDescription": "As escolhas por trás do portfólio: poucas dependências, 3D em código, acessibilidade e testes.",
     "lead": "As escolhas que fiz aqui, e o porquê de cada uma.",
     "source": "O código está no GitHub",
-    "making": "Como o treino de mira foi feito"
+    "making": "Como o treino de mira foi feito",
+    "credits": "Créditos do Lab"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -2589,6 +2590,39 @@
       "waiting": "Esperando os outros aparelhos.",
       "full": "Este grupo já tem seis aparelhos.",
       "alone": "Seguir sozinho"
+    }
+  },
+  "credits": {
+    "title": "Créditos",
+    "metaDescription": "Quem fez as gravações, os dados, os modelos, as bibliotecas e as letras usadas no Lab e no resto do site, com a licença de cada um.",
+    "lead": "O Lab foi feito em cima do trabalho de muita gente. Aqui está o que veio de fora, com quem fez e sob que licença.",
+    "public": "Domínio público",
+    "traditional": "Canção popular francesa",
+    "ours": "O que não está nesta lista foi feito para o site: os desenhos, as cenas, os outros sons e as músicas são gerados por código.",
+    "groups": {
+      "recordings": "Gravações",
+      "scores": "Partituras",
+      "data": "Dados",
+      "models": "Modelos",
+      "libraries": "Bibliotecas",
+      "fonts": "Letras"
+    },
+    "uses": {
+      "piano": "O piano dos experimentos musicais. Dezessete notas escolhidas, cortadas, niveladas e comprimidas.",
+      "meows": "Miados, cortados, filtrados e nivelados.",
+      "purr": "Um ronronar, cortado e nivelado.",
+      "canon": "A peça que o Maestro rege, em arranjo próprio.",
+      "moon": "A caixinha de música da Janela, em arranjo próprio.",
+      "earth": "O contorno da Terra e as cidades do Outro lado do mundo.",
+      "stars": "As estrelas e as linhas das constelações do Céu de agora.",
+      "north": "A correção da bússola no Céu de agora.",
+      "weather": "A hora e o clima no Outro lado do mundo e na ilha do GitHub.",
+      "hands": "Pontos de mãos reais, usados só nos testes do Teatro de sombras. Nenhuma foto fica no site.",
+      "hand": "Os pontos da mão no Maestro e no Teatro de sombras.",
+      "face": "Os traços do rosto em Não pisque, Caretas e Retrato de uma linha.",
+      "eyes": "Onde estão os olhos, na Janela.",
+      "body": "As juntas do corpo em Corpo na pista.",
+      "parts": "Cabelo, pele e roupa em Retrato de uma linha. Os pesos foram guardados em meia precisão."
     }
   }
 }

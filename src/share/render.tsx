@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { LogoMark } from "@/components/ui/icons";
 import { fontPath } from "@/fonts/path";
 import type { AppLocale, AppPath } from "@/i18n/routing";
-import { experimentAt, slugOf } from "@/lab/experiments";
+import { experimentAt, EXPERIMENTS, slugOf } from "@/lab/experiments";
 import { site } from "@/lib/site";
 import { SHARE_SIZE } from "./file";
 
@@ -25,7 +25,8 @@ const TEXTS = {
   "/contato": "contact",
   "/colofao": "colophon",
   "/lab": "lab",
-} as const satisfies Record<Exclude<AppPath, "/" | `/lab/${string}`>, string>;
+  "/lab/creditos": "credits",
+} as const satisfies Record<Exclude<AppPath, "/" | (typeof EXPERIMENTS)[number]["path"]>, string>;
 
 async function wordsOf(locale: AppLocale, path: Exclude<AppPath, "/">) {
   const experiment = path.startsWith("/lab/") && experimentAt(slugOf(path));

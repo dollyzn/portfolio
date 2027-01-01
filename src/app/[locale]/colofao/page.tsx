@@ -35,6 +35,9 @@ export default async function ColophonPage({ params }: LocaleParams) {
         <Link href="/mira/como-foi-feito" className="link py-2">
           {t("making")}
         </Link>
+        <Link href="/lab/creditos" className="link py-2">
+          {t("credits")}
+        </Link>
       </div>
     </Panel>
   );

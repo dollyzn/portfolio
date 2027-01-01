@@ -18,6 +18,7 @@ export const routing = defineRouting({
     "/contato": { en: "/contact" },
     "/colofao": { en: "/colophon" },
     "/lab": "/lab",
+    "/lab/creditos": { en: "/lab/credits" },
     "/lab/janela": { en: "/lab/window" },
     "/lab/maestro": { en: "/lab/conductor" },
     "/lab/cor-do-mundo": { en: "/lab/world-colour" },
