@@ -21,6 +21,7 @@ type Experiment = {
  * vizinhos com cor, sentido e ritmo diferentes. O endereço em português é o nome do arquivo interno.
  */
 export const EXPERIMENTS = [
+  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can" },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
@@ -48,7 +49,6 @@ export const EXPERIMENTS = [
   { id: "antipode", path: "/lab/outro-lado-do-mundo", sense: "location", sound: true, deep: true },
   { id: "colour", path: "/lab/cor-do-mundo", sense: "camera", sound: true },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
-  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", sound: true },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];

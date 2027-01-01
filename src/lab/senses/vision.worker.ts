@@ -1,9 +1,11 @@
 import { FaceDetector, FaceLandmarker, HandLandmarker, ImageSegmenter, PoseLandmarker } from "@mediapipe/tasks-vision";
+import { girthIn } from "../shadows/silhouette";
+import { palmOf } from "../shadows/hands";
 import { unpackHalf } from "./half";
 import { MODELS, VISION_FILES, VISION_PATH, VISION_SIZES, type Model } from "../vision-files";
 
 export type Point = { x: number; y: number; /** Só no retrato: a profundidade, na mesma medida de x. Negativa é mais perto. */ z?: number; /** Só no corpo: de 0 a 1, o quanto este ponto está mesmo na imagem. */ seen?: number };
-/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. Careta: seis pares de medidas, na ordem de `rawOf`. Corpo: um grupo de 33 pontos. */
+/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. Careta: seis pares de medidas, na ordem de `rawOf`. Corpo: um grupo de 33 pontos. Sombra: para cada mão, os 21 pontos, os mesmos 21 em metros e a largura dos seis pedaços dela, com 0 onde não deu para medir. */
 /** O que o recorte separa, nesta ordem. De 0 a 1 em cada ponto. */
 export const PARTS = ["back", "hair", "skin", "face", "cloth", "other"] as const;
 export type Mask = { width: number; height: number } & Record<(typeof PARTS)[number], Float32Array>;
@@ -116,6 +118,26 @@ async function load(model: Model) {
     // Mão que rege é rápida: na placa de vídeo a leitura sai três vezes mais vezes por segundo. Sem ela, o processador dá conta.
     const landmarker = await open("GPU").catch(() => open("CPU"));
     look = (image, at) => landmarker.detectForVideo(image, at).landmarks.map((hand) => hand.map(({ x, y }) => ({ x, y })));
+    if (model === "shade") {
+      const sheet = new OffscreenCanvas(1, 1);
+      const paint = sheet.getContext("2d", { willReadFrequently: true })!;
+      let turn = 0;
+      look = (image, at) => {
+        const { landmarks, worldLandmarks } = landmarker.detectForVideo(image, at);
+        // A largura dos dedos não muda: medir de vez em quando basta.
+        const measure = landmarks.length > 0 && turn++ % 4 === 0;
+        if (measure) {
+          Object.assign(sheet, { width: image.width, height: image.height });
+          paint.drawImage(image, 0, 0);
+        }
+        const picture = measure ? paint.getImageData(0, 0, image.width, image.height) : null;
+        return landmarks.map((hand, which) => {
+          const spots = hand.map(({ x, y }) => ({ x: x * image.width, y: y * image.height }));
+          const girth = picture ? girthIn(picture, spots, palmOf(spots)) : Array<null>(6).fill(null);
+          return [...hand.map(({ x, y }) => ({ x, y })), ...worldLandmarks[which].map(({ x, y, z }) => ({ x, y, z })), ...girth.map((wide) => ({ x: wide ?? 0, y: 0 }))];
+        });
+      };
+    }
   }
   scope.fetch = real;
   // A primeira leitura prepara a placa de vídeo e leva segundos: melhor agora, com o aviso de carregando na tela.

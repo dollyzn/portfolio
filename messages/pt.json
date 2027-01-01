@@ -1713,27 +1713,82 @@
       },
       "shadows": {
         "title": "Teatro de sombras",
-        "line": "A sombra da sua mão vira bicho e sai andando pela parede.",
-        "metaDescription": "Uma parede, uma vela e a sombra da sua mão. Algumas poses viram animais que ganham vida. Com câmera ou com o cursor.",
-        "hint": "Clique na parede ou escolha uma pose. São seis bichos, e eles voltam no final.",
-        "hintTouch": "Toque na parede ou escolha uma pose. São seis bichos, e eles voltam no final.",
-        "scene": "A sombra de uma mão na parede iluminada por uma vela. Cada pose vira um bicho que sai andando.",
+        "line": "A sombra da sua mão vira bicho, ganha vontade própria e entra na história.",
+        "metaDescription": "Uma parede, uma vela e a sombra da sua mão. As poses viram animais vivos, que brincam, dormem e contam três histórias sem nenhuma palavra.",
+        "hint": "Segure o botão do mouse na parede: a mão vira bicho. Solte, e ele ganha vida.",
+        "hintTouch": "Segure o dedo na parede: a mão vira bicho. Solte, e ele ganha vida.",
+        "scene": "A sombra de uma mão na parede, à luz de uma vela. Setas movem a mão. Enter faz um bicho e o solta. Espaço mexe a boca, a orelha ou a asa. Mais e menos aproximam e afastam da luz.",
         "poses": "Poses da mão",
         "make": "Fazer: {beast}",
-        "born": "Saiu da mão: {beast}. {count} de {total}.",
+        "born": "Na sua mão: {beast}. {count} de {total}.",
+        "loose": "Solto: {beast}.",
         "beasts": {
           "rabbit": "coelho",
           "bird": "pássaro",
           "ox": "boi",
           "dog": "cachorro",
           "giraffe": "girafa",
-          "turtle": "tartaruga"
+          "turtle": "tartaruga",
+          "owl": "coruja",
+          "crab": "caranguejo",
+          "snail": "caracol",
+          "whale": "baleia"
+        },
+        "both": "{beast}, com as duas mãos",
+        "sets": "Cenário",
+        "set": {
+          "forest": "Floresta",
+          "sea": "Beira do mar",
+          "roofs": "Telhados"
+        },
+        "story": "Com história",
+        "free": "Modo livre",
+        "feed": "Dar comida",
+        "move": "Mexer",
+        "drop": "Soltar",
+        "candle": "Vela: setas para os lados e para cima e para baixo",
+        "picture": "Salvar imagem",
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filming": "Gravando a parede: {seconds} s",
+        "filmed": "Vídeo pronto",
+        "keep": "Salvar",
+        "discard": "Descartar",
+        "filmNote": "Feito neste aparelho, só com a parede e a música.",
+        "turns": {
+          "forest": {
+            "s0": "Um filhote caiu do ninho e chama por alguém.",
+            "s1": "Ele já não está sozinho, mas começou a chover.",
+            "s2": "A chuva passou. Falta subir até o ninho.",
+            "s3": "O filhote está de volta ao ninho."
+          },
+          "sea": {
+            "s0": "Um ovo enterrado na areia se mexe.",
+            "s1": "Nasceu uma tartaruguinha, e há um tronco no caminho.",
+            "s2": "O caminho está livre, mas ficou escuro.",
+            "s3": "Ela chegou ao mar."
+          },
+          "roofs": {
+            "s0": "A lua caiu no telhado, e um gatinho a encontrou.",
+            "s1": "A lua rolou até um lugar aberto. Falta levá-la para cima.",
+            "s2": "A lua está no céu, e as janelas se acendem."
+          }
         },
         "end": "Fim",
+        "next": "Outra história: {set}",
         "again": "Acender a vela",
-        "why": "Com a câmera, a sombra é da sua mão. Imite as poses dos botões e segure um instante.",
-        "privacy": "A imagem vira pontos neste aparelho e é descartada na hora. Nada é enviado.",
-        "without": "A mão da parede segue o cursor ou o dedo, e os botões fazem as poses."
+        "why": "Com a câmera, a sombra é a da sua mão. Imite o contorno na parede, com uma mão ou com as duas.",
+        "privacy": "A imagem vira pontos neste aparelho e é descartada na hora. Nada é enviado nem gravado.",
+        "without": "A mão da parede segue o cursor ou o dedo, e faz tudo do mesmo jeito.",
+        "pairWhy": "O celular vira a vela: mexa nele e a luz anda, e as sombras se esticam na tela maior.",
+        "motionWhy": "O movimento do celular leva a vela. Segure em pé, como uma vela de verdade.",
+        "motionPrivacy": "Só a posição da vela vai para o outro aparelho. Nada é guardado.",
+        "motionWithout": "Arraste a chama com o dedo para mover a luz.",
+        "hold": "Você segura a vela. Mova o celular e olhe a parede.",
+        "dragFlame": "Arraste a chama e olhe a parede na outra tela.",
+        "near": "Longe ou perto da parede",
+        "centre": "Centrar a vela",
+        "relight": "Toque na vela para acender"
       },
       "band": {
         "title": "Banda de uma voz",

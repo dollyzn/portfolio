@@ -1713,27 +1713,82 @@
       },
       "shadows": {
         "title": "Shadow theatre",
-        "line": "The shadow of your hand turns into an animal and walks off along the wall.",
-        "metaDescription": "A wall, a candle and the shadow of your hand. Some poses turn into animals that come alive. With a camera or with the cursor.",
-        "hint": "Click the wall or choose a pose. There are six animals, and they come back at the end.",
-        "hintTouch": "Tap the wall or choose a pose. There are six animals, and they come back at the end.",
-        "scene": "The shadow of a hand on a candlelit wall. Each pose turns into an animal that walks away.",
+        "line": "The shadow of your hand turns into an animal with a mind of its own, and joins the story.",
+        "metaDescription": "A wall, a candle and the shadow of your hand. Poses turn into living animals that play, sleep and tell three stories without a single word.",
+        "hint": "Hold the mouse button on the wall: the hand becomes an animal. Let go and it comes alive.",
+        "hintTouch": "Hold your finger on the wall: the hand becomes an animal. Let go and it comes alive.",
+        "scene": "The shadow of a hand on a candlelit wall. Arrow keys move the hand. Enter makes an animal and lets it go. Space moves its mouth, ears or wings. Plus and minus bring it closer to the light or further away.",
         "poses": "Hand poses",
         "make": "Make: {beast}",
-        "born": "Out of the hand: {beast}. {count} of {total}.",
+        "born": "In your hand: {beast}. {count} of {total}.",
+        "loose": "Let go: {beast}.",
         "beasts": {
           "rabbit": "rabbit",
           "bird": "bird",
           "ox": "ox",
           "dog": "dog",
           "giraffe": "giraffe",
-          "turtle": "turtle"
+          "turtle": "turtle",
+          "owl": "owl",
+          "crab": "crab",
+          "snail": "snail",
+          "whale": "whale"
+        },
+        "both": "{beast}, with both hands",
+        "sets": "Scene",
+        "set": {
+          "forest": "Forest",
+          "sea": "Seaside",
+          "roofs": "Rooftops"
+        },
+        "story": "With a story",
+        "free": "Free play",
+        "feed": "Give food",
+        "move": "Move it",
+        "drop": "Let go",
+        "candle": "Candle: arrow keys move it sideways, up and down",
+        "picture": "Save a picture",
+        "film": "Record a video",
+        "stopFilm": "Stop recording",
+        "filming": "Recording the wall: {seconds} s",
+        "filmed": "Video ready",
+        "keep": "Save",
+        "discard": "Discard",
+        "filmNote": "Made on this device, with just the wall and the music.",
+        "turns": {
+          "forest": {
+            "s0": "A chick fell out of its nest and is calling for someone.",
+            "s1": "It is no longer alone, but it has started to rain.",
+            "s2": "The rain is over. Now it has to get up to the nest.",
+            "s3": "The chick is back in its nest."
+          },
+          "sea": {
+            "s0": "An egg buried in the sand is moving.",
+            "s1": "A baby turtle hatched, and there is a log in its way.",
+            "s2": "The way is clear, but it got dark.",
+            "s3": "It made it to the sea."
+          },
+          "roofs": {
+            "s0": "The moon fell on the roof, and a kitten found it.",
+            "s1": "The moon rolled into the open. Now it has to go up.",
+            "s2": "The moon is in the sky, and the windows light up."
+          }
         },
         "end": "The end",
+        "next": "Another story: {set}",
         "again": "Light the candle",
-        "why": "With the camera, the shadow is your own hand. Copy the poses on the buttons and hold for a moment.",
-        "privacy": "The picture becomes points on this device and is thrown away at once. Nothing is sent.",
-        "without": "The hand on the wall follows the cursor or your finger, and the buttons make the poses."
+        "why": "With the camera, the shadow is your own hand. Copy the outline on the wall, with one hand or both.",
+        "privacy": "The picture becomes points on this device and is thrown away at once. Nothing is sent or recorded.",
+        "without": "The hand on the wall follows the cursor or your finger, and does everything the same way.",
+        "pairWhy": "The phone becomes the candle: move it and the light travels, and the shadows stretch on the larger screen.",
+        "motionWhy": "Moving the phone carries the candle. Hold it upright, like a real one.",
+        "motionPrivacy": "Only the position of the candle goes to the other device. Nothing is stored.",
+        "motionWithout": "Drag the flame with your finger to move the light.",
+        "hold": "You are holding the candle. Move the phone and watch the wall.",
+        "dragFlame": "Drag the flame and watch the wall on the other screen.",
+        "near": "Far from the wall or close to it",
+        "centre": "Centre the candle",
+        "relight": "Tap the candle to light it"
       },
       "band": {
         "title": "One-voice band",

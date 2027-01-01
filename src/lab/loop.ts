@@ -21,6 +21,8 @@ export function createLoop({ step, levels = 1, onLevel, heavy }: Loop) {
   let last = 0;
   let stopped = false;
   // Som engasgando pede um desenho mais leve antes de qualquer coisa.
+  // Os primeiros instantes são a tela abrindo, e não o ritmo do aparelho.
+  let free = 0;
   const unstrain = onStrain(() => governor.drop() && onLevel?.(governor.level));
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
@@ -28,7 +30,7 @@ export function createLoop({ step, levels = 1, onLevel, heavy }: Loop) {
     if (spare && tooSoon(passed)) return;
     last = now;
     step(Math.min(LEAP, passed / 1000), now);
-    if (governor.feed(passed)) onLevel?.(governor.level);
+    if (now > free && governor.feed(passed)) onLevel?.(governor.level);
     vitals.level = governor.level;
   };
   const play = () => {
@@ -39,6 +41,8 @@ export function createLoop({ step, levels = 1, onLevel, heavy }: Loop) {
   document.addEventListener("visibilitychange", play);
   play();
   return {
+    /** Vem aí um trabalho pesado e passageiro: o ritmo só volta a contar depois. */
+    excuse: (ms: number) => void (free = performance.now() + ms),
     stop() {
       stopped = true;
       unstrain();
