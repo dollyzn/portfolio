@@ -13,8 +13,9 @@ test("o trem parte, a janela se arrasta e a viagem muda de lugar", async ({ page
   // O link de volta continua à vista.
   await expect(page.getByRole("link", { name: "Lab", exact: true }).last()).toBeVisible();
   await expect(async () => {
-    const leave = page.getByRole("button", { name: "Partir" });
-    if (await leave.isVisible()) await leave.click({ timeout: 1000 });
+    // Antes de o som ficar pronto, o botão não faz nada, e por isso se tenta de novo. O clique é inteiro:
+    // com limite de tempo, uma máquina lenta o cortava no meio a cada tentativa.
+    await page.getByRole("button", { name: "Partir" }).evaluateAll((all: HTMLElement[]) => all.forEach((one) => one.click()));
     await expect(stage).toHaveAttribute("data-riding", "true", { timeout: 1000 });
   }).toPass({ timeout: process.env.CI ? 120_000 : 60_000 });
   await expect(page.getByRole("button", { name: "Partir" })).toHaveCount(0);
