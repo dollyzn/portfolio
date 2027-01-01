@@ -18,7 +18,7 @@ test("o disco já vem desenhado, o traço novo entra na música, e desfazer volt
   await page.mouse.down();
   await page.mouse.move(x + 60, y + 30, { steps: 6 });
   await page.mouse.up();
-  await expect(stage(page)).toHaveAttribute("data-playing", "true");
+  await expect(stage(page)).toHaveAttribute("data-running", "true");
   await expect.poll(() => strokes(page)).toBe(before + 1);
   await page.getByRole("button", { name: "Desfazer" }).click();
   expect(await strokes(page)).toBe(before);
@@ -56,7 +56,7 @@ test("a agulha toca a gravação, a mão arranha e o freio cala", async ({ page 
   await page.goto(PATH);
   await expect.poll(() => strokes(page)).toBeGreaterThan(5);
   await page.getByRole("button", { name: "Baixar a agulha" }).click();
-  await expect(stage(page)).toHaveAttribute("data-playing", "true");
+  await expect(stage(page)).toHaveAttribute("data-running", "true");
   await expect.poll(loud, { timeout: 15_000 }).toBeGreaterThan(0.15);
   await page.getByRole("button", { name: "Frear o disco" }).click();
   await expect(stage(page)).toHaveAttribute("data-spinning", "não");

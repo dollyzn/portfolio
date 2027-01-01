@@ -8,6 +8,7 @@ import { BAR, stepSeconds } from "../audio/transport";
 import { createFilter, createNoise } from "../band/kit";
 import { hertzOf } from "../pitch";
 import type { Place, Route } from "./route";
+import type { Mark } from "./xray";
 import { bpmOf, filterOf, mixAt, RAILS, tuneOf, type Mix, type Ride } from "./score";
 
 /** Roda em emenda de trilho: um baque de madeira e ferro, com o vagão ressoando por baixo. */
@@ -77,6 +78,8 @@ export function createCarriage(route: Route, seed: number, ride: () => Ride, { o
   let now: Mix | null = null;
   let place: Place = "fields";
   const jolts: number[] = [];
+  /** O que já foi marcado, para o raio X: as últimas notas e as que ainda vão soar. */
+  const marks: Mark[] = [];
   const ready = createBank(KIT, { live: () => !gone }).then((bank) => void (kit = bank));
 
   function wire() {
@@ -113,7 +116,12 @@ export function createCarriage(route: Route, seed: number, ride: () => Ride, { o
     const roll = breeze({ audio, out: rails }, "lowpass", 190, 0.8);
     return { audio, room, out, glass, tube, pump, drums, echo, lead, rails, wind, shower, roll };
   }
-  const hit = (name: string, to: AudioNode, at: number, loud: number, rate = 1) => (kit?.[name] && board && loud > 0.004 ? playClip(board.audio, kit[name], to, at, loud, rate) : null);
+  const hit = (name: string, to: AudioNode, at: number, loud: number, rate = 1) => {
+    if (!kit?.[name] || !board || loud <= 0.004) return null;
+    marks.push({ name, at, loud, high: Math.max(-1, Math.min(1, Math.log2(rate))) });
+    if (marks.length > 260) marks.splice(0, 60);
+    return playClip(board.audio, kit[name], to, at, loud, rate);
+  };
   /** O que a pessoa mexe chega ao som a cada semicolcheia, sem degrau. */
   const lean = (at: number, { speed, rain, open }: Ride) => {
     if (!board || !now) return;
@@ -222,6 +230,14 @@ export function createCarriage(route: Route, seed: number, ride: () => Ride, { o
       const heard = audio.currentTime - (audio.outputLatency || audio.baseLatency || 0);
       const passed = jolts.filter((at) => at <= heard);
       return { bar: Math.max(0, desk.transport.heard / BAR), jolt: passed.length ? heard - Math.max(...passed) : 9, mix: now };
+    },
+    /** As notas marcadas e a hora que se ouve agora, no relógio da placa. */
+    score() {
+      const audio = desk.now?.audio;
+      if (!audio || !desk.transport) return null;
+      const now = audio.currentTime - (audio.outputLatency || audio.baseLatency || 0);
+      const long = stepSeconds(desk.transport.bpm) * BAR;
+      return { now, marks, bar: { long, from: now - ((desk.transport.heard / BAR) % 1) * long } };
     },
     stop() {
       gone = true;

@@ -39,7 +39,7 @@ export default async function ExperimentPage({ params }: Params) {
       <NextIntlClientProvider messages={{ lab: { ...lab, items: { [id]: lab.items[id] } } } as never}>
         <Trace id={id} />
         <Experiment id={id} />
-        <StageTools next={{ href: next.path, title: t(`items.${next.id}.title`) }} sound={"sound" in experiment} />
+        <StageTools id={id} plate={"xray" in experiment} next={{ href: next.path, title: t(`items.${next.id}.title`) }} sound={"sound" in experiment} />
         <div className="lab-dock">
           <div>
             <h1 className="text-2xl">{t(`items.${id}.title`)}</h1>

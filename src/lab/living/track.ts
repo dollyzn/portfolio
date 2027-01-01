@@ -312,6 +312,10 @@ export function createTrack(frame: Frame, start: Pose, same: (pose: Pose) => boo
     get pose(): Pose {
       return pose;
     },
+    /** Os pontos firmes de agora, para o raio X. */
+    get points(): readonly Point[] {
+      return points;
+    },
     /** Falso quando o objeto sumiu da vista e está sendo procurado. */
     get seen() {
       return doubt < PATIENCE && (!away || room() > 0);

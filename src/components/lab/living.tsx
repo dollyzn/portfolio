@@ -13,10 +13,12 @@ import { useDock } from "@/components/lab/use-dock";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill, useTone } from "@/components/lab/use-tone";
+import { Xray } from "@/components/lab/xray";
 import { createSpeaker, type Speaker } from "@/lab/audio/speaker";
 import { createSieve, join, RATE } from "@/lab/cans/voice";
 import { keepCanvas } from "@/lab/keep";
 import { mountLife, type Event, type LifeView } from "@/lab/living/view";
+import { drawMesh } from "@/lab/living/xray";
 import { babble, borrow, lipsOf } from "@/lab/living/voice";
 import { film, LONGEST, videoKind, type Film } from "@/lab/record";
 import { openCamera, openEar } from "@/lab/senses/media";
@@ -286,6 +288,7 @@ export default function LivingLab() {
       />
       {clip && <Clip blob={clip} file={t("file")} title={t("filmed")} note={t("filmNote")} keepIt={t("keep")} drop={t("discard")} onClose={() => setClip(null)} />}
       {failed && <Failed />}
+      <Xray caption={t("xray.caption")} draw={(pen) => view.current && drawMesh(pen, view.current.marks(), { points: t("xray.points"), lost: t("xray.lost") })} />
       {kind === "camera" && !count && <p className="lab-living-point">{t("point")}</p>}
       <p role="status" className="sr-only">
         {t("cast", { count })}

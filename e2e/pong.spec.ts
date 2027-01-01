@@ -79,14 +79,14 @@ test("o celular vira a raquete com um giro leve, e andar com ele não saca", asy
   // Meio segundo de andar calmo, e um toque na tela com o dedo que segura: nada disso saca.
   await page.waitForTimeout(500);
   await stage(page).click({ position: { x: 300, y: 200 } });
-  await expect(stage(page)).toHaveAttribute("data-playing", "false");
+  await expect(stage(page)).toHaveAttribute("data-running", "false");
   await page.evaluate(async () => {
     const w = window as unknown as { __turn: number };
     w.__turn = 260;
     await new Promise((done) => setTimeout(done, 90));
     w.__turn = 0;
   });
-  await expect(stage(page)).toHaveAttribute("data-playing", "true");
+  await expect(stage(page)).toHaveAttribute("data-running", "true");
 });
 
 test("dois celulares: a bola vai e volta direto e pelo servidor, com atraso e com queda", async ({ browser }) => {

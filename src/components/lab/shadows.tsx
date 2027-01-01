@@ -16,6 +16,7 @@ import { useEngine } from "@/components/lab/use-engine";
 import { useLink, type Pair } from "@/components/lab/use-link";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill, useTone } from "@/components/lab/use-tone";
+import { Xray } from "@/components/lab/xray";
 import { diagnosing } from "@/lab/audio/vitals";
 import { keepCanvas } from "@/lab/keep";
 import { openFacing } from "@/lab/senses/facing";
@@ -29,6 +30,7 @@ import { film, LONGEST, videoKind, type Film } from "@/lab/record";
 import { KNOWN, mountTheatre } from "@/lab/shadows/theatre";
 import { createTune, type Tune } from "@/lab/shadows/tune";
 import { drawCandle } from "@/lab/shadows/wick";
+import { drawBones } from "@/lab/shadows/xray";
 import { aimOf, centreOn, type Centre } from "@/lab/torch/aim";
 import { cn } from "@/lib/utils";
 
@@ -320,6 +322,18 @@ function Wall({ remote, onRelight, onBorn, onLit }: { remote: { current: Remote 
       <p role="status" className="sr-only">
         {said}
       </p>
+      <Xray
+        caption={t(seeing ? "xray.camera" : "xray.caption")}
+        draw={(pen) => {
+          const seen = engine.current?.bones();
+          if (!seen) return;
+          drawBones(pen, {
+            light: seen.light,
+            hands: seen.hands.map(({ beast, ...hand }) => ({ ...hand, guess: beast && t(`beasts.${beast}`) })),
+            beasts: seen.beasts.map(({ mood, ...one }) => ({ ...one, label: t(`xray.moods.${mood}`) })),
+          });
+        }}
+      />
       {end && (
         <div className="lab-shadows-end">
           <p className={cn(swash.className, "text-[clamp(3.5rem,2rem+6vw,7rem)] leading-none")}>{t("end")}</p>

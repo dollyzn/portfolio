@@ -1352,6 +1352,17 @@
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
     "unmute": "Ligar o som",
+    "xray": "Raio X",
+    "behind": {
+      "title": "Como foi feito",
+      "idea": "A ideia",
+      "how": "A técnica",
+      "hard": "O difícil",
+      "fix": "Como resolvi",
+      "code": "Ver o código",
+      "credits": "Créditos do Lab",
+      "close": "Fechar"
+    },
     "opening": "Abrindo.",
     "asking": "Responda ao pedido do navegador.",
     "loadingModel": "Baixando o modelo",
@@ -1414,6 +1425,12 @@
           "second": "achou de novo.",
           "third": "já virou noite?",
           "last": "volte sempre."
+        },
+        "behind": {
+          "idea": "Transformar a tela em uma janela: quando a cabeça anda, a cena muda como mudaria de verdade.",
+          "how": "O MediaPipe acha os olhos, e a distância entre eles diz se a pessoa está perto ou longe. O Three.js desenha a cena com uma perspectiva torta de propósito, a de quem olha por aquela moldura.",
+          "hard": "O modelo treme um pouco mesmo com a pessoa parada. Alisar demais tirava o tremor, mas a cena chegava atrasada e a ilusão acabava.",
+          "fix": "O filtro muda com a velocidade: segura muito quando a cabeça está parada e quase nada quando ela se mexe."
         }
       },
       "conductor": {
@@ -1457,7 +1474,13 @@
         },
         "why": "Com a câmera, uma mão basta: a altura é a força, e o lado escolhe o naipe.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 22 MB.",
-        "without": "O cursor, o dedo e as setas regem do mesmo jeito."
+        "without": "O cursor, o dedo e as setas regem do mesmo jeito.",
+        "behind": {
+          "idea": "Reger uma orquestra com a mão, sem aprender nada antes.",
+          "how": "O MediaPipe acompanha a palma: a altura é a intensidade, o lado destaca um naipe e a mão fechada segura a nota. A peça é o Cânone em ré, de Pachelbel, tocado por instrumentos sintetizados.",
+          "hard": "No celular, sintetizar a orquestra inteira ao vivo junto com a câmera fazia o som estalar.",
+          "fix": "Os trechos de cada naipe são preparados antes, e durante a peça só são misturados. O gesto muda o volume e o brilho, e só vira ordem para o som quando muda de verdade."
+        }
       },
       "colour": {
         "title": "Cor do mundo",
@@ -1492,7 +1515,13 @@
           "white": "Branco"
         },
         "hintTouch": "Mostre um objeto à câmera, envie uma foto ou toque na imagem para trocar. Toque em uma cor para copiar.",
-        "another": "Trocar o objeto"
+        "another": "Trocar o objeto",
+        "behind": {
+          "idea": "Apontar a câmera para uma coisa e ver o site inteiro vestir a cor dela.",
+          "how": "Uma miniatura da imagem é agrupada em cinco cores no espaço OKLab, em que a distância entre duas cores combina com o que o olho acha parecido.",
+          "hard": "Uma cor qualquer pode deixar o texto ilegível, e a parede atrás do objeto costuma ocupar mais espaço do que ele.",
+          "fix": "O centro da imagem pesa mais, e o cinza, menos. Cada cor é clareada ou escurecida até o texto ter contraste suficiente, nos dois temas."
+        }
       },
       "liquid": {
         "title": "Líquido",
@@ -1515,7 +1544,13 @@
         "turn": "Virar o copo",
         "why": "Com o sensor de movimento, o celular vira o copo: incline e sacuda.",
         "privacy": "A leitura do sensor fica neste aparelho e nunca é enviada.",
-        "without": "O cursor, o dedo e as setas continuam mexendo o líquido."
+        "without": "O cursor, o dedo e as setas continuam mexendo o líquido.",
+        "behind": {
+          "idea": "Encher a tela com um líquido de verdade, que sabe para que lado o celular está virado.",
+          "how": "Uma simulação de partículas e grade (APIC), escrita em TypeScript e feita a cada quadro. Água, mel e metal são a mesma conta com viscosidades diferentes, e cada um tem o próprio shader.",
+          "hard": "Partículas soltas se amontoam com o tempo, e o líquido pareceria encolher.",
+          "fix": "A cada passo, uma conta a mais afasta as partículas apertadas e junta as soltas, e o volume fica igual. O mel, grosso a ponto de desestabilizar a conta, é resolvido de uma vez para a grade inteira."
+        }
       },
       "breath": {
         "title": "Sopro",
@@ -1530,7 +1565,13 @@
         },
         "why": "Com o microfone, é só soprar de verdade, bem perto do aparelho.",
         "privacy": "O som é medido neste aparelho e nunca é gravado nem enviado.",
-        "without": "Segurar o clique, o toque ou a barra de espaço sopra do mesmo jeito."
+        "without": "Segurar o clique, o toque ou a barra de espaço sopra do mesmo jeito.",
+        "behind": {
+          "idea": "Todo mundo sabe o que fazer com um dente-de-leão.",
+          "how": "O microfone é lido no aparelho, e um sopro aparece como chiado espalhado por todas as frequências. As sementes ficam na espiral do girassol, que cobre uma esfera por igual.",
+          "hard": "Falar alto ou tocar música também faz barulho, e soltaria as sementes.",
+          "fix": "Voz e música têm picos em certas frequências, e sopro não tem. A página mede o quanto o som é espalhado, e o ruído constante do lugar deixa de contar."
+        }
       },
       "antipode": {
         "title": "Outro lado do mundo",
@@ -1570,7 +1611,13 @@
         "noWeather": "O clima não respondeu. Tente de novo daqui a pouco.",
         "why": "Com a sua localização, a travessia começa exatamente de onde você está.",
         "privacy": "A conta é feita neste aparelho. A sua localização só é usada em uma consulta se você pedir o clima.",
-        "without": "Também dá para escolher qualquer ponto no globo, sem informar onde você está."
+        "without": "Também dá para escolher qualquer ponto no globo, sem informar onde você está.",
+        "behind": {
+          "idea": "Se você cavasse reto para baixo, onde sairia?",
+          "how": "O ponto oposto é uma conta simples. O trabalho está no globo, desenhado em um shader como um mapa gravado: a terra é feita de traços, mais cheios no lado em que é noite.",
+          "hard": "Linhas desenhadas em uma esfera engrossam de perto e viram uma mancha nas bordas.",
+          "fix": "O shader mede o quanto cada traço mudaria de um ponto da tela para o vizinho e ajusta a grossura: ela é a mesma em qualquer distância."
+        }
       },
       "pond": {
         "title": "Duas janelas",
@@ -1604,7 +1651,23 @@
           "top": "Em cima",
           "bottom": "Embaixo"
         },
-        "move": "Mudar de lado"
+        "move": "Mudar de lado",
+        "behind": {
+          "idea": "E se o lago não estivesse na página, mas atrás da tela? Cada janela mostra só o pedaço que está em cima dela.",
+          "how": "Entre janelas, a posição é medida em pixels da tela do computador. Entre aparelhos, os peixes passam por WebRTC e, se a rede não deixar, por um serviço que só repassa.",
+          "hard": "Com perda e atraso na rede, um peixe podia sumir no caminho ou aparecer duas vezes.",
+          "fix": "Cada peixe tem um dono por vez, e quem entrega só o esquece depois que o outro confirma. Cada travessia tem um número, e recado repetido é ignorado. Um teste atravessa peixes com perda, atraso e queda, e confere que a soma não muda."
+        },
+        "xray": {
+          "caption": "Cada peixe escolhe um destino e faz a curva até ele. O traço dourado é o rumo de agora.",
+          "far": "Os peixes que são deste aparelho, e o caminho que os recados fazem até o outro.",
+          "direct": "direto, {ms} ms",
+          "relay": "pelo servidor, {ms} ms",
+          "none": "sem caminho agora",
+          "here": "este aparelho",
+          "there": "o outro",
+          "server": "servidor"
+        }
       },
       "typing": {
         "title": "Digital do teclado",
@@ -1629,7 +1692,13 @@
         "again": "Fazer outra",
         "alike": "{part} igual à anterior. Agora peça para outra pessoa.",
         "before": "A anterior. Tente fazer igual.",
-        "sample": "Esta é um exemplo. A sua sai diferente, pelo ritmo das teclas."
+        "sample": "Esta é um exemplo. A sua sai diferente, pelo ritmo das teclas.",
+        "behind": {
+          "idea": "Cada pessoa digita em um ritmo, e esse ritmo é quase uma assinatura. Aqui ele vira uma digital.",
+          "how": "Os intervalos entre as teclas definem o molde das linhas, e um filtro que procura ondas em cada direção faz os sulcos crescerem a partir dele, gota a gota, como em programas que geram digitais sintéticas.",
+          "hard": "Uma página que lê o teclado precisa deixar claro que não lê o que a pessoa escreve.",
+          "fix": "O código guarda só a distância entre uma tecla e outra, em milissegundos. Nenhuma letra é lida, e a própria tela mostra tudo o que ficou sabendo."
+        }
       },
       "blink": {
         "title": "Não pisque",
@@ -1685,6 +1754,12 @@
           "nobody": "Não há ninguém na janela.",
           "corner": "A lamparina apagou. Ele está dentro da sala.",
           "again": "O campo outra vez, como no começo. Não há nenhuma luz, nem som."
+        },
+        "behind": {
+          "idea": "Nos filmes, as coisas mudam quando ninguém está olhando. Aqui, ninguém está olhando quando você pisca.",
+          "how": "O MediaPipe mede o quanto cada olho está fechado. A cena só troca enquanto a pálpebra está embaixo, e o som, feito na hora, avança um passo a cada piscada.",
+          "hard": "Cada pessoa tem o olho aberto de um jeito, e quem olha para baixo parece estar piscando sem parar.",
+          "fix": "A conta é feita sobre o olho aberto de cada um, que a página aprende sozinha. Piscada é um fechamento curto dos dois olhos: se demora, a pessoa só baixou o olhar."
         }
       },
       "slit": {
@@ -1711,7 +1786,13 @@
         "broken": "Não consegui abrir esse vídeo. Tente um MP4 ou WebM.",
         "why": "Com a câmera, quem se dobra é você. Gire devagar, ou passe a mão na frente.",
         "privacy": "A imagem fica só neste aparelho, por alguns segundos, e nunca é enviada.",
-        "without": "Dá para enviar um vídeo ou brincar com a bailarina."
+        "without": "Dá para enviar um vídeo ou brincar com a bailarina.",
+        "behind": {
+          "idea": "E se cada faixa da imagem viesse de um instante diferente? Em cima é agora, embaixo é alguns segundos atrás.",
+          "how": "Os últimos segundos da câmera ficam guardados na placa de vídeo, um quadro em cada camada de uma textura, e um shader escolhe de qual instante sai cada ponto da tela.",
+          "hard": "Entre um quadro e o seguinte a imagem saía em degraus, e em alguns aparelhos a fila de quadros dava a volta no lugar errado.",
+          "fix": "O shader mistura os dois quadros vizinhos, e a posição na fila é calculada com números inteiros, porque o resto de uma divisão quebrada não sai igual em toda placa de vídeo."
+        }
       },
       "shadows": {
         "title": "Teatro de sombras",
@@ -1790,7 +1871,35 @@
         "dragFlame": "Arraste a chama e olhe a parede na outra tela.",
         "near": "Longe ou perto da parede",
         "centre": "Centrar a vela",
-        "relight": "Toque na vela para acender"
+        "relight": "Toque na vela para acender",
+        "behind": {
+          "idea": "Recuperar a brincadeira de fazer bicho com a mão na parede, com a sombra da própria mão da pessoa, e deixar o bicho continuar vivo depois que a mão sai.",
+          "how": "O MediaPipe lê 21 pontos de cada mão. A silhueta é montada em volta desses ossos, com a largura medida na imagem, e um shader em WebGL projeta tudo na parede como uma vela faria.",
+          "hard": "Mão de verdade treme, entorta e se cruza com a outra. Com tolerância demais, um bicho virava outro; com pouca, nada nascia.",
+          "fix": "As poses são lidas em ângulos e proporções, que não mudam com o tamanho nem com a distância, e precisam insistir por um instante para valer. Os limites foram ajustados com 149 mãos reais, tiradas de fotos de uso livre."
+        },
+        "xray": {
+          "caption": "A mão desenhada tem os mesmos 21 pontos que a câmera daria. O anel de cada dedo se fecha quando ele se estica.",
+          "camera": "Os 21 pontos que a câmera lê da sua mão, já na parede. O anel de cada dedo se fecha quando ele se estica.",
+          "moods": {
+            "fall": "caindo",
+            "idle": "à toa",
+            "walk": "passeando",
+            "greet": "fazendo amizade",
+            "chase": "perseguindo",
+            "flee": "fugindo",
+            "hide": "escondido",
+            "eat": "comendo",
+            "sleep": "dormindo",
+            "shelter": "no abrigo",
+            "perch": "pousado",
+            "fly": "voando",
+            "land": "pousando",
+            "pet": "ganhando carinho",
+            "act": "na história",
+            "leave": "indo embora"
+          }
+        }
       },
       "band": {
         "title": "Banda de uma voz",
@@ -1850,7 +1959,13 @@
           "light": "agudo"
         },
         "key": "{note} {mode, select, minor {menor} other {maior}}",
-        "chords": "Acordes"
+        "chords": "Acordes",
+        "behind": {
+          "idea": "Um som qualquer, até uma batida na mesa, tem ritmo, altura e jeito. Dá para montar uma banda com isso.",
+          "how": "A gravação é analisada no aparelho: notas, pedaços, brilho, e como o som começa e termina. Disso saem o estilo, o tom, o andamento e a melodia, tocados por instrumentos feitos por contas em um Web Worker.",
+          "hard": "Voz falada escorrega o tempo todo, e uma nota que escorrega soa desafinada.",
+          "fix": "A altura é medida a cada centésimo de segundo e o som é relido mais depressa ou mais devagar até ela ficar parada. Palma e batida, que não têm nota, viram percussão no ritmo em que vieram."
+        }
       },
       "whistle": {
         "title": "Assobio",
@@ -1867,7 +1982,13 @@
         "again": "Voar outra vez",
         "why": "Com o microfone, quem pilota é o seu assobio, ou a sua voz. Cada nota tem uma altura no céu.",
         "privacy": "O som é medido neste aparelho e descartado na hora. Nada é gravado nem enviado.",
-        "without": "O cursor, o dedo e as setas também pilotam."
+        "without": "O cursor, o dedo e as setas também pilotam.",
+        "behind": {
+          "idea": "Um assobio já tem forma: sobe, desce, para. Faltava alguém voar por ele.",
+          "how": "A altura do som é medida direto da onda do microfone. Ela guia uma andorinha, e o voo inteiro vira a linha de uma serra, que depois canta de volta.",
+          "hard": "Às vezes a leitura da nota erra, e um erro só já faria o pássaro saltar pela tela.",
+          "fix": "Vale o valor do meio das últimas três leituras: um engano sozinho não conta. O assobio é puxado para a nota mais próxima sem trocar a melodia da pessoa."
+        }
       },
       "safe": {
         "title": "Cofre",
@@ -1906,6 +2027,12 @@
           "forgives": "Já passou.",
           "hunts": "Quase pegou você.",
           "dozes": "Dormiu de novo."
+        },
+        "behind": {
+          "idea": "Abrir um cofre só pelo ouvido, como nos filmes.",
+          "how": "Cada marca do botão dá um clique feito na hora, mais grave perto do número certo. O celular também serve de botão: girar o aparelho gira o segredo.",
+          "hard": "Girar depressa passa por todos os números e abriria a porta por sorte, e a mão que treme perderia o número certo.",
+          "fix": "É preciso parar em cima do número por um instante. Acima de certa velocidade os cliques se misturam e não contam nada, e um tremor pequeno não recomeça a espera."
         }
       },
       "sky": {
@@ -1945,7 +2072,13 @@
         "privacy": "A posição é usada só neste aparelho, para fazer a conta. Ela não é enviada nem guardada.",
         "motionWhy": "Com o movimento, você aponta o celular para o céu e vê o que está naquela direção.",
         "motionPrivacy": "A direção do celular é lida só neste aparelho e não é guardada.",
-        "without": "Dá para escolher uma cidade e arrastar o céu."
+        "without": "Dá para escolher uma cidade e arrastar o céu.",
+        "behind": {
+          "idea": "O céu que está em cima de você agora, mesmo de dia ou com nuvens, e em qualquer outro lugar e data.",
+          "how": "As posições do sol, da lua e dos planetas são calculadas no aparelho. As estrelas vêm de um catálogo de código aberto, e o celular vira a janela pela inclinação e pela bússola.",
+          "hard": "A bússola aponta para o norte magnético. No Brasil, ele fica uns vinte graus longe do norte de verdade, e o céu sairia fora do lugar.",
+          "fix": "A página calcula a declinação magnética do lugar com o modelo internacional do campo da Terra e corrige o rumo. Os testes conferem as contas com eclipses e encontros de planetas que já aconteceram."
+        }
       },
       "letters": {
         "title": "Letras com peso",
@@ -1986,6 +2119,12 @@
           "slow": "{word}: as letras caem em câmera lenta.",
           "big": "{word}: as letras crescem até se empurrar.",
           "tiny": "{word}: as letras encolhem e andam em fila."
+        },
+        "behind": {
+          "idea": "Palavras que se comportam como o que dizem: chumbo pesa, balão sobe, gelo escorrega.",
+          "how": "Um motor de física escrito para este experimento: cada letra é uma caixa medida pela tinta, com peso, atrito e quique próprios. As palavras conhecidas têm som e comportamento.",
+          "hard": "Letra em pé não parava de tremer, e o resultado mudava conforme a tela tivesse 60 ou 165 quadros por segundo.",
+          "fix": "Cada quadro é dividido em passos curtos, de no máximo 1/120 de segundo, e o giro de cada letra cansa aos poucos até ela sossegar. Um teste compara as duas velocidades de tela."
         }
       },
       "floor": {
@@ -2019,7 +2158,13 @@
           "denied": "MIDI não liberado"
         },
         "loading": "Afinando o piano: {part}",
-        "lost": "O piano não chegou. Confira a internet e recarregue a página."
+        "lost": "O piano não chegou. Confira a internet e recarregue a página.",
+        "behind": {
+          "idea": "Uma frase tocada sozinho em casa pode ser a mesma que lota uma pista. Aqui dá para ouvir o caminho entre as duas.",
+          "how": "A frase tocada é analisada: tom, andamento e acordes que combinam com ela. Um sequenciador monta um deep house em volta, e a sala é desenhada em um shader, com a luz presa à música.",
+          "hard": "Ninguém toca no tempo certo. Forçar cada nota para a régua estragaria a frase da pessoa.",
+          "fix": "A página testa vários andamentos e escolhe aquele em que a frase cai mais perto da batida com a menor mudança. O desenho dela continua o mesmo."
+        }
       },
       "reply": {
         "title": "Piano que responde",
@@ -2052,7 +2197,13 @@
           "denied": "MIDI não liberado"
         },
         "loading": "Afinando o piano: {part}",
-        "lost": "O piano não chegou. Confira a internet e recarregue a página."
+        "lost": "O piano não chegou. Confira a internet e recarregue a página.",
+        "behind": {
+          "idea": "Conversar com um piano: você toca uma frase, e ele responde com jeito de quem ouviu.",
+          "how": "Sem modelo de IA. A página anota que passo costuma vir depois de qual e quais ritmos você usa, e monta a resposta a partir disso, no tom e no humor da conversa.",
+          "hard": "Repetir a frase de volta soaria como eco, e inventar do zero, como quem não escutou.",
+          "fix": "Ele cita o começo da sua frase do jeito dele, continua com os passos e os ritmos que aprendeu e fecha conforme o humor: em casa, com uma pergunta ou batendo o pé."
+        }
       },
       "booth": {
         "title": "Cabine",
@@ -2084,7 +2235,13 @@
         "recording": "Parar, {seconds} s",
         "save": "Baixar",
         "file": "cabine",
-        "failed": "O disco não abriu. Recarregue a página."
+        "failed": "O disco não abriu. Recarregue a página.",
+        "behind": {
+          "idea": "Uma cabine de DJ que não deixa ninguém errar: qualquer combinação funciona.",
+          "how": "Quatro camadas com três versões cada, todas em fá menor e na mesma régua de tempo. Um agendador na Web Audio API cuida dos passos, dos filtros, da subida e da virada.",
+          "hard": "Um toque na hora errada soaria torto, e uma virada fora do compasso perderia a força.",
+          "fix": "A primeira camada começa na hora e as outras esperam o compasso. A virada só cai no começo de um compasso, com pelo menos um tempo de silêncio antes."
+        }
       },
       "body": {
         "title": "Corpo na pista",
@@ -2119,7 +2276,13 @@
         "pause": "Parar",
         "arms": "Braços no alto",
         "save": "Guardar",
-        "file": "corpo-na-pista"
+        "file": "corpo-na-pista",
+        "behind": {
+          "idea": "Dançar costuma vir depois da música. Aqui a música vem depois de quem dança.",
+          "how": "O MediaPipe lê treze juntas do corpo. A quantidade de movimento traz as camadas de um afro house, os braços no alto seguram o repique e uma mão que freia toca um tambor.",
+          "hard": "Na mesa, a câmera não vê quadril nem pernas, e o modelo chuta onde eles estão, com um resultado tremido.",
+          "fix": "O que não foi visto fica de fora. Essas partes são completadas por um corpo que dança sozinho, preso às juntas que a câmera viu de verdade."
+        }
       },
       "oneline": {
         "title": "Retrato de uma linha",
@@ -2156,6 +2319,12 @@
           "dark": "Falta luz no seu rosto",
           "side": "Vire para a luz",
           "ready": "Assim está bom"
+        },
+        "behind": {
+          "idea": "Um retrato feito com uma linha só, como se a caneta nunca saísse do papel.",
+          "how": "O MediaPipe separa cabelo, pele e roupa e marca os traços do rosto. Um desenhista escrito em TypeScript decide os gestos e costura todos em um caminho único, em um Web Worker.",
+          "hard": "A primeira versão seguia só os claros e escuros da foto, e com muitos traços era difícil achar o rosto no meio deles.",
+          "fix": "O desenho passou a partir das formas do rosto, em poucas curvas, na ordem em que uma mão o faria. A versão que segue a foto continua lá, como uma das quatro."
         }
       },
       "fold": {
@@ -2191,7 +2360,13 @@
         "perform": "Dobrar por mim",
         "undo": "Desfazer",
         "flip": "Virar",
-        "renew": "Folha nova"
+        "renew": "Folha nova",
+        "behind": {
+          "idea": "Um quadrado de papel que se dobra com o dedo e, quando parece um bicho, acorda.",
+          "how": "A folha é um conjunto de polígonos que os vincos vão cortando. Para reconhecer o bicho, a forma dobrada é comparada com as conhecidas em um quadriculado, girada e espelhada.",
+          "hard": "Papel não rasga nem atravessa papel. Ao puxar um canto, é preciso saber o que vai junto e o que fica.",
+          "fix": "Cada camada guarda onde está agora e onde ficava na folha aberta. Assim a página sabe quais pedaços dividem um vinco ou uma borda, e só dobra o que pode se mexer sem rasgar."
+        }
       },
       "torch": {
         "title": "Lanterna",
@@ -2225,7 +2400,13 @@
         "why": "O movimento do celular aponta a lanterna. Segure como uma de verdade e toque em recentrar.",
         "privacy": "Só a direção da mira vai para o outro aparelho. Nada é guardado.",
         "without": "Arraste o dedo na lente para mover a luz.",
-        "pairWhy": "O celular vira a lanterna, e o museu fica na tela maior."
+        "pairWhy": "O celular vira a lanterna, e o museu fica na tela maior.",
+        "behind": {
+          "idea": "Um museu apagado e uma lanterna na mão. O celular já tem o formato dela.",
+          "how": "O celular envia a própria inclinação para o computador por WebRTC. As telas foram pintadas por código, com um mapa de relevo, e um shader acende cada pincelada conforme o lado de onde a luz vem.",
+          "hard": "Uns seguram o celular deitado, como uma lanterna; outros, em pé, apontando com as costas. E a bússola dá um salto quando passa pelo norte.",
+          "fix": "Ao centrar, a página percebe qual parte do aparelho está mais na horizontal e passa a apontar com ela. Os ângulos são contados a partir desse ponto, então passar pelo norte não joga a luz para o outro lado."
+        }
       },
       "duet": {
         "title": "Piano a dois",
@@ -2240,7 +2421,13 @@
         "swap": "Trocar de lado",
         "baseOn": "Tirar a base",
         "baseOff": "Pôr a base",
-        "pairWhy": "Cada tela vira metade do mesmo piano. As notas do outro chegam no tempo da batida."
+        "pairWhy": "Cada tela vira metade do mesmo piano. As notas do outro chegam no tempo da batida.",
+        "behind": {
+          "idea": "Sentar ao piano com alguém que está em outro aparelho, cada um com a sua metade.",
+          "how": "WebRTC leva só as notas, e cada lado toca o som por conta própria. Uma base de bateria corre em um relógio que os dois aparelhos dividem.",
+          "hard": "Nenhuma rede é instantânea. Mesmo com pouco atraso, a nota do outro cairia entre os tempos, e o duo desandaria.",
+          "fix": "A nota do outro espera sempre um número redondo de passos da batida. Ela chega um pouco depois, mas no ritmo certo, e a espera cresce ou encurta conforme a rede."
+        }
       },
       "faces": {
         "title": "Sintetizador de caretas",
@@ -2256,7 +2443,13 @@
         "again": "Aprender meu rosto de novo",
         "baseOn": "Tirar a base",
         "baseOff": "Pôr a base",
-        "missing": "Não achei seu rosto. Fique de frente, com luz no rosto."
+        "missing": "Não achei seu rosto. Fique de frente, com luz no rosto.",
+        "behind": {
+          "idea": "O rosto tem dezenas de músculos e quase nenhum instrumento os usa. Aqui a boca, as sobrancelhas e a inclinação da cabeça são os controles.",
+          "how": "O MediaPipe mede quanto cada parte do rosto se mexeu. Esses números moldam uma cabeça de massinha em 3D e, ao mesmo tempo, o som do sintetizador.",
+          "hard": "Mexer a boca de verdade nunca cai exatamente em uma nota, e um som que escorrega o tempo todo cansa.",
+          "fix": "As sobrancelhas escolhem entre notas que combinam com a base, e cada troca espera o próximo passo da batida. Inclinar a cabeça liga um eco ou corta a voz no tempo da batida."
+        }
       },
       "glass": {
         "title": "Bilhete no vidro",
@@ -2287,7 +2480,13 @@
         "drawing": "Apareceu um desenho.",
         "why": "Tem um bilhete neste vidro. Sopre no microfone para embaçar.",
         "privacy": "O som é ouvido neste aparelho e descartado na hora. Nada é enviado nem gravado.",
-        "without": "Passe o dedo ou o cursor no vidro, ou use o botão Soprar."
+        "without": "Passe o dedo ou o cursor no vidro, ou use o botão Soprar.",
+        "behind": {
+          "idea": "Escrever com o dedo no vidro embaçado e mandar para alguém, que precisa soprar para ler.",
+          "how": "O vapor é uma grade que embaça, seca e solta gotas, que juntam água e escorrem. Um shader entorta a rua de trás conforme a espessura da água.",
+          "hard": "O bilhete é pessoal, e guardar mensagem dos outros em um servidor não fazia sentido.",
+          "fix": "O desenho é reduzido aos pontos que fazem falta e vai dentro do próprio link, depois do #. Essa parte do endereço não é enviada ao servidor: só quem recebe o link consegue ler."
+        }
       },
       "domino": {
         "title": "Dominó",
@@ -2301,7 +2500,13 @@
         "another": "Outro caminho",
         "clear": "Limpar a mesa",
         "loading": "Afinando o piano",
-        "full": "Acabaram as peças. Derrube!"
+        "full": "Acabaram as peças. Derrube!",
+        "behind": {
+          "idea": "Desenhar um caminho e ouvir o desenho quando ele cai. A velocidade da mão vira o ritmo.",
+          "how": "Three.js para as peças e contas próprias para a queda. Cada peça toca uma nota de piano gravado: virar o traço para um lado sobe a melodia, e para o outro, desce.",
+          "hard": "Quando o desenho cruzava com ele mesmo, as peças atravessavam umas às outras.",
+          "fix": "A fila que chega depois sobe em uma ponte de madeira, com degraus baixos o bastante para uma peça ainda derrubar a próxima e altura para a fila de baixo cair sem encostar."
+        }
       },
       "cans": {
         "title": "Telefone de lata",
@@ -2325,7 +2530,13 @@
         "pairWhy": "Cada pessoa segura uma lata, e a voz vai de uma para a outra. A arara na janela é quem está do outro lado.",
         "viaDirect": "A voz vai direto de um aparelho para o outro. Nada fica gravado.",
         "viaServer": "A voz passa pelo servidor do site, que só repassa. Nada fica gravado nele.",
-        "whyPair": "Com o microfone, segure a lata e fale até 10 segundos. Ao soltar, a voz vai pelo fio até a outra pessoa."
+        "whyPair": "Com o microfone, segure a lata e fale até 10 segundos. Ao soltar, a voz vai pelo fio até a outra pessoa.",
+        "behind": {
+          "idea": "O primeiro telefone de muita gente foi uma lata com barbante. Este funciona entre dois aparelhos, com a voz visível no fio.",
+          "how": "A voz é reduzida a 16 mil amostras por segundo com quatro bits cada (ADPCM, escrito aqui) e viaja em pedaços de um quarto de segundo, por WebRTC ou pelo servidor, que só repassa.",
+          "hard": "Pela conexão reserva, os recados têm tamanho máximo, e duas pessoas falando juntas se atropelariam.",
+          "fix": "Cada pedaço cabe em um recado e se abre sozinho. A fala começa a viajar enquanto a pessoa ainda fala, só toca quando chega inteira, e duas falas nunca se atropelam."
+        }
       },
       "train": {
         "title": "Trem da madrugada",
@@ -2348,6 +2559,25 @@
           "station": "Uma estação.",
           "tunnel": "Um túnel.",
           "works": "Fábricas e guindastes."
+        },
+        "behind": {
+          "idea": "O barulho dos trilhos já é quase uma batida. A viagem é o caminho até ele virar música.",
+          "how": "Um sequenciador na Web Audio API agenda cada nota um pouco antes da hora. A paisagem é desenhada por shaders, e cada trecho do caminho dura um número inteiro de compassos.",
+          "hard": "Fazer o mundo e a música virarem juntos: o túnel tem de chegar à janela no primeiro tempo do compasso, seja qual for a velocidade.",
+          "fix": "Cada trecho do caminho é contado em compassos, e não em metros. Quando o compasso vira, a boca do túnel nasce exatamente na beira da janela, e o trem entra nela enquanto o bumbo some."
+        },
+        "xray": {
+          "caption": "Cada nota é marcada um pouco antes de soar. Os círculos vazios já têm hora, e acendem ao cruzar a linha.",
+          "wait": "A viagem ainda não começou. As notas aparecem aqui quando o trem partir.",
+          "now": "agora",
+          "next": "já marcadas",
+          "lead": "melodia",
+          "chords": "acordes",
+          "bass": "baixo",
+          "claps": "palmas",
+          "hats": "pratos",
+          "kick": "bumbo",
+          "rails": "trilhos"
         }
       },
       "kintsugi": {
@@ -2369,7 +2599,13 @@
           "loose": "O vaso se partiu.",
           "done": "O vaso está inteiro de novo, com emendas de ouro."
         },
-        "drag": "Arraste os cacos até o vaso"
+        "drag": "Arraste os cacos até o vaso",
+        "behind": {
+          "idea": "No kintsugi, a cerâmica quebrada é colada com ouro e a emenda fica à mostra. O conserto é a parte bonita.",
+          "how": "A parede do vaso é aberta em uma folha plana, partida ali e enrolada de volta em 3D com Three.js. Perto da batida os cacos saem miúdos; longe dela, grandes.",
+          "hard": "Os cacos têm de encaixar sem fresta e, antes disso, caber na mesa sem parar embaixo do título ou dos botões em tela pequena.",
+          "fix": "O tremido da quebra é uma conta só para os dois lados de cada emenda, então eles sempre combinam. Cada caco é empurrado até o lugar livre mais próximo e, se ainda faltar espaço, a câmera se afasta."
+        }
       },
       "quiet": {
         "title": "Não faça nada",
@@ -2393,6 +2629,12 @@
           "anteater": "Um tamanduá, com o filhote nas costas.",
           "fireflies": "Vaga-lumes. Está anoitecendo.",
           "jaguar": "Uma onça. Ninguém se mexe."
+        },
+        "behind": {
+          "idea": "Uma página que premia quem não faz nada. Ficar parado é a interação.",
+          "how": "Canvas 2D desenhado como gravura: cada tinta é uma folha, e elas se somam com o tempo. A água, os grilos e os bichos são sons feitos na hora, sem gravação.",
+          "hard": "Saber o que é movimento. Uma mesa que balança ou um sensor nervoso não podem espantar os bichos.",
+          "fix": "Tremidas de poucos pixels não contam, e depois de um susto há um instante de perdão: a mão que ainda está parando não assusta duas vezes."
         }
       },
       "fireflies": {
@@ -2424,7 +2666,17 @@
         "sooner": "Adiantar o som",
         "later": "Atrasar o som",
         "ms": "{ms} ms",
-        "pairWhy": "De dois a seis aparelhos. Cada um vira um vaga-lume e toca uma parte da mesma música. Dá para entrar e sair a qualquer momento."
+        "pairWhy": "De dois a seis aparelhos. Cada um vira um vaga-lume e toca uma parte da mesma música. Dá para entrar e sair a qualquer momento.",
+        "behind": {
+          "idea": "Vaga-lumes de verdade se acertam sem maestro: cada um olha os vizinhos e se ajusta um pouco. Aqui, cada celular é um deles, e a música só existe quando o grupo se acerta.",
+          "how": "O modelo de Kuramoto, que descreve esse tipo de sincronia, sobre um relógio comum entre os aparelhos. WebRTC liga todos com todos, e cada parte da música tem um dono só.",
+          "hard": "Seis caixas de som só parecem uma música se os relógios concordarem, e cada mensagem da rede chega com um atraso diferente.",
+          "fix": "Os aparelhos trocam mensagens de ida e volta, ficam com a mais rápida e estimam a hora comum por ela. Cada som é marcado para um instante dessa hora, e não para quando o recado chega."
+        },
+        "xray": {
+          "caption": "Uma volta do círculo é um brilho. Cada vaga-lume é puxado para a seta, que é a média do grupo e cresce quando eles concordam.",
+          "order": "sincronia"
+        }
       },
       "vinyl": {
         "title": "Disco desenhado",
@@ -2454,7 +2706,13 @@
         "count": "{count, plural, =0 {Disco em branco.} one {# traço no disco.} other {# traços no disco.}}",
         "cover": "Disco desenhado",
         "coverLine": "{count, plural, one {# nota por volta} other {# notas por volta}}",
-        "file": "disco-desenhado"
+        "file": "disco-desenhado",
+        "behind": {
+          "idea": "Um disco em que o sulco é o desenho: ver um rabisco girar e ouvir o que ele diz.",
+          "how": "Cada ponto do desenho vira uma nota: o ângulo é o tempo e a distância do centro é a altura. O giro inteiro é tocado fora do tempo real e guardado como uma gravação, que a agulha lê em um AudioWorklet.",
+          "hard": "Um traço comprido acende a mesma nota sem parar e soa como uma metralhadora.",
+          "fix": "O arco vira o balanço que cada instrumento teria em uma pista: o bumbo marca os tempos, o baixo responde, o acorde segura. Como a música está gravada no disco, arranhar é só mover a leitura, nos dois sentidos."
+        }
       },
       "living": {
         "title": "Coisas com vida",
@@ -2488,7 +2746,18 @@
         "upload": "Enviar uma foto",
         "table": "Voltar para a mesa",
         "broken": "Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.",
-        "file": "coisas-com-vida"
+        "file": "coisas-com-vida",
+        "behind": {
+          "idea": "Todo mundo já viu um rosto em uma tomada. Aqui, o objeto que você escolhe ganha um de verdade, que fica preso nele.",
+          "how": "Um rastreador escrito para este experimento, sem modelo de IA: pontos firmes do objeto são seguidos de um quadro para o outro (Lucas-Kanade), e a maioria deles decide como ele andou, girou e cresceu.",
+          "hard": "O erro de cada quadro é pequeno, mas se acumula, e o rosto escorregava do objeto. Caneca lisa quase não tem ponto firme para seguir.",
+          "fix": "Um retrato do começo corrige o acúmulo a cada instante e acha o objeto quando ele volta à cena. Onde o objeto é liso demais, o rosto acompanha o movimento da cena inteira. As pálpebras são a própria superfície do objeto, dobrada por um shader."
+        },
+        "xray": {
+          "caption": "A imagem é uma malha que se dobra junto com a boca e os olhos. Com a câmera, os pontos dourados prendem o rosto no objeto.",
+          "points": "pontos",
+          "lost": "procurando"
+        }
       },
       "pong": {
         "title": "Pingue-pongue no escuro",
@@ -2523,7 +2792,13 @@
         "why": "Com o movimento, o celular vira a raquete: vire o punho de leve na hora de bater. Não precisa de força.",
         "privacy": "Segure firme e deixe um braço de espaço em volta. O movimento fica neste aparelho.",
         "without": "Dá para jogar tocando na tela, no mesmo tempo.",
-        "pairWhy": "Com outro celular, a bola vai de um para o outro. Fiquem de frente, segurem firme e deixem espaço em volta."
+        "pairWhy": "Com outro celular, a bola vai de um para o outro. Fiquem de frente, segurem firme e deixem espaço em volta.",
+        "behind": {
+          "idea": "Tirar a bola da tela e ver se o pingue-pongue ainda funciona só com o ouvido.",
+          "how": "O som da bola muda de lado, de força e de brilho conforme ela se aproxima. O quique na mesa cai sempre na mesma parte do caminho, e é por ele que se aprende a hora de bater.",
+          "hard": "Entre dois celulares, a batida chega pela rede depois de já ter acontecido, e os dois precisam concordar sobre quem errou.",
+          "fix": "As jogadas vão com a hora marcada em um relógio comum, e só quem recebe decide se a bola foi rebatida. Uma simulação de partidas mostrou trocas que nunca acabavam, então a folga para acertar aperta a cada batida."
+        }
       }
     },
     "warming": "Preparando a leitura",

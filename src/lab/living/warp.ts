@@ -37,6 +37,21 @@ void main(){
   colour = vec4(texture(image, from).rgb, 1.);
 }`;
 
+/** A mesma dobra, ponto a ponto e no sentido contrário: para onde na tela foi um lugar da imagem. Serve para desenhar a malha. */
+export function bendAt(x: number, y: number, bends: readonly Bend[]) {
+  for (const { x: cx, y: cy, s, a, squash, lean, jaw, mouth } of bends) {
+    const [c, n] = [Math.cos(a), Math.sin(a)];
+    const [dx, dy] = [(x - cx) / s, (y - cy) / s];
+    const [qx, qy] = [c * dx + n * dy, -n * dx + c * dy];
+    const near = Math.exp(-(((qx * 0.62) ** 2 + ((qy - 0.2) * 0.56) ** 2) ** 2));
+    const chin = Math.min(1, Math.max(0, (qy - mouth + 0.1) / 0.38));
+    const mx = (-qx * squash * 0.8 + lean * (1.9 - qy)) * near;
+    const my = ((qy - 1.9) * squash + jaw * 0.3 * chin * chin * (3 - 2 * chin) * Math.exp(-qx * qx * 0.9)) * near;
+    [x, y] = [cx + s * (c * (qx + mx) - n * (qy + my)), cy + s * (n * (qx + mx) + c * (qy + my))];
+  }
+  return { x, y };
+}
+
 /** Dobra a imagem na placa de vídeo. Vazio quando o aparelho não tem como: aí ela fica parada. */
 export function createWarp() {
   const canvas = document.createElement("canvas");

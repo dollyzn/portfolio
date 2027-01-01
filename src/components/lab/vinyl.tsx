@@ -256,7 +256,7 @@ export default function VinylLab() {
         role="img"
         aria-label={t("scene")}
         data-strokes={strokes.length}
-        data-playing={playing}
+        data-running={playing}
         className={cn("lab-stage touch-none", tool === "hand" ? "cursor-grab active:cursor-grabbing" : "cursor-crosshair")}
         onPointerDown={(event) => {
           resting.current.set(event.pointerId, { clientX: event.clientX, clientY: event.clientY });

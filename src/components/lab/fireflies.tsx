@@ -10,10 +10,12 @@ import { useAwakeScreen } from "@/components/lab/use-awake-screen";
 import { useCrowd } from "@/components/lab/use-crowd";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill } from "@/components/lab/use-tone";
+import { Xray } from "@/components/lab/xray";
 import { readMail, type Mail } from "@/lab/fireflies/mail";
 import { CALLS } from "@/lab/fireflies/song";
 import { createVoice, type FireflyVoice, type Player } from "@/lab/fireflies/sound";
 import { driftOf, orderOf, partsOf, scare, type Fly } from "@/lab/fireflies/swarm";
+import { drawCircle } from "@/lab/fireflies/xray";
 import { mountNight, type NightView } from "@/lab/fireflies/view";
 import { keepCanvas } from "@/lab/keep";
 
@@ -226,7 +228,7 @@ export default function FirefliesLab() {
         aria-label={t("scene")}
         data-parts={parts.join(" ")}
         data-ring={met ? ring.view.mates.length + 1 : 1}
-        data-playing={playing}
+        data-running={playing}
         className="lab-stage cursor-pointer"
         onPointerDown={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
@@ -239,6 +241,13 @@ export default function FirefliesLab() {
         }}
       />
       {failed && <Failed />}
+      <Xray
+        caption={t("xray.caption")}
+        draw={(pen) => {
+          const at = now();
+          drawCircle(pen, { now: at, hands: everyone().map(({ fly, mine, seat, lost }) => ({ drift: driftOf(fly, at), mine, lost, label: labels(seat, mine, size()) })), words: { order: t("xray.order") } });
+        }}
+      />
       <Controls>
         <p role="status" className="sr-only">
           {t(together ? "together" : "apart")} {t("yours", { parts: parts.map((part) => t(`parts.${part}`)).join(", ") })}

@@ -129,7 +129,7 @@ test("sozinho: cinco de mentira fazem companhia, e o susto desfaz a música até
   await page.goto(PATH);
   await expect(stage(page)).toHaveAttribute("data-flies", "6");
   await tap(page, "Acender");
-  await expect(stage(page)).toHaveAttribute("data-playing", "true");
+  await expect(stage(page)).toHaveAttribute("data-running", "true");
   await expect(stage(page)).toHaveAttribute("data-order", "solto");
   await expect(stage(page)).toHaveAttribute("data-order", "junto", { timeout: 30_000 });
   await tap(page, "Espantar todos");

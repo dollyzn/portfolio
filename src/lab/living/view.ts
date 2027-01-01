@@ -4,6 +4,7 @@ import { drawFace, skinOf, type Skin } from "./draw";
 import { setTable, type Thing } from "./table";
 import { createTrack, createWorld, extentOf, frameOf, type Frame, type Track } from "./track";
 import type { Lips, Mood } from "./voice";
+import type { Mark } from "./xray";
 import { createWarp, MOST, type Bend, type Crop } from "./warp";
 
 export type Event = { kind: Mood; id: number; seed: number; /** A voz, de fina a grossa. */ size: number };
@@ -58,6 +59,8 @@ export function mountLife(host: HTMLElement, { still, dark, low, onEvent, onCast
   let touched = false;
   let filming = false;
   let chatty = false;
+  /** As dobras do último quadro, por objeto: só o raio X olha. */
+  const folds = new Map<number, Bend>();
 
   const frameCrop = () => {
     const [wide, tall] = [width / source.w, height / source.h];
@@ -250,6 +253,7 @@ export function mountLife(host: HTMLElement, { still, dark, low, onEvent, onCast
       if (source.kind === "camera") receive();
       const spoke = cast.find((one) => one.being.talking);
       const bends: Bend[] = [];
+      folds.clear();
       for (const one of cast) {
         const at = onScreen(one.spot);
         if (one.last && seconds) {
@@ -276,7 +280,10 @@ export function mountLife(host: HTMLElement, { still, dark, low, onEvent, onCast
         if (one.here && one.being.dizzy && !wasDizzy) say(one, "dizzy");
         if (one.here && wasBored <= 24 && one.being.bored > 24) say(one, "yawn");
         const { squash, lean, open } = one.being.face;
-        if (one.fade > 0.02) bends.push({ ...at, squash: squash * one.fade, lean: lean * one.fade, jaw: open * one.fade, mouth: one.being.parts.mouth[1] });
+        if (one.fade <= 0.02) continue;
+        const fold = { ...at, squash: squash * one.fade, lean: lean * one.fade, jaw: open * one.fade, mouth: one.being.parts.mouth[1] };
+        bends.push(fold);
+        folds.set(one.id, fold);
       }
       // Quando sobra silêncio, eles conversam entre si. O som só existe depois de alguém tocar na tela.
       quiet -= seconds;
@@ -352,6 +359,15 @@ export function mountLife(host: HTMLElement, { still, dark, low, onEvent, onCast
 
   return {
     canvas,
+    /** Para o raio X: onde cada rosto está, os pontos que o seguram e como a imagem se dobra nele. */
+    marks(): Mark[] {
+      return cast.map((one) => {
+        const at = onScreen(one.spot);
+        const on = (x: number, y: number) => ({ x: at.x + at.s * (Math.cos(at.a) * x - Math.sin(at.a) * y), y: at.y + at.s * (Math.sin(at.a) * x + Math.cos(at.a) * y) });
+        const points = (one.track?.points ?? []).map(([x, y]) => onScreen({ x: x / small.width, y: y / small.height, s: 0, a: 0 }));
+        return { ...at, points, here: one.here, bend: folds.get(one.id) ?? null, eyes: [on(...one.being.parts.left), on(...one.being.parts.right)] };
+      });
+    },
     get kind() {
       return source.kind;
     },

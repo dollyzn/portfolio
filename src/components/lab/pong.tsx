@@ -251,7 +251,7 @@ export default function PongLab() {
         aria-label={t("scene")}
         data-score={score.join("-")}
         data-rally={rally}
-        data-playing={playing}
+        data-running={playing}
         className="lab-stage cursor-pointer touch-none"
         // Com o celular na mão como raquete, um dedo que encosta na tela não é uma batida.
         onPointerDown={(event) => motion.state !== "on" && swing(event.timeStamp / 1000)}

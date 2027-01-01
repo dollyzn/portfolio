@@ -135,6 +135,8 @@ export function mountFarLake(host: HTMLElement, { twin, water, still, now: clock
   host.addEventListener("touchstart", onTouch, { passive: false });
 
   return {
+    /** Para o raio X: os peixes que são deste aparelho, e aonde cada um vai. */
+    chart: () => ({ fish: twin.own, panes: [] }),
     paint(next: Water) {
       colours = next;
       planted = false;
