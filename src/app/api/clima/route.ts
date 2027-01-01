@@ -30,10 +30,6 @@ async function ask({ lat, lon }: z.infer<typeof Place>) {
       timezone: "auto",
       forecast_days: "1",
     });
-
-    console.log(
-      `Clima: ${lat},${lon} → https://api.open-meteo.com/v1/forecast?${query}`,
-    );
     const response = await fetch(
       `https://api.open-meteo.com/v1/forecast?${query}`,
       { cache: "no-store", signal: AbortSignal.timeout(5_000) },
