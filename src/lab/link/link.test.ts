@@ -98,7 +98,7 @@ test("nada torto passa pelos leitores", () => {
 });
 
 // Daqui em diante, o serviço de verdade e duas ligações, pelo plano B: no Node não há WebRTC.
-type End = { link: Link<number>; got: number[]; met: boolean[]; parted: number; sockets: Dial[]; until(ready: () => boolean): Promise<void> };
+type End = { link: Link<number>; got: number[]; met: boolean[]; parted: number; sockets: Dial[]; until(ready: () => boolean, seconds?: number): Promise<void> };
 async function ends(t: TestContext, grace = 5000) {
   const meeting = await startMeeting({ port: 0, origins: ["x"], limits: { grace } });
   const make = (): End => {
@@ -120,8 +120,8 @@ async function ends(t: TestContext, grace = 5000) {
         onMeet: (first) => void end.met.push(first),
         onPart: () => void end.parted++,
       }),
-      async until(ready) {
-        for (let time = 0; time < 400; time++) {
+      async until(ready, seconds = 8) {
+        for (const end = performance.now() + seconds * 1000; performance.now() < end; ) {
           if (ready()) return;
           await new Promise((done) => setTimeout(done, 10));
         }
@@ -162,8 +162,9 @@ test("com atraso e perda de mentira, os certos chegam todos", async (t) => {
     one.link.send(n);
     two.link.send(100 + n);
   }
-  await two.until(() => two.got.length >= 30);
-  await one.until(() => one.got.length >= 30);
+  // Cada nova tentativa espera o dobro: um recado azarado, perdido várias vezes, leva mais de dez segundos.
+  await two.until(() => two.got.length >= 30, 45);
+  await one.until(() => one.got.length >= 30, 45);
   assert.deepEqual(two.got, Array.from({ length: 30 }, (_, at) => at));
   assert.deepEqual(one.got, Array.from({ length: 30 }, (_, at) => 100 + at));
 });

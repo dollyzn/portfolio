@@ -30,7 +30,7 @@ test("os peixes atravessam pela conexão direta, e o dedo diz o lado", async ({ 
   await pairUp(one.page, two.page, LAKE);
   await onPath(one.page, "direct");
   await onPath(two.page, "direct");
-  await expect.poll(async () => (await count(two.page)).here, { timeout: 30_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await count(two.page)).here, { timeout: process.env.CI ? 90_000 : 30_000 }).toBeGreaterThan(0);
   await whole([one.page, two.page]);
   await one.page.getByRole("button", { name: "Em cima" }).click();
   await expect(one.page.locator(".lab-stage")).toHaveAttribute("data-seam", "top");
@@ -75,7 +75,7 @@ test("sem WebRTC, o lago segue pelo serviço, e uma queda não muda a conta", as
   const [one, two] = [await device(browser, {}, { direct: false }), await device(browser)];
   await pairUp(one.page, two.page, LAKE);
   await onPath(one.page, "relay");
-  await expect.poll(async () => (await count(two.page)).here, { timeout: 30_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await count(two.page)).here, { timeout: process.env.CI ? 90_000 : 30_000 }).toBeGreaterThan(0);
   await two.page.evaluate(() => window.__cut(4000));
   await expect(two.page.getByText("A conexão caiu. Voltando.")).toBeVisible({ timeout: 15_000 });
   await whole([one.page, two.page]);

@@ -479,7 +479,9 @@ test("os peixes passam para a segunda janela e continuam quando ela fecha", asyn
   await second.evaluate(() => void Object.defineProperty(window, "screenX", { get: () => 1500 }));
   await expect(plate).toContainText("aqui e na outra janela");
   const count = async (which: Page) => Number.parseInt(await which.locator(".lab-pond-plate").innerText());
-  await expect.poll(() => count(second), { timeout: 30_000 }).toBeGreaterThan(0);
+  // A comida chama os peixes. Sem placa de vídeo, o lago anda bem mais devagar que o relógio.
+  await second.getByRole("button", { name: "Jogar comida" }).click();
+  await expect.poll(() => count(second), { timeout: process.env.CI ? 120_000 : 30_000 }).toBeGreaterThan(0);
   expect(await count(page)).toBeLessThan(13);
   await second.close();
   await expect(plate).toContainText("Abra outra janela");
