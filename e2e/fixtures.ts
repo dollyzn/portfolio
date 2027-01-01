@@ -20,6 +20,9 @@ export const test = base.extend<{ quiet: void }>({
         if (["error", "warning"].includes(message.type()) && !theirs(message.location().url) && !message.location().url.endsWith(MISSING) && !/GPU stall|No available adapters/.test(message.text()))
           noise.push(message.text());
       });
+      // Olhar a página por código conta como um clique para o navegador, e o Lab começaria a tocar sozinho:
+      // aqui toda visita é a de quem abriu o link direto e ainda não tocou em nada.
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "userActivation", { configurable: true, get: () => ({ hasBeenActive: false, isActive: false }) }));
       // Os testes não dependem de outros sites nem mandam nada para eles.
       await page.route("https://challenges.cloudflare.com/**", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
       await page.route("https://dollyzn.github.io/**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><html lang=pt-BR><title>Recibo Livre</title><main><h1>Recibo</h1></main></html>" }));

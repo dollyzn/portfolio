@@ -1609,7 +1609,7 @@
         "title": "Digital do teclado",
         "line": "O seu jeito de digitar vira uma impressão digital que é só sua.",
         "metaDescription": "O ritmo da sua digitação vira o desenho de uma impressão digital, para salvar como imagem.",
-        "hint": "Só o tempo entre as teclas é medido, neste aparelho. O que você digita não é guardado nem enviado.",
+        "hint": "Digite ou clique no seu ritmo. Só o tempo entre as teclas é medido, neste aparelho. O que você digita não é guardado nem enviado.",
         "hintTouch": "Só o tempo entre os toques é medido, neste aparelho. Nada é enviado.",
         "scene": "Uma impressão digital que cresce a cada tecla. O ritmo decide o desenho das linhas, e cada pausa longa deixa uma cicatriz.",
         "ask": "Digite qualquer coisa",
@@ -1627,7 +1627,8 @@
         "save": "Salvar imagem",
         "again": "Fazer outra",
         "alike": "{part} igual à anterior. Agora peça para outra pessoa.",
-        "before": "A anterior. Tente fazer igual."
+        "before": "A anterior. Tente fazer igual.",
+        "sample": "Esta é um exemplo. A sua sai diferente, pelo ritmo das teclas."
       },
       "blink": {
         "title": "Não pisque",

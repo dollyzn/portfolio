@@ -23,7 +23,7 @@ export function createHints(random: () => number = Math.random) {
     const [low, high] = WAIT[Math.min(pins, WAIT.length - 1)];
     return low + random() * (high - low);
   };
-  let due = 4;
+  let due = 2.2;
   let calm = 0;
   let last: Hint | null = null;
   return {

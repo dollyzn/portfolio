@@ -902,20 +902,18 @@
 
 .lab-typing-ask {
   position: absolute;
-  inset: 172px 0 auto;
+  inset: 4.25rem 1.25rem auto;
   z-index: 1;
   display: grid;
-  place-content: center;
-  height: min(100% - 350px, 112vw);
-  text-align: center;
-  font-size: clamp(1.375rem, 0.9rem + 2.4vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  gap: 0.5rem;
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
   pointer-events: none;
 }
 
 .lab-typing-ask > span {
-  max-width: 9em;
+  max-width: 11em;
 }
 
 .lab-typing-ask > span::after {
@@ -925,6 +923,13 @@
   height: 0.12em;
   margin-left: 0.1em;
   background: var(--accent);
+}
+
+.lab-typing-ask > small {
+  max-width: 24em;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 
 /* A digital de antes, para comparar. */
@@ -957,8 +962,15 @@
 
 @media (width >= 48rem) {
   .lab-typing-ask {
-    inset: 0;
-    height: auto;
+    inset: 21% auto auto 1.75rem;
+  }
+
+  .lab-typing-ask > span {
+    max-width: 5em;
+  }
+
+  .lab-typing-ask > small {
+    max-width: 15em;
   }
 
   .lab-typing-card {
@@ -1152,6 +1164,7 @@
 
 /* O aviso, antes de tudo. */
 .lab-blink-ask {
+  user-select: none;
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -2361,7 +2374,19 @@
   position: absolute;
   top: 4.25rem;
   left: 1.25rem;
+  isolation: isolate;
   color: var(--ink);
+}
+
+/* Nuvem clara e horizonte passam por trás das letras menores: um pedaço de céu mais fundo segura a leitura. */
+.lab-sky-head::before {
+  content: "";
+  position: absolute;
+  inset: -5rem -8rem -5rem -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--page) 42%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .lab-sky-city {
@@ -2534,9 +2559,13 @@
   pointer-events: none;
 }
 
+/* O abajur e as luzes passam por trás das palavras: a mancha escura garante a leitura nas duas cenas. */
 .lab-floor-call > span {
   display: inline-block;
   max-width: 24ch;
+  padding: 0.1em 0.55em 0.18em;
+  border-radius: 999px;
+  background: rgb(38 9 6 / 0.72);
 }
 
 .lab-floor-names {

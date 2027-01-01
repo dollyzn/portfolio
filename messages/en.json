@@ -1609,7 +1609,7 @@
         "title": "Typing print",
         "line": "The way you type becomes a fingerprint that is yours alone.",
         "metaDescription": "Your typing rhythm becomes the drawing of a fingerprint, to save as an image.",
-        "hint": "Only the time between keys is measured, on this device. What you type is neither kept nor sent.",
+        "hint": "Type or click to your own beat. Only the time between keys is measured, on this device. What you type is neither kept nor sent.",
         "hintTouch": "Only the time between taps is measured, on this device. Nothing is sent.",
         "scene": "A fingerprint that grows with every key. The rhythm shapes the ridges, and each long pause leaves a scar.",
         "ask": "Type anything",
@@ -1627,7 +1627,8 @@
         "save": "Save image",
         "again": "Make another",
         "alike": "{part} like the last one. Now ask someone else to try.",
-        "before": "The last one. Try to match it."
+        "before": "The last one. Try to match it.",
+        "sample": "This one is a sample. Yours comes out different, from your rhythm."
       },
       "blink": {
         "title": "Don’t blink",

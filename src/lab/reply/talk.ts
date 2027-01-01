@@ -1,7 +1,7 @@
 import { createClock } from "../audio/clock";
 import type { Desk } from "../audio/desk";
 import { createPiano, type Piano } from "../audio/piano";
-import { answer, createMemory, MANNERS, moodOf, opener, waitOf, type Mood, type Said } from "./mind";
+import { answer, createMemory, greeting, MANNERS, moodOf, opener, waitOf, type Mood, type Said } from "./mind";
 
 export type Turn = "idle" | "you" | "thinking" | "him";
 type Tell = {
@@ -100,6 +100,13 @@ export function createTalk(desk: Desk, strings: Map<string, AudioBuffer>, { onOp
       nudged = false;
       onNote("you", one, said.length - 1);
       return one;
+    },
+    /** Ele fala primeiro, se o navegador já deixa tocar. Com a pessoa falando, não interrompe. */
+    greet() {
+      if (turn !== "idle" || said.length) return;
+      const audio = wake();
+      onOpen("him");
+      speak(greeting(), "tender", audio);
     },
     release(one: Said) {
       held = Math.max(0, held - 1);
