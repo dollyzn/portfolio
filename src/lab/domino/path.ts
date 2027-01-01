@@ -127,8 +127,10 @@ export function topple(tiles: readonly Tile[], first: number): Fall[] {
   return [...down.values()].sort((a, b) => a.at - b.at);
 }
 
-/** Até onde a peça deita: encostada na seguinte ou no chão, em radianos. */
-export const restOf = (gap: number | null) => (gap ? Math.PI / 2 - Math.asin(Math.min(1, SIZE.thick / GAPS[gap - 1])) : Math.PI / 2);
+/** Até onde a peça deita, em radianos, com a seguinte a `away` de distância e inclinada em `lean`: a quina dela encosta nas costas da outra. */
+export const leanOn = (away: number, lean: number) => lean + Math.asin(Math.min(1, Math.max(-1, (away * Math.cos(lean) - SIZE.thick) / SIZE.tall)));
+/** A folga de verdade entre duas peças: na curva, o lado de dentro fica mais perto. */
+export const roomOf = (one: Tile, two: Tile) => Math.max(SIZE.thick + 0.02, Math.hypot(two.x - one.x, two.z - one.z) - (SIZE.wide / 2) * Math.abs(Math.sin(two.turn - one.turn)));
 
 /** Um caminho pronto, para começar e para quem não desenha. Cabe em `wide` por `deep`. */
 export function readyPath(kind: number, wide: number, deep: number): Tile[] {
@@ -138,8 +140,11 @@ export function readyPath(kind: number, wide: number, deep: number): Tile[] {
     (part) => ({ x: (part * 2 - 1) * a, z: Math.sin(part * Math.PI * 2) * b }),
     // Um caracol, de fora para dentro.
     (part) => ({ x: Math.cos(part * 13) * a * (1 - part * 0.72), z: Math.sin(part * 13) * b * (1 - part * 0.72) }),
-    // Um oito.
-    (part) => ({ x: Math.sin(part * 6.1 + 0.2) * a, z: Math.sin(part * 12.2 + 0.4) * b * 0.9 }),
+    // Um coração, a partir da ponta.
+    (part) => {
+      const at = Math.PI * (1 + part * 1.97);
+      return { x: Math.sin(at) ** 3 * Math.min(a, b * 1.5), z: (-(13 * Math.cos(at) - 5 * Math.cos(2 * at) - 2 * Math.cos(3 * at) - Math.cos(4 * at)) / 14.5 - 0.17) * b };
+    },
     // Uma flor de cinco voltas.
     (part) => ({ x: Math.cos(part * 6.15) * a * (0.62 + 0.38 * Math.cos(part * 30.7)), z: Math.sin(part * 6.15) * b * (0.62 + 0.38 * Math.cos(part * 30.7)) }),
     // Serra que se acalma.

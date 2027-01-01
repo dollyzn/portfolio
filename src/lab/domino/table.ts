@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { createLoop, onSize } from "../loop";
-import { GAPS, MOST, restOf, SIZE, type Fall, type Spot, type Tile } from "./path";
+import { leanOn, MOST, roomOf, SIZE, type Fall, type Spot, type Tile } from "./path";
 
 export type Inks = { table: string; tile: string; dot: string; lit: string; sun: string; sky: string; shade: string; bright: number; fill: number };
 /** Um som por peça: quem ouve é o dono do experimento. */
@@ -42,16 +42,15 @@ function faceOf(kind: number, { tile, dot }: Inks) {
   return texture;
 }
 
-/** O quanto a peça já virou, em radianos, `time` segundos depois de começar a cair. */
-export function leanAt(time: number, until: number, rest: number, contact: number) {
+/** O quanto a peça já teria virado, em radianos, sem nada na frente. Em `until` segundos ela chega a `contact`. */
+export function leanAt(time: number, until: number, contact: number) {
   if (time <= 0) return 0;
-  // Até encostar na próxima ela acelera; depois segue caindo até deitar.
   const grow = contact / until ** 2;
-  const full = Math.sqrt(rest / grow);
+  const full = Math.sqrt(Math.PI / 2 / grow);
   if (time < full) return grow * time ** 2;
-  // Uma quicada só, curta.
+  // Uma quicada só, curta: só chega aqui quem cai direto na mesa.
   const after = time - full;
-  return rest - Math.abs(Math.sin(after * 17)) * Math.exp(-after * 15) * 0.13;
+  return Math.PI / 2 - Math.abs(Math.sin(after * 17)) * Math.exp(-after * 15) * 0.13;
 }
 
 /** A mesa vista de cima, de lado, com todas as peças. */
@@ -107,8 +106,10 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
   };
   paint(inks);
 
-  type Piece = Tile & { born: number; kind: number; slot: number; start: number | null; way: 1 | -1; until: number; rest: number; rise: number | null };
+  type Piece = Tile & { born: number; kind: number; slot: number; start: number | null; way: 1 | -1; until: number; /** A que distância está a peça em que ela encosta. Vazio se é a mesa. */ room: number | null; /** A inclinação agora, e a que tinha ao começar a levantar. */ lean: number; from: number; rise: number | null };
   let pieces: Piece[] = [];
+  /** As peças da última queda, de trás para a frente. */
+  let order: number[] = [];
   let clock = 0;
   let [width, height] = [1, 1];
   let level = 0;
@@ -157,21 +158,31 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
     const now = beat();
     const used = sets.map(() => 0);
     let busy = false;
+    // Da última a cair para a primeira: cada uma deita só até encostar na seguinte, e nenhuma atravessa a outra.
+    for (const at of order) {
+      const piece = pieces[at];
+      if (!piece || piece.start === null || piece.rise !== null) continue;
+      const time = now === null ? 99 : (now - piece.start) * STEP;
+      const next = piece.room === null ? null : pieces[at + piece.way];
+      const contact = next ? leanOn(piece.room!, 0) : 0.5;
+      const free = still ? (time > 0 ? Math.PI / 2 : 0) : leanAt(time, piece.until, Math.max(0.06, contact));
+      // Duas quedas que se encontram ficam escoradas, uma na outra.
+      piece.lean = Math.min(free, !next ? Math.PI / 2 : next.way === piece.way || next.start === null ? leanOn(piece.room!, next.lean) : Math.asin(Math.min(1, piece.room! / 2 / SIZE.tall)));
+    }
     for (const piece of pieces) {
       const age = (clock - piece.born) / GROW;
-      let lean = 0;
       let glow = 0;
       if (piece.start !== null && piece.rise === null) {
         const time = now === null ? 99 : (now - piece.start) * STEP;
-        lean = still ? (time > 0 ? piece.rest : 0) : leanAt(time, piece.until, piece.rest, Math.asin(Math.min(1, GAPS[Math.max(0, piece.gap - 1)] / SIZE.tall)) * 0.9);
         glow = time > 0 ? Math.exp(-time * 1.5) : 0;
         busy ||= time < 3;
       } else if (piece.rise !== null) {
         const up = Math.min(1, Math.max(0, (clock - piece.rise) / RISE));
-        lean = piece.rest * (1 - up) ** 2;
-        if (up >= 1) Object.assign(piece, { start: null, rise: null });
+        piece.lean = piece.from * (1 - up) ** 2;
+        if (up >= 1) Object.assign(piece, { start: null, rise: null, lean: 0 });
         busy = true;
       }
+      const lean = piece.lean;
       const size = age >= 1 || still ? 1 : 1 + 2.4 * (age - 1) ** 3 + 1.4 * (age - 1) ** 2;
       busy ||= age < 1;
       // A peça gira na beirada de baixo, do lado para onde cai.
@@ -231,7 +242,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
     /** A mesa passa a ter estas peças. As que já estavam continuam como estão. */
     lay(tiles: readonly Tile[], /** As novas nascem uma a uma, e não juntas. */ parade = false) {
       const had = pieces.length;
-      pieces = tiles.map((tile, at) => (at < had && !parade ? Object.assign(pieces[at], tile) : { ...tile, born: clock + (parade ? at * 0.014 : 0), kind: (tile.degree + tile.chain) % KINDS, slot: at, start: null, way: 1, until: STEP, rest: Math.PI / 2, rise: null }));
+      pieces = tiles.map((tile, at) => (at < had && !parade ? Object.assign(pieces[at], tile) : { ...tile, born: clock + (parade ? at * 0.014 : 0), kind: (tile.degree + tile.chain) % KINDS, slot: at, start: null, way: 1, until: STEP, room: null, lean: 0, from: 0, rise: null }));
       quiet = 0;
     },
     /** A queda já está marcada: daqui em diante, `beat` conta o tempo. */
@@ -239,15 +250,16 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
       for (const { tile, at, way } of falls) {
         const piece = pieces[tile];
         const next = tiles(tile + way, piece.chain);
-        const gap = next ? (way > 0 ? next.gap : piece.gap) : null;
-        Object.assign(piece, { start: at, way, rise: null, until: (gap ?? 2) * STEP, rest: restOf(gap) });
+        const gap = next ? (way > 0 ? next.gap : piece.gap) : 2;
+        Object.assign(piece, { start: at, way, rise: null, until: gap * STEP, room: next && roomOf(piece, next) });
       }
+      order = falls.map(({ tile }) => tile).reverse();
       quiet = 0;
     },
     /** Todas de pé outra vez, em onda. */
     raise() {
       pieces.forEach((piece, at) => {
-        if (piece.start !== null) piece.rise = clock + (still ? 0 : (pieces.length - at) * 0.006);
+        if (piece.start !== null) Object.assign(piece, { from: piece.lean, rise: clock + (still ? 0 : (pieces.length - at) * 0.006) });
       });
       quiet = 0;
     },

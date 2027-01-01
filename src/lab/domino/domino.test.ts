@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTrail, DEGREES, GAPS, MOST, noteOf, readyPath, restOf, topple, type Tile } from "./path.ts";
+import { createTrail, DEGREES, GAPS, MOST, leanOn, noteOf, readyPath, SIZE, topple, type Tile } from "./path.ts";
 
 /** Um caminho andado a uma velocidade, em passos pequenos. */
 const walk = (shape: (part: number) => { x: number; z: number }, pace: number, chain = 0, steps = 400) => {
@@ -57,5 +57,20 @@ test("os caminhos prontos cabem na mesa e no limite de peças", () => {
       for (const { x, z } of tiles) assert.ok(Math.abs(x) <= wide / 2 + 0.4 && Math.abs(z) <= deep / 2 + 0.4);
       assert.equal(topple(tiles, 0).length, tiles.length);
     }
-  assert.ok(restOf(1) < restOf(3) && restOf(null) === Math.PI / 2);
+
+});
+test("a peça encosta na seguinte e não atravessa", () => {
+  const { tall, thick } = SIZE;
+  for (const away of GAPS)
+    for (let lean = 0; lean <= 1.5; lean += 0.1) {
+      const mine = leanOn(away, lean);
+      // A quina de cima, medida a partir das costas da outra peça: zero é encostar.
+      const past = tall * (Math.sin(mine) * Math.cos(lean) - Math.cos(mine) * Math.sin(lean)) - (away * Math.cos(lean) - thick);
+      assert.ok(Math.abs(past) < 1e-9);
+      assert.ok(mine <= Math.PI / 2 + 0.2);
+    }
+  // Em uma fila comprida, todas descansam na mesma inclinação.
+  let lean = Math.PI / 2;
+  for (let at = 0; at < 60; at++) lean = leanOn(GAPS[0], lean);
+  assert.ok(Math.abs(Math.cos(lean) - thick / GAPS[0]) < 0.01);
 });
