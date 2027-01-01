@@ -148,6 +148,8 @@ function burnWith(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement, 
 
   return {
     to(next: 0 | 1, /** Sem fogo: ninguém está vendo. */ now = false) {
+      // Chamado a cada movimento do mouse: o que já está feito, ou a caminho, não se refaz.
+      if (!now && target === next && (frame || burnt === next)) return;
       target = next;
       if (now || !image.complete || !image.naturalWidth || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         cancelAnimationFrame(frame);

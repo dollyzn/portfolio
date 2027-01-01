@@ -27,7 +27,8 @@ export function Avatar() {
     const show = () => fire.to(1);
     const hide = () => held.current || fire.to(0);
     // No toque não há como passar por cima: tocar já abre a página, com a foto grande.
-    name.addEventListener("pointerenter", (event) => event.pointerType !== "touch" && show(), listen);
+    // `pointermove`, e não `pointerenter`: em conexão lenta o mouse pode ter chegado antes deste código.
+    name.addEventListener("pointermove", (event) => event.pointerType !== "touch" && show(), listen);
     name.addEventListener("pointerleave", (event) => event.pointerType !== "touch" && hide(), listen);
     // Só para quem chegou com o Tab. Ao fechar uma tela o foco também volta para cá, e aí não é para queimar.
     name.addEventListener("keyup", (event) => event.key === "Tab" && show(), listen);
