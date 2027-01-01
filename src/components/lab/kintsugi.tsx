@@ -39,6 +39,11 @@ export default function KintsugiLab() {
       still,
       seed: sown(),
       foot: () => (document.querySelector(".lab-dock")?.getBoundingClientRect().top ?? node.clientHeight) - node.getBoundingClientRect().top,
+      walls() {
+        const frame = node.getBoundingClientRect();
+        const near = [".lab-dock > div:first-child", ".lab-controls > *"].flatMap((name) => [...document.querySelectorAll(name)]);
+        return near.map((one) => one.getBoundingClientRect()).filter(({ width }) => width > 2).map(({ left, right, top, bottom }) => ({ left: left - frame.left, right: right - frame.left, top: top - frame.top, bottom: bottom - frame.top }));
+      },
       onPhase: (phase, left) => setView((now) => (now.phase === phase && now.left === left ? now : { phase, left, most: phase === now.phase ? now.most : left })),
       onTap: sound.tap,
       onCrash: sound.crash,

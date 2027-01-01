@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { shapeOf } from "./clay.ts";
 import { apart, areaOf, breakUp, FOOT, NONE, RIM, tile, type Fracture } from "./fracture.ts";
+import { clear, spread } from "./table.ts";
 
 const COUNT = 11;
 const made = (seed: number, count = COUNT) => {
@@ -73,4 +74,28 @@ test("a boca continua lisa, e os ladrilhos somam a área do caco", () => {
     const sum = tile(shard, [0.09, 0.08]).reduce((all, line) => all + areaOf(line), 0);
     assert.ok(Math.abs(sum / areaOf(shard.line) - 1) < 0.002);
   }
+});
+
+test("os cacos se espalham sem cobrir título, botões nem o vaso, em telas de todo tamanho", () => {
+  for (const [width, height, size] of [[320, 568, 26], [390, 844, 40], [844, 390, 26], [800, 1100, 62], [1024, 768, 62], [1440, 900, 78]] as const)
+    for (let seed = 0; seed < 12; seed++) {
+      const walls = [
+        { left: 16, top: height - 150, right: Math.min(360, width * 0.5), bottom: height - 16 },
+        { left: width - Math.min(300, width * 0.48), top: height - 120, right: width - 16, bottom: height - 16 },
+        { left: width / 2 - size * 1.1, top: height * 0.2, right: width / 2 + size * 1.1, bottom: height * 0.2 + size * 1.4 },
+      ];
+      const area = { left: 8, top: 60, right: width - 8, bottom: height - 10 };
+      const noise = (at: number) => Math.abs(Math.sin(at * 12.9898 + seed * 78.233) * 43758.5453) % 1;
+      // Como na cena: se não cabe, a câmera se afasta e todos encolhem juntos.
+      let afar = 1;
+      const reach = (at: number) => [(size * (0.7 + noise(at) * 0.5)) / afar, (size * (0.6 + noise(at + 50) * 0.4)) / afar] as const;
+      const from = Array.from({ length: width < 800 ? 9 : 11 }, (_, at) => ({ x: width * noise(at + 90), y: height * noise(at + 130) }));
+      let { spots, fits } = spread(from, reach, walls, area);
+      for (; !fits && afar < 2.2; { spots, fits } = spread(from, reach, walls, area)) afar *= 1.07;
+      assert.ok(fits && clear(spots, reach, walls, area), `${width}x${height}, ${seed}`);
+    }
+});
+test("quando não cabe, a mesa avisa em vez de empilhar calada", () => {
+  const from = Array.from({ length: 9 }, () => ({ x: 100, y: 100 }));
+  assert.equal(spread(from, () => [90, 90], [], { left: 0, top: 0, right: 300, bottom: 300 }).fits, false);
 });

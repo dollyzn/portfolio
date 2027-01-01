@@ -1,10 +1,11 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { createLoop, onSize } from "../loop";
+import { bare, createLoop, onSize } from "../loop";
 import { shapeOf, type Clay } from "./clay";
 import { breakUp, FOOT, NONE, RIM, type Fracture, type Point, type Shard } from "./fracture";
 import { createGlaze, type Skin } from "./glaze";
 import { shardMesh, thread } from "./mesh";
+import { spread, type Box, type Spot } from "./table";
 
 export type Inks = { table: string; gold: string; sun: string; sky: string; shade: string; bright: number; fill: number; shine: number };
 export type Phase = "whole" | "falling" | "loose" | "done";
@@ -14,6 +15,8 @@ type Options = {
   seed: number;
   /** Onde os botões começam, em pixels a partir do topo. */
   foot(): number;
+  /** Textos e botões por cima da mesa: nenhum caco descansa debaixo deles. */
+  walls(): Box[];
   onPhase(phase: Phase, left: number): void;
   onTap(loud: number): void;
   onCrash(): void;
@@ -46,25 +49,31 @@ type Piece = {
   joined: boolean;
   drift: number;
   /** O espaço que ele toma deitado. */
-  size: number;
+  /** Meia largura e meia profundidade dele deitado. */
   far: number;
+  deep: number;
 };
 type Gold = { a: number; b: number; lines: { mesh: T.Mesh<ReturnType<typeof thread>>; steps: number }[]; born: number | null };
 
 /** A mesa do conserto: o vaso, os cacos em volta e o ouro. */
-export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foot, ...told }: Options) {
-  const renderer = new T.WebGLRenderer({ antialias: devicePixelRatio < 2, powerPreference: "high-performance" });
+export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foot, walls, ...told }: Options) {
+  const renderer = new T.WebGLRenderer({ antialias: devicePixelRatio < 2 && !bare(), powerPreference: "high-performance" });
   host.append(renderer.domElement);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.NoToneMapping;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(26, 1, 1, 90);
-  const room = new RoomEnvironment();
-  const maker = new T.PMREMGenerator(renderer);
-  const around = maker.fromScene(room, 0.03);
-  scene.environment = around.texture;
-  maker.dispose();
+  // O reflexo do ateliê no ouro e no esmalte. Sem placa de vídeo, só preparar esse reflexo trava a tela por mais de um segundo.
+  const mirror = () => {
+    const [room, maker] = [new RoomEnvironment(), new T.PMREMGenerator(renderer)];
+    const made = maker.fromScene(room, 0.03);
+    maker.dispose();
+    room.dispose();
+    return made;
+  };
+  const around = bare() ? null : mirror();
+  scene.environment = around?.texture ?? null;
   const sun = new T.DirectionalLight();
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -80,7 +89,7 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
   const glazed = new T.MeshStandardMaterial({ metalness: 1, roughness: 1 });
   const inner = new T.MeshStandardMaterial({ metalness: 0, roughness: 0.3 });
   const raw = new T.MeshStandardMaterial({ metalness: 0, roughness: 0.95 });
-  const gold = new T.MeshStandardMaterial({ metalness: 1, roughness: 0.24 });
+  const gold = new T.MeshStandardMaterial({ metalness: around ? 1 : 0.3, roughness: 0.24 });
   const hint = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const skins = [glazed, inner, raw];
   const paint = (next: Inks) => {
@@ -90,7 +99,7 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
     sun.intensity = next.bright;
     sky.color.set(next.sky);
     sky.groundColor.set(next.shade);
-    sky.intensity = next.fill;
+    sky.intensity = next.fill * (around ? 1 : 1.9);
     scene.environmentIntensity = next.shine;
     gold.color.set(next.gold);
     gold.emissive.set(next.gold);
@@ -124,9 +133,14 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
   let born = 0;
   /** Quanto a câmera está perto, de 0 a 1. */
   let close = 1;
+  /** Quanto a câmera precisou se afastar para os cacos caberem. */
+  let afar = 1;
+  /** Até quando, no relógio da cena, os botões ainda podem estar mudando de lugar. */
+  let fresh = 0;
+  let seen = "";
 
   const ray = new T.Raycaster();
-  const ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  const flat = new T.Plane();
   const aim = (x: number, y: number) => ray.setFromCamera(new T.Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
   const Y = new T.Vector3(0, 1, 0);
   const [spot, other, turn, lean] = [new T.Vector3(), new T.Vector3(), new T.Quaternion(), new T.Quaternion()];
@@ -194,18 +208,15 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
       const side = (count - front) / 2;
       for (const way of [-1, 1]) for (let at = 0; at < side; at++) spots.push([width / 2 + way * Math.min(width * 0.46, free * 0.98) * (at % 2 ? 0.94 : 0.56), free * (0.5 + 0.4 * (Math.floor(at / 2) / Math.max(1, Math.ceil(side / 2) - 1)))]);
     }
-    return spots.map(([x, y]) => {
-      aim(x, y);
-      return ray.ray.intersectPlane(ground, new T.Vector3()) ?? new T.Vector3();
-    });
+    return spots.map(([x, y]): Spot => ({ x, y }));
   };
   const settle = () => {
     const spots = slots(pieces.length);
     const rest = [...pieces].sort((a, b) => a.drift - b.drift);
     // Cada um vai para o lado para onde voou.
-    const order = spots.sort((a, b) => a.x - b.x || a.z - b.z);
+    const order = spots.sort((a, b) => a.x - b.x || a.y - b.y);
+    const starts: Spot[] = [];
     rest.forEach((piece, at) => {
-      const to = order[at];
       const normal = clay.normal(piece.shard.middle);
       const random = Math.sin(at * 12.9898 + seed * 78.233 + breaks) * 0.5;
       // A parte de cima do caco aponta para longe, e a face pintada, para cima e para quem olha.
@@ -223,46 +234,47 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
         spot.fromBufferAttribute(shape, index).applyQuaternion(piece.lie);
         [low, far, deep] = [Math.min(low, spot.y), Math.max(far, Math.abs(spot.x)), Math.max(deep, Math.abs(spot.z))];
       }
-      piece.size = (far + deep) / 2;
-      piece.far = far;
-      piece.rest.set(to.x, -low + 0.004, to.z);
+      Object.assign(piece, { far, deep });
+      piece.rest.y = -low + 0.004;
+      starts.push(order[at]);
     });
-    // Ninguém por cima de ninguém, nem do vaso, nem para fora da tela.
-    const edge = 0.5 * clay.wide;
-    for (let turns = 0; turns < 90; turns++) {
-      pieces.forEach((one, at) => {
-        for (const two of pieces.slice(at + 1)) {
-          const [x, z] = [two.rest.x - one.rest.x, two.rest.z - one.rest.z];
-          const [away, need] = [Math.hypot(x, z) || 0.01, (one.size + two.size) * 0.98];
-          if (away >= need) continue;
-          const by = ((need - away) / away) * 0.35;
-          one.rest.set(one.rest.x - x * by, one.rest.y, one.rest.z - z * by);
-          two.rest.set(two.rest.x + x * by, two.rest.y, two.rest.z + z * by);
-        }
-        const away = Math.hypot(one.rest.x, one.rest.z) || 0.01;
-        const need = edge + clay.wide * 0.35 + one.size;
-        if (away < need) one.rest.add(other.set(one.rest.x, 0, one.rest.z).multiplyScalar(((need - away) / away) * 0.6));
-        // O que está atrás do vaso não aparece: vem para a frente.
-        if (one.rest.z < -0.9) one.rest.z = -0.9;
-        const far = spot.copy(one.rest).applyMatrix4(camera.matrixWorldInverse).z;
-        const grow = (one.far * height) / (2 * Math.tan((camera.fov * Math.PI) / 360) * -far);
-        spot.copy(one.rest).project(camera);
+    // Tudo na tela, em pixels: o que está atrás do vaso, ou debaixo de um texto, ninguém acha.
+    const on = (piece: Piece, { x, y }: Spot, to: T.Vector3) => {
+      aim(x, y);
+      return ray.ray.intersectPlane(flat.set(Y, -piece.rest.y), to);
+    };
+    const tilt = Math.asin(clamp(-camera.getWorldDirection(other).y, 0, 1));
+    const reach = (at: number, where: Spot) => {
+      const piece = rest[at];
+      const away = on(piece, where, spot) ? -spot.applyMatrix4(camera.matrixWorldInverse).z : camera.position.length();
+      const each = height / (2 * Math.tan((camera.fov * Math.PI) / 360) * Math.max(1, away));
+      return [piece.far * each, (piece.deep * Math.sin(tilt) + piece.rest.y * Math.cos(tilt)) * each] as const;
+    };
+    const { spots: found, fits } = spread(starts, reach, [...walls(), vaseBox()], { left: 8, top: 60, right: width - 8, bottom: height - 10 });
+    rest.forEach((piece, at) => {
+      if (on(piece, found[at], spot)) piece.rest.set(spot.x, piece.rest.y, spot.z);
+    });
+    return fits;
+  };
+  /** O lugar do vaso de pé na tela, da boca até a mesa. */
+  const vaseBox = (): Box => {
+    const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    const round = clay.wide * 0.5;
+    for (const x of [-round, round])
+      for (const [y, z] of [[clay.high, -round], [clay.high, round], [clay.high * 0.4, round], [0, clay.ring]] as const) {
+        spot.set(x, y, z).project(camera);
         const [sx, sy] = [((spot.x + 1) / 2) * width, ((1 - spot.y) / 2) * height];
-        const [tx, ty] = [clamp(sx, grow + 6, width - grow - 6), Math.min(sy, free - grow * 0.8)];
-        if (Math.abs(tx - sx) + Math.abs(ty - sy) < 0.5) return;
-        aim(tx, ty);
-        const at3 = ray.ray.intersectPlane(new T.Plane(Y, -one.rest.y), new T.Vector3());
-        if (at3) one.rest.set(at3.x, one.rest.y, at3.z);
-      });
-    }
+        Object.assign(box, { left: Math.min(box.left, sx), right: Math.max(box.right, sx), top: Math.min(box.top, sy), bottom: Math.max(box.bottom, sy) });
+      }
+    return box;
   };
 
   /** De perto com o vaso inteiro, de longe com os cacos na mesa. */
-  const lens = (close: number) => {
+  const lens = (close: number, roomy = afar) => {
     const tall = width / free < 0.95;
     const [top, pitch] = [64, tall ? 0.72 : 0.58];
     // Quantas unidades do vaso cabem na altura livre: em pé, a metade de baixo é dos cacos.
-    const wide = Math.max(tall ? (clay.high + 0.5) / 0.5 : (clay.high + 0.5) * 1.5, (clay.wide * (tall ? 3.3 : 2.5) * free) / width);
+    const wide = Math.max(tall ? (clay.high + 0.5) / 0.5 : (clay.high + 0.5) * 1.5, (clay.wide * (tall ? 3.3 : 2.5) * free) / width) * roomy;
     const tight = Math.max((clay.high + 0.9) * 1.12, (clay.wide * 2.9 * free) / width);
     const span = wide + (tight - wide) * close;
     const room = free - top;
@@ -279,11 +291,16 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: reach * 3.4 });
     sun.shadow.camera.updateProjectionMatrix();
   };
+  const place = () => JSON.stringify(walls().map(({ left, top, right }) => [left, top, right].map((one) => Math.round(one / 8))));
   const arrange = () => {
+    seen = place();
     free = clamp(foot(), height * 0.45, height);
     // Os lugares dos cacos são os da câmera aberta, esteja ela como estiver.
+    afar = 1;
     lens(0);
-    if (pieces.length) settle();
+    // Se os cacos não cabem entre o vaso e os textos, a câmera se afasta até caberem.
+    while (pieces.length && !settle() && afar < 2.2) lens(0, (afar *= 1.07));
+    host.dataset.spread = afar < 2.2 ? "clear" : "tight";
     lens(ease(close));
   };
 
@@ -336,7 +353,7 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
         const geometry = shardMesh(clay, shard).translate(-at.x, -at.y, -at.z);
         const mean = (clay.around * (clay.tall - clay.foot)) / shards.length;
         const size = new T.Box3().setFromBufferAttribute(geometry.attributes.position as T.BufferAttribute).getSize(new T.Vector3());
-        pieces.push({ shard, mesh: solid(geometry), seat: new T.Vector3(at.x, at.y, at.z), angle: (shard.middle[0] / clay.around) * Math.PI * 2, big: size.length() / Math.sqrt(mean * 2), rest: new T.Vector3(), lie: new T.Quaternion(), state: "fly", move: null, joined: false, drift: 0, size: 0, far: 0 });
+        pieces.push({ shard, mesh: solid(geometry), seat: new T.Vector3(at.x, at.y, at.z), angle: (shard.middle[0] / clay.around) * Math.PI * 2, big: size.length() / Math.sqrt(mean * 2), rest: new T.Vector3(), lie: new T.Quaternion(), state: "fly", move: null, joined: false, drift: 0, far: 0, deep: 0 });
       }
       fall.ready++;
     } while (all);
@@ -374,6 +391,7 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
     rise.copy(spot);
     fall = null;
     glow = 0;
+    fresh = clock + 0.5;
     told.onCrash();
     say("loose");
   };
@@ -553,7 +571,7 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
     levels: 3,
     onLevel(next) {
       level = Math.min(2, next);
-      sun.shadow.mapSize.setScalar(level > 1 ? 1024 : 2048);
+      sun.shadow.mapSize.setScalar(bare() ? 512 : level > 1 ? 1024 : 2048);
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
       size();
@@ -561,7 +579,8 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
     },
     step(seconds) {
       clock += seconds;
-      if (Math.abs(clamp(foot(), height * 0.45, height) - free) > 6 && !fall && !held) {
+      // O botão de depois da queda é outro, e maior: os cacos contam com ele antes de alguém pegar o primeiro.
+      if (!fall && !held && (Math.abs(clamp(foot(), height * 0.45, height) - free) > 6 || (clock < fresh && place() !== seen))) {
         arrange();
         quiet = 0;
       }
@@ -669,8 +688,7 @@ export function mountWorkshop(host: HTMLElement, { inks, still, seed: first, foo
       clear();
       intact.geometry.dispose();
       skin.stop();
-      room.dispose();
-      around.dispose();
+      around?.dispose();
       for (const one of [...skins, gold, hint]) one.dispose();
       floor.geometry.dispose();
       sun.shadow.map?.dispose();
