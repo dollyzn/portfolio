@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Trem da madrugada", "Dominó", "Sintetizador de caretas", "Kintsugi", "Lanterna", "Janela", "Telefone de lata", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Não pisque", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Câmera do tempo", "Digital do teclado", "Sopro", "Outro lado do mundo", "Cor do mundo", "Cofre"];
+const ALL = ["Teatro de sombras", "Não faça nada", "Retrato de uma linha", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Cor do mundo", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -107,7 +107,7 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.getByRole("button", { name: "Movimento" }).click();
   await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
   await page.getByRole("button", { name: "Para dois" }).click();
-  await expect(titles).toHaveText(["Teatro de sombras", "Lanterna", "Telefone de lata", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
+  await expect(titles).toHaveText(["Teatro de sombras", "Telefone de lata", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");

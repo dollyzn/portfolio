@@ -6,7 +6,7 @@ import { surpriseOf } from "./surprise.ts";
 import { readTrail, usedOf } from "./trail.ts";
 
 test("nenhuma fileira da galeria fica com buraco, com qualquer filtro", () => {
-  for (let count = 1; count <= 30; count++) {
+  for (let count = 1; count <= EXPERIMENTS.length; count++) {
     const spans = spansOf(count);
     assert.equal(spans.length, count);
     let row = 0;
