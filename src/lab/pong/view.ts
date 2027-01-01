@@ -87,11 +87,11 @@ export function mountPong(host: HTMLElement, { night: first, still, clock, low, 
     place();
   });
   function place() {
-    const floor = clamp(low() / height, 0.5, 1) * height;
+    const floor = clamp(low() / height, 0.38, 1) * height;
     // A borda de cá ocupa quase a largura toda em pé, e um bom pedaço dela deitado.
     const zoom = Math.min((width * 0.47 * 1.25) / HALF, ((floor * 0.66) * 1.25) / 0.95);
     eye = { ...eye, x: width / 2, zoom, y: floor - 16 - (zoom * eye.high) / eye.back };
-    eye.y = Math.max(eye.y, height * 0.2);
+    eye.y = Math.max(eye.y, Math.min(height * 0.2, floor * 0.42));
   }
   const lit = (x: number, z: number, now: number, who: Who) => {
     let sum = 0;

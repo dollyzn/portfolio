@@ -2786,7 +2786,7 @@
         "line": "The phone is the paddle, and the ball exists only as sound.",
         "metaDescription": "A ping-pong game where the ball cannot be seen: you hear it coming, hit it on time and it flies to the other phone. Alone, three opponents wait in the dark.",
         "hint": "Listen: the ball bounces on the table and reaches you. Click when it is time to hit. It slowly fades, and headphones make it better.",
-        "hintTouch": "Listen: the ball bounces on the table and reaches you. Tap when it is time to hit. It slowly fades, and headphones make it better.",
+        "hintTouch": "Listen to the ball bounce, and tap when it is time to hit. Headphones make it better.",
         "scene": "A ping-pong table in the dark. It lights up only where the sound of the ball passes. On the other side, a pair of eyes follows the ball. Space or Enter hits: the ball bounces on the table and, right after that, it is time.",
         "goal": "The game goes up to {goal} points.",
         "serve": "Tap to serve",

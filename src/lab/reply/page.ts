@@ -40,8 +40,10 @@ export function mountPage(host: HTMLElement, { inks, still, look }: { inks: Inks
     canvas.width = Math.round(wide * sharp);
     canvas.height = Math.round(high * sharp);
   });
-  const middle = () => (width < 768 ? 0.43 : 0.5) * height;
-  const band = () => Math.min(height * (width < 768 ? 0.38 : 0.52), 470);
+  /** Em celular baixo, a folha sobe e encolhe para não entrar debaixo do título. */
+  const short = () => width < 768 && height < 720;
+  const middle = () => (short() ? 0.4 : width < 768 ? 0.43 : 0.5) * height;
+  const band = () => Math.min(height * (short() ? 0.34 : width < 768 ? 0.38 : 0.52), 470);
 
   /** O teclado de pé, na beira da folha: a altura de cada tecla é a altura da nota. Ele mostra onde tocar sem dizer. */
   const keys = () => Math.min(104, Math.max(46, width * 0.085));

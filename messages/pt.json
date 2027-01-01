@@ -2786,7 +2786,7 @@
         "line": "O celular é a raquete, e a bola só existe no som.",
         "metaDescription": "Um pingue-pongue em que a bola não se vê: você a ouve chegar, rebate no tempo certo e ela vai para o outro celular. Sozinho, três adversários esperam no escuro.",
         "hint": "Escute: a bola quica na mesa e chega em você. Clique na hora de bater. Ela some aos poucos, e com fone fica melhor.",
-        "hintTouch": "Escute: a bola quica na mesa e chega em você. Toque na hora de bater. Ela some aos poucos, e com fone fica melhor.",
+        "hintTouch": "Escute a bola quicar na mesa e toque na hora de bater. Com fone fica melhor.",
         "scene": "Uma mesa de pingue-pongue no escuro. Ela só acende por onde o som da bola passa. Do outro lado, um par de olhos segue a bola. Espaço ou Enter rebate: a bola quica na mesa e, logo depois, é a hora.",
         "goal": "O jogo vai até {goal} pontos.",
         "serve": "Toque para sacar",

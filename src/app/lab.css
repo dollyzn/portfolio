@@ -2443,8 +2443,9 @@
 }
 
 @media (width < 48rem) {
+  /* O visor dos números fica logo abaixo dos botões do alto. */
   .lab-safe-dial {
-    top: 37%;
+    top: calc(min(66vw, 33svh) + 4.25rem);
     width: min(132vw, 66svh);
   }
 
@@ -4718,6 +4719,12 @@
   border-radius: 999px;
   color: var(--ink);
   font-size: 0.9375rem;
+}
+
+@media (width < 24rem) {
+  .lab-pong-rivals > button {
+    padding-inline: 0.625rem;
+  }
 }
 
 .lab-pong-rivals > button:hover {

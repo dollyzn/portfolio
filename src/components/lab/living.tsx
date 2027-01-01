@@ -307,8 +307,8 @@ export default function LivingLab() {
               {t(holding ? "holding" : "hold")}
             </Hold>
           ) : (
-            <button type="button" aria-expanded={lending} onClick={() => setLending(!lending)} className="button button-primary min-h-11 px-4 text-[0.9375rem] max-sm:min-h-10">
-              <Mic aria-hidden className="size-4.5" />
+            <button type="button" aria-expanded={lending} onClick={() => setLending(!lending)} className="button button-primary min-h-11 px-4 text-[0.9375rem] max-sm:min-h-10 max-sm:gap-1.5 max-sm:whitespace-nowrap max-sm:px-3">
+              <Mic aria-hidden className="size-4.5 max-[23rem]:hidden" />
               {t("lend")}
             </button>
           )}
