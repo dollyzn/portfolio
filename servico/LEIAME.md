@@ -48,6 +48,16 @@ docker compose -f docker-compose.encontro.yml up -d
 
 Quem estiver conectado pela VPS nessa hora perde a sala. Quem estiver na conexão direta nem nota.
 
+### Atualizar junto com o site
+
+A instalação acima é feita uma vez só. Depois dela, a atualização pode ir no mesmo deploy de cada versão: acrescente isto no fim do script da VPS que a chave do GitHub tem permissão de rodar, depois da parte do site.
+
+```sh
+docker compose -f docker-compose.encontro.yml up -d --pull always || echo "O encontro não atualizou. O site segue no ar."
+```
+
+O `||` faz uma falha aqui não derrubar o deploy do site. Para deixar de atualizar junto, apague a linha.
+
 ## Desfazer
 
 ```sh
