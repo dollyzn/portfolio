@@ -619,13 +619,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3656,5 +3656,132 @@
   66%,
   100% {
     transform: none;
+  }
+}
+
+/* Não faça nada: gravura de beira de rio. */
+.lab-quiet {
+  --page: #f2e8d0;
+  --raised: #fbf4e2;
+  --surface: #ece0c2;
+  --ink: #16302c;
+  --soft: #435a51;
+  --quiet: #566a61;
+  --line: #dccfae;
+  --accent: #a83c17;
+  --quiet-sky: #f6cf8f;
+  --quiet-sun: #e0592b;
+  --quiet-leaf: #8fab55;
+  --quiet-water: #5fb0b4;
+  --quiet-ink: #16302c;
+  --quiet-gold: #eda92a;
+  --quiet-paper: #fbf4e2;
+}
+
+.dark .lab-quiet {
+  --page: #35507c;
+  --raised: #0f1c34;
+  --surface: #1b2c4c;
+  --ink: #f3ead3;
+  --soft: #b9c3da;
+  --quiet: #a2aeca;
+  --line: #2a3d62;
+  --accent: #f3b63c;
+  --quiet-sky: #6c62a0;
+  --quiet-sun: #ee6f3e;
+  --quiet-leaf: #4f8a66;
+  --quiet-water: #3f86ab;
+  --quiet-ink: #0a1426;
+  --quiet-gold: #f3b63c;
+  --quiet-paper: #f3ead3;
+}
+
+.lab-quiet-note {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.lab-quiet-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.lab-quiet-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lab-quiet-dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--quiet);
+  transition: background-color 0.4s;
+}
+
+.lab-quiet-dots .on {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.lab-quiet-dots .next {
+  border-color: var(--accent);
+}
+
+/* Quem fica parado vê só a paisagem. Um movimento, um toque ou uma tecla trazem tudo de volta. */
+.lab-quiet .lab-dock > div:first-child {
+  transition: opacity 0.9s;
+}
+
+.lab-quiet:has([data-hush="true"]) .lab-dock > div:first-child {
+  opacity: 0;
+  transition-duration: 2s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-quiet-bird {
+    animation: lab-quiet-land 9s ease-in-out infinite;
+  }
+
+  .lab-quiet-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-quiet-blink 4.5s infinite;
+  }
+}
+
+@keyframes lab-quiet-land {
+  0%,
+  100% {
+    transform: translate(220px, -230px);
+  }
+
+  22%,
+  82% {
+    transform: none;
+  }
+}
+
+@keyframes lab-quiet-blink {
+  0%,
+  46%,
+  52%,
+  100% {
+    transform: none;
+  }
+
+  49% {
+    transform: scaleY(0.1);
   }
 }

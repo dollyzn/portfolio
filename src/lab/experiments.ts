@@ -33,6 +33,7 @@ export const EXPERIMENTS = [
   { id: "body", path: "/lab/corpo-na-pista", sense: "camera", also: "motion", sound: true },
   { id: "letters", path: "/lab/letras-com-peso", sense: "none", sound: true },
   { id: "blink", path: "/lab/nao-pisque", sense: "camera", sound: true },
+  { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "band", path: "/lab/banda-de-uma-voz", sense: "microphone", sound: true },
   { id: "glass", path: "/lab/bilhete-no-vidro", sense: "none", also: "microphone", sound: true, deep: true },
   { id: "liquid", path: "/lab/liquido", sense: "motion", sound: true, deep: true },

@@ -198,8 +198,8 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
 
   const loop = createLoop({
     levels: 3,
-    onLevel() {
-      level = Math.min(2, level + 1);
+    onLevel(next) {
+      level = Math.min(2, next);
       sun.shadow.mapSize.setScalar(level > 1 ? 1024 : 2048);
       sun.shadow.map?.dispose();
       sun.shadow.map = null;

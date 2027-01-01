@@ -2245,6 +2245,30 @@
         "clear": "Limpar a mesa",
         "loading": "Afinando o piano",
         "full": "Acabaram as peças. Derrube!"
+      },
+      "quiet": {
+        "title": "Não faça nada",
+        "line": "Uma beira de rio que só ganha vida enquanto você fica parado.",
+        "metaDescription": "Uma paisagem em gravura que só ganha vida enquanto você não toca em nada. Qualquer movimento assusta os bichos.",
+        "hint": "Solte o mouse e espere. Qualquer movimento assusta os bichos, e os mais raros só confiam em quem tem paciência.",
+        "hintTouch": "Apoie o celular e espere. Qualquer toque assusta os bichos, e os mais raros só confiam em quem tem paciência.",
+        "scene": "Uma beira de rio em gravura. Enquanto ninguém mexe em nada, os bichos chegam, um de cada vez, e as cores também. Cada chegada é avisada em texto.",
+        "start": "Fique parado.",
+        "best": "Recorde {time}",
+        "news": {
+          "scared": "Todo mundo se escondeu. Fique parado.",
+          "butterflies": "Borboletas azuis.",
+          "frog": "Um sapo.",
+          "kiskadee": "Um bem-te-vi.",
+          "capybara": "Uma capivara saiu do rio.",
+          "heron": "Uma garça.",
+          "caiman": "Um jacaré. Só os olhos de fora.",
+          "pups": "Os filhotes da capivara.",
+          "toucan": "Um tucano.",
+          "anteater": "Um tamanduá, com o filhote nas costas.",
+          "fireflies": "Vaga-lumes. Está anoitecendo.",
+          "jaguar": "Uma onça. Ninguém se mexe."
+        }
       }
     },
     "warming": "Preparando a leitura",

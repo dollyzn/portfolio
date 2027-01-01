@@ -44,6 +44,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   faces: dynamic(() => import("./faces"), { ssr: false, loading: Loading }),
   glass: dynamic(() => import("./glass"), { ssr: false, loading: Loading }),
   domino: dynamic(() => import("./domino"), { ssr: false, loading: Loading }),
+  quiet: dynamic(() => import("./quiet"), { ssr: false, loading: Loading }),
   fold: dynamic(() => import("./fold"), { ssr: false, loading: Loading }),
 };
 

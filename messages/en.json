@@ -2245,6 +2245,30 @@
         "clear": "Clear the table",
         "loading": "Tuning the piano",
         "full": "That is every tile. Knock them down!"
+      },
+      "quiet": {
+        "title": "Do nothing",
+        "line": "A riverbank that only comes to life while you stay still.",
+        "metaDescription": "A printed landscape that only comes to life while you touch nothing. Any movement scares the animals away.",
+        "hint": "Let go of the mouse and wait. Any movement scares the animals, and the rare ones only trust the patient.",
+        "hintTouch": "Put the phone down and wait. Any touch scares the animals, and the rare ones only trust the patient.",
+        "scene": "A riverbank in the style of a block print. While nobody moves, animals arrive one at a time, and so do the colours. Each arrival is announced in text.",
+        "start": "Stay still.",
+        "best": "Best {time}",
+        "news": {
+          "scared": "Everyone hid. Stay still.",
+          "butterflies": "Blue butterflies.",
+          "frog": "A frog.",
+          "kiskadee": "A great kiskadee.",
+          "capybara": "A capybara came out of the river.",
+          "heron": "An egret.",
+          "caiman": "A caiman. Just the eyes showing.",
+          "pups": "The capybara’s pups.",
+          "toucan": "A toucan.",
+          "anteater": "An anteater with a pup on its back.",
+          "fireflies": "Fireflies. Night is falling.",
+          "jaguar": "A jaguar. Nobody moves."
+        }
       }
     },
     "warming": "Getting ready",

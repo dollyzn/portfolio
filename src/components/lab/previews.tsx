@@ -597,4 +597,29 @@ function DominoPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, fold: FoldPreview };
+/** A capivara na água, e o bem-te-vi que pousa nela quando ninguém mexe. */
+function QuietPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--quiet-sky)" />
+      <circle cx="170" cy="118" r="58" fill="var(--quiet-sun)" />
+      <path d="M0 196C90 130 170 190 260 168S430 110 600 172V240H0Z" fill="var(--quiet-leaf)" />
+      <path d="M0 214q22-26 44-4t40-2 46-6 42 6 50-8 44 8 48-6 46 4 52-8 44 6 50-4 46 4 48-4V250H0Z" fill="var(--quiet-ink)" />
+      <rect y="240" width="600" height="140" fill="var(--quiet-water)" />
+      <path d="M40 268q60 5 120 0q-60-5-120 0M430 262q50 5 110 0q-60-5-110 0M90 344q70 6 150 0q-70-6-150 0M380 340q60 6 140 0q-70-6-140 0" fill="var(--quiet-paper)" />
+      <g transform="translate(310 346) scale(1.55)">
+        <path d="M-77 -30C-87 -46 -84 -78 -52 -88C-20 -98 18 -92 38 -86C44 -92 50 -100 62 -102C78 -104 96 -98 106 -92C114 -86 114 -66 108 -60C96 -54 80 -54 68 -52C64 -42 60 -35 56 -30Z" fill="var(--quiet-ink)" />
+        <path d="M-60 -70q9 3 18 1q-9-4-18-1M-34 -78q9 3 18 1q-9-4-18-1M-4 -74q9 4 18 3q-8-5-18-3M-50 -50q9 3 18 1q-9-4-18-1M-18 -56q9 4 18 3q-8-5-18-3M12 -52q9 4 18 4q-8-6-18-4" fill="var(--quiet-sun)" />
+        <path d="M52 -98C48 -112 60 -116 64 -104Z" fill="var(--quiet-ink)" />
+        <circle className="lab-quiet-eye" cx="80" cy="-88" r="4" fill="var(--quiet-paper)" />
+      </g>
+      <g className="lab-quiet-bird">
+        <g transform="translate(262 208) scale(0.95)">
+          <path d="M-20 -30L-62 2L-50 8L-12 -14Z" fill="var(--quiet-ink)" /><path d="M-24 -22C-26 -44 -8 -58 12 -60C30 -62 40 -50 36 -38C34 -18 20 -6 2 -6C-12 -6 -22 -12 -24 -22Z" fill="var(--quiet-gold)" /><path d="M-26 -18C-30 -42 -14 -58 8 -58C2 -44 -2 -28 -26 -18Z" fill="var(--quiet-ink)" /><path d="M2 -56C6 -72 22 -78 34 -72C42 -68 44 -60 42 -54C32 -46 14 -46 2 -56Z" fill="var(--quiet-paper)" /><path d="M4 -62C10 -78 28 -80 38 -70C28 -72 14 -70 4 -62ZM0 -56C12 -66 30 -66 44 -60C34 -52 16 -50 0 -56ZM42 -63L62 -60L42 -58Z" fill="var(--quiet-ink)" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, fold: FoldPreview };

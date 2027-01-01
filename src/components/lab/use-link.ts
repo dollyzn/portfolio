@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useAwakeScreen } from "@/components/lab/use-awake-screen";
 import { createLink, type Link, type LinkView } from "@/lab/link/link";
 import { isRoom } from "@/lab/link/protocol";
 
@@ -36,26 +37,7 @@ export function useLink<M>({ toy, read, onHear, onMeet, onPart }: { toy: string;
   }, [toy]);
 
   // Com os dois ligados, a tela não apaga no meio.
-  const on = view.state === "on";
-  useEffect(() => {
-    if (!on || !("wakeLock" in navigator)) return;
-    let lock: WakeLockSentinel | undefined;
-    let gone = false;
-    const hold = () => {
-      if (document.hidden) return;
-      navigator.wakeLock.request("screen").then(
-        (held) => (gone ? void held.release() : (lock = held)),
-        () => {},
-      );
-    };
-    hold();
-    document.addEventListener("visibilitychange", hold);
-    return () => {
-      gone = true;
-      document.removeEventListener("visibilitychange", hold);
-      void lock?.release();
-    };
-  }, [on]);
+  useAwakeScreen(view.state === "on");
 
   return {
     view,
