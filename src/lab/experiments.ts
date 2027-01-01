@@ -43,6 +43,7 @@ export const EXPERIMENTS = [
   { id: "reply", path: "/lab/piano-que-responde", sense: "none", sound: true },
   { id: "slit", path: "/lab/camera-do-tempo", sense: "camera", sound: true, deep: true },
   { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },
+  { id: "faces", path: "/lab/caretas", sense: "camera", sound: true, deep: true },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", sound: true },
 ] as const satisfies readonly Experiment[];

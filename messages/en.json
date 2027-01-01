@@ -2184,6 +2184,22 @@
         "baseOn": "Mute the beat",
         "baseOff": "Bring in the beat",
         "pairWhy": "Each screen becomes half of the same piano. The other person's notes arrive in time with the beat."
+      },
+      "faces": {
+        "title": "Face synth",
+        "line": "Your face is the instrument: your mouth sings and your eyebrows pick the note.",
+        "metaDescription": "A synth played by pulling faces: your mouth opens the filter, your eyebrows change the note and tilting your head changes the effect.",
+        "hint": "Hold the button down to open its mouth. Up and down changes the note, and side to side, the effect.",
+        "hintTouch": "Hold a finger on the screen to open its mouth. Up and down changes the note, and side to side, the effect.",
+        "scene": "A violet clay creature with horns that pulls faces and sings. Seven arcs behind it show the note. Space opens its mouth, the up and down arrows change the note, and the side arrows change the effect.",
+        "why": "With the camera, it copies you. Open your mouth to sing, move your eyebrows to change the note and tilt your head for the effect.",
+        "privacy": "The image is read on this device and thrown away at once. Nothing is sent or recorded.",
+        "without": "Hold the button or a finger on the screen: it sings just the same.",
+        "learning": "Keep a straight face for one second.",
+        "again": "Learn my face again",
+        "baseOn": "Mute the beat",
+        "baseOff": "Bring in the beat",
+        "missing": "I can't find your face. Face the camera, with light on your face."
       }
     },
     "warming": "Getting ready",

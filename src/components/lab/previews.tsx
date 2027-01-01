@@ -509,4 +509,39 @@ function DuetPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, fold: FoldPreview };
+/** O bicho de massinha que canta, e os arcos que acendem com a nota. */
+function FacesPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--faces-ground)" />
+      <g strokeWidth="9" strokeLinecap="round">
+        {[0, 1, 2, 3, 4].map((at) => (
+          <path key={at} className={at === 1 || at === 3 ? "lab-faces-arc" : undefined} style={{ animationDelay: `${at * -0.8}s` }} d={`M${150 - at * 26} ${212 - at * 8}A${156 + at * 27} ${156 + at * 27} 0 0 1 ${450 + at * 26} ${212 - at * 8}`} stroke="var(--faces-ring)" />
+        ))}
+      </g>
+      <g className="lab-faces-head">
+        <path d="M222 130C196 96 186 74 190 48M378 130C404 96 414 74 410 48" stroke="#7644e6" strokeWidth="26" strokeLinecap="round" />
+        <circle cx="190" cy="46" r="19" fill="#ff5f7e" />
+        <circle cx="410" cy="46" r="19" fill="#ff5f7e" />
+        <path d="M300 84c92 0 132 50 132 122 0 110-50 190-132 190S168 316 168 206c0-72 40-122 132-122Z" fill="#8350f2" />
+        <path d="M300 84c92 0 132 50 132 122 0 40-7 76-20 106 8-110-50-190-178-210 18-12 40-18 66-18Z" fill="#9b6dff" opacity="0.6" />
+        <circle cx="252" cy="186" r="33" fill="#fffdf6" />
+        <circle cx="348" cy="186" r="33" fill="#fffdf6" />
+        <circle cx="260" cy="188" r="16" fill="#140a22" />
+        <circle cx="340" cy="188" r="16" fill="#140a22" />
+        <circle cx="255" cy="181" r="5" fill="#fff" />
+        <circle cx="335" cy="181" r="5" fill="#fff" />
+        <g className="lab-faces-brow" stroke="var(--faces-brow)" strokeWidth="18" strokeLinecap="round">
+          <path d="M216 136q26-16 62-6M322 130q36-10 62 6" />
+        </g>
+        <g className="lab-faces-mouth">
+          <ellipse cx="300" cy="288" rx="52" ry="40" fill="#ff5f7e" />
+          <ellipse cx="300" cy="288" rx="43" ry="32" fill="#33051a" />
+          <ellipse cx="300" cy="308" rx="26" ry="11" fill="#ff7d8f" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, fold: FoldPreview };

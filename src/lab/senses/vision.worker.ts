@@ -3,7 +3,7 @@ import { unpackHalf } from "./half";
 import { MODELS, VISION_FILES, VISION_PATH, VISION_SIZES, type Model } from "../vision-files";
 
 export type Point = { x: number; y: number; /** Só no retrato: a profundidade, na mesma medida de x. Negativa é mais perto. */ z?: number; /** Só no corpo: de 0 a 1, o quanto este ponto está mesmo na imagem. */ seen?: number };
-/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. Corpo: um grupo de 33 pontos. */
+/** Rosto: um grupo com olhos, nariz, boca e orelhas. Mãos: um grupo de 21 pontos para cada. De 0 a 1 na imagem. Olhos: um ponto só, com o quanto cada pálpebra fechou. Careta: seis pares de medidas, na ordem de `rawOf`. Corpo: um grupo de 33 pontos. */
 /** O que o recorte separa, nesta ordem. De 0 a 1 em cada ponto. */
 export const PARTS = ["back", "hair", "skin", "face", "cloth", "other"] as const;
 export type Mask = { width: number; height: number } & Record<(typeof PARTS)[number], Float32Array>;
@@ -62,6 +62,26 @@ async function load(model: Model) {
       const face = landmarker.detectForVideo(image, at).faceBlendshapes[0]?.categories;
       const shut = (name: string) => face?.find(({ categoryName }) => categoryName === name)?.score ?? 0;
       return face ? [[{ x: shut("eyeBlinkLeft"), y: shut("eyeBlinkRight") }]] : [];
+    };
+  } else if (model === "grimace") {
+    const landmarker = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights, delegate: "CPU" }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true });
+    look = (image, at) => {
+      const { faceBlendshapes, faceLandmarks } = landmarker.detectForVideo(image, at);
+      const [face, points] = [faceBlendshapes[0]?.categories, faceLandmarks[0]];
+      if (!face || !points) return [];
+      const of = (...names: string[]) => face.reduce((sum, { categoryName, score }) => sum + (names.includes(categoryName) ? score : 0), 0) / names.length;
+      const [one, other] = [points[33], points[263]];
+      return [
+        [
+          { x: of("jawOpen"), y: of("mouthSmileLeft", "mouthSmileRight", "mouthStretchLeft", "mouthStretchRight") * 2 },
+          { x: of("mouthPucker"), y: of("browInnerUp", "browOuterUpLeft", "browOuterUpRight") },
+          { x: of("browDownLeft", "browDownRight"), y: 0 },
+          { x: of("eyeBlinkLeft"), y: of("eyeBlinkRight") },
+          // A imagem vem sem espelhar: no espelho, a cabeça cai para o outro lado.
+          { x: -Math.atan2((other.y - one.y) * image.height, (other.x - one.x) * image.width), y: 0 },
+          { x: (one.x + other.x) / 2, y: (one.y + other.y) / 2 },
+        ],
+      ];
     };
   } else if (model === "portrait") {
     const landmarker = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: weights, delegate: "CPU" }, runningMode: "VIDEO", numFaces: 1 });

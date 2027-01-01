@@ -2184,6 +2184,22 @@
         "baseOn": "Tirar a base",
         "baseOff": "Pôr a base",
         "pairWhy": "Cada tela vira metade do mesmo piano. As notas do outro chegam no tempo da batida."
+      },
+      "faces": {
+        "title": "Sintetizador de caretas",
+        "line": "Seu rosto é o instrumento: a boca canta, e a sobrancelha escolhe a nota.",
+        "metaDescription": "Um sintetizador tocado com caretas: a boca abre o filtro, a sobrancelha muda a nota e inclinar a cabeça muda o efeito.",
+        "hint": "Segure o clique para abrir a boca dele. Para cima e para baixo muda a nota, e para os lados, o efeito.",
+        "hintTouch": "Segure o dedo na tela para abrir a boca dele. Para cima e para baixo muda a nota, e para os lados, o efeito.",
+        "scene": "Um bicho de massinha violeta, de chifres, que faz caretas e canta. Atrás dele, sete arcos mostram a nota. Espaço abre a boca, as setas para cima e para baixo mudam a nota, e as dos lados, o efeito.",
+        "why": "Com a câmera, ele imita você. Abra a boca para cantar, mexa a sobrancelha para mudar a nota e incline a cabeça para o efeito.",
+        "privacy": "A imagem é lida neste aparelho e descartada na hora. Nada é enviado nem gravado.",
+        "without": "Segure o clique ou o dedo na tela: ele canta do mesmo jeito.",
+        "learning": "Faça uma cara neutra por um segundo.",
+        "again": "Aprender meu rosto de novo",
+        "baseOn": "Tirar a base",
+        "baseOff": "Pôr a base",
+        "missing": "Não achei seu rosto. Fique de frente, com luz no rosto."
       }
     },
     "warming": "Preparando a leitura",

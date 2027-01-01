@@ -619,13 +619,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3378,5 +3378,122 @@
 
   to {
     transform: scale(0.3);
+  }
+}
+
+/* Sintetizador de caretas: massinha violeta sobre verde-limão. */
+.lab-faces {
+  --page: #c8f05a;
+  --raised: #fbffe9;
+  --surface: #e6f7b4;
+  --ink: #22103f;
+  --soft: #4f3f6b;
+  --quiet: #63537f;
+  --line: #cfe08c;
+  --accent: #6a34dd;
+  --faces-ground: #c8f05a;
+  --faces-ring: #a9d53b;
+  --faces-lit: #ff4f2e;
+  --faces-brow: #2c0f63;
+}
+
+.dark .lab-faces {
+  --page: #1b0f33;
+  --raised: #281848;
+  --surface: #352159;
+  --ink: #f4eeff;
+  --soft: #c9bbe4;
+  --quiet: #a899c8;
+  --line: #452e70;
+  --accent: #c8f05a;
+  --faces-ground: #1b0f33;
+  --faces-ring: #3a2468;
+  --faces-lit: #c8f05a;
+  --faces-brow: #d9ff6b;
+}
+
+.dark .lab-faces .button-primary {
+  background: #c8f05a;
+  color: #1b0f33;
+}
+
+.lab-faces-head,
+.lab-faces-mouth,
+.lab-faces-brow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.lab-faces-mouth {
+  transform-origin: 50% 20%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-faces-head {
+    animation: lab-faces-lean 4s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-faces-mouth {
+    animation: lab-faces-sing 2s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-faces-brow {
+    animation: lab-faces-brow 4s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-faces-arc {
+    animation: lab-faces-arc 2s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-faces-lean {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes lab-faces-sing {
+  0%,
+  44%,
+  100% {
+    transform: scale(1, 0.3);
+  }
+
+  20%,
+  30% {
+    transform: scale(0.94, 1.25);
+  }
+
+  70% {
+    transform: scale(1.3, 0.55);
+  }
+}
+
+@keyframes lab-faces-brow {
+  0%,
+  100% {
+    transform: translateY(8px);
+  }
+
+  40%,
+  60% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes lab-faces-arc {
+  0%,
+  44%,
+  100% {
+    stroke: var(--faces-ring);
+  }
+
+  20% {
+    stroke: var(--faces-lit);
   }
 }
