@@ -1,4 +1,4 @@
-import type { Fish, Lily } from "./pond";
+import type { Fish, Lily } from "./pond.ts";
 
 /** Cada peixe tem a sua roupa: a base, as manchas e onde elas ficam no corpo, da cabeça ao rabo. */
 type Coat = { base: string; fin: string; spots: { ink: string; at: number; side: number; wide: number; long: number }[]; size: number };

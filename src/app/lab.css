@@ -51,6 +51,20 @@
   }
 }
 
+/* Com outro aparelho ligado, a tela é do experimento: o título fica só para quem ouve a página. */
+:root[data-lab-linked] .lab-dock > div:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:root[data-lab-linked] .lab-dock {
+  justify-content: flex-end;
+}
+
 /* ── Galeria ──────────────────────────────────────────────────── */
 
 .lab-gallery {
@@ -801,6 +815,40 @@
 /* Na segunda janela sobra só o lago: a primeira já tem o resto. */
 :root[data-lab-second] .lab-pond :is([data-lab-tools], header, .lab-dock > div:first-child) {
   display: none;
+}
+
+/* Onde uma tela encosta na outra. */
+.lab-pond-seam {
+  position: absolute;
+  z-index: 1;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--pond-ring);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.lab-pond-seam[data-asking] {
+  opacity: 1;
+  box-shadow: 0 0 1.5rem 0.25rem var(--pond-ring);
+}
+
+.lab-pond-seam[data-side="left"] {
+  left: 0;
+}
+
+.lab-pond-seam[data-side="right"] {
+  right: 0;
+}
+
+.lab-pond-seam[data-side="top"] {
+  top: 0;
+}
+
+.lab-pond-seam[data-side="bottom"] {
+  bottom: 0;
 }
 
 .lab-pond-koi {
