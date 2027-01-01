@@ -4,6 +4,7 @@
 @import "./robot.css"; /* a mesa do robô */
 @import "./island.css"; /* a ilha do GitHub */
 @import "./peaks.css"; /* o cartão do GitHub */
+@import "./slats.css"; /* o cartão do Lab */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -475,7 +476,7 @@
   }
 
   .bento-wide {
-    grid-column: span 3;
+    grid-column: span 2;
   }
 }
 
@@ -590,8 +591,14 @@
 
 /* ── Home atrás da tela aberta (o movimento está em `lib/morph`) ── */
 
+/* Atrás de outra tela, a home não gasta nada: nem animação, nem medida, nem desenho. A altura fica guardada para a rolagem não se perder. */
+[data-home] {
+  contain-intrinsic-size: auto 60rem;
+}
+
 [data-home="behind"] {
   visibility: hidden;
+  content-visibility: hidden;
 }
 
 /* Um site inteiro rodando dentro da tela pesa no movimento: enquanto isso, fica a imagem dele. */
@@ -608,6 +615,10 @@
 :root:has([data-full]:not([data-moving], [data-closing])) {
   scrollbar-gutter: auto;
   background: #0b0d11;
+}
+
+:root:has([data-full="themed"]:not([data-moving], [data-closing])) {
+  background: var(--page);
 }
 
 :root:has([data-panel]:not([data-closing])) {

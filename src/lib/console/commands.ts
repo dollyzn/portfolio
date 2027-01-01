@@ -7,6 +7,7 @@ const COMMANDS = {
   reactMenu: { pt: "react-menu", en: "react-menu", also: ["reactmenu"] },
   recibo: { pt: "recibo-livre", en: "recibo-livre", also: ["recibo", "receipt"] },
   robots: { pt: "robos", en: "robots", also: ["robo", "robot", "rpa", "bot", "bots"] },
+  lab: { pt: "lab", en: "lab", also: ["laboratorio", "laboratory", "experimentos", "experiments"] },
   github: { pt: "github", en: "github", also: ["ilha", "island", "git log"] },
   experience: { pt: "experiencia", en: "experience", also: [] },
   resume: { pt: "curriculo", en: "resume", also: ["cv"] },
@@ -52,7 +53,7 @@ const COMMANDS = {
 export type CommandId = keyof typeof COMMANDS;
 
 export const LISTED = [
-  "about", "reactMenu", "recibo", "robots", "github", "experience", "resume", "aim", "contact", "stack", "theme", "looks", "language", "key", "clear", "quit",
+  "about", "reactMenu", "recibo", "robots", "lab", "github", "experience", "resume", "aim", "contact", "stack", "theme", "looks", "language", "key", "clear", "quit",
 ] as const satisfies readonly CommandId[];
 
 export const GO_TO: Partial<Record<CommandId, AppPath>> = {
@@ -61,6 +62,7 @@ export const GO_TO: Partial<Record<CommandId, AppPath>> = {
   reactMenu: "/react-menu",
   recibo: "/recibo-livre",
   robots: "/robos",
+  lab: "/lab",
   github: "/github",
   experience: "/experiencia",
   stack: "/tecnologias",

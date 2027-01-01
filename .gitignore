@@ -47,3 +47,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# copiado do @mediapipe/tasks-vision pelo next.config.ts
+/public/lab/visao/

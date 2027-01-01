@@ -1,0 +1,55 @@
+import type { AppPath } from "@/i18n/routing";
+
+export const SENSES = ["camera", "motion", "microphone", "location", "none"] as const;
+export type SenseId = (typeof SENSES)[number];
+
+type Experiment = {
+  id: string;
+  path: AppPath & `/lab/${string}`;
+  sense: SenseId;
+  /** Um segundo sensor, que soma mas não é o principal. */
+  also?: SenseId;
+  sound?: boolean;
+  /** Precisa de gráficos 3D para abrir. */
+  deep?: boolean;
+};
+
+/**
+ * Na ordem da galeria, que também é a do botão de próximo: vizinhos com cor, sentido e
+ * ritmo diferentes. O endereço em português é o nome do arquivo interno.
+ */
+export const EXPERIMENTS = [
+  { id: "floor", path: "/lab/da-sala-a-pista", sense: "none", sound: true, deep: true },
+  { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
+  { id: "fold", path: "/lab/origami", sense: "none", sound: true },
+  { id: "whistle", path: "/lab/assobio", sense: "microphone", sound: true },
+  { id: "window", path: "/lab/janela", sense: "camera", sound: true, deep: true },
+  { id: "booth", path: "/lab/cabine", sense: "none", sound: true },
+  { id: "sky", path: "/lab/ceu-de-agora", sense: "location", also: "motion", sound: true },
+  { id: "body", path: "/lab/corpo-na-pista", sense: "camera", also: "motion", sound: true },
+  { id: "letters", path: "/lab/letras-com-peso", sense: "none", sound: true },
+  { id: "blink", path: "/lab/nao-pisque", sense: "camera", sound: true },
+  { id: "band", path: "/lab/banda-de-uma-voz", sense: "microphone", sound: true },
+  { id: "liquid", path: "/lab/liquido", sense: "motion", sound: true, deep: true },
+  { id: "antipode", path: "/lab/outro-lado-do-mundo", sense: "location", sound: true, deep: true },
+  { id: "conductor", path: "/lab/maestro", sense: "camera", sound: true },
+  { id: "typing", path: "/lab/digital-do-teclado", sense: "none", sound: true, deep: true },
+  { id: "breath", path: "/lab/sopro", sense: "microphone", sound: true },
+  { id: "colour", path: "/lab/cor-do-mundo", sense: "camera", sound: true },
+  { id: "reply", path: "/lab/piano-que-responde", sense: "none", sound: true },
+  { id: "slit", path: "/lab/camera-do-tempo", sense: "camera", sound: true, deep: true },
+  { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true },
+  { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
+  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", sound: true },
+] as const satisfies readonly Experiment[];
+
+export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];
+
+/** Os sentidos que um experimento usa, o principal primeiro. */
+export const sensesOf = (one: Experiment) => [one.sense, ...(one.also ? [one.also] : [])];
+
+export const slugOf = (path: string) => path.slice("/lab/".length);
+export const experimentAt = (slug: string) => EXPERIMENTS.find(({ path }) => slugOf(path) === slug);
+
+/** Depois do último vem o primeiro. */
+export const nextOf = (id: ExperimentId) => EXPERIMENTS[(EXPERIMENTS.findIndex((one) => one.id === id) + 1) % EXPERIMENTS.length];

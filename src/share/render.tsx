@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { LogoMark } from "@/components/ui/icons";
 import { fontPath } from "@/fonts/path";
 import type { AppLocale, AppPath } from "@/i18n/routing";
+import { experimentAt, slugOf } from "@/lab/experiments";
 import { site } from "@/lib/site";
 import { SHARE_SIZE } from "./file";
 
@@ -23,7 +24,14 @@ const TEXTS = {
   "/mira/como-foi-feito": "making",
   "/contato": "contact",
   "/colofao": "colophon",
-} as const satisfies Record<Exclude<AppPath, "/">, string>;
+  "/lab": "lab",
+} as const satisfies Record<Exclude<AppPath, "/" | `/lab/${string}`>, string>;
+
+async function wordsOf(locale: AppLocale, path: Exclude<AppPath, "/">) {
+  const experiment = path.startsWith("/lab/") && experimentAt(slugOf(path));
+  const t = await getTranslations({ locale, namespace: experiment ? `lab.items.${experiment.id}` : TEXTS[path as keyof typeof TEXTS] });
+  return { title: t("title"), body: t("metaDescription") };
+}
 
 /** Fotos das próprias telas. O gerador não lê webp. */
 const PICTURES: Partial<Record<AppPath, string>> = { "/sobre": "sobre", "/react-menu": "react-menu", "/recibo-livre": "recibo-livre", "/robos": "robos", "/github": "github", "/mira": "mira", "/mira/como-foi-feito": "como-foi-feito" };
@@ -50,9 +58,7 @@ function Words({ title, body, width }: { title: string; body: string; width: num
 
 export async function renderShare(locale: AppLocale, path: AppPath) {
   const meta = await getTranslations({ locale, namespace: "meta" });
-  const page = path === "/" ? null : await getTranslations({ locale, namespace: TEXTS[path] });
-  const title = page ? page("title") : site.name;
-  const body = page ? page("metaDescription") : `${meta("role")}. ${meta("ogBody")}`;
+  const { title, body } = path === "/" ? { title: site.name, body: `${meta("role")}. ${meta("ogBody")}` } : await wordsOf(locale, path);
   const name = PICTURES[path];
   const image = name && (await picture(name));
 

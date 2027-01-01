@@ -61,6 +61,8 @@ function boxOf(element: HTMLElement, radius = parseFloat(getComputedStyle(elemen
   return { x: x - edge(), y, w, h, r: Math.min(radius, w / 2, h / 2) };
 }
 
+/** Atrás de uma tela, a home nem é calculada (`globals.css`). Quem vai mostrar ou medir acorda ela antes. */
+const wake = () => home && Object.assign(home.style, { visibility: "visible", contentVisibility: "visible" });
 const clear = (element: HTMLElement | null, ...properties: string[]) => properties.forEach((property) => element?.style.removeProperty(property));
 
 function copyOf(element: HTMLElement) {
@@ -95,7 +97,7 @@ function fit(element: HTMLElement, size: Box, box: Box, scale = box.w / size.w) 
 function draw() {
   const at = progress;
   if (home) {
-    home.style.visibility = "visible";
+    wake();
     // Em tela estreita, aproximar demais só joga a home para fora.
     home.style.transform = `scale(${1 + at * Math.min(0.35, width / 4000)})`;
     home.style.opacity = String(1 - clamp(at / 0.6));
@@ -146,7 +148,7 @@ function dropGhost() {
 function prepare() {
   home = document.querySelector<HTMLElement>("[data-home]");
   // Antes de medir: escondida e depois à mostra, a home inteira teria o estilo refeito duas vezes.
-  if (home) home.style.visibility = "visible";
+  wake();
   card = name ? (home?.querySelector<HTMLElement>(`[data-morph="${name}"]`) ?? null) : null;
   clear(home, "transform");
   lower();
@@ -193,7 +195,7 @@ function settle() {
   velocity = 0;
   progress = target;
   dropGhost();
-  clear(home, "transform", "transform-origin", "opacity", "visibility", "will-change");
+  clear(home, "transform", "transform-origin", "opacity", "visibility", "content-visibility", "will-change");
   clear(card, "opacity", "transition");
   if (target === 1) {
     delete panel?.dataset.moving;
@@ -209,7 +211,7 @@ function settle() {
   } else if (panel) {
     // Fechou. Agora sim troca o endereço, com a tela já fora de vista.
     panel.style.visibility = "hidden";
-    if (home) home.style.visibility = "visible";
+    wake();
     const go = leave;
     leave = undefined;
     go?.();
@@ -302,6 +304,9 @@ export function openPanel(node: HTMLElement, id?: string) {
   run(1);
 }
 
+/** O cursor chegou no X: a home já se arruma, e a animação começa sem engasgar. */
+export const rouseHome = () => document.querySelector<HTMLElement>("[data-home]")?.style.setProperty("content-visibility", "visible");
+
 /** Encolhe a tela; `go` troca o endereço quando ela chegar no cartão. */
 export function closePanel(go?: () => void) {
   if (!panel || target === 0) return;
@@ -362,7 +367,7 @@ export function leavePanel(node: HTMLElement) {
   waiting = [];
   if (target === 0 && progress === 0) {
     panel = null;
-    clear(home, "visibility");
+    clear(home, "visibility", "content-visibility");
     const link = again;
     again = null;
     if (link) setTimeout(() => link.click());

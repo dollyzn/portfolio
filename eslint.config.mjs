@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copiado do MediaPipe a cada build.
+    "public/lab/visao/**",
   ]),
 ]);
 

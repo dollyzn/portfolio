@@ -1,0 +1,3111 @@
+/* O Lab. A moldura é a do site; cada experimento troca as cores dela pelas suas,
+   no tema claro e no escuro. O axe confere o contraste dos textos em `e2e/`. */
+
+.lab-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.lab-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-dock {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  pointer-events: none;
+}
+
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.lab-controls > * {
+  pointer-events: auto;
+}
+
+@media (width >= 48rem) {
+  .lab-dock {
+    inset: auto 1.75rem 1.5rem;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .lab-controls {
+    flex-flow: column nowrap;
+  }
+}
+
+/* ── Galeria ──────────────────────────────────────────────────── */
+
+.lab-gallery {
+  display: grid;
+  gap: 2.5rem 1.25rem;
+}
+
+@container (width >= 38rem) {
+  .lab-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-item[data-span="12"] {
+    grid-column: 1 / -1;
+  }
+
+  .lab-item[data-span="12"] .lab-poster {
+    height: clamp(17rem, 42cqw, 30rem);
+  }
+}
+
+/* As fileiras alternam: duas, três, uma inteira. Quem decide é `src/lab/rows.ts`. */
+@container (width >= 62rem) {
+  .lab-gallery {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 3.5rem;
+  }
+
+  .lab-item {
+    grid-column: span var(--span);
+  }
+
+  .lab-item:is([data-span="7"], [data-span="5"]) .lab-poster {
+    height: clamp(16rem, 32cqw, 24rem);
+  }
+}
+
+/* Fora da vista, a prévia descansa. */
+.lab-poster:not([data-live]) * {
+  animation-play-state: paused !important;
+}
+
+/* A caixa de achados: desdobra, abre a tampa e mostra o que já estava dentro. */
+.lab-box {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.85s var(--ease-out-expo);
+}
+
+.lab-box[data-phase="open"] {
+  grid-template-rows: 1fr;
+}
+
+.lab-box[data-phase="closing"] {
+  transition-delay: 0.4s;
+  transition-duration: 0.55s;
+}
+
+.lab-box-case {
+  opacity: 0;
+  transform: translateY(-0.75rem) scale(0.985);
+  transition:
+    opacity 0.45s,
+    transform 0.85s var(--ease-out-expo);
+}
+
+.lab-box[data-phase="open"] .lab-box-case {
+  opacity: 1;
+  transform: none;
+}
+
+.lab-box[data-phase="closing"] .lab-box-case {
+  transition-delay: 0.4s;
+}
+
+.lab-box-pit {
+  perspective: 60rem;
+}
+
+/* As duas abas de papelão, com a fita no meio. */
+.lab-box-flap {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: 0;
+  width: 50.1%;
+  border-block: 2px solid #a87840;
+  background:
+    linear-gradient(to left, #ead2a4 1.25rem, transparent 0),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(120 78 30 / 0.07) 9px 10px),
+    #cf9f63;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.8s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s 0.8s;
+}
+
+.lab-box-flap + .lab-box-flap {
+  left: auto;
+  right: 0;
+  background:
+    linear-gradient(to right, #ead2a4 1.25rem, transparent 0),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(120 78 30 / 0.07) 9px 10px),
+    #cf9f63;
+  transform-origin: 100% 50%;
+}
+
+.lab-box[data-phase="open"] .lab-box-flap {
+  visibility: hidden;
+  transform: rotateY(-100deg);
+  transition-delay: 0.45s, 1.25s;
+}
+
+.lab-box[data-phase="open"] .lab-box-flap + .lab-box-flap {
+  transform: rotateY(100deg);
+}
+
+.lab-box[data-phase="closing"] .lab-box-flap {
+  transition-duration: 0.45s, 0s;
+  transition-delay: 0s;
+}
+
+.lab-box[data-quick]:not([data-phase="closing"]),
+.lab-box[data-quick]:not([data-phase="closing"]) :is(.lab-box-case, .lab-box-flap) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-box,
+  .lab-box * {
+    transition: none !important;
+  }
+}
+
+.lab-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* No celular, uma fileira só, que desliza até a borda da tela. */
+@container (width < 38rem) {
+  .lab-filter {
+    flex-wrap: nowrap;
+    width: calc(100% + 2.5rem);
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .lab-filter button {
+    flex: none;
+  }
+}
+
+.lab-filter button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.lab-filter button:hover {
+  border-color: var(--quiet);
+}
+
+.lab-filter button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
+}
+
+.lab-poster {
+  position: relative;
+  height: clamp(13rem, 26cqw, 22rem);
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--page);
+  color: var(--ink);
+  /* Cartaz fora da vista não custa nada. A altura é fixa, então a lista não muda de tamanho. */
+  content-visibility: auto;
+}
+
+.lab-poster svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Em tela muito pequena, a dica dá lugar à cena. */
+@media (max-height: 43rem) and (max-width: 24rem) {
+  .lab-slit .lab-dock h1 + p,
+  .lab-slit .lab-dock h1 ~ p {
+    display: none;
+  }
+}
+
+/* ── Janela: papel recortado ──────────────────────────────────── */
+
+.lab-window {
+  --page: #f26b4e;
+  --raised: #fff4e3;
+  --surface: #fbdcc0;
+  --ink: #2c0d08;
+  --soft: #6b3227;
+  --quiet: #8c5a4c;
+  --line: #e9c4a8;
+  --accent: #a8301a;
+}
+
+.dark .lab-window {
+  --page: #141a3c;
+  --raised: #1f2450;
+  --surface: #2d3268;
+  --ink: #fff2dc;
+  --soft: #cfc6e6;
+  --quiet: #a79fca;
+  --line: #3b4080;
+  --accent: #ffb98a;
+}
+
+.lab-window {
+  --sheet-0: #f26b4e;
+  --sheet-1: #f58a5f;
+  --sheet-2: #f8a873;
+  --sheet-3: #fbc48c;
+  --sheet-back: #fff0cf;
+  --sheet-disc: #f2503b;
+}
+
+.dark .lab-window {
+  --sheet-0: #141a3c;
+  --sheet-1: #1f2558;
+  --sheet-2: #34307a;
+  --sheet-3: #8a55b0;
+  --sheet-back: #ffb98a;
+  --sheet-disc: #fff2c9;
+}
+
+/* Quando a hora do dia muda na cena, os textos acompanham a luz, seja qual for o tema. */
+[data-hour="light"].lab-window {
+  --page: #f26b4e;
+  --raised: #fff4e3;
+  --surface: #fbdcc0;
+  --ink: #2c0d08;
+  --soft: #4c1a12;
+  --quiet: #8c5a4c;
+  --line: #e9c4a8;
+  --accent: #a8301a;
+}
+
+[data-hour="sunset"].lab-window {
+  --page: #5b1f4f;
+  --raised: #47173e;
+  --surface: #6d2a5f;
+  --ink: #fff0dc;
+  --soft: #f3d3cf;
+  --quiet: #d9aebb;
+  --line: #83406f;
+  --accent: #ffc46e;
+}
+
+[data-hour="dark"].lab-window {
+  --page: #141a3c;
+  --raised: #1f2450;
+  --surface: #2d3268;
+  --ink: #fff2dc;
+  --soft: #cfc6e6;
+  --quiet: #a79fca;
+  --line: #3b4080;
+  --accent: #ffb98a;
+}
+
+[data-hour="dawn"].lab-window {
+  --page: #1f5f73;
+  --raised: #123f4e;
+  --surface: #1d5263;
+  --ink: #fbfff2;
+  --soft: #dcefe9;
+  --quiet: #b2d4d0;
+  --line: #3a7687;
+  --accent: #ffd59a;
+}
+
+.lab-window-sheet {
+  filter: drop-shadow(4px 7px 7px rgb(40 10 20 / 0.34));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) :is(.lab-window-sheet, .lab-window-disc) {
+    animation: lab-window 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-window {
+  from {
+    transform: translateX(calc((2.4 - var(--deep, 4)) * -9px));
+  }
+  to {
+    transform: translateX(calc((2.4 - var(--deep, 4)) * 9px));
+  }
+}
+
+/* ── Maestro: partitura gravada ───────────────────────────────── */
+
+.lab-conductor {
+  --page: #f6eddc;
+  --raised: #fffaf0;
+  --surface: #ecdfc8;
+  --ink: #2a0c10;
+  --soft: #69393d;
+  --quiet: #8a5d5c;
+  --line: #dcc9ab;
+  --accent: #a51f31;
+}
+
+.dark .lab-conductor {
+  --page: #120408;
+  --raised: #2a0e15;
+  --surface: #3d1720;
+  --ink: #f3e3c3;
+  --soft: #d6b9a0;
+  --quiet: #b0917f;
+  --line: #532430;
+  --accent: #f0b64e;
+}
+
+.lab-conductor-mark {
+  position: absolute;
+  inset: 4.25rem auto auto 1.25rem;
+  z-index: 1;
+  color: var(--accent);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 5rem);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.lab-conductor-card,
+.lab-conductor-lesson {
+  position: absolute;
+  inset-inline: 1rem;
+  top: 43%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.lab-conductor-card > div {
+  pointer-events: auto;
+}
+
+/* A frase fica legível em cima das linhas sem tapar o desenho. */
+.lab-conductor-card > p,
+.lab-conductor-lesson > p {
+  max-width: 20em;
+  text-shadow: 0 0 0.35em var(--page), 0 0 0.35em var(--page), 0 0 0.7em var(--page), 0 0 1em var(--page);
+}
+
+.lab-conductor-lesson {
+  top: 7.75rem;
+  translate: none;
+}
+
+@media (width >= 48rem) {
+  .lab-conductor-mark {
+    left: 2rem;
+  }
+
+  .lab-conductor-lesson {
+    top: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-conductor-mark > span,
+  .lab-conductor-lesson > p {
+    display: inline-block;
+    animation: lab-mark 320ms var(--ease-out-expo);
+  }
+
+  :root:not([data-motion="off"]) .lab-conductor-swell {
+    animation: lab-swell 5.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-mark {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em);
+  }
+}
+
+@keyframes lab-swell {
+  from {
+    transform: translateX(-190px);
+  }
+  to {
+    transform: translateX(190px);
+  }
+}
+
+/* ── Cor do mundo: a paleta do objeto entra por cima destas ───── */
+
+.lab-colour {
+  --page: #f8f3ec;
+  --raised: #f8f3ec;
+  --surface: #eee4d8;
+  --ink: #1d1712;
+  --soft: #5c4c40;
+  --quiet: #6b5a4d;
+  --line: #dccfbf;
+  --accent: #a84400;
+}
+
+.dark .lab-colour {
+  --page: #1f1813;
+  --raised: #1f1813;
+  --surface: #332822;
+  --ink: #f8efe6;
+  --soft: #d2c0b2;
+  --quiet: #b3a193;
+  --line: #45372e;
+  --accent: #ff9a52;
+}
+
+.lab-colour-page {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.lab-colour-spot {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: min(48cqw, 28cqh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.lab-colour-card {
+  position: absolute;
+  z-index: 1;
+  inset: 41% 1rem auto;
+  padding: 1.125rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+}
+
+/* Os textos ficam sobre etiquetas: atrás deles passa qualquer cor. */
+.lab-colour .lab-dock > div:first-child {
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+.lab-colour [data-lab-tools],
+.lab-colour header > a {
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+@container (width >= 48rem) {
+  .lab-colour-spot {
+    left: 32%;
+    top: 46%;
+    width: min(38cqw, 60cqh);
+  }
+
+  .lab-colour-card {
+    inset: auto 1.75rem auto auto;
+    top: 5.5rem;
+    width: min(27rem, 42cqw);
+  }
+}
+
+@media (width < 48rem) and (height < 44rem) {
+  .lab-colour-spot {
+    top: 21%;
+    width: 24cqh;
+  }
+
+  .lab-colour-card {
+    top: 35%;
+    padding: 0.875rem;
+  }
+
+  .lab-colour .lab-dock > div:first-child p {
+    display: none;
+  }
+}
+
+.lab-colour-wave {
+  fill: var(--wave);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-colour-wave {
+    animation: lab-wave 9s linear infinite;
+    animation-delay: var(--late);
+  }
+}
+
+@keyframes lab-wave {
+  from {
+    transform: scale(0.16);
+  }
+  to {
+    transform: scale(1.5);
+  }
+}
+
+/* ── Líquido: cartaz de tinta ─────────────────────────────────── */
+
+.lab-liquid {
+  --page: #dcd4ff;
+  --raised: #f7f4ff;
+  --surface: #e6dfff;
+  --ink: #140733;
+  --soft: #4b3c78;
+  --quiet: #5f5189;
+  --line: #c6baf5;
+  --accent: #4a22ff;
+  --liquid-word: #4a22ff;
+  --liquid-deep: #1487f0;
+  --liquid-bright: #6fdcff;
+}
+
+.dark .lab-liquid {
+  --page: #0a0714;
+  --raised: #17112b;
+  --surface: #261d42;
+  --ink: #f2f7e4;
+  --soft: #c4bedb;
+  --quiet: #a39bc2;
+  --line: #372b5c;
+  --accent: #7fe2ff;
+  --liquid-word: #6a45ff;
+  --liquid-deep: #1c6fd0;
+  --liquid-bright: #7fe2ff;
+}
+
+/* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) .lab-dock > div:first-child {
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold) :is([data-lab-tools], header > a) {
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-liquid-wave {
+    animation: lab-slosh var(--slosh) linear infinite;
+  }
+}
+
+@keyframes lab-slosh {
+  to {
+    transform: translateX(-600px);
+  }
+}
+
+/* ── Sopro: fim de tarde no campo ─────────────────────────────── */
+
+.lab-breath {
+  --page: #a9c6b6;
+  --raised: #fdf6e9;
+  --surface: #efe3cc;
+  --ink: #14302a;
+  --soft: #3f5a50;
+  --quiet: #566b60;
+  --line: #dccfb4;
+  --accent: #8a4a00;
+  --meadow: #a9c6b6;
+  --meadow-light: #ffd993;
+  --meadow-stem: #2f5d46;
+}
+
+.dark .lab-breath {
+  --page: #0b2a2e;
+  --raised: #0f2f32;
+  --surface: #1a4346;
+  --ink: #eef8f0;
+  --soft: #b9d3c8;
+  --quiet: #94b3a7;
+  --line: #255255;
+  --accent: #ffcf3f;
+  --meadow: #0b2a2e;
+  --meadow-light: #bfe0d0;
+  --meadow-stem: #3f7a63;
+}
+
+.lab-breath-seed {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-breath-seed {
+    animation: lab-seed 8.4s linear infinite;
+    animation-delay: var(--late);
+  }
+}
+
+@keyframes lab-seed {
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(310px, var(--fall)) rotate(24deg);
+  }
+}
+
+/* ── Outro lado do mundo: mapa gravado, cobalto e laranja ─────── */
+
+.lab-antipode {
+  --page: #dfe7ec;
+  --raised: #f7f8f4;
+  --surface: #cfdae2;
+  --ink: #0a1a4f;
+  --soft: #3c4a74;
+  --quiet: #4f5c82;
+  --line: #bccad5;
+  --accent: #1c3fd6;
+  --globe-sea: #f7f8f4;
+  --globe-land: #1c3fd6;
+  --globe-pin: #ff4a1c;
+}
+
+.dark .lab-antipode {
+  --page: #05060f;
+  --raised: #0d1230;
+  --surface: #182052;
+  --ink: #eef2ff;
+  --soft: #b3bfe8;
+  --quiet: #8f9cca;
+  --line: #242e66;
+  --accent: #9db3ff;
+  --globe-sea: #1b3fd1;
+  --globe-land: #eaf0ff;
+  --globe-pin: #ff6a3c;
+}
+
+.lab-antipode-info {
+  position: absolute;
+  inset: 4.5rem 1rem auto;
+  z-index: 1;
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.lab-antipode-info[data-crossing] {
+  visibility: hidden;
+  opacity: 0;
+  transition-behavior: allow-discrete;
+}
+
+@media (width >= 48rem) {
+  .lab-antipode-info {
+    inset: 21% auto auto 1.75rem;
+    width: min(40%, 34rem);
+    padding: 0;
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-antipode-turn {
+    animation: lab-turn 40s linear infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-antipode-needle {
+    animation: lab-needle 1.4s linear infinite;
+  }
+}
+
+@keyframes lab-turn {
+  to {
+    transform: translateX(-800px);
+  }
+}
+
+@keyframes lab-needle {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+
+/* ── Duas janelas: um lago de carpas ──────────────────────────── */
+
+.lab-pond {
+  --page: #f3e9d6;
+  --raised: #fffaf0;
+  --surface: #ecdfc6;
+  --ink: #1f1a17;
+  --soft: #5b4f45;
+  --quiet: #6b5e52;
+  --line: #ddceb2;
+  --accent: #b52a12;
+  --pond-paper: #f3e9d6;
+  --pond-water: #1f8a8c;
+  --pond-ring: #7fd0c0;
+  --pond-pad: #4e9d4f;
+}
+
+.dark .lab-pond {
+  --page: #100d14;
+  --raised: #1c1820;
+  --surface: #302935;
+  --ink: #fbf1e6;
+  --soft: #cdbfb8;
+  --quiet: #a99b97;
+  --line: #40363f;
+  --accent: #ff8d6b;
+  --pond-paper: #1c1820;
+  --pond-water: #0b3a52;
+  --pond-ring: #2f7590;
+  --pond-pad: #1f5c4b;
+}
+
+.lab-pond-plate {
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+/* Na segunda janela sobra só o lago: a primeira já tem o resto. */
+:root[data-lab-second] .lab-pond :is([data-lab-tools], header, .lab-dock > div:first-child) {
+  display: none;
+}
+
+.lab-pond-koi {
+  transform: translate(196px, 170px) rotate(12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-pond-koi {
+    animation: lab-koi 7s linear infinite;
+  }
+}
+
+@keyframes lab-koi {
+  from {
+    transform: translate(-20px, 110px) rotate(12deg);
+  }
+  to {
+    transform: translate(640px, 262px) rotate(14deg);
+  }
+}
+
+/* ── Digital do teclado: ficha de papel, ou pó que brilha no escuro ── */
+
+.lab-typing {
+  --page: #ece5d3;
+  --raised: #f8f3e6;
+  --surface: #ddd4bd;
+  --ink: #1d1a33;
+  --soft: #4b4660;
+  --quiet: #5a5569;
+  --line: #cfc5ab;
+  --accent: #b3142c;
+  --print-paper: #ece5d3;
+  --print-ink: #1d1a33;
+}
+
+.dark .lab-typing {
+  --page: #07090a;
+  --raised: #14181a;
+  --surface: #252c2c;
+  --ink: #e9f5d0;
+  --soft: #a9b894;
+  --quiet: #8d9b7c;
+  --line: #2c3533;
+  --accent: #c6ff3a;
+  --print-paper: #07090a;
+  --print-ink: #c6ff3a;
+}
+
+.lab-typing-ask {
+  position: absolute;
+  inset: 172px 0 auto;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  height: min(100% - 350px, 112vw);
+  text-align: center;
+  font-size: clamp(1.375rem, 0.9rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  pointer-events: none;
+}
+
+.lab-typing-ask > span {
+  max-width: 9em;
+}
+
+.lab-typing-ask > span::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.12em;
+  margin-left: 0.1em;
+  background: var(--accent);
+}
+
+/* A digital de antes, para comparar. */
+.lab-typing-past {
+  position: absolute;
+  inset: 4.5rem 1.25rem auto auto;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  max-width: 9.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: right;
+  pointer-events: none;
+}
+
+.lab-typing-past img {
+  width: 3rem;
+  height: auto;
+}
+
+.lab-typing-card {
+  position: absolute;
+  inset: 4.75rem 1.25rem auto;
+  z-index: 1;
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+@media (width >= 48rem) {
+  .lab-typing-ask {
+    inset: 0;
+    height: auto;
+  }
+
+  .lab-typing-card {
+    inset: 21% auto auto 1.75rem;
+  }
+
+  .lab-typing-past {
+    inset: 21% 1.75rem auto auto;
+    max-width: 14rem;
+    font-size: 0.9375rem;
+  }
+
+  .lab-typing-past img {
+    width: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-typing-ask > span::after {
+    animation: lab-caret 1.1s steps(1) infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-typing-line {
+    animation: lab-print 11s ease-in-out infinite;
+    animation-delay: var(--late);
+  }
+}
+
+@keyframes lab-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes lab-print {
+  0%,
+  6% {
+    stroke-dashoffset: 100;
+  }
+  34%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Não pisque: nanquim, neblina e uma luz só ─────────────────── */
+
+.lab-blink {
+  --page: #d8d7d1;
+  --raised: #f4f2ec;
+  --surface: #e2e0d8;
+  --ink: #1b1e23;
+  --soft: #454a52;
+  --quiet: #5f656d;
+  --line: #c2c1ba;
+  --accent: #8a5200;
+  --b-sky-high: #a9adad;
+  --b-sky-low: #e9e6dc;
+  --b-far: #b9bbb7;
+  --b-mid: #9b9f9f;
+  --b-ground: #6d7377;
+  --b-road: #c9c8c0;
+  --b-mist: #f1efe8;
+  --b-wall: #3a4047;
+  --b-wall-far: #474d54;
+  --b-roof: #22262c;
+  --b-pane: #59616a;
+  --b-light: #ffb541;
+  --b-floor: #7a5a3c;
+  --b-deep: #2a211c;
+  --b-room: #57504a;
+  --b-room-floor: #3c3632;
+  --b-wall-near: #c9975a;
+  --b-frame: #ddd3c0;
+  --b-cloth: #7d3a34;
+  --b-gilt: #b98a45;
+  --b-chair: #3b2a21;
+  --b-table: #8a6440;
+  --b-cup: #f3ead9;
+  --b-other: #15181c;
+  --b-stare: #e8e2d2;
+}
+
+.dark .lab-blink {
+  --page: #12151b;
+  --raised: #1f242c;
+  --surface: #2b313a;
+  --ink: #eceae2;
+  --soft: #bfc2c4;
+  --quiet: #9ea3a8;
+  --line: #373e48;
+  --accent: #ffb648;
+  --b-sky-high: #10131a;
+  --b-sky-low: #4a535d;
+  --b-far: #363e48;
+  --b-mid: #2b323a;
+  --b-ground: #12161b;
+  --b-road: #56606a;
+  --b-mist: #77828d;
+  --b-wall: #12151a;
+  --b-wall-far: #191d23;
+  --b-roof: #090b0e;
+  --b-pane: #232a33;
+  --b-light: #ffb340;
+  --b-floor: #3d291a;
+  --b-deep: #0d0a09;
+  --b-room: #17130f;
+  --b-room-floor: #120e0b;
+  --b-wall-near: #6d4826;
+  --b-frame: #40352a;
+  --b-cloth: #46201d;
+  --b-gilt: #8a6430;
+  --b-chair: #150e0a;
+  --b-table: #533822;
+  --b-cup: #cdbfa6;
+  --b-other: #050608;
+  --b-stare: #d8d1bd;
+}
+
+.lab-blink :is(.lab-stage, .lab-poster) svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lab-blink-title,
+.lab-blink-end {
+  position: absolute;
+  inset-inline: 1rem;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lab-blink-title {
+  top: 15%;
+  font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+/* As palavras do fim sobem com a sala já no escuro. */
+.lab-blink-end {
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 1rem 1.5rem 12%;
+  color: #f3eee2;
+  background: radial-gradient(circle at 50% 45%, rgb(10 9 9 / 0.86), rgb(10 9 9 / 0.62));
+}
+
+.lab-blink-end button {
+  pointer-events: auto;
+}
+
+.lab-blink-lids {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lab-blink-lids::before,
+.lab-blink-lids::after {
+  content: "";
+  position: absolute;
+  inset-inline: -20%;
+  height: 62%;
+  background: #08090b;
+  transition: transform 260ms ease-out;
+}
+
+.lab-blink-lids::before {
+  top: 0;
+  border-radius: 0 0 50% 50% / 0 0 26% 26%;
+  transform: translateY(-101%);
+}
+
+.lab-blink-lids::after {
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+  transform: translateY(101%);
+}
+
+.lab-blink-lids[data-shut]::before,
+.lab-blink-lids[data-shut]::after {
+  transform: none;
+  transition: transform 160ms ease-in;
+}
+
+/* O aviso, antes de tudo. */
+.lab-blink-ask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 1rem 1.25rem 24%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lab-blink-ask > div {
+  max-width: 34rem;
+  padding: 1.5rem 1.75rem 1.75rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+  pointer-events: auto;
+}
+
+/* Em celular baixo, o aviso sobe para não encostar nos botões. */
+@media (width < 48rem) and (height < 44rem) {
+  .lab-blink-ask {
+    align-content: start;
+    padding-top: 4.25rem;
+  }
+
+  .lab-blink-ask > div {
+    padding: 1.125rem 1.25rem 1.25rem;
+  }
+}
+
+/* Quem chegou. Escurece a tela em vez de clarear: nada aqui é um clarão. */
+.lab-blink-fright {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  background: #020203;
+  pointer-events: none;
+}
+
+.lab-blink-fright > canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: max(118%, 100vw);
+  transform: translate(-50%, -50%) scale(1.16);
+}
+
+.lab-blink-fright:not([data-now]) {
+  visibility: hidden;
+}
+
+.lab-blink-fright[data-now="gone"] > canvas {
+  opacity: 0;
+  transition: opacity 90ms;
+}
+
+.lab-blink-eye {
+  --lid: 0;
+}
+
+.lab-blink-eye path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.lab-blink-eye circle {
+  fill: currentColor;
+}
+
+.lab-blink-eye .lab-blink-lid {
+  fill: var(--raised);
+  d: path("M2 12Q20 -6 38 12Q20 -6 2 12z");
+}
+
+.lab-blink-eye {
+  transform: scaleY(calc(1 - var(--lid) * 0.86));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-blink-mist {
+    animation: lab-drift 46s linear infinite alternate;
+    animation-delay: var(--late);
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-lamp {
+    animation: lab-flicker 5.3s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-steam {
+    animation: lab-steam 3.4s ease-in-out infinite alternate;
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-pendulum {
+    animation: lab-pendulum 1s ease-in-out infinite alternate;
+  }
+
+  :root:not([data-motion="off"]) .lab-blink-end {
+    animation: lab-dusk 1.8s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-blink-lids::before,
+  .lab-blink-lids::after {
+    opacity: 0;
+    transform: none;
+    transition: opacity 260ms;
+  }
+
+  .lab-blink-lids[data-shut]::before,
+  .lab-blink-lids[data-shut]::after {
+    opacity: 1;
+    transition: opacity 160ms;
+  }
+}
+
+@keyframes lab-drift {
+  from {
+    transform: translateX(calc(var(--way) * -260px));
+  }
+  to {
+    transform: translateX(calc(var(--way) * 260px));
+  }
+}
+
+@keyframes lab-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.9;
+  }
+  61% {
+    opacity: 0.96;
+  }
+  74% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes lab-steam {
+  to {
+    transform: translate(3px, -5px);
+  }
+}
+
+@keyframes lab-pendulum {
+  from {
+    transform: rotate(9deg);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-blink-fright[data-now] > canvas {
+    animation: lab-lunge 1.25s cubic-bezier(0.1, 0.9, 0.3, 1) both;
+  }
+}
+
+@keyframes lab-lunge {
+  0% {
+    transform: translate(-50%, -38%) scale(0.72);
+  }
+
+  13% {
+    transform: translate(-50%, -50%) scale(1.2) rotate(-1.5deg);
+  }
+
+  22% {
+    transform: translate(-51%, -49%) scale(1.22) rotate(1deg);
+  }
+
+  31% {
+    transform: translate(-49.4%, -50.4%) scale(1.24) rotate(-0.6deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1.42);
+  }
+}
+
+@keyframes lab-dusk {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Câmera do tempo: amarelo de película ──────────────────────── */
+
+.lab-slit {
+  --page: #ffd21f;
+  --raised: #fffbe9;
+  --surface: #fdeeb2;
+  --ink: #17120a;
+  --soft: #56451d;
+  --quiet: #6d5a2c;
+  --line: #ecd37a;
+  --accent: #c41a14;
+}
+
+.dark .lab-slit {
+  --page: #17171b;
+  --raised: #232329;
+  --surface: #32323a;
+  --ink: #fff6d6;
+  --soft: #cfc7ab;
+  --quiet: #aca58c;
+  --line: #3f3f48;
+  --accent: #ffd21f;
+}
+
+.lab-slit-ruler {
+  --mark: #17171b;
+  position: absolute;
+  inset: 4.75rem auto 22rem 1.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: #fff6d6;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.dark .lab-slit-ruler {
+  --mark: #fff6d6;
+}
+
+.lab-slit-ruler > span {
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  background: #17171b;
+}
+
+.lab-slit-ruler > i {
+  flex: 1;
+  width: 0.5rem;
+  margin-left: 0.625rem;
+  background: repeating-linear-gradient(to bottom, var(--mark) 0 2px, transparent 2px 12px), linear-gradient(to right, transparent 3px, var(--mark) 3px 5px, transparent 5px);
+}
+
+.lab-slit-ruler[data-way="side"] {
+  inset: 4.75rem 1.25rem auto;
+  flex-direction: row;
+  align-items: center;
+}
+
+.lab-slit-ruler[data-way="side"] > i {
+  width: auto;
+  height: 0.5rem;
+  margin: 0;
+  background: repeating-linear-gradient(to right, var(--mark) 0 2px, transparent 2px 12px), linear-gradient(to bottom, transparent 3px, var(--mark) 3px 5px, transparent 5px);
+}
+
+/* Do centro para fora, a régua vira o raio. */
+.lab-slit-ruler[data-way="out"] {
+  inset: auto 1.25rem auto 50%;
+  top: calc(50% - 0.875rem);
+  flex-direction: row;
+  align-items: center;
+}
+
+.lab-slit-ruler[data-way="out"] > i {
+  width: auto;
+  height: 0.5rem;
+  margin: 0;
+  background: repeating-linear-gradient(to right, var(--mark) 0 2px, transparent 2px 12px), linear-gradient(to bottom, transparent 3px, var(--mark) 3px 5px, transparent 5px);
+}
+
+@media (width >= 48rem) {
+  .lab-slit-ruler {
+    inset: 5rem auto 9.5rem 1.75rem;
+    font-size: 0.875rem;
+  }
+
+  .lab-slit-ruler[data-way="side"] {
+    inset: 5.25rem 1.75rem auto;
+  }
+}
+
+/* O papel escorrega para fora em vez de a tela piscar. */
+.lab-slit-shot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0 solid #17171b;
+  pointer-events: none;
+}
+
+.lab-slit-range {
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-slit-shot {
+    animation: lab-shot 260ms ease-out;
+  }
+
+  :root:not([data-motion="off"]) .lab-slit-slice {
+    animation: lab-slice 3.4s ease-in-out infinite;
+    animation-delay: var(--late);
+  }
+}
+
+/* Parada, a figura já aparece dobrada. */
+.lab-slit-slice {
+  transform: translateX(calc(sin(calc(tan(atan2(var(--late, 0s), 1s)) * 1.85rad)) * 64px));
+}
+
+@keyframes lab-slice {
+  0%,
+  100% {
+    transform: translateX(-70px);
+  }
+  50% {
+    transform: translateX(70px);
+  }
+}
+
+@keyframes lab-shot {
+  from {
+    border-width: 2.5rem;
+  }
+}
+
+/* ── Teatro de sombras: a parede e a vela ──────────────────────── */
+
+.lab-shadows {
+  --page: #f2bd7c;
+  --raised: #fff4de;
+  --surface: #fbdfb4;
+  --ink: #331408;
+  --soft: #69391f;
+  --quiet: #7a4a2d;
+  --line: #e6bd86;
+  --accent: #a33b0f;
+}
+
+.dark .lab-shadows {
+  --page: #220a05;
+  --raised: #35130a;
+  --surface: #4c1e10;
+  --ink: #ffe3b8;
+  --soft: #dbb287;
+  --quiet: #c39a72;
+  --line: #5f2a17;
+  --accent: #ffb257;
+}
+
+.lab-shadows-stage {
+  overflow: hidden;
+  isolation: isolate;
+  cursor: none;
+}
+
+.lab-shadows-stage > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lab-shadows-cast {
+  mix-blend-mode: multiply;
+  transform-origin: 50% 80%;
+}
+
+.lab-shadows-stage > .lab-shadows-cast:not(:nth-child(3)) {
+  filter: blur(1.4px);
+}
+
+.lab-shadows-stage > .lab-shadows-candle {
+  inset: auto auto 0 calc(50% - 150px);
+  width: 300px;
+}
+
+.lab-shadows-night {
+  background: #0c0301;
+  opacity: 0;
+}
+
+.lab-shadows-pose[data-next] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.lab-shadows-end {
+  position: absolute;
+  inset: 0 0 18%;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: #ffd796;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lab-shadows-end > button {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-shadows-end {
+    animation: lab-shadows-end 1.6s 1.4s both ease-out;
+  }
+
+  :root:not([data-motion="off"]) .lab-shadows-hand {
+    transform-origin: 300px 300px;
+    animation: lab-shadows-hand 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-shadows-end {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lab-shadows-hand {
+  50% {
+    transform: rotate(9deg) translateX(14px);
+  }
+}
+
+/* ── Banda de uma voz: quatro rostos chapados ──────────────────── */
+
+.lab-band {
+  --page: #fffdf6;
+  --raised: #fffdf6;
+  --surface: #ffe2ec;
+  --ink: #12080c;
+  --soft: #55404a;
+  --quiet: #6c5560;
+  --line: #12080c;
+  --accent: #d30b55;
+}
+
+.dark .lab-band {
+  --page: #12080c;
+  --raised: #1d1116;
+  --surface: #3a1e2a;
+  --ink: #fff3f7;
+  --soft: #d9bcc8;
+  --quiet: #b796a4;
+  --line: #573645;
+  --accent: #ff5c9a;
+}
+
+.lab-band-stage {
+  display: grid;
+  grid-template: 1fr 1fr auto / 1fr 1fr;
+  padding-bottom: 20.5rem;
+  background: var(--page);
+}
+
+.lab-band-panel {
+  --ink: #12080c;
+  --eye: #fffdf6;
+  --pupil: #12080c;
+  --throat: #12080c;
+  --tongue: #ff3d81;
+  --lips: #e8113f;
+  --blush: #ffb3cd;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lab-band-panel[data-player="drums"] {
+  --panel: #ff4f8f;
+  --tongue: #ffe11a;
+}
+
+.lab-band-panel[data-player="bass"] {
+  --panel: #ffe11a;
+}
+
+.lab-band-panel[data-player="melody"] {
+  --panel: #fffdf6;
+  --eye: #12080c;
+  --pupil: #fffdf6;
+}
+
+.lab-band-panel[data-player="choir"] {
+  --panel: #12080c;
+  --ink: #fffdf6;
+  --throat: #ffe11a;
+  --tongue: #ff4f8f;
+}
+
+/* No escuro, o branco vira tinta e a melodia canta em azul-petróleo. */
+.dark .lab-band-panel[data-player="melody"] {
+  --panel: #007a78;
+  --eye: #fffdf6;
+  --pupil: #12080c;
+  --blush: #ff4f8f;
+}
+
+.lab-band-panel:focus-visible {
+  outline: 6px solid var(--ink);
+  outline-offset: -12px;
+}
+
+.lab-band-face {
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.75rem 2.25rem;
+  overflow: visible;
+}
+
+/* No celular, os dois de cima deixam lugar para os botões do canto. */
+.lab-band-panel:nth-child(-n + 2) > .lab-band-face {
+  padding-top: 3.75rem;
+}
+
+.lab-band-name {
+  position: absolute;
+  bottom: 0.625rem;
+  left: 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* Tela baixa: os quatro ficam lado a lado com o espaço todo, e o nome continua para o leitor de tela. */
+@media (width < 48rem) and (height < 45rem) {
+  .lab-band-stage {
+    grid-template: 1fr auto / repeat(4, 1fr);
+    padding-bottom: 19.5rem;
+  }
+
+  .lab-band-panel > .lab-band-face:is(*, .lab-band-panel:nth-child(-n + 2) > *) {
+    padding: 3.75rem 0.25rem 0.5rem;
+  }
+
+  .lab-band-name {
+    opacity: 0;
+  }
+}
+
+/* O que ouviu, à esquerda; no que virou, à direita. */
+.lab-band-story {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem;
+  background: #12080c;
+  color: #fffdf6;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.lab-band-story ul {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.125rem 0.625rem;
+}
+
+.lab-band-story ul > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.lab-band-story strong {
+  color: #ffe11a;
+  font-weight: 500;
+}
+
+.lab-band-story ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: -0.375rem;
+}
+
+.lab-band-story ol > li {
+  padding: 0 0.375rem;
+  border-radius: 0.25rem;
+}
+
+.lab-band-story ol > li[data-now] {
+  background: #ff4f8f;
+  color: #12080c;
+}
+
+/* Em tela estreita, com a música no ar, a dica dá lugar ao que foi ouvido. */
+@media (width < 48rem) {
+  .lab-band:has(.lab-band-story) .lab-dock > div:first-child > p {
+    display: none;
+  }
+
+  .lab-band:has(.lab-band-story) .lab-band-name {
+    opacity: 0;
+  }
+}
+
+.lab-band-asleep,
+.lab-band-panel[aria-pressed="false"] .lab-band-awake {
+  display: none;
+}
+
+.lab-band-panel[aria-pressed="false"] .lab-band-asleep {
+  display: inline;
+}
+
+/* Quem cala dorme: olho fechado e boca parada. */
+.lab-band-panel[aria-pressed="false"] [data-part="mouth"] {
+  visibility: hidden;
+}
+
+.lab-band-panel[aria-pressed="false"] {
+  background: color-mix(in oklab, var(--panel) 62%, var(--page));
+}
+
+.lab-band-call {
+  position: absolute;
+  inset: 0 0 20.5rem;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  padding: 1rem 1.75rem;
+  background: #12080c;
+  color: #ffe11a;
+  font-size: clamp(1.5rem, 1rem + 2.6vw, 3.25rem);
+  line-height: 1.05;
+  text-align: center;
+  rotate: -3deg;
+}
+
+@media (width >= 48rem) {
+  .lab-band-stage {
+    grid-template: 1fr / repeat(4, 1fr);
+    padding-bottom: 0;
+  }
+
+  .lab-band-panel > .lab-band-face:is(*, .lab-band-panel:nth-child(-n + 2) > *) {
+    padding: 4.5rem 6% 30%;
+  }
+
+  .lab-band-name {
+    top: 4.75rem;
+    bottom: auto;
+    left: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .lab-band-call {
+    inset: 0;
+  }
+
+  .lab-band-story {
+    position: absolute;
+    bottom: 8.5rem;
+    left: 1.75rem;
+    padding: 1.125rem 1.375rem;
+    font-size: 1rem;
+    rotate: -1.5deg;
+  }
+}
+
+.lab-band-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-band-pair .lab-band-panel > .lab-band-face {
+  padding: 8% 8% 4%;
+}
+
+.lab-band-pair [data-part="mouth"] {
+  transform: translate(150px, 230px) scale(0.96, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-band-pair [data-part="mouth"] {
+    animation: lab-band-sing 1.02s infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-band-pair [data-player="bass"] [data-part="mouth"] {
+    animation-delay: -0.255s;
+  }
+}
+
+@keyframes lab-band-sing {
+  0%,
+  48%,
+  100% {
+    transform: translate(150px, 230px) scale(1, 0.1);
+  }
+  8%,
+  26% {
+    transform: translate(150px, 230px) scale(0.92, 0.8);
+  }
+}
+
+/* ── Assobio: cartaz em duas tintas ────────────────────────────── */
+
+.lab-whistle {
+  --page: #ffd9d0;
+  --raised: #fff6ef;
+  --surface: #ffe2d8;
+  --ink: #1a2170;
+  --soft: #434a8c;
+  --quiet: #545a94;
+  --line: #f2bdb1;
+  --accent: #c2340c;
+}
+
+.dark .lab-whistle {
+  --page: #1a1f8f;
+  --raised: #14186c;
+  --surface: #2a2fa3;
+  --ink: #fff0ea;
+  --soft: #cfcdf5;
+  --quiet: #b6b5ea;
+  --line: #3b40ad;
+  --accent: #ff9a72;
+}
+
+.lab-whistle-call {
+  position: absolute;
+  inset: 22% 1.25rem auto;
+  color: var(--ink);
+  font-size: clamp(2.25rem, 1.4rem + 4vw, 5rem);
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.lab-whistle-call[data-on] {
+  opacity: 1;
+}
+
+.lab-whistle-note {
+  position: absolute;
+  top: 5rem;
+  right: 1.75rem;
+  color: var(--accent);
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.lab-whistle-note sub {
+  font-size: 0.45em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-whistle-swallow {
+    animation: lab-whistle-fly 5s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-whistle-fly {
+  50% {
+    transform: translate(26px, -18px) rotate(-7deg);
+  }
+}
+
+/* ── Cofre: aço esmaltado, latão e giz ─────────────────────────── */
+
+.lab-safe {
+  --page: #fbf5e2;
+  --raised: #f4ecd4;
+  --surface: #e6dab6;
+  --ink: #21180a;
+  --soft: #56492e;
+  --quiet: #665839;
+  --line: #d3c391;
+  --accent: #a3341a;
+  --enamel: #1f5c46;
+  --shade: #123c2d;
+  --trim: #e0b451;
+  --chalk: #f6f2e4;
+}
+
+.dark .lab-safe {
+  --page: #0e0e0d;
+  --raised: #211d15;
+  --surface: #37301f;
+  --ink: #f5e8c6;
+  --soft: #cbbb90;
+  --quiet: #ab9c74;
+  --line: #4d4327;
+  --accent: #ff8a5c;
+  --enamel: #1b1a18;
+  --shade: #080807;
+  --trim: #c8973a;
+  --chalk: #efe9d8;
+}
+
+.lab-safe-stage {
+  overflow: hidden;
+  perspective: 1500px;
+  background: #1d1006;
+}
+
+.lab-safe-door {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 34% 18%, color-mix(in oklab, var(--enamel), white 9%), var(--enamel) 46%, var(--shade));
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+}
+
+/* O filete pintado à mão que todo cofre antigo tem. */
+.lab-safe-door::before,
+.lab-safe-door::after {
+  content: "";
+  position: absolute;
+  inset: 0.625rem;
+  border: 2px solid var(--trim);
+  border-radius: 1.5rem;
+  /* É só pintura: o dedo tem que passar e chegar ao botão. */
+  pointer-events: none;
+}
+
+.lab-safe-door::after {
+  inset: 1.125rem;
+  border-width: 1px;
+  border-radius: 1.125rem;
+  opacity: 0.6;
+}
+
+.lab-safe-hinge {
+  position: absolute;
+  left: 0;
+  top: 22%;
+  width: 1rem;
+  height: 14%;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: linear-gradient(to right, #6b4a14, #f0cf7f 45%, #7f5a1c);
+}
+
+.lab-safe-hinge + .lab-safe-hinge {
+  top: 64%;
+}
+
+.lab-safe-dial {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: min(50rem, 72svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: grab;
+}
+
+.lab-safe-dial:focus-visible {
+  outline: none;
+}
+
+.lab-safe-dial:focus-visible > .lab-safe-brass {
+  outline: 3px solid var(--chalk);
+  outline-offset: 0.7rem;
+}
+
+.lab-safe-dial:active {
+  cursor: grabbing;
+}
+
+.lab-safe-dial > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+
+/* O brilho do latão fica parado enquanto o disco gira: é a luz da sala. */
+.lab-safe-brass {
+  position: absolute;
+  top: 53.3%;
+  left: 50%;
+  width: 58%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fbe3a0 0 4%, #c08a2b 14%, #8a5c14 21.5%, #5d3d0e 22.5%, transparent 23.5%),
+    conic-gradient(from 20deg, #f7dd98, #c48f33 12%, #f3d58a 25%, #a9731d 38%, #f7dd98 52%, #bd862b 64%, #f1d083 77%, #a9731d 90%, #f7dd98);
+  box-shadow:
+    0 0 0 0.35rem #5d3d0e,
+    0 1.5rem 2.5rem rgb(0 0 0 / 0.45);
+}
+
+.lab-safe-pin rect {
+  fill: rgb(0 0 0 / 0.42);
+  stroke: var(--trim);
+  stroke-width: 3;
+}
+
+.lab-safe-pin[data-on] rect {
+  fill: var(--trim);
+}
+
+.lab-safe-pin text {
+  fill: #21180a;
+}
+
+.lab-safe-inside {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 62% at 50% 42%, #f0a63a, #a65a17 48%, #3a1a08 92%);
+}
+
+.lab-safe-scene {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  height: min(82%, 72vw);
+  aspect-ratio: 10 / 7;
+  translate: -50% -50%;
+}
+
+.lab-safe-scene > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Só a página de fora rola: o dedo em cima do gato é carinho. */
+.lab-safe-inside {
+  touch-action: none;
+}
+
+.lab-safe-pet {
+  position: absolute;
+  inset: 22% 20% 28% 28%;
+  border-radius: 40%;
+  cursor: grab;
+}
+
+.lab-safe-pet:active {
+  cursor: grabbing;
+}
+
+.lab-safe-snore,
+.lab-safe-rumble {
+  display: none;
+  fill: #2b1205;
+}
+
+.lab-safe-cat[data-asleep] .lab-safe-snore,
+.lab-safe-cat[data-purring]:not([data-asleep]) .lab-safe-rumble {
+  display: inline;
+}
+
+.lab-safe-stir {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.lab-safe-stir > i {
+  position: absolute;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid var(--chalk);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.lab-safe-stir > i + i {
+  width: 8rem;
+  opacity: 0.4;
+}
+
+.lab-safe-stir > i + i + i {
+  width: 10.5rem;
+  opacity: 0.28;
+}
+
+.lab-safe-stage[data-open] .lab-safe-door {
+  transform: rotateY(-100deg);
+  visibility: hidden;
+}
+
+@media (width < 48rem) {
+  .lab-safe-dial {
+    top: 37%;
+    width: min(132vw, 66svh);
+  }
+
+  .lab-safe-scene {
+    top: 38%;
+    height: min(58%, 92vw);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-safe-door {
+    transition:
+      transform 1.9s 0.55s cubic-bezier(0.45, 0, 0.2, 1),
+      visibility 0s 2.45s;
+  }
+
+  .lab-safe-stage:not([data-open]) .lab-safe-door {
+    transition:
+      transform 0.9s cubic-bezier(0.3, 0, 0.2, 1),
+      visibility 0s;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-snore {
+    animation: lab-safe-snore 2.8s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-rumble {
+    animation: lab-safe-snore 1.1s ease-in-out infinite;
+  }
+
+  .lab-safe-stir > i {
+    animation: lab-safe-stir 1.1s cubic-bezier(0.1, 0.6, 0.3, 1) both;
+  }
+
+  :root:not([data-motion="off"]) .lab-safe-spin {
+    animation: lab-safe-spin 7s cubic-bezier(0.6, 0, 0.3, 1) infinite alternate;
+  }
+}
+
+@keyframes lab-safe-stir {
+  from {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes lab-safe-snore {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes lab-safe-spin {
+  to {
+    transform: rotate(150deg);
+  }
+}
+
+.lab-sky {
+  --page: #0f5fc4;
+  --raised: #0b4a9c;
+  --surface: #155bb5;
+  --ink: #ffffff;
+  --soft: #d6e9ff;
+  --quiet: #bcd9fb;
+  --line: #3f86da;
+  --accent: #ffe98f;
+  color-scheme: dark;
+}
+
+.dark .lab-sky {
+  --page: #03080d;
+  --raised: #0a1c24;
+  --surface: #13303a;
+  --ink: #eaf6f3;
+  --soft: #b4d0cf;
+  --quiet: #93b4b4;
+  --line: #234550;
+  --accent: #ffc978;
+}
+
+.lab-sky-head {
+  position: absolute;
+  top: 4.25rem;
+  left: 1.25rem;
+  color: var(--ink);
+}
+
+.lab-sky-city {
+  display: block;
+  max-width: calc(100vw - 2.5rem);
+  margin-left: -0.2rem;
+  field-sizing: content;
+  padding-right: 0.5rem;
+  background: transparent;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.75rem);
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.lab-sky-city option {
+  background: var(--raised);
+  font-size: 1rem;
+}
+
+.lab-sky-day {
+  min-height: 2.75rem;
+  background: transparent;
+  color: inherit;
+}
+
+.lab-sky-spot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.lab-sky-tag {
+  position: absolute;
+  max-width: 17rem;
+  padding: 0.625rem 1rem 0.75rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--raised) 88%, transparent);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.lab-sky-tag:empty {
+  display: none;
+}
+
+@media (max-height: 43rem) and (max-width: 48rem) {
+  .lab-sky-fact {
+    display: none;
+  }
+}
+
+.lab-sky-ring {
+  position: absolute;
+  transform: var(--ring);
+}
+
+.lab-sky-ring[data-on]::before {
+  content: "";
+  position: absolute;
+  inset: -26px auto auto -26px;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-sky-turn {
+    animation: lab-sky-turn 90s linear infinite;
+  }
+}
+
+@keyframes lab-sky-turn {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.lab-letters {
+  --page: #f6f5f1;
+  --raised: #ffffff;
+  --surface: #ebe9e2;
+  --ink: #111111;
+  --soft: #55534e;
+  --quiet: #6b6963;
+  --line: #d9d6cd;
+  --accent: #c93005;
+}
+
+.dark .lab-letters {
+  --page: #111111;
+  --raised: #1d1d1c;
+  --surface: #2b2b29;
+  --ink: #f6f5f1;
+  --soft: #bdbab2;
+  --quiet: #a19e96;
+  --line: #3b3a37;
+  --accent: #ff7a4d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-letters-drop {
+    animation: lab-letters-drop 4.2s cubic-bezier(0.5, 0, 0.9, 0.4) infinite backwards;
+  }
+
+  :root:not([data-motion="off"]) .lab-letters-float {
+    animation: lab-letters-float 5s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-letters-drop {
+  0%,
+  12% {
+    transform: translateY(-190px);
+  }
+
+  24%,
+  86% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateY(260px);
+  }
+}
+
+@keyframes lab-letters-float {
+  50% {
+    transform: translate(18px, 26px) rotate(12deg);
+  }
+}
+
+/* ── Da sala à pista: a sala é da noite, a pista é vermelha ───── */
+
+.lab-floor {
+  --page: #d9d0bf;
+  --raised: #fff8ea;
+  --surface: #f0dfc9;
+  --ink: #2b1418;
+  --soft: #6a4145;
+  --quiet: #7d5554;
+  --line: #e0c8b2;
+  --accent: #b8210f;
+  --call: #fffaf0;
+}
+
+.dark .lab-floor {
+  --page: #120709;
+  --raised: #210e10;
+  --surface: #361719;
+  --ink: #fff3dc;
+  --soft: #dcbcae;
+  --quiet: #bd9a8f;
+  --line: #4d2324;
+  --accent: #ff7a55;
+}
+
+.lab-floor-call {
+  position: absolute;
+  inset: 4.25rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.25rem, 4.6vw, 3.25rem);
+  line-height: 1.15;
+  color: var(--call);
+  text-shadow: 0 0 1.5rem rgb(30 5 5 / 0.75), 0 0.1em 0.3em rgb(30 5 5 / 0.5);
+  pointer-events: none;
+}
+
+.lab-floor-call > span {
+  display: inline-block;
+  max-width: 24ch;
+}
+
+.lab-floor-names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+
+.lab-floor-names[data-gone] {
+  opacity: 0;
+}
+
+.lab-floor-names > span {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #6d4a42;
+}
+
+@media (width >= 48rem) {
+  /* Ao lado do nome do próximo só cabe em tela larga. */
+  .lab-floor-call {
+    top: 4.5rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .lab-floor-call {
+    top: max(1.5rem, 4svh);
+    inset-inline: 20rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .lab-floor-names {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .lab-floor .lab-controls {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    max-width: 27rem;
+  }
+}
+
+/* O crédito que a licença do piano pede. */
+.lab-floor-credit {
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--raised);
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.lab-floor-lane {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-floor-call > span {
+    animation: lab-floor-call 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  :root:not([data-motion="off"]) .lab-floor-lane {
+    animation: lab-floor-lane 2.9s ease-out infinite;
+  }
+}
+
+@keyframes lab-floor-call {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes lab-floor-lane {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── Piano que responde: papel lilás, duas tintas ─────────────── */
+
+.lab-reply {
+  --page: #dcd6ec;
+  --raised: #f4f1fb;
+  --surface: #cbc3e2;
+  --ink: #24123a;
+  --soft: #51416b;
+  --quiet: #635379;
+  --line: #c3b9dd;
+  --accent: #b53408;
+}
+
+.dark .lab-reply {
+  --page: #1a0f28;
+  --raised: #271a39;
+  --surface: #38284f;
+  --ink: #efe8ff;
+  --soft: #c9bce2;
+  --quiet: #a898c6;
+  --line: #41305c;
+  --accent: #ff8a4c;
+}
+
+.lab-reply-line {
+  position: absolute;
+  inset: 4.75rem 1.5rem auto;
+  text-align: center;
+  font-size: clamp(1.375rem, 3.4vw, 2.25rem);
+  line-height: 1.2;
+  color: var(--soft);
+  pointer-events: none;
+}
+
+.lab-reply-line[data-him] {
+  color: var(--accent);
+}
+
+@media (width >= 48rem) {
+  .lab-reply .lab-controls {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    max-width: 38rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .lab-reply-line {
+    top: 1.25rem;
+    inset-inline: 20rem;
+  }
+}
+
+.lab-reply select option {
+  color: #24123a;
+  background: #f4f1fb;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-reply-line > span {
+    display: inline-block;
+    animation: lab-reply-line 0.45s ease-out both;
+  }
+
+  :root:not([data-motion="off"]) :is(.lab-reply-you, .lab-reply-him) {
+    stroke-dasharray: 1;
+    animation: lab-reply-you 6s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-reply-him {
+    animation-name: lab-reply-him;
+  }
+
+  :root:not([data-motion="off"]) .lab-reply-dots {
+    animation: lab-reply-dots 6s infinite;
+  }
+}
+
+@keyframes lab-reply-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+
+@keyframes lab-reply-you {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lab-reply-him {
+  0%,
+  42% {
+    stroke-dashoffset: 1;
+  }
+  74%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lab-reply-dots {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ── Cabine: nogueira, creme e as faixas dos anos 70 ──────────── */
+
+.lab-booth {
+  --page: #e9d9c1;
+  --raised: #fff6e3;
+  --surface: #f0dfc0;
+  --ink: #2b1710;
+  --soft: #5c4030;
+  --quiet: #6f5140;
+  --line: #d8c09b;
+  --accent: #b3261a;
+  --booth-beat: #e8a92c;
+  --booth-bass: #d9593a;
+  --booth-chords: #6fa9bd;
+  --booth-detail: #a5b04f;
+}
+
+.dark .lab-booth {
+  --page: #1c100a;
+  --raised: #2c1b12;
+  --surface: #422a1c;
+  --ink: #fff3da;
+  --soft: #dcc3a0;
+  --quiet: #bda180;
+  --line: #523625;
+  --accent: #ff8468;
+  --booth-beat: #f0b840;
+  --booth-bass: #e56a45;
+  --booth-chords: #86c0d3;
+  --booth-detail: #b3bd62;
+}
+
+.lab-booth-line {
+  position: absolute;
+  inset: 4rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.375rem, 3.6vw, 2.5rem);
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+.lab-booth-line > span {
+  display: inline-block;
+  padding: 0.125rem 1.125rem 0.25rem;
+  border-radius: 999px;
+  background: var(--page);
+}
+
+.lab-booth .lab-controls {
+  width: 100%;
+}
+
+.lab-booth-desk {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.lab-booth-layers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.lab-booth-layers > button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.3125rem;
+  min-height: 3.25rem;
+  border: 2px solid var(--ring);
+  border-radius: 1rem;
+  background: var(--raised);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lab-booth-layers > button[data-on] {
+  background: var(--ring);
+  color: #23110a;
+}
+
+.lab-booth-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lab-booth-dots > i {
+  width: 0.4375rem;
+  aspect-ratio: 1;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+.lab-booth-dots > i[data-on] {
+  background: currentcolor;
+}
+
+.lab-booth-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-booth-filter > input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  appearance: none;
+  /* O traço do meio é o lugar em que ele não faz nada. */
+  background:
+    linear-gradient(var(--quiet), var(--quiet)) center / 2px 1rem no-repeat,
+    linear-gradient(var(--quiet), var(--quiet)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.lab-booth-filter > input::-webkit-slider-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.lab-booth-filter > input::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.lab-booth-hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.lab-booth-hands > button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.lab-booth-hands > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--page);
+}
+
+@media (width >= 48rem) {
+  .lab-booth-line {
+    top: 1.25rem;
+    inset-inline: 16rem;
+  }
+
+  .lab-booth .lab-controls {
+    width: 29rem;
+    flex: none;
+  }
+
+  .lab-booth-hands {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-booth-spin {
+    transform-origin: 250px 190px;
+    animation: lab-booth-spin 8s linear infinite;
+  }
+}
+
+@keyframes lab-booth-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* ── Corpo na pista: papel recortado, turquesa e tangerina ────── */
+
+.lab-body {
+  --page: #25c5bb;
+  --raised: #e4fff6;
+  --surface: #b9f2e8;
+  --ink: #042f2c;
+  --soft: #0b4b46;
+  --quiet: #14605a;
+  --line: #8fe0d6;
+  --accent: #b32f04;
+}
+
+.dark .lab-body {
+  --page: #052826;
+  --raised: #0b3b38;
+  --surface: #14544f;
+  --ink: #e4fff6;
+  --soft: #aee0d8;
+  --quiet: #8cc4bb;
+  --line: #1c625c;
+  --accent: #ff9a5c;
+}
+
+.lab-body-words {
+  position: absolute;
+  top: 4.5rem;
+  left: 1rem;
+  z-index: 1;
+  display: grid;
+  gap: 0.125rem;
+  font-size: clamp(0.8125rem, 1.9vw, 1.625rem);
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.lab-body-words > li {
+  width: fit-content;
+  padding: 0.0625rem 0.625rem 0.1875rem;
+  border-radius: 999px;
+  color: var(--soft);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.lab-body-words > li[data-on] {
+  background: var(--ink);
+  color: var(--raised);
+}
+
+.lab-body-line {
+  position: absolute;
+  inset: 4.25rem 1rem auto 40%;
+  z-index: 1;
+  text-align: right;
+  font-size: clamp(1.25rem, 3.4vw, 2.75rem);
+  line-height: 1.1;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.lab-body-line > span {
+  display: inline-block;
+  color: var(--ink);
+}
+
+@media (width >= 48rem) {
+  .lab-body-words {
+    left: 1.5rem;
+  }
+
+  .lab-body-line {
+    inset: 4.75rem 1.75rem auto 62%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-body-sway {
+    transform-origin: 300px 348px;
+    animation: lab-body-sway 1.052s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-body-sway {
+  from {
+    transform: skewX(5deg);
+  }
+
+  to {
+    transform: skewX(-5deg);
+  }
+}
+
+/* ── Retrato de uma linha: caderno pautado e esferográfica ────── */
+
+.lab-oneline {
+  --page: #f7f4ea;
+  --raised: #fffdf6;
+  --surface: #e6ecf5;
+  --ink: #16286f;
+  --soft: #3d4a7c;
+  --quiet: #56628e;
+  --line: #ccd6e4;
+  --accent: #b8332a;
+}
+
+.dark .lab-oneline {
+  --page: #0f1430;
+  --raised: #1b2247;
+  --surface: #2a3262;
+  --ink: #dfe6ff;
+  --soft: #b4bde6;
+  --quiet: #96a0cf;
+  --line: #333d73;
+  --accent: #ff9a8a;
+}
+
+.lab-oneline-says {
+  position: absolute;
+  inset: 3.875rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.875rem, 4.4vw, 3.25rem);
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.lab-oneline-says > span {
+  display: inline-block;
+  rotate: -2deg;
+}
+
+.lab-oneline-says[data-big] {
+  font-size: clamp(6rem, 18vw, 12rem);
+  color: var(--accent);
+}
+
+.lab-oneline-looks {
+  display: flex;
+  gap: 0.25rem;
+  width: fit-content;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lab-oneline-looks > button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+}
+
+.lab-oneline-looks > button[aria-pressed="true"] {
+  background: var(--surface);
+  font-weight: 500;
+}
+
+@media (width >= 48rem) {
+  .lab-oneline-says {
+    inset: 5rem 1.75rem auto auto;
+    width: min(20rem, 27vw);
+  }
+
+  .lab-oneline-says[data-big] {
+    inset: 6rem 2rem auto auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-oneline-thread {
+    stroke-dasharray: 1 1;
+    animation: lab-oneline-thread 9s linear infinite;
+  }
+}
+
+@keyframes lab-oneline-thread {
+  0% {
+    stroke-dashoffset: 1;
+  }
+
+  62%,
+  92% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ── Origami: papel estampado em uma mesa verde-chá ───────────── */
+
+.lab-fold {
+  --page: #d5dea9;
+  --raised: #f8f7e2;
+  --surface: #e6eac4;
+  --ink: #2c3313;
+  --soft: #4a5230;
+  --quiet: #5a6338;
+  --line: #bcc78a;
+  --accent: #a3341c;
+}
+
+.dark .lab-fold {
+  --page: #1a2110;
+  --raised: #283218;
+  --surface: #3a4724;
+  --ink: #f0f2d6;
+  --soft: #c6cda0;
+  --quiet: #abb383;
+  --line: #48562d;
+  --accent: #ff9d6e;
+}
+
+.lab-fold-says {
+  position: absolute;
+  inset: 3.75rem 1rem auto;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(1.25rem, 3vw, 2.125rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.lab-fold .lab-controls {
+  width: 100%;
+}
+
+.lab-fold-desk {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.lab-fold-shelf {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+}
+
+.lab-fold-shelf > button {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  border-radius: 1rem;
+}
+
+.lab-fold-shelf > button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.lab-fold-shelf svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: var(--quiet);
+  opacity: 0.55;
+}
+
+.lab-fold-shelf svg[data-on] {
+  opacity: 1;
+}
+
+.lab-fold-shelf svg[data-on] path {
+  fill: #fffbef;
+  stroke: rgb(40 25 10 / 0.45);
+  stroke-width: 0.02;
+}
+
+.lab-fold-shelf svg[data-on] path[data-print] {
+  fill: var(--print);
+}
+
+.lab-fold-shelf svg[data-on] circle {
+  fill: #1d1712;
+}
+
+.lab-fold-hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.lab-fold-hands > button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+}
+
+@media (width >= 48rem) {
+  .lab-fold-says {
+    top: 1.375rem;
+    inset-inline: 16rem;
+  }
+
+  .lab-fold .lab-controls {
+    width: 27rem;
+    flex: none;
+  }
+
+  .lab-fold-hands {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-fold-nod {
+    transform-origin: 300px 262px;
+    animation: lab-fold-nod 4.4s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-fold-nod {
+  0%,
+  28%,
+  100% {
+    rotate: 0deg;
+  }
+
+  36%,
+  56% {
+    rotate: 11deg;
+  }
+
+  66%,
+  88% {
+    rotate: -9deg;
+  }
+}

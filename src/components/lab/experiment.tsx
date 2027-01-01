@@ -1,0 +1,63 @@
+"use client";
+
+import { useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import { createPortal } from "react-dom";
+import { diagnosing } from "@/lab/audio/vitals";
+import type { ExperimentId } from "@/lab/experiments";
+
+function Loading() {
+  const t = useTranslations("lab");
+  return (
+    <p role="status" className="absolute inset-0 grid place-items-center text-ink">
+      {t("opening")}
+    </p>
+  );
+}
+
+/** O código de cada um só desce quando a página dele abre. */
+const STAGES: Record<ExperimentId, ComponentType> = {
+  window: dynamic(() => import("./window"), { ssr: false, loading: Loading }),
+  conductor: dynamic(() => import("./conductor"), { ssr: false, loading: Loading }),
+  colour: dynamic(() => import("./colour"), { ssr: false, loading: Loading }),
+  liquid: dynamic(() => import("./liquid"), { ssr: false, loading: Loading }),
+  breath: dynamic(() => import("./breath"), { ssr: false, loading: Loading }),
+  antipode: dynamic(() => import("./antipode"), { ssr: false, loading: Loading }),
+  pond: dynamic(() => import("./pond"), { ssr: false, loading: Loading }),
+  typing: dynamic(() => import("./typing"), { ssr: false, loading: Loading }),
+  blink: dynamic(() => import("./blink"), { ssr: false, loading: Loading }),
+  slit: dynamic(() => import("./slit"), { ssr: false, loading: Loading }),
+  shadows: dynamic(() => import("./shadows"), { ssr: false, loading: Loading }),
+  band: dynamic(() => import("./band"), { ssr: false, loading: Loading }),
+  whistle: dynamic(() => import("./whistle"), { ssr: false, loading: Loading }),
+  safe: dynamic(() => import("./safe"), { ssr: false, loading: Loading }),
+  sky: dynamic(() => import("./sky"), { ssr: false, loading: Loading }),
+  letters: dynamic(() => import("./letters"), { ssr: false, loading: Loading }),
+  floor: dynamic(() => import("./floor"), { ssr: false, loading: Loading }),
+  reply: dynamic(() => import("./reply"), { ssr: false, loading: Loading }),
+  booth: dynamic(() => import("./booth"), { ssr: false, loading: Loading }),
+  body: dynamic(() => import("./body"), { ssr: false, loading: Loading }),
+  oneline: dynamic(() => import("./oneline"), { ssr: false, loading: Loading }),
+  fold: dynamic(() => import("./fold"), { ssr: false, loading: Loading }),
+};
+
+const Vitals = dynamic(() => import("./vitals"), { ssr: false });
+const never = () => () => {};
+
+export function Experiment({ id }: { id: ExperimentId }) {
+  const Stage = STAGES[id];
+  const watched = useSyncExternalStore(never, diagnosing, () => false);
+  return (
+    <>
+      <Stage />
+      {watched && <Vitals />}
+    </>
+  );
+}
+
+/** Os botões do experimento, no lugar deles no rodapé, ao lado do título que já veio do servidor. */
+export function Controls({ children }: { children: ReactNode }) {
+  const slot = useSyncExternalStore(never, () => document.getElementById("lab-controls"), () => null);
+  return slot && createPortal(children, slot);
+}
