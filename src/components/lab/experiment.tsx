@@ -42,6 +42,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   torch: dynamic(() => import("./torch"), { ssr: false, loading: Loading }),
   duet: dynamic(() => import("./duet"), { ssr: false, loading: Loading }),
   faces: dynamic(() => import("./faces"), { ssr: false, loading: Loading }),
+  glass: dynamic(() => import("./glass"), { ssr: false, loading: Loading }),
   fold: dynamic(() => import("./fold"), { ssr: false, loading: Loading }),
 };
 

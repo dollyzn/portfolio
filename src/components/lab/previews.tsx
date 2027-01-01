@@ -544,4 +544,30 @@ function FacesPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, fold: FoldPreview };
+/** A janela embaçada à noite, e o dedo que desenha nela. */
+function GlassPreview() {
+  const lights = [[70, 90, 34, 0], [150, 210, 46, 1], [250, 70, 28, 2], [330, 250, 52, 3], [430, 120, 40, 0], [520, 230, 44, 1], [560, 70, 30, 2], [210, 310, 36, 1], [460, 330, 40, 3]] as const;
+  const street = (
+    <>
+      <rect width="600" height="380" fill="var(--glass-sky)" />
+      <path d="M0 200h80v-70h70v90h60v-130h90v150h70V120h80v110h60v-60h90v210H0Z" fill="var(--glass-wall)" />
+      {lights.map(([x, y, size, colour]) => (
+        <circle key={x} cx={x} cy={y} r={size} fill={["#ffb347", "#ff5d6c", "#5ad1ff", "#ffe9a8"][colour]} opacity="0.75" />
+      ))}
+    </>
+  );
+  const face = "M232 118v52M368 118v52M196 216q104 110 208 0";
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      {street}
+      <rect width="600" height="380" fill="var(--glass-mist)" opacity="0.86" />
+      <mask id="lab-finger">
+        <path className="lab-glass-finger" pathLength="1" d={face} stroke="#fff" strokeWidth="30" strokeLinecap="round" />
+        <path className="lab-glass-run" d="M300 268v70" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
+      </mask>
+      <g mask="url(#lab-finger)">{street}</g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, fold: FoldPreview };

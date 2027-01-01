@@ -619,13 +619,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -3495,5 +3495,100 @@
 
   20% {
     stroke: var(--faces-lit);
+  }
+}
+
+/* Bilhete no vidro: a noite de chuva e o vapor. */
+.lab-glass {
+  --page: #8fa3b5;
+  --raised: #fbf8f2;
+  --surface: #ece6db;
+  --ink: #262a3d;
+  --soft: #545a72;
+  --quiet: #656b82;
+  --line: #d9d2c5;
+  --accent: #a8442f;
+  --glass-sky: #b9b6bd;
+  --glass-wall: #7c7a8c;
+  --glass-mist: #e9e8ea;
+}
+
+.lab-glass .button-primary {
+  color: #fff8ea;
+}
+
+.dark .lab-glass {
+  --page: #0b1430;
+  --raised: #18203f;
+  --surface: #252e54;
+  --ink: #eef1ff;
+  --soft: #b9c0de;
+  --quiet: #98a1c4;
+  --line: #333d68;
+  --accent: #ffb347;
+  --glass-sky: #1c1f48;
+  --glass-wall: #0b0f26;
+  --glass-mist: #6f7a9c;
+}
+
+.dark .lab-glass .button-primary {
+  background: #ffb347;
+  color: #16130a;
+}
+
+.lab-glass-finger {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-glass-finger {
+    animation: lab-glass-finger 7s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-glass-run {
+    animation: lab-glass-run 7s ease-in infinite;
+  }
+}
+
+@keyframes lab-glass-finger {
+  0%,
+  4% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+
+  42%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes lab-glass-run {
+  0%,
+  42% {
+    transform: translateY(-40px) scaleY(0.2);
+    opacity: 0;
+  }
+
+  44% {
+    opacity: 1;
+  }
+
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    opacity: 0;
   }
 }
