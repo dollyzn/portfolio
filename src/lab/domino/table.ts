@@ -1,6 +1,6 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { createLoop, onSize } from "../loop";
+import { bare, createLoop, onSize } from "../loop";
 import { PLANK, STEP_WIDE } from "./bridge";
 import { leanOn, MOST, roomOf, SIZE, type Fall, type Spot, type Tile } from "./path";
 
@@ -57,7 +57,7 @@ export function leanAt(time: number, until: number, contact: number, /** Quanto 
 
 /** A mesa vista de cima, de lado, com todas as peças. */
 export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Options) {
-  const renderer = new T.WebGLRenderer({ antialias: devicePixelRatio < 2, powerPreference: "high-performance" });
+  const renderer = new T.WebGLRenderer({ antialias: devicePixelRatio < 2 && !bare(), powerPreference: "high-performance" });
   host.append(renderer.domElement);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -240,7 +240,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
     levels: 3,
     onLevel(next) {
       level = Math.min(2, next);
-      sun.shadow.mapSize.setScalar(level > 1 ? 1024 : 2048);
+      sun.shadow.mapSize.setScalar(bare() ? 512 : level > 1 ? 1024 : 2048);
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
       renderer.setPixelRatio(Math.min(2, devicePixelRatio) * [1, 0.75, 0.55][level]);

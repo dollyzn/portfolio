@@ -1,10 +1,10 @@
 import { expect, test } from "./fixtures";
 
 test.use({ locale: "pt-BR" });
-test.describe.configure({ timeout: process.env.CI ? 300_000 : 120_000 });
+test.describe.configure({ timeout: process.env.CI ? 180_000 : 60_000 });
 const PATH = "/lab/trem-da-madrugada";
 /** Sem placa de vídeo, cada quadro sai do processador. */
-const SLOW = { timeout: process.env.CI ? 90_000 : 30_000 };
+const SLOW = { timeout: process.env.CI ? 30_000 : 10_000 };
 
 test("o trem parte, a janela se arrasta e a viagem muda de lugar", async ({ page }) => {
   await page.goto(PATH);

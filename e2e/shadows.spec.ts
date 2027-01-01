@@ -4,9 +4,9 @@ import { expect, test } from "./fixtures";
 import { device, onPath, pairUp } from "./pair";
 
 // Sem placa de vídeo, a parede é desenhada no processador.
-test.describe.configure({ mode: "default", timeout: process.env.CI ? 420_000 : 180_000 });
+test.describe.configure({ mode: "default", timeout: process.env.CI ? 180_000 : 60_000 });
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 10_000 });
-const LONG = { timeout: process.env.CI ? 120_000 : 45_000 };
+const LONG = { timeout: process.env.CI ? 45_000 : 15_000 };
 
 type Real = { want: string | null; kind: string; p: number[]; w: number[] };
 type Flat = { x: number; y: number; z?: number }[];
@@ -123,7 +123,7 @@ test("a história anda sozinha e com ajuda, e o modo livre termina em desfile", 
   await expect(said).toContainText("9 de 9");
   await page.getByRole("button", { name: "Soltar" }).click();
   await is(page, /"act":"parade"/);
-  await page.getByRole("button", { name: /^Outra história/ }).click({ timeout: process.env.CI ? 180_000 : 60_000 });
+  await page.getByRole("button", { name: /^Outra história/ }).click(LONG);
   await is(page, /"act":"play","scene":"sea"/);
 });
 

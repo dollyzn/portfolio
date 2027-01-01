@@ -1,5 +1,5 @@
 import * as T from "three";
-import { createLoop, onSize } from "../loop";
+import { bare, createLoop, grain, onSize } from "../loop";
 import { REST, within, type Eye } from "./eye";
 
 /** Do papel da frente ao do fundo. O último é a luz de trás. */
@@ -137,7 +137,7 @@ type Options = {
 
 export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readEye, onReady, onFound, onStep }: Options) {
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+  const context = canvas.getContext("webgl2", { antialias: !bare(), powerPreference: "high-performance" });
   if (!context) throw new Error("webgl");
   const renderer = new T.WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
@@ -308,7 +308,7 @@ export function mountWindow(host: HTMLElement, { tone, still, secret, eye: readE
   let width = 1;
   let height = 1;
   const resize = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1, 0.75][level]));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1, 0.75][level]) * grain());
     renderer.setSize(width, height);
   };
 

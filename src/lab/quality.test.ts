@@ -16,6 +16,11 @@ test("em aparelho lento, desce um nível por vez e para no último", () => {
   run(governor, 40, 900);
   assert.equal(governor.level, 2);
 });
+test("muito lento, desce em poucos quadros, e não depois de dez segundos", () => {
+  const governor = createGovernor(3);
+  assert.equal(run(governor, 180, 16), 2);
+  assert.equal(governor.level, 2);
+});
 test("uma engasgada ou uma troca de aba não contam", () => {
   const governor = createGovernor(3);
   run(governor, 16.7, 40);

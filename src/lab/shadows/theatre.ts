@@ -1,4 +1,4 @@
-import { createLoop, onSize } from "../loop";
+import { createLoop, grain, onSize } from "../loop";
 import { AT_EASE, BODY, drawBeast, type Act } from "./beasts";
 import { createBirth } from "./birth";
 import { createFlame, DEPTH, HOME, landed, lifted, throwOf, type Flame } from "./candle";
@@ -98,7 +98,7 @@ export function mountTheatre(host: HTMLElement, { tone: firstTone, still, scene:
     scale = Math.min(ground / 530, width / 500);
     palm = Math.min(ground * 0.18, width * 0.2);
     frame = { width, height, ground, scale };
-    const fine = level > 2 ? Math.min(1, ratio) * 0.6 : ratio;
+    const fine = level > 2 ? Math.min(1, ratio) * 0.6 * grain() : ratio;
     wall.size(width, height, ground, fine);
     for (const name of ["far", "mid", "front"] as const) [sheets[name].canvas.width, sheets[name].canvas.height] = [Math.round(width * Math.min(1, fine)), Math.round(height * Math.min(1, fine))];
     for (const name of ["crew", "hands"] as const) [sheets[name].canvas.width, sheets[name].canvas.height] = [Math.round(width * fine), Math.round(height * fine)];

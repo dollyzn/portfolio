@@ -1,4 +1,4 @@
-import { createLoop, onSize } from "../loop";
+import { createLoop, grain, onSize } from "../loop";
 import type { Mould, Scar, Seed, Spot } from "./rhythm";
 
 export type Ink = { paper: string; ink: string; glow: number };
@@ -213,7 +213,7 @@ export function mountPrint(host: HTMLElement, { ink, still, frame }: Options) {
 
   let size = { width: 1, height: 1 };
   const resize = () => {
-    const ratio = Math.min(devicePixelRatio, [2, 1.5, 1][level]);
+    const ratio = Math.min(devicePixelRatio, [2, 1.5, 1][level]) * grain();
     canvas.width = Math.round(size.width * ratio);
     canvas.height = Math.round(size.height * ratio);
   };

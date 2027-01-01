@@ -1,4 +1,4 @@
-import { createLoop, onSize } from "../loop";
+import { createLoop, grain, onSize } from "../loop";
 import { drawFish, drawLily } from "./koi";
 import { liliesIn, type Point, type Rect } from "./pond";
 import { longOf, spotOf, SIDES, type Side } from "./seam";
@@ -33,7 +33,7 @@ export function mountFarLake(host: HTMLElement, { twin, water, still, now: clock
   let colours = water;
   let told = "";
   let before = 0;
-  const scale = () => Math.min(devicePixelRatio, [2, 1.25, 0.8][level]);
+  const scale = () => Math.min(devicePixelRatio, [2, 1.25, 0.8][level]) * grain();
   const resize = () => {
     surface.resize(view, scale());
     planted = false;

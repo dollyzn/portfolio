@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { device, onPath, pairUp, press } from "./pair";
 
-test.describe.configure({ timeout: process.env.CI ? 300_000 : 120_000 });
+test.describe.configure({ timeout: process.env.CI ? 180_000 : 60_000 });
 test.use({ locale: "pt-BR" });
 const PATH = "/lab/telefone-de-lata";
 
@@ -57,7 +57,7 @@ test("com o microfone negado, bater na lata basta: o papagaio devolve o ritmo", 
   // Duas batidas, uma no botão e outra no teclado.
   await page.getByRole("button", { name: "Bater na lata" }).click();
   await page.keyboard.press("Enter");
-  await expect(stage).toHaveAttribute("data-knocks", "2", { timeout: process.env.CI ? 90_000 : 30_000 });
+  await expect(stage).toHaveAttribute("data-knocks", "2", { timeout: process.env.CI ? 45_000 : 15_000 });
   // Puxar a lata para trás estica o fio, e a seta para a direita afrouxa.
   const wire = page.getByRole("slider", { name: "Fio" });
   const before = Number(await stage.getAttribute("data-taut"));
@@ -84,7 +84,7 @@ test("sozinho, a voz vai e o papagaio repete, e o microfone desliga na saída", 
   await expect(stage).toHaveAttribute("data-sent", "1");
   // Uma fala de cada vez: enquanto o eco vem, a lata só escuta.
   await expect(page.getByRole("button", { name: "Escute" })).toBeDisabled();
-  await expect(stage).toHaveAttribute("data-heard", "1", { timeout: process.env.CI ? 90_000 : 30_000 });
+  await expect(stage).toHaveAttribute("data-heard", "1", { timeout: process.env.CI ? 45_000 : 15_000 });
   await expect(page.getByRole("button", { name: "Segure e fale" })).toBeEnabled();
   expect(await live(page)).toBe(1);
   await page.getByRole("link", { name: "Lab", exact: true }).last().click();
@@ -103,7 +103,7 @@ test("dois aparelhos conversam, direto e pelo servidor, e a tela diz por onde a 
   await expect(one.page.getByText("A voz vai direto de um aparelho para o outro.")).toBeVisible();
   await openMic(one.page);
   await talk(one.page, 1800);
-  await expect(there).toHaveAttribute("data-heard", "1", { timeout: process.env.CI ? 90_000 : 30_000 });
+  await expect(there).toHaveAttribute("data-heard", "1", { timeout: process.env.CI ? 45_000 : 15_000 });
   await expect(here).toHaveAttribute("data-heard", "0");
 
   // Quem puxa de um lado estica o fio dos dois.
@@ -118,7 +118,7 @@ test("dois aparelhos conversam, direto e pelo servidor, e a tela diz por onde a 
   await openMic(two.page);
   await expect(two.page.locator("[data-way=relay]")).toBeVisible();
   await talk(two.page, 1800);
-  await expect(here).toHaveAttribute("data-heard", "1", { timeout: process.env.CI ? 90_000 : 30_000 });
+  await expect(here).toHaveAttribute("data-heard", "1", { timeout: process.env.CI ? 45_000 : 15_000 });
   // Uma batida também atravessa.
   await two.page.keyboard.press("Space");
   await expect(here).toHaveAttribute("data-knocks", "1");

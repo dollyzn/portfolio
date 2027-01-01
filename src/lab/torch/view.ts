@@ -1,4 +1,4 @@
-import { createLoop, onSize } from "../loop";
+import { createLoop, grain, onSize } from "../loop";
 import { createMuseum, REACH, starAt, STARS, WALL, WORKS, type Beam, type FindId, type Happening } from "./museum";
 import { BIRD, DISH, dishWith, drawBird, eyesOf, GRAIN, GRAPES, paintWall, type Titles } from "./works";
 
@@ -168,7 +168,7 @@ export async function mountMuseum(host: HTMLElement, { light, titles, font, stil
   let size = { width: 1, height: 1 };
   const wideOf = () => (size.width / size.height) * WALL.height;
   const resize = () => {
-    const scale = Math.min(devicePixelRatio, [1.5, 1, 0.7][level]);
+    const scale = Math.min(devicePixelRatio, [1.5, 1, 0.7][level]) * grain();
     canvas.width = Math.round(size.width * scale);
     canvas.height = Math.round(size.height * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
