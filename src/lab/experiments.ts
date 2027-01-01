@@ -21,10 +21,15 @@ type Experiment = {
  * vizinhos com cor, sentido e ritmo diferentes. O endereço em português é o nome do arquivo interno.
  */
 export const EXPERIMENTS = [
+  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can" },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
+  { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true },
+  { id: "cans", path: "/lab/telefone-de-lata", sense: "microphone", sound: true, pair: "best" },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
   { id: "faces", path: "/lab/caretas", sense: "camera", sound: true, deep: true },
+  { id: "kintsugi", path: "/lab/kintsugi", sense: "none", sound: true, deep: true },
+  { id: "blink", path: "/lab/nao-pisque", sense: "camera", sound: true },
   { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
   { id: "window", path: "/lab/janela", sense: "camera", sound: true, deep: true },
   { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },
@@ -32,7 +37,7 @@ export const EXPERIMENTS = [
   { id: "floor", path: "/lab/da-sala-a-pista", sense: "none", sound: true, deep: true },
   { id: "body", path: "/lab/corpo-na-pista", sense: "camera", also: "motion", sound: true },
   { id: "duet", path: "/lab/piano-a-dois", sense: "none", sound: true, pair: "best" },
-  { id: "blink", path: "/lab/nao-pisque", sense: "camera", sound: true },
+  { id: "slit", path: "/lab/camera-do-tempo", sense: "camera", sound: true, deep: true },
   { id: "fold", path: "/lab/origami", sense: "none", sound: true },
   { id: "sky", path: "/lab/ceu-de-agora", sense: "location", also: "motion", sound: true },
   { id: "booth", path: "/lab/cabine", sense: "none", sound: true },
@@ -42,13 +47,11 @@ export const EXPERIMENTS = [
   { id: "letters", path: "/lab/letras-com-peso", sense: "none", sound: true },
   { id: "conductor", path: "/lab/maestro", sense: "camera", sound: true },
   { id: "reply", path: "/lab/piano-que-responde", sense: "none", sound: true },
-  { id: "slit", path: "/lab/camera-do-tempo", sense: "camera", sound: true, deep: true },
-  { id: "typing", path: "/lab/digital-do-teclado", sense: "none", sound: true, deep: true },
   { id: "breath", path: "/lab/sopro", sense: "microphone", sound: true },
+  { id: "typing", path: "/lab/digital-do-teclado", sense: "none", sound: true, deep: true },
   { id: "antipode", path: "/lab/outro-lado-do-mundo", sense: "location", sound: true, deep: true },
   { id: "colour", path: "/lab/cor-do-mundo", sense: "camera", sound: true },
   { id: "safe", path: "/lab/cofre", sense: "motion", sound: true },
-  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", sound: true },
 ] as const satisfies readonly Experiment[];
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]["id"];

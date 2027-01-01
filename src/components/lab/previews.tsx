@@ -622,4 +622,115 @@ function QuietPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, fold: FoldPreview };
+/** O vaso inteiro na mesa, e o ouro que corre pelas emendas dele. */
+function KintsugiPreview() {
+  const vase = "M262 62h76c0 32-16 42-10 66 54 22 86 62 86 112 0 62-46 100-114 100s-114-38-114-100c0-50 32-90 86-112 6-24-10-34-10-66Z";
+  const seams = ["M276 128 318 178 286 226 336 262 312 340", "M318 178 405 196", "M286 226 188 262", "M336 262 412 258", "M262 62 318 178"];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="600" height="380" fill="var(--kintsugi-table)" />
+      <ellipse cx="356" cy="338" rx="168" ry="22" fill="var(--kintsugi-shade)" />
+      <clipPath id="lab-kintsugi-vase">
+        <path d={vase} />
+      </clipPath>
+      <g clipPath="url(#lab-kintsugi-vase)">
+        <rect width="600" height="380" fill="#15383f" />
+        <path d="M0 0H600V228q-22 40-44 0t-44 0-44 26-44-8-44 40-44-36-44 20-44-26-44 34-44-30V0Z" fill="#7fb4a6" />
+        <path d="M0 0H600V196q-22 30-44 0t-44 0-44 16-44-6-44 30-44-26-44 12-44-18-44 22-44-20V0Z" fill="#a9d0c2" opacity="0.5" />
+        <path d="M206 210q18-52 62-70" stroke="#fff" strokeWidth="13" strokeLinecap="round" opacity="0.5" />
+        <path d="M0 316H600V380H0Z" fill="#7d5a42" />
+      </g>
+      {seams.map((seam, at) => (
+        <path key={seam} className="lab-kintsugi-seam" pathLength="1" style={{ animationDelay: `${at * 0.35}s` }} d={seam} stroke="var(--kintsugi-gold)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+      <path d="M478 318l44-30 34 22-22 30-44 4Z" fill="#15383f" />
+      <path d="M478 318l44-30 34 22-40 8Z" fill="#7fb4a6" />
+      <path d="M62 330l30-42 48 14-12 38Z" fill="#7fb4a6" />
+      <path d="M62 330l66 10-4 8-58-8Z" fill="#7d5a42" />
+    </svg>
+  );
+}
+
+/** A janela do trem: serra, postes e luzes que passam, cada um no passo da distância dele. */
+function TrainPreview() {
+  const ridge = "M0 214q60-46 130-22t120-26 130 18 120-22 100 52q60-46 130-22t120-26 130 18 120-22 100 52V400H0Z";
+  const lights = [22, 74, 96, 168, 214, 262, 330, 352, 418, 476, 520, 574];
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="var(--train-high)" />
+      <rect y="110" width="600" height="160" fill="var(--train-low)" opacity="0.55" />
+      <circle cx="452" cy="96" r="30" fill="#fff0cf" />
+      <g className="lab-train-pass" style={{ "--pass": "34s" } as React.CSSProperties}>
+        <path d={ridge} fill="var(--train-fog)" />
+      </g>
+      <g className="lab-train-pass" style={{ "--pass": "13s" } as React.CSSProperties}>
+        <path d={ridge} transform="translate(0 56)" fill="var(--train-ink)" />
+        {[0, 600].map((shift) => lights.map((x, at) => <rect key={`${shift}-${x}`} x={x + shift} y={268 + ((at * 37) % 40)} width="6" height="7" fill="var(--train-lamp)" />))}
+      </g>
+      <g className="lab-train-pass" style={{ "--pass": "3.2s" } as React.CSSProperties} stroke="var(--train-ink)" fill="none">
+        {[0, 600].map((shift) => (
+          <g key={shift} transform={`translate(${shift} 0)`}>
+            <path d="M0 92q300 74 600 0M0 108q300 78 600 0" strokeWidth="2" />
+            <path d="M0 70V380M-26 92h52" strokeWidth="9" />
+          </g>
+        ))}
+      </g>
+      <path d="M0 132H600" stroke="var(--train-metal)" strokeWidth="13" />
+      <rect x="262" y="138" width="76" height="17" rx="8" fill="var(--train-metal)" />
+      <path d="M0 0H66q16 190-22 380H0ZM600 0H534q-16 190 22 380h44Z" fill="var(--train-cloth)" />
+      <path d="M18 0q10 190-8 380M42 0q12 190-16 380M582 0q-10 190 8 380M558 0q-12 190 16 380" stroke="#000" strokeWidth="5" opacity="0.18" fill="none" />
+    </svg>
+  );
+}
+
+/** As duas latas: o fio treme por onde a voz passa, e o papagaio espera do outro lado. */
+function CansPreview() {
+  const houses = [[-10, 176, 76, 0], [62, 196, 64, 1], [122, 166, 80, 2], [198, 186, 70, 3], [264, 170, 82, 4]] as const;
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="var(--cans-sky)" />
+      <path d="M0 180q110-70 240-34t360-20v254H0z" fill="var(--cans-hill)" />
+      {houses.map(([x, y, w, tone]) => (
+        <g key={x}>
+          <path d={`M${x - 5} ${y}l16-24h${w - 22}l16 24z`} fill="var(--cans-roof)" />
+          <rect x={x} y={y} width={w} height="220" fill={`var(--cans-${tone % 3})`} />
+          <path d={`M${x + 12} ${y + 18}h16v24h-16zM${x + w - 30} ${y + 18}h16v24h-16z`} fill="var(--cans-glass)" />
+        </g>
+      ))}
+      <path d="M352 30H600V380H352z" fill="var(--cans-front)" />
+      <path d="M340 22H600V40H340z" fill="var(--cans-trim)" />
+      <path d="M398 66H536V232H398z" fill="var(--cans-trim)" />
+      <path d="M408 76H526V224H408z" fill="var(--cans-room)" />
+      <path d="M360 62h34v172h-34zM540 62h34v172h-34z" fill="var(--cans-shutter)" />
+      <g className="lab-cans-parrot">
+        <path d="M478 214q26 34 30 70l-20-8q-8-32-26-58z" fill="#2456a8" />
+        <path d="M452 122q-22 42-4 92 14 14 34 4 26-40 10-96z" fill="#3fa34d" />
+        <path d="M472 140q36 8 22 74-24-10-28-44z" fill="#1f6b3c" />
+        <circle cx="470" cy="116" r="27" fill="#3fa34d" />
+        <ellipse cx="458" cy="120" rx="13" ry="15" fill="#ffd23f" />
+        <path d="M444 104q8-16 26-15-8 12-26 15z" fill="#3fb2d8" />
+        <path d="M447 104q-24-2-24 22 0 10 5 16 4-12 20-12 6-14-1-26z" fill="#3a3540" />
+        <circle cx="463" cy="111" r="6" fill="#fffdf4" />
+        <circle cx="462" cy="111" r="3.5" fill="#1b1420" />
+      </g>
+      <g transform="rotate(-24 408 146)">
+        <path d="M392 130h34v32h-34z" fill="#b9c3c9" />
+        <path d="M398 130h22v32h-22z" fill="#f2a900" />
+        <ellipse cx="392" cy="146" rx="6" ry="16" fill="#eef3f4" stroke="#6f7984" strokeWidth="2" />
+      </g>
+      <path d="M392 226H544v12H392z" fill="var(--cans-trim)" />
+      <path d="M196 262 204 262 212 262 220 261 229 260 237 258 245 256 253 254 261 251 270 248 278 244 286 240 294 236 302 231 310 226 318 220 327 214 335 207 343 200 351 193 359 185 368 177 376 168 384 159 392 150" fill="none" stroke="var(--cans-string)" strokeWidth="4" />
+      <path className="lab-cans-wave" d="M196.0 262.0 204.7 276.2 203.7 271.0 196.7 253.7 195.5 248.0 203.9 261.6 212.6 275.7 212.0 271.1 205.1 254.2 203.8 248.1 211.9 260.9 220.5 274.9 220.2 270.8 213.6 254.2 212.1 247.7 219.8 259.7 228.4 273.5 228.4 270.0 222.1 253.9 220.4 246.9 227.8 258.2 236.3 271.8 236.6 268.8 230.5 253.0 228.7 245.8 235.7 256.3 244.2 269.6 244.8 267.1 239.0 251.8 237.0 244.2 243.7 254.0 252.1 267.1 253.0 265.0 247.4 250.1 245.3 242.2 251.7 251.3 260.0 264.1 261.1 262.4 255.8 248.0 253.7 239.9 259.8 248.2 267.9 260.7 269.3 259.4 264.3 245.5 262.0 237.1 267.8 244.7 275.8 256.8 277.4 256.0 272.7 242.5 270.4 233.9 275.8 240.8 283.7 252.6 285.5 252.1 281.1 239.1 278.7 230.4 283.9 236.6 291.6 248.0 293.6 247.8 289.5 235.3 287.1 226.4 292.0 231.9 299.6 242.9 301.7 243.0 297.8 231.0 295.5 222.0 300.0 226.9 307.5 237.4 309.8 237.8 306.2 226.3 303.8 217.2 308.1 221.5 315.4 231.6 317.9 232.2 314.6 221.1 312.2 212.0 316.3 215.6 323.3 225.3 326.0 226.1 322.9 215.5 320.6 206.4 324.4 209.4 331.2 218.6 334.0 219.6 331.2 209.4 329.0 200.4 332.5 202.8 339.2 211.5 342.1 212.6 339.5 203.0 337.4 193.9 340.7 195.9 347.1 204.0 350.1 205.3 347.9 196.0 345.7 187.1 348.8 188.5 355.1 196.1 358.1 197.4 356.2 188.7 354.1 179.8 357.0 180.7 363.0 187.8 366.1 189.2 364.4 180.9 362.5 172.1 365.2 172.6 371.0 179.1 374.2 180.5 372.7 172.6 370.9 164.0 373.4 164.0 379.0 170.0 382.2 171.4 381.0 163.9 379.3 155.5 381.6 155.1 386.9 160.5 390.2 161.9 389.2 154.8 387.7 146.5 389.9 145.7" fill="none" stroke="#e5392b" strokeWidth="5" strokeLinejoin="round" pathLength="1000" />
+      <g transform="rotate(-26 130 292)">
+        <path d="M70 236H194a24 56 0 0 1 0 112H70z" fill="#b9c3c9" />
+        <path d="M88 236H178a24 56 0 0 1 0 112H88z" fill="#fff4dc" />
+        <path d="M88 236H100a24 56 0 0 1 0 112H88zM166 236h12a24 56 0 0 1 0 112h-12a24 56 0 0 0 0-112z" fill="#e5392b" />
+        <circle cx="150" cy="292" r="21" fill="#e5392b" />
+        <path d="M150 272q10 6 8 16-12-2-8-16z" fill="#2f7d3b" />
+        <ellipse cx="70" cy="292" rx="24" ry="56" fill="#3a3540" stroke="#eef3f4" strokeWidth="6" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

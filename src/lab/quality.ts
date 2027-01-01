@@ -7,6 +7,9 @@ const PAUSE = 250;
 /** Mas várias seguidas são o próprio aparelho, que não dá conta. */
 const STUCK = 4;
 
+/** Bem acima do limite não precisa de prova longa: poucos quadros assim já bastam. */
+const AWFUL = { ms: 60, frames: 8 };
+
 /** Um quadro mais curto do que isto, em ms, pode ser pulado: 120 Hz vira 60, 144 vira 72, e 90 Hz ou menos fica como está. */
 const SOON = 9.5;
 export const tooSoon = (passed: number) => passed > 0 && passed < SOON;
@@ -34,7 +37,9 @@ export function createGovernor(levels: number) {
       if (ms > PAUSE) return ++stuck >= STUCK && drop();
       stuck = 0;
       sum += ms;
-      if (++frames < WINDOW) return false;
+      frames++;
+      if (frames >= AWFUL.frames && sum / frames > AWFUL.ms) return drop();
+      if (frames < WINDOW) return false;
       if (sum / frames > SLOW) return drop();
       frames = sum = 0;
       return false;

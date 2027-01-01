@@ -1,9 +1,10 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { createLoop, onSize } from "../loop";
+import { bare, createLoop, onSize } from "../loop";
+import { PLANK, STEP_WIDE } from "./bridge";
 import { leanOn, MOST, roomOf, SIZE, type Fall, type Spot, type Tile } from "./path";
 
-export type Inks = { table: string; tile: string; dot: string; lit: string; sun: string; sky: string; shade: string; bright: number; fill: number };
+export type Inks = { table: string; tile: string; dot: string; lit: string; wood: string; sun: string; sky: string; shade: string; bright: number; fill: number };
 /** Um som por peça: quem ouve é o dono do experimento. */
 type Options = { inks: Inks; still: boolean; /** O pé da tela que os botões cobrem, de 0 a 1. */ foot(): number; /** Em que semicolcheia a queda está. Vazio se nada cai. */ beat(): number | null };
 
@@ -43,19 +44,20 @@ function faceOf(kind: number, { tile, dot }: Inks) {
 }
 
 /** O quanto a peça já teria virado, em radianos, sem nada na frente. Em `until` segundos ela chega a `contact`. */
-export function leanAt(time: number, until: number, contact: number) {
+export function leanAt(time: number, until: number, contact: number, /** Quanto pode passar da horizontal, em um degrau que desce. */ past = 0) {
   if (time <= 0) return 0;
   const grow = contact / until ** 2;
-  const full = Math.sqrt(Math.PI / 2 / grow);
+  const end = Math.PI / 2 + past;
+  const full = Math.sqrt(end / grow);
   if (time < full) return grow * time ** 2;
   // Uma quicada só, curta: só chega aqui quem cai direto na mesa.
   const after = time - full;
-  return Math.PI / 2 - Math.abs(Math.sin(after * 17)) * Math.exp(-after * 15) * 0.13;
+  return end - Math.abs(Math.sin(after * 17)) * Math.exp(-after * 15) * 0.13;
 }
 
 /** A mesa vista de cima, de lado, com todas as peças. */
 export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Options) {
-  const renderer = new T.WebGLRenderer({ antialias: devicePixelRatio < 2, powerPreference: "high-performance" });
+  const renderer = new T.WebGLRenderer({ antialias: devicePixelRatio < 2 && !bare(), powerPreference: "high-performance" });
   host.append(renderer.domElement);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -86,10 +88,20 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
     scene.add(mesh);
     return mesh;
   });
+  // Os degraus e o tabuleiro da ponte: a mesma caixa, esticada.
+  const timber = new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0 });
+  const block = new RoundedBoxGeometry(1, 1, 1, 1, 0.04).translate(0, -0.5, 0);
+  const wood = new T.InstancedMesh(block, timber, MOST);
+  wood.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  wood.castShadow = wood.receiveShadow = true;
+  wood.frustumCulled = false;
+  wood.count = 0;
+  scene.add(wood);
   const lit = new T.Color();
   const white = new T.Color(1, 1, 1);
   const paint = (next: Inks) => {
     plain.color.set(next.tile);
+    timber.color.set(next.wood);
     faces.forEach((face, kind) => {
       face.map?.dispose();
       face.map = faceOf(kind, next);
@@ -106,7 +118,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
   };
   paint(inks);
 
-  type Piece = Tile & { born: number; kind: number; slot: number; start: number | null; way: 1 | -1; until: number; /** A que distância está a peça em que ela encosta. Vazio se é a mesa. */ room: number | null; /** A inclinação agora, e a que tinha ao começar a levantar. */ lean: number; from: number; rise: number | null };
+  type Piece = Tile & { born: number; kind: number; slot: number; start: number | null; way: 1 | -1; until: number; /** A que distância está a peça em que ela encosta. Vazio se é a mesa. */ room: number | null; /** A altura agora: a ponte cresce debaixo da peça. */ lift: number; /** O comprimento do degrau. */ long: number; /** A inclinação agora, e a que tinha ao começar a levantar. */ lean: number; from: number; rise: number | null };
   let pieces: Piece[] = [];
   /** As peças da última queda, de trás para a frente. */
   let order: number[] = [];
@@ -154,20 +166,37 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
   const place = new T.Object3D();
   place.rotation.order = "YXZ";
   const colour = new T.Color();
-  const move = () => {
+  const move = (seconds: number) => {
     const now = beat();
     const used = sets.map(() => 0);
     let busy = false;
+    let planks = 0;
+    for (const piece of pieces) {
+      const goal = piece.high ?? 0;
+      if (piece.lift !== goal) {
+        piece.lift = still || Math.abs(goal - piece.lift) < 0.004 ? goal : piece.lift + (goal - piece.lift) * (1 - Math.exp(-seconds * 11));
+        busy = true;
+      }
+      if (piece.lift < 0.02) continue;
+      place.position.set(piece.x, piece.lift, piece.z);
+      place.rotation.set(0, -piece.turn, 0);
+      place.scale.set(piece.long, piece.open && piece.lift > PLANK ? PLANK : piece.lift, STEP_WIDE);
+      place.updateMatrix();
+      wood.setMatrixAt(planks++, place.matrix);
+    }
+    wood.count = planks;
+    wood.instanceMatrix.needsUpdate = true;
     // Da última a cair para a primeira: cada uma deita só até encostar na seguinte, e nenhuma atravessa a outra.
     for (const at of order) {
       const piece = pieces[at];
       if (!piece || piece.start === null || piece.rise !== null) continue;
       const time = now === null ? 99 : (now - piece.start) * STEP;
       const next = piece.room === null ? null : pieces[at + piece.way];
-      const contact = next ? leanOn(piece.room!, 0) : 0.5;
-      const free = still ? (time > 0 ? Math.PI / 2 : 0) : leanAt(time, piece.until, Math.max(0.06, contact));
+      const up = next ? next.lift - piece.lift : 0;
+      const contact = next ? leanOn(piece.room!, 0, up) : 0.5;
+      const free = still ? (time > 0 ? Math.PI / 2 : 0) : leanAt(time, piece.until, Math.max(0.06, contact), up < 0 ? 0.5 : 0);
       // Duas quedas que se encontram ficam escoradas, uma na outra.
-      piece.lean = Math.min(free, !next ? Math.PI / 2 : next.way === piece.way || next.start === null ? leanOn(piece.room!, next.lean) : Math.asin(Math.min(1, piece.room! / 2 / SIZE.tall)));
+      piece.lean = Math.min(free, !next ? Math.PI / 2 : next.way === piece.way || next.start === null ? leanOn(piece.room!, next.lean, up) : Math.asin(Math.min(1, piece.room! / 2 / SIZE.tall)));
     }
     for (const piece of pieces) {
       const age = (clock - piece.born) / GROW;
@@ -188,7 +217,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
       // A peça gira na beirada de baixo, do lado para onde cai.
       const heading = -piece.turn;
       const edge = (SIZE.thick / 2) * piece.way;
-      place.position.set(piece.x + Math.cos(piece.turn) * edge, 0, piece.z + Math.sin(piece.turn) * edge);
+      place.position.set(piece.x + Math.cos(piece.turn) * edge, piece.lift, piece.z + Math.sin(piece.turn) * edge);
       place.rotation.set(0, heading, -lean * piece.way);
       place.scale.setScalar(Math.max(0.001, size));
       place.updateMatrix();
@@ -211,7 +240,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
     levels: 3,
     onLevel(next) {
       level = Math.min(2, next);
-      sun.shadow.mapSize.setScalar(level > 1 ? 1024 : 2048);
+      sun.shadow.mapSize.setScalar(bare() ? 512 : level > 1 ? 1024 : 2048);
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
       renderer.setPixelRatio(Math.min(2, devicePixelRatio) * [1, 0.75, 0.55][level]);
@@ -225,7 +254,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
         quiet = 0;
       }
       // Mesa parada não precisa ser desenhada de novo.
-      quiet = move() ? 0 : quiet + 1;
+      quiet = move(seconds) ? 0 : quiet + 1;
       if (quiet < 3) renderer.render(scene, camera);
     },
   });
@@ -242,7 +271,11 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
     /** A mesa passa a ter estas peças. As que já estavam continuam como estão. */
     lay(tiles: readonly Tile[], /** As novas nascem uma a uma, e não juntas. */ parade = false) {
       const had = pieces.length;
-      pieces = tiles.map((tile, at) => (at < had && !parade ? Object.assign(pieces[at], tile) : { ...tile, born: clock + (parade ? at * 0.014 : 0), kind: (tile.degree + tile.chain) % KINDS, slot: at, start: null, way: 1, until: STEP, room: null, lean: 0, from: 0, rise: null }));
+      pieces = tiles.map((tile, at) => (at < had && !parade ? Object.assign(pieces[at], tile) : { ...tile, born: clock + (parade ? at * 0.014 : 0), kind: (tile.degree + tile.chain) % KINDS, slot: at, start: null, way: 1, until: STEP, room: null, lift: 0, long: 0.36, lean: 0, from: 0, rise: null }));
+      pieces.forEach((piece, at) => {
+        const [back, ahead] = [pieces[at - 1], pieces[at + 1]].map((near) => (near?.chain === piece.chain ? Math.hypot(near.x - piece.x, near.z - piece.z) : 0.34));
+        piece.long = (back + ahead) / 2 + 0.015;
+      });
       quiet = 0;
     },
     /** A queda já está marcada: daqui em diante, `beat` conta o tempo. */
@@ -268,7 +301,7 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
       let best = { tile: -1, away: 1.3 };
       pieces.forEach((piece, at) => {
         // Uma peça em pé aparece um pouco atrás de onde toca a mesa.
-        const away = Math.hypot(piece.x - x, piece.z - 0.35 - z);
+        const away = Math.hypot(piece.x - x, piece.z - 0.35 - piece.lift * 0.67 - z);
         if (away < best.away) best = { tile: at, away };
       });
       return best.tile;
@@ -280,6 +313,9 @@ export function mountTable(host: HTMLElement, { inks, still, foot, beat }: Optio
       faces.forEach((face) => (face.map?.dispose(), face.dispose()));
       sets.forEach((set) => set.dispose());
       plain.dispose();
+      timber.dispose();
+      block.dispose();
+      wood.dispose();
       floor.geometry.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();

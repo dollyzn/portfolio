@@ -55,7 +55,7 @@ export function createClatter({ onEnd }: { /** A última peça caiu. */ onEnd():
       const clock = createClock(audio, (until) => {
         while (next < falls.length && from + falls[next].at * STEP < until) {
           const { tile, at } = falls[next++];
-          const { degree, gap, x } = tiles[tile];
+          const { degree, gap, x, high } = tiles[tile];
           const time = from + at * STEP;
           // Peça longe da outra cai com mais embalo, e soa mais forte.
           const force = Math.min(0.72, 0.3 + gap * 0.09 + (at % 4 === 0 ? 0.08 : 0));
@@ -64,7 +64,8 @@ export function createClatter({ onEnd }: { /** A última peça caiu. */ onEnd():
             const seat = audio.createStereoPanner();
             seat.pan.value = Math.max(-0.7, Math.min(0.7, x / 12));
             seat.connect(out);
-            playClip(audio, kit.clack, seat, time, 0.05 + gap * 0.02, 0.92 + ((degree * 7) % 11) / 60);
+            // Em cima da madeira, o mesmo toque soa mais oco.
+            playClip(audio, kit.clack, seat, time, 0.05 + gap * 0.02, (0.92 + ((degree * 7) % 11) / 60) * (high ? 0.66 : 1));
             setTimeout(() => seat.disconnect(), (time - audio.currentTime) * 1000 + 400);
           }
         }

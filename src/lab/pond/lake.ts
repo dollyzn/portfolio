@@ -1,4 +1,4 @@
-import { createLoop, onSize } from "../loop";
+import { createLoop, grain, onSize } from "../loop";
 import { bodyOf, drawFish, drawLily, follow, type Body } from "./koi";
 import { awake, contains, covers, createShoal, invite, leaderOf, liliesIn, pack, SHOAL, swim, unpack, viewOf, type Fish, type Peer, type Point, type Rect } from "./pond";
 import { createSurface, RIPPLES, type Ripple, type Water } from "./water";
@@ -61,7 +61,7 @@ export function mountLake(host: HTMLElement, { water, still, panes, seed, room, 
     surface.paint(next);
   };
 
-  const scale = () => Math.min(devicePixelRatio, [2, 1.25, 0.8][level]);
+  const scale = () => Math.min(devicePixelRatio, [2, 1.25, 0.8][level]) * grain();
   const resize = () => {
     surface.resize(view, scale());
     planted = "";

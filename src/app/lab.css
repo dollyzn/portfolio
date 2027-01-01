@@ -266,8 +266,8 @@
 
 /* Em tela muito pequena, a dica dá lugar à cena. */
 @media (max-height: 43rem) and (max-width: 24rem) {
-  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch) .lab-dock h1 + p,
-  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch) .lab-dock h1 ~ p {
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch, .lab-shadows) .lab-dock h1 + p,
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch, .lab-shadows) .lab-dock h1 ~ p {
     display: none;
   }
 }
@@ -621,13 +621,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1512,6 +1512,8 @@
   overflow: hidden;
   isolation: isolate;
   cursor: none;
+  touch-action: none;
+  user-select: none;
 }
 
 .lab-shadows-stage > * {
@@ -1520,23 +1522,133 @@
   pointer-events: none;
 }
 
-.lab-shadows-cast {
-  mix-blend-mode: multiply;
-  transform-origin: 50% 80%;
-}
-
-.lab-shadows-stage > .lab-shadows-cast:not(:nth-child(3)) {
-  filter: blur(1.4px);
+.lab-shadows-stage > .lab-shadows-wall {
+  width: 100%;
+  height: 100%;
 }
 
 .lab-shadows-stage > .lab-shadows-candle {
-  inset: auto auto 0 calc(50% - 150px);
-  width: 300px;
+  inset: 0 auto auto 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
 }
 
-.lab-shadows-night {
-  background: #0c0301;
-  opacity: 0;
+.lab-shadows-stage:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* O lugar onde se pega a vela, por cima da chama. */
+.lab-shadows-grip {
+  position: absolute;
+  top: -2.75rem;
+  left: -2rem;
+  z-index: 1;
+  width: 4rem;
+  height: 5.5rem;
+  border-radius: 999px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.lab-shadows-grip[data-held] {
+  cursor: grabbing;
+}
+
+.lab-shadows-grip:focus-visible {
+  outline: 3px solid var(--accent);
+}
+
+.lab-shadows-hold {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 34%, #7a3414, #220a05 72%);
+  touch-action: none;
+  user-select: none;
+}
+
+/* A câmera e o outro aparelho ficam lado a lado, para não subir pela parede. */
+@media (width >= 64rem) {
+  .lab-shadows .lab-controls {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    max-width: 30rem;
+  }
+}
+
+.lab-shadows-desk {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--raised);
+}
+
+.lab-shadows-poses {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+}
+
+.lab-shadows-poses[data-count="11"] {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+@media (width >= 40rem) {
+  .lab-shadows-poses {
+    grid-template-columns: repeat(10, auto);
+  }
+
+  .lab-shadows-poses[data-count="11"] {
+    grid-template-columns: repeat(11, auto);
+  }
+}
+
+@media (width < 40rem) {
+  .lab-shadows-desk {
+    width: 100%;
+  }
+
+  .lab-shadows .lab-controls > .button {
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .lab-shadows .lab-dock {
+    gap: 0.5rem;
+  }
+
+  .lab-shadows .lab-dock > div:first-child {
+    padding: 0.625rem 1rem;
+  }
+
+  :root[data-lab-busy] .lab-shadows .lab-dock > div:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lab-shadows-pose {
+    width: 100%;
+    height: 2.5rem;
+  }
+}
+
+.lab-shadows-clip {
+  position: absolute;
+  top: 4.5rem;
+  left: 50%;
+  z-index: 3;
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--raised);
+  translate: -50% 0;
 }
 
 .lab-shadows-pose[data-next] {
@@ -1555,7 +1667,7 @@
   pointer-events: none;
 }
 
-.lab-shadows-end > button {
+.lab-shadows-end button {
   pointer-events: auto;
 }
 
@@ -3667,6 +3779,283 @@
   66%,
   100% {
     transform: none;
+  }
+}
+
+/* Kintsugi: barro, esmalte e ouro em uma mesa de linho azulado. */
+.lab-kintsugi {
+  --page: #a9b8c9;
+  --raised: #f6f8fb;
+  --surface: #dde5ee;
+  --ink: #17212e;
+  --soft: #465468;
+  --quiet: #55637a;
+  --line: #c6d1de;
+  --accent: #7d5206;
+  --kintsugi-table: #a9b8c9;
+  --kintsugi-shade: #8797ac;
+  --kintsugi-gold: #f2b632;
+}
+
+.lab-kintsugi .button-primary {
+  background: #17212e;
+  color: #f8d68a;
+}
+
+.dark .lab-kintsugi {
+  --page: #1d1a2b;
+  --raised: #2a2640;
+  --surface: #38334f;
+  --ink: #f4efe2;
+  --soft: #c4bfd2;
+  --quiet: #a49eb8;
+  --line: #474163;
+  --accent: #ffc24a;
+  --kintsugi-table: #1d1a2b;
+  --kintsugi-shade: #120f1c;
+  --kintsugi-gold: #ffc24a;
+}
+
+.dark .lab-kintsugi .button-primary {
+  background: #ffc24a;
+  color: #241a06;
+}
+
+/* No celular, com os cacos na mesa, a dica dá lugar a eles. */
+@media (width < 48rem) {
+  .lab-kintsugi:has([data-phase="loose"], [data-phase="done"]) .lab-dock h1 ~ p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-kintsugi-seam {
+    stroke-dasharray: 1;
+    animation: lab-kintsugi-gold 7s ease-in-out infinite backwards;
+  }
+}
+
+@keyframes lab-kintsugi-gold {
+  0%,
+  6% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  7% {
+    opacity: 1;
+  }
+
+  34%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Trem da madrugada: a parede de madeira do vagão, e a noite do lado de fora. */
+.lab-train {
+  --page: #8f5230;
+  --raised: #fff3e2;
+  --surface: #f2dfc6;
+  --ink: #2d1710;
+  --soft: #664636;
+  --quiet: #765444;
+  --line: #e3c9a8;
+  --accent: #17606a;
+  --train-high: #39407f;
+  --train-low: #f2a387;
+  --train-fog: #84628f;
+  --train-ink: #1b1638;
+  --train-lamp: #ffcf7d;
+  --train-metal: #e9cf9d;
+  --train-cloth: #1f6f78;
+}
+
+.dark .lab-train {
+  --page: #24130e;
+  --raised: #33201a;
+  --surface: #492f25;
+  --ink: #ffeedb;
+  --soft: #dabda8;
+  --quiet: #c19f8a;
+  --line: #5c3d30;
+  --accent: #ffb95e;
+  --train-high: #050a20;
+  --train-low: #1c3566;
+  --train-fog: #182c52;
+  --train-ink: #03050d;
+  --train-lamp: #ffb95e;
+  --train-metal: #b08a55;
+  --train-cloth: #8e2430;
+}
+
+.lab-train .button-primary {
+  background: #17606a;
+  color: #fff3e2;
+}
+
+.dark .lab-train .button-primary {
+  background: #ffb95e;
+  color: #2a1408;
+}
+
+.lab-train-dials {
+  display: grid;
+  max-width: 100%;
+  gap: 0.125rem 1.25rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-train-dials label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 2.5rem;
+}
+
+.lab-train-dials span {
+  flex: none;
+  width: 5.5rem;
+}
+
+.lab-train-dials input {
+  flex: 1;
+  width: 9rem;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-train-pass {
+    animation: lab-train-pass var(--pass) linear infinite;
+  }
+}
+
+@keyframes lab-train-pass {
+  to {
+    transform: translateX(-600px);
+  }
+}
+
+/* Telefone de lata: a ladeira de manhã no claro, e de noite no escuro. A página é a minha parede. */
+.lab-cans {
+  --page: #1c6a76;
+  --raised: #fffaf0;
+  --surface: #f6e9cf;
+  --ink: #1d2b3a;
+  --soft: #4d5a66;
+  --quiet: #5f6b75;
+  --line: #e4d6b8;
+  --accent: #c42a1e;
+  --cans-sky: #8fd6d2;
+  --cans-hill: #5fab8b;
+  --cans-roof: #c9573a;
+  --cans-0: #ffd25e;
+  --cans-1: #f7f0e0;
+  --cans-2: #7fc4d8;
+  --cans-glass: #2c5a68;
+  --cans-front: #ff8a5c;
+  --cans-trim: #fffaf0;
+  --cans-room: #3c2440;
+  --cans-shutter: #1f6f86;
+  --cans-string: #fffdf2;
+}
+
+.dark .lab-cans {
+  --page: #0c2b31;
+  --raised: #123a41;
+  --surface: #1b4d55;
+  --ink: #fff2d8;
+  --soft: #b9cfc6;
+  --quiet: #93aea6;
+  --line: #2a5a60;
+  --accent: #ffc35c;
+  --cans-sky: #103a40;
+  --cans-hill: #0c282d;
+  --cans-roof: #3a2024;
+  --cans-0: #5b4a3a;
+  --cans-1: #4d5558;
+  --cans-2: #24505e;
+  --cans-glass: #ffc35c;
+  --cans-front: #8a3b33;
+  --cans-trim: #8fa39a;
+  --cans-room: #f0a244;
+  --cans-shutter: #123f4d;
+  --cans-string: #fff2cf;
+}
+
+.lab-cans .button-primary {
+  background: #c42a1e;
+  color: #fffaf0;
+}
+
+.dark .lab-cans .button-primary {
+  background: #ffc35c;
+  color: #2a1a04;
+}
+
+.lab-cans-panel {
+  display: grid;
+  gap: 0.25rem;
+  width: 17rem;
+  max-width: 100%;
+  padding: 0.625rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-cans-panel > :not(button) {
+  padding-inline: 0.625rem;
+}
+
+.lab-cans-wave {
+  stroke-dasharray: 260 2000;
+  stroke-dashoffset: -320;
+}
+
+.lab-cans-parrot {
+  transform-origin: 470px 224px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-cans-wave {
+    animation: lab-cans-wave 2.8s linear infinite;
+  }
+
+  .lab-cans-parrot {
+    animation: lab-cans-heed 2.8s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-cans-wave {
+  from {
+    stroke-dashoffset: 260;
+  }
+  60%,
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes lab-cans-heed {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  60%,
+  78% {
+    transform: rotate(-4deg) scaleY(1.03);
   }
 }
 

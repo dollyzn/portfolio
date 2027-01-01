@@ -27,13 +27,20 @@ export const readCode = (typed: string) => {
   return code.length === CODE_LENGTH && [...code].every((letter) => CODE_LETTERS.includes(letter)) ? code : null;
 };
 
+/**
+ * O que refaz a sala de dois quando o serviço reinicia e esquece tudo. `run` diz qual
+ * partida do serviço fez a sala: se for a de agora, ela acabou mesmo e não volta. `pair`
+ * só os dois sentados conhecem, não está no convite e muda quando entra outra pessoa.
+ */
+export type Renew = { run: string; pair: string; toy: string; first: boolean };
+
 /** Do aparelho para o serviço. */
 export type Ask =
   | { do: "open"; toy: string }
   | { do: "join"; toy: string; room: string }
   | { do: "join"; toy: string; code: string }
-  /** Voltar depois de uma queda, com a prova de que o lugar é seu. */
-  | { do: "back"; room: string; seat: string }
+  /** Voltar depois de uma queda, com a prova de que o lugar é seu. `renew` só serve se o serviço reiniciou. */
+  | { do: "back"; room: string; seat: string; renew?: Renew }
   | { do: "code" | "leave" | "ping" }
   /** A apresentação entre os dois aparelhos. */
   | { do: "sign"; data: string }
@@ -47,15 +54,21 @@ export type Why = (typeof WHYS)[number];
 /** Do serviço para o aparelho. */
 export type Tell =
   /** `first` marca quem está há mais tempo: é ele quem propõe a conexão e dá as contas certas. */
-  | { is: "room"; room: string; seat: string; first: boolean; stun: string | null }
+  | { is: "room"; room: string; seat: string; first: boolean; stun: string | null; run?: string }
   | { is: "code"; code: string; lasts: number }
   /** `life` muda quando é outra pessoa no lugar, e fica igual em quem só caiu e voltou. */
-  | { is: "peer"; here: boolean; life: string; first: boolean }
+  | { is: "peer"; here: boolean; life: string; first: boolean; pair?: string }
   | { is: "gone" | "pong" }
   | { is: "sign"; data: string }
   | { is: "pass"; data: string }
   | { is: "no"; why: Why };
 
+const readRenew = (value: unknown): Renew | null => {
+  const said = record(value);
+  if (!said) return null;
+  const { run, pair, toy, first } = said;
+  return isRoom(run) && isRoom(pair) && typeof toy === "string" && TOY.test(toy) && typeof first === "boolean" ? { run, pair, toy, first } : null;
+};
 const parsed = (raw: unknown) => {
   if (typeof raw !== "string" || raw.length > LARGEST) return null;
   try {
@@ -68,7 +81,7 @@ const parsed = (raw: unknown) => {
 export function readAsk(raw: unknown): Ask | null {
   const said = parsed(raw);
   if (!said) return null;
-  const { toy, room, seat, code, data } = said;
+  const { toy, room, seat, code, data, renew } = said;
   const game = typeof toy === "string" && TOY.test(toy) ? toy : null;
   switch (said.do) {
     case "open":
@@ -77,8 +90,12 @@ export function readAsk(raw: unknown): Ask | null {
       if (!game) return null;
       if (isRoom(room)) return { do: "join", toy: game, room };
       return typeof code === "string" && readCode(code) === code ? { do: "join", toy: game, code } : null;
-    case "back":
-      return isRoom(room) && isRoom(seat) ? { do: "back", room, seat } : null;
+    case "back": {
+      if (!isRoom(room) || !isRoom(seat)) return null;
+      if (renew === undefined) return { do: "back", room, seat };
+      const again = readRenew(renew);
+      return again && { do: "back", room, seat, renew: again };
+    }
     case "code":
     case "leave":
     case "ping":
@@ -94,14 +111,14 @@ export function readAsk(raw: unknown): Ask | null {
 export function readTell(raw: unknown): Tell | null {
   const said = parsed(raw);
   if (!said) return null;
-  const { room, seat, first, stun, code, lasts, here, life, data, why } = said;
+  const { room, seat, first, stun, code, lasts, here, life, data, why, run, pair } = said;
   switch (said.is) {
     case "room":
-      return isRoom(room) && isRoom(seat) && typeof first === "boolean" ? { is: "room", room, seat, first, stun: typeof stun === "string" && /^stun:[\w.:[\]-]{1,120}$/.test(stun) ? stun : null } : null;
+      return isRoom(room) && isRoom(seat) && typeof first === "boolean" ? { is: "room", room, seat, first, stun: typeof stun === "string" && /^stun:[\w.:[\]-]{1,120}$/.test(stun) ? stun : null, ...(isRoom(run) ? { run } : {}) } : null;
     case "code":
       return typeof code === "string" && readCode(code) === code && typeof lasts === "number" ? { is: "code", code, lasts } : null;
     case "peer":
-      return typeof here === "boolean" && typeof first === "boolean" && text(life, 40) ? { is: "peer", here, first, life: life as string } : null;
+      return typeof here === "boolean" && typeof first === "boolean" && text(life, 40) ? { is: "peer", here, first, life: life as string, ...(isRoom(pair) ? { pair } : {}) } : null;
     case "gone":
     case "pong":
       return { is: said.is };

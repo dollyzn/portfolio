@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTrail, DEGREES, GAPS, MOST, leanOn, noteOf, readyPath, SIZE, topple, type Tile } from "./path.ts";
+import { CLEAR, lift } from "./bridge.ts";
+import { createTrail, DEGREES, GAPS, MOST, leanOn, noteOf, readyPath, roomOf, SIZE, topple, type Tile } from "./path.ts";
 
 /** Um caminho andado a uma velocidade, em passos pequenos. */
 const walk = (shape: (part: number) => { x: number; z: number }, pace: number, chain = 0, steps = 400) => {
@@ -73,4 +74,44 @@ test("a peça encosta na seguinte e não atravessa", () => {
   let lean = Math.PI / 2;
   for (let at = 0; at < 60; at++) lean = leanOn(GAPS[0], lean);
   assert.ok(Math.abs(Math.cos(lean) - thick / GAPS[0]) < 0.01);
+});
+test("onde o desenho se cruza, a fila nova passa por cima e ninguém se atravessa", () => {
+  const shapes: [string, (part: number) => { x: number; z: number }][] = [
+    ["oito", (part) => ({ x: Math.sin(part * Math.PI * 2) * 6, z: Math.sin(part * Math.PI * 4) * 3 })],
+    ["laço", (part) => ({ x: part * 12 - 6 + Math.sin(part * Math.PI * 2) * 4, z: -Math.cos(part * Math.PI * 2) * 3 })],
+    ["de raspão", (part) => (part < 0.5 ? { x: part * 16 - 4, z: part * 2 } : { x: 4 - (part - 0.5) * 16, z: 1 + Math.sin((part - 0.5) * 20) * 0.8 })],
+  ];
+  for (const [name, shape] of shapes)
+    for (const pace of [3, 10, 25]) {
+      const tiles = walk(shape, pace);
+      const lifts = lift(tiles);
+      assert.ok(lifts.some(({ high }) => high >= CLEAR - 0.01), `${name} ${pace}: sem ponte`);
+      assert.equal(lifts[0].high, 0, `${name}: o começo fica na mesa`);
+      const kept = tiles.map((tile, at) => ({ ...tile, high: lifts[at].high, out: lifts[at].out })).filter(({ out }) => !out);
+      kept.forEach((one, at) =>
+        kept.forEach((two, other) => {
+          if (other - at < 4 || Math.hypot(one.x - two.x, one.z - two.z) > 0.22) return;
+          assert.ok(Math.abs(one.high - two.high) >= CLEAR - 0.01, `${name} ${pace}: ${at} e ${other} no mesmo lugar`);
+        }),
+      );
+      // Na volta que raspa em cima da própria fila, as que não cabem ficam de fora, e sobra um vão.
+      if (name === "de raspão") continue;
+      // A escada não dá saltos, e a queda passa pela ponte inteira.
+      kept.slice(1).forEach((tile, at) => assert.ok(Math.abs(tile.high - kept[at].high) < 0.52, `${name} ${pace}: degrau de ${tile.high - kept[at].high}`));
+      const falls = topple(kept, 0);
+      assert.equal(falls.length, kept.length);
+      assert.ok(falls.every(({ tile, way }, at) => tile === at && way === 1), `${name} ${pace}: a queda segue a fila`);
+    }
+});
+test("sem cruzamento, não há ponte; e fila que termina em outra continua derrubando", () => {
+  for (let kind = 0; kind < 5; kind++) for (const [wide, deep] of [[20, 9], [9, 9], [6, 7]]) assert.ok(lift(readyPath(kind, wide, deep)).every(({ high }) => high === 0), `pronto ${kind}, ${wide}`);
+  const one = walk(line(0, 0, 4), 3);
+  const other = walk((part) => ({ x: one.at(-1)!.x + 0.5, z: -3 + part * 6 }), 3, 1);
+  assert.ok(lift([...one, ...other]).every(({ high }) => high === 0));
+});
+test("volta fechada demais abre um pouco, e as peças vizinhas não se atravessam", () => {
+  for (const pace of [3, 10, 25]) {
+    const tiles = walk((part) => (part < 0.5 ? { x: part * 12, z: 0 } : { x: 12 - part * 12, z: 0.05 }), pace);
+    for (let at = 1; at < tiles.length; at++) assert.ok(roomOf(tiles[at - 1], tiles[at]) >= SIZE.thick, `${pace}: ${at}`);
+  }
 });

@@ -91,10 +91,12 @@ test("trocar de tema sem parar chama uma granada, uma só, e o site volta", asyn
   await found(page, { sound: false });
   await page.goto("/");
   const button = page.getByRole("button", { name: /^Usar tema/ });
-  for (let click = 0; click < 4; click++) await button.click();
+  // Os cinco cliques têm de caber em quatro segundos: sem esperar a animação do tema entre um e outro.
+  const press = () => button.evaluate((node: HTMLButtonElement) => node.click());
+  for (let click = 0; click < 4; click++) await press();
   await page.waitForTimeout(300);
   await expect(page.locator("[data-grenade]")).toHaveCount(0);
-  await button.click();
+  await press();
   // Flash ou smoke, no sorteio.
   await expect(page.locator("[data-grenade][data-burst]")).toHaveCount(1);
   // Ela não prende ninguém: dá para clicar por baixo.

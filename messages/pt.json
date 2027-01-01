@@ -202,7 +202,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Vinte e oito experimentos com câmera, som e movimento."
+      "body": "Trinta e um experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1346,7 +1346,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Vinte e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e um brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -1713,27 +1713,82 @@
       },
       "shadows": {
         "title": "Teatro de sombras",
-        "line": "A sombra da sua mão vira bicho e sai andando pela parede.",
-        "metaDescription": "Uma parede, uma vela e a sombra da sua mão. Algumas poses viram animais que ganham vida. Com câmera ou com o cursor.",
-        "hint": "Clique na parede ou escolha uma pose. São seis bichos, e eles voltam no final.",
-        "hintTouch": "Toque na parede ou escolha uma pose. São seis bichos, e eles voltam no final.",
-        "scene": "A sombra de uma mão na parede iluminada por uma vela. Cada pose vira um bicho que sai andando.",
+        "line": "A sombra da sua mão vira bicho, ganha vontade própria e entra na história.",
+        "metaDescription": "Uma parede, uma vela e a sombra da sua mão. As poses viram animais vivos, que brincam, dormem e contam três histórias sem nenhuma palavra.",
+        "hint": "Segure o botão do mouse na parede: a mão vira bicho. Solte, e ele ganha vida.",
+        "hintTouch": "Segure o dedo na parede: a mão vira bicho. Solte, e ele ganha vida.",
+        "scene": "A sombra de uma mão na parede, à luz de uma vela. Setas movem a mão. Enter faz um bicho e o solta. Espaço mexe a boca, a orelha ou a asa. Mais e menos aproximam e afastam da luz.",
         "poses": "Poses da mão",
         "make": "Fazer: {beast}",
-        "born": "Saiu da mão: {beast}. {count} de {total}.",
+        "born": "Na sua mão: {beast}. {count} de {total}.",
+        "loose": "Solto: {beast}.",
         "beasts": {
           "rabbit": "coelho",
           "bird": "pássaro",
           "ox": "boi",
           "dog": "cachorro",
           "giraffe": "girafa",
-          "turtle": "tartaruga"
+          "turtle": "tartaruga",
+          "owl": "coruja",
+          "crab": "caranguejo",
+          "snail": "caracol",
+          "whale": "baleia"
+        },
+        "both": "{beast}, com as duas mãos",
+        "sets": "Cenário",
+        "set": {
+          "forest": "Floresta",
+          "sea": "Beira do mar",
+          "roofs": "Telhados"
+        },
+        "story": "Com história",
+        "free": "Modo livre",
+        "feed": "Dar comida",
+        "move": "Mexer",
+        "drop": "Soltar",
+        "candle": "Vela: setas para os lados e para cima e para baixo",
+        "picture": "Salvar imagem",
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filming": "Gravando a parede: {seconds} s",
+        "filmed": "Vídeo pronto",
+        "keep": "Salvar",
+        "discard": "Descartar",
+        "filmNote": "Feito neste aparelho, só com a parede e a música.",
+        "turns": {
+          "forest": {
+            "s0": "Um filhote caiu do ninho e chama por alguém.",
+            "s1": "Ele já não está sozinho, mas começou a chover.",
+            "s2": "A chuva passou. Falta subir até o ninho.",
+            "s3": "O filhote está de volta ao ninho."
+          },
+          "sea": {
+            "s0": "Um ovo enterrado na areia se mexe.",
+            "s1": "Nasceu uma tartaruguinha, e há um tronco no caminho.",
+            "s2": "O caminho está livre, mas ficou escuro.",
+            "s3": "Ela chegou ao mar."
+          },
+          "roofs": {
+            "s0": "A lua caiu no telhado, e um gatinho a encontrou.",
+            "s1": "A lua rolou até um lugar aberto. Falta levá-la para cima.",
+            "s2": "A lua está no céu, e as janelas se acendem."
+          }
         },
         "end": "Fim",
+        "next": "Outra história: {set}",
         "again": "Acender a vela",
-        "why": "Com a câmera, a sombra é da sua mão. Imite as poses dos botões e segure um instante.",
-        "privacy": "A imagem vira pontos neste aparelho e é descartada na hora. Nada é enviado.",
-        "without": "A mão da parede segue o cursor ou o dedo, e os botões fazem as poses."
+        "why": "Com a câmera, a sombra é a da sua mão. Imite o contorno na parede, com uma mão ou com as duas.",
+        "privacy": "A imagem vira pontos neste aparelho e é descartada na hora. Nada é enviado nem gravado.",
+        "without": "A mão da parede segue o cursor ou o dedo, e faz tudo do mesmo jeito.",
+        "pairWhy": "O celular vira a vela: mexa nele e a luz anda, e as sombras se esticam na tela maior.",
+        "motionWhy": "O movimento do celular leva a vela. Segure em pé, como uma vela de verdade.",
+        "motionPrivacy": "Só a posição da vela vai para o outro aparelho. Nada é guardado.",
+        "motionWithout": "Arraste a chama com o dedo para mover a luz.",
+        "hold": "Você segura a vela. Mova o celular e olhe a parede.",
+        "dragFlame": "Arraste a chama e olhe a parede na outra tela.",
+        "near": "Longe ou perto da parede",
+        "centre": "Centrar a vela",
+        "relight": "Toque na vela para acender"
       },
       "band": {
         "title": "Banda de uma voz",
@@ -2245,6 +2300,74 @@
         "clear": "Limpar a mesa",
         "loading": "Afinando o piano",
         "full": "Acabaram as peças. Derrube!"
+      },
+      "cans": {
+        "title": "Telefone de lata",
+        "line": "Duas latas e um fio. Você vê a voz ir, e um papagaio responde.",
+        "metaDescription": "Um telefone de lata entre dois aparelhos: a voz viaja pelo fio como uma onda. Com o fio frouxo chega abafada, e esticado, clara. Sozinho, um papagaio responde.",
+        "hint": "Bata na lata, belisque o fio e puxe a lata para trás: quanto mais esticado, mais clara a voz chega.",
+        "hintTouch": "Bata na lata, belisque o fio e puxe a lata para trás: quanto mais esticado, mais clara a voz chega.",
+        "scene": "Uma ladeira de casas coloridas. A sua lata está na sua janela, e um fio vai até a janela da frente, onde um papagaio segura a outra. Espaço bate na lata ou, com o microfone, grava enquanto você segura. As setas esticam o fio.",
+        "tomato": "TOMATE",
+        "corn": "MILHO",
+        "knock": "Bater na lata",
+        "talk": "Segure e fale",
+        "left": "Solte para mandar: {left}",
+        "listen": "Escute",
+        "wire": "Fio",
+        "pulled": "{how, select, slack {frouxo} half {no meio} other {esticado}}",
+        "why": "Com o microfone, segure a lata e fale até 10 segundos. A voz vai pelo fio e o papagaio repete.",
+        "privacy": "A voz fica neste aparelho e some depois do eco. Nada é gravado nem enviado.",
+        "privacyPair": "Só vai o que você fala com a lata na mão.",
+        "without": "Dá para bater na lata e beliscar o fio. Do outro lado, tudo isso chega.",
+        "pairWhy": "Cada pessoa segura uma lata, e a voz vai de uma para a outra. A arara na janela é quem está do outro lado.",
+        "viaDirect": "A voz vai direto de um aparelho para o outro. Nada fica gravado.",
+        "viaServer": "A voz passa pelo servidor do site, que só repassa. Nada fica gravado nele.",
+        "whyPair": "Com o microfone, segure a lata e fale até 10 segundos. Ao soltar, a voz vai pelo fio até a outra pessoa."
+      },
+      "train": {
+        "title": "Trem da madrugada",
+        "line": "O ritmo dos trilhos vira house, e a viagem nunca se repete.",
+        "metaDescription": "Você está na janela de um trem à noite. O ritmo dos trilhos vira, aos poucos, um deep house que muda com a velocidade, a chuva e a janela.",
+        "hint": "Arraste a janela para baixo e a música se abre. A velocidade e a chuva também tocam. Um clique na paisagem apita.",
+        "hintTouch": "Arraste a janela para baixo e a música se abre. A velocidade e a chuva também tocam. Um toque na paisagem apita.",
+        "scene": "A janela de um trem à noite. Lá fora passam campos, vilas, cidades, mar e túneis, e o ritmo dos trilhos vira música aos poucos. Espaço apita.",
+        "leave": "Partir",
+        "speed": "Velocidade",
+        "rain": "Chuva",
+        "open": "Janela",
+        "places": {
+          "fields": "Campo aberto.",
+          "forest": "Floresta de pinheiros.",
+          "village": "Uma vila.",
+          "city": "A cidade.",
+          "coast": "O mar.",
+          "river": "Uma ponte sobre o rio.",
+          "station": "Uma estação.",
+          "tunnel": "Um túnel.",
+          "works": "Fábricas e guindastes."
+        }
+      },
+      "kintsugi": {
+        "title": "Kintsugi",
+        "line": "Derrube um vaso, junte os cacos e veja as emendas virarem ouro.",
+        "metaDescription": "Derrube um vaso de cerâmica e junte os cacos. Ele se parte de um jeito único a cada queda, e as emendas viram ouro.",
+        "hint": "Clique no vaso para derrubar. Depois arraste cada caco até o lugar dele, ou só clique e ele vai sozinho. Arraste no vazio para girar o vaso.",
+        "hintTouch": "Toque no vaso para derrubar. Depois arraste cada caco até o lugar dele, ou só toque e ele vai sozinho. Arraste no vazio para girar o vaso.",
+        "scene": "Um vaso de cerâmica em uma mesa. Ele cai, se parte em cacos, e cada caco volta para o lugar com uma emenda de ouro. Espaço derruba e junta um caco por vez. As setas giram o vaso.",
+        "push": "Derrubar",
+        "again": "Derrubar de novo",
+        "join": "Juntar um caco",
+        "another": "Outro vaso",
+        "keep": "Guardar imagem",
+        "left": "{count, plural, one {Falta # caco} other {Faltam # cacos}}",
+        "phases": {
+          "whole": "O vaso está inteiro.",
+          "falling": "O vaso está caindo.",
+          "loose": "O vaso se partiu.",
+          "done": "O vaso está inteiro de novo, com emendas de ouro."
+        },
+        "drag": "Arraste os cacos até o vaso"
       },
       "quiet": {
         "title": "Não faça nada",

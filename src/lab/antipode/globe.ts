@@ -1,4 +1,4 @@
-import { createLoop, onSize } from "../loop";
+import { createLoop, grain, onSize } from "../loop";
 import { placeOf, sunAt, vectorOf, type Place, type Vector } from "./geo";
 
 export type Atlas = { space: string; sea: string; land: string; night: string; line: string; pin: string; glow: string };
@@ -191,7 +191,7 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
   let height = 1;
   let level = 0;
   const resize = () => {
-    const ratio = Math.min(devicePixelRatio, [2, 1.25, 0.8][level]);
+    const ratio = Math.min(devicePixelRatio, [2, 1.25, 0.8][level]) * grain();
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);

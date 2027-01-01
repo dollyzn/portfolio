@@ -54,3 +54,5 @@ Os testes no navegador abrem cada página em português e inglês, claro e escur
 ## Licença
 
 MIT. Veja [LICENSE](./LICENSE).
+
+Os pontos de mãos em `src/lab/shadows/real-hands.json`, usados só nos testes, foram lidos de fotos do [HaGRID](https://github.com/hukenovs/hagrid), CC BY-SA 4.0, e seguem a mesma licença.
