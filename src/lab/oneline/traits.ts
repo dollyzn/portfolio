@@ -14,7 +14,11 @@ export type Crown = {
   outer: number[];
   /** De 0, liso, a 1, crespo. */
   curl: number;
+  /** Do que o chapéu parece feito: canelado como um gorro, enrolado como um turbante, ou de plumas. */
+  weave?: "ribs" | "folds" | "plumes";
 };
+/** Uma mecha que desce solta ao lado do pescoço: por onde passa, e a largura. Trançada, ela tem nós. */
+export type Lock = { path: Spot[]; wide: number; plait: boolean };
 export type Traits = {
   crown: Crown;
   /** O cabelo que aparece por baixo do chapéu. */
@@ -23,6 +27,7 @@ export type Traits = {
   /** De 0 a 1: quanto pelo há em cada lugar. `long` é o que passa do queixo, em larguras de rosto. */
   beard: { lip: number; chin: number; /** Quanta textura o queixo tem a mais que a maçã do rosto. Pele fica perto de 1. */ rough: number; long: number };
   ears: [boolean, boolean];
+  locks: [Lock | null, Lock | null];
   /** Onde o pescoço e os ombros saem da folha, da esquerda para a direita. */
   neck: { left: Spot; right: Spot };
   shoulders: { left: Spot[]; right: Spot[] };
@@ -109,8 +114,8 @@ function around(head: Head, inside: (spot: Spot) => boolean, edge: (spot: Spot) 
   return run.length < 14 ? null : run;
 }
 
-/** O quanto os fios mudam de direção de um lugar para o outro. */
-function curlOf({ width, height, light, parts: { hair } }: Scene) {
+/** O quanto os fios mudam de direção de um lugar para o outro. `where` limita a conta a um pedaço. */
+function curlOf({ width, height, light, parts: { hair } }: Scene, where: (at: number) => boolean = () => true) {
   const soft = blur(light, width, height, 1);
   const [xx, yy, xy] = [0, 1, 2].map(() => new Float32Array(light.length));
   for (let y = 1; y < height - 1; y++)
@@ -123,7 +128,7 @@ function curlOf({ width, height, light, parts: { hair } }: Scene) {
   const [a, b, c] = [xx, yy, xy].map((map) => blur(map, width, height, 5));
   let [sum, count] = [0, 0];
   for (let at = 0; at < light.length; at += 3) {
-    if (hair[at] < 0.8 || a[at] + b[at] < 1e-6) continue;
+    if (hair[at] < 0.8 || a[at] + b[at] < 1e-6 || !where(at)) continue;
     sum += Math.hypot(a[at] - b[at], 2 * c[at]) / (a[at] + b[at]);
     count++;
   }
@@ -134,6 +139,7 @@ export function traitsOf(scene: Scene): Traits & { told: Record<string, number> 
   const { width, height, light, parts, face } = scene;
   const head = frameOfHead(face);
   const { size } = head;
+  const told: Record<string, number> = {};
   const [hair, mask, skin, cloth, other] = [parts.hair, parts.face, parts.skin, parts.cloth, parts.other].map((map) => reader(map, width, height));
   const shade = reader(blur(light, width, height, 2), width, height);
   const outside = ({ x, y }: Spot) => x < 1 || y < 1 || x >= width - 1 || y >= height - 1;
@@ -166,12 +172,58 @@ export function traitsOf(scene: Scene): Traits & { told: Record<string, number> 
   const cover = hat > 0.2 ? crownOf("hat", (spot) => other(spot) > 0.4 || (hair(spot) > 0.5 && Math.abs(head.angleOf(spot)) < 1.2), 0.05) : veil > 0.25 ? crownOf("veil", (spot) => cloth(spot) > 0.5, 0.05) : null;
   // Cabeça raspada: o alto é a própria pele.
   const bare = () => crownOf("bare", (spot) => skin(spot) > 0.5 || hair(spot) > 0.5, 0.05, 0.9) ?? { kind: "bare" as const, angles: [-1.2, -0.6, 0, 0.6, 1.2], inner: [1, 1, 1, 1, 1].map((part) => part * rim(0)), outer: [1, 1, 1, 1, 1].map((part) => part * rim(0) * 1.12), curl: 0 };
+  /** Gorro escuro em fundo cheio de galhos: o recorte não o vê, mas a pele acaba na testa, e cabeça raspada não acaba ali. */
+  const unseen = (): Crown | null => {
+    const rays = [-0.8, -0.5, -0.25, 0, 0.25, 0.5, 0.8].map((angle) => {
+      let far = size * 0.3;
+      while (far < size * 1.6 && skin(head.at(angle, far)) > 0.5) far++;
+      return far / rim(0);
+    });
+    if (!rays.every((far) => far < 1.28)) return null;
+    // Do que o recorte viu dele, em pedaços, sai o contorno; sem isso, um gorro rente.
+    const seen = crownOf("hat", (spot) => hair(spot) + other(spot) > 0.35, 0.05);
+    if (seen && seen.angles.at(-1)! - seen.angles[0] > 2) return { ...seen, weave: "ribs" };
+    const angles = Array.from({ length: 51 }, (_, at) => (at - 25) * 0.056);
+    return { kind: "hat", angles, inner: angles.map((angle) => rim(angle) * 0.96), outer: angles.map((angle) => rim(angle) * 0.96 + size * (0.07 + 0.24 * Math.cos(angle * 0.95))), curl: 0, weave: "ribs" };
+  };
+  /**
+   * Plumas têm textura de cabelo, e o recorte as chama assim. A diferença é onde estão: muito acima da
+   * testa, sem descer pelos lados, e com uma faixa clara de cabelo de verdade por baixo.
+   */
+  const plumed = (hair: Crown, curl: number): Crown | null => {
+    if (curl < 0.57 || Math.max(-hair.angles[0], hair.angles.at(-1)!) > 1.65) return null;
+    const front = hair.angles.flatMap((angle, at) => (Math.abs(angle) < 0.6 ? [at] : []));
+    const high = middle(front.map((at) => hair.inner[at] / rim(hair.angles[at])));
+    const below = middle(front.map((at) => tint(head.at(hair.angles[at], hair.inner[at] - size * 0.07))));
+    const above = middle(front.map((at) => tint(head.at(hair.angles[at], (hair.inner[at] + hair.outer[at]) / 2))));
+    return high > 1.5 && thick > 0.4 && below - above > 0.4 ? { ...hair, kind: "hat", weave: "plumes" } : null;
+  };
+  /** Para onde correm as linhas do tecido: para o alto, é malha canelada; de lado a lado, é pano enrolado. */
+  const weaveOf = (hat: Crown): Crown["weave"] => {
+    let [across, along] = [0, 0];
+    hat.angles.forEach((angle, at) => {
+      if (Math.abs(angle) > 1.2) return;
+      for (let far = hat.inner[at] + 4; far < hat.outer[at] - 4; far++) {
+        across += (tint(head.at(angle + 1 / far, far)) - tint(head.at(angle - 1 / far, far))) ** 2;
+        along += (tint(head.at(angle, far + 1)) - tint(head.at(angle, far - 1))) ** 2;
+      }
+    });
+    const thickAt = (from: number, to: number) => middle(hat.angles.flatMap((angle, at) => (Math.abs(angle) >= from && Math.abs(angle) <= to ? [(hat.outer[at] - hat.inner[at]) / size] : [])));
+    told.across = across / (across + along);
+    told.tall = thickAt(0, 0.35);
+    told.side = thickAt(0.95, 1.25) / told.tall;
+    if (told.across < 0.15) return undefined;
+    return told.across > 0.42 ? "ribs" : "folds";
+  };
   const reach = mane ? mane.angles.at(-1)! - mane.angles[0] : 0;
   const thick = mane ? middle(mane.angles.flatMap((angle, at) => (Math.abs(angle) < 0.45 ? [(mane.outer[at] - mane.inner[at]) / size] : []))) : 0;
   const bald = !mane || reach < 1.1 || thick < 0.07;
-  const crown = cover ?? (bald ? bare() : mane);
+  const tint = reader(blur(light, width, height, 1), width, height);
   const grain = curlOf(scene);
-  crown.curl = mane ? Math.min(1, Math.max(0, (0.62 - grain) / 0.2)) : 0;
+  const curl = mane ? Math.min(1, Math.max(0, (0.62 - grain) / 0.2)) : 0;
+  const crown = cover ?? (bald ? (unseen() ?? bare()) : (plumed(mane, curl) ?? mane));
+  if (crown.kind === "hat") crown.weave ??= weaveOf(crown);
+  crown.curl = curl;
 
   // Óculos: a armação aparece no recorte como um anel em volta de cada olho.
   const ring = (ids: readonly number[], out: number): Spot[] | null => {
@@ -222,6 +274,29 @@ export function traitsOf(scene: Scene): Traits & { told: Record<string, number> 
     return count >= 4;
   };
 
+  // Mechas que descem soltas dos dois lados: em cada altura, onde há cabelo ao lado do pescoço.
+  const lockOf = (sign: -1 | 1): Lock | null => {
+    const rows: { x: number; wide: number; down: number }[] = [];
+    let miss = 0;
+    for (let down = 0.3; down < 1.9 && miss < 6; down += 0.04) {
+      let [sum, count] = [0, 0];
+      for (let x = 0.24; x < 0.95; x += 0.01) if (hair(head.from(head.center, sign * x, -down)) > 0.4) [sum, count] = [sum + x, count + 1];
+      if (count < 3) miss++;
+      else {
+        miss = 0;
+        rows.push({ x: sum / count, wide: count / 100, down });
+      }
+    }
+    if (rows.length * 0.04 < 0.55) return null;
+    const wide = middle(rows.map((row) => row.wide));
+    const xs = calm(still(rows.map(({ x }) => x), 2), 4);
+    const path = rows.map(({ down }, at) => head.from(head.center, sign * xs[at], -down));
+    const inside = new Set(path.flatMap((spot) => Array.from({ length: 9 }, (_, x) => Array.from({ length: 9 }, (_, y) => (Math.round(spot.y) + y - 4) * width + Math.round(spot.x) + x - 4)).flat()));
+    const grain = curlOf(scene, (at) => inside.has(at));
+    told[sign < 0 ? "mechaE" : "mechaD"] = wide;
+    told[sign < 0 ? "graoE" : "graoD"] = grain;
+    return { path, wide, plait: wide < 0.2 };
+  };
   // Pescoço: anda do meio para os lados logo abaixo do queixo, até sair da pele.
   const low = head.from(face[152], 0, -0.2);
   const wide = (sign: number) => {
@@ -250,8 +325,9 @@ export function traitsOf(scene: Scene): Traits & { told: Record<string, number> 
     glasses,
     beard: { lip, chin, rough, long },
     ears: [ear(234, -1), ear(454, 1)],
+    locks: [lockOf(-1), lockOf(1)],
     neck,
     shoulders: { left: shoulder(neck.left, -1), right: shoulder(neck.right, 1) },
-    told: { hat, veil, grain, reach, thick, rough,  lip, chin, jaw, long, clear },
+    told: { ...told, hat, veil, grain, reach, thick, rough, lip, chin, jaw, long, clear },
   };
 }

@@ -72,8 +72,8 @@ test("o rosto de ninguém pisca, vira e não tem buracos", () => {
 /** A média dos rostos de teste: não é ninguém. De 0 a 1 na folha. */
 const face = average.map(([x, y, z]) => ({ x, y, z }));
 const sheet = { width: 300, height: 375 };
-type Paint = { hair?: number; /** Até onde o cabelo desce. */ fall?: number; hat?: boolean; veil?: boolean; glasses?: boolean; beard?: boolean; curly?: boolean };
-function scene({ hair = 0, fall = 190, hat, veil, glasses, beard, curly }: Paint = {}): Scene {
+type Paint = { hair?: number; /** Até onde o cabelo desce. */ fall?: number; hat?: boolean; /** De que é feito o chapéu. */ cloth?: "ribs" | "folds"; /** Uma trança fina de cada lado. */ braids?: boolean; veil?: boolean; glasses?: boolean; beard?: boolean; curly?: boolean };
+function scene({ hair = 0, fall = 190, hat, cloth: made, braids, veil, glasses, beard, curly }: Paint = {}): Scene {
   const make = () => new Float32Array(sheet.width * sheet.height);
   const [light, top, mask, skin, cloth, other] = [make().fill(0.7), make(), make(), make(), make(), make()];
   const spots = face.map(({ x, y }) => ({ x: x * sheet.width, y: y * sheet.height }));
@@ -90,8 +90,10 @@ function scene({ hair = 0, fall = 190, hat, veil, glasses, beard, curly }: Paint
         const layer = hat ? other : veil ? cloth : top;
         layer[at] = 1;
         skin[at] = mask[at] = 0;
-        if (!hat && !veil) light[at] = 0.2 + (curly ? 0.12 * Math.sin(x * 0.9) * Math.sin(y * 0.9) : 0.12 * Math.sin(x * 0.9));
+        if (made) light[at] = 0.5 + 0.3 * Math.sin((made === "ribs" ? x : y) * 1.1);
+        else if (!hat && !veil) light[at] = 0.2 + (curly ? 0.12 * Math.sin(x * 0.9) * Math.sin(y * 0.9) : 0.12 * Math.sin(x * 0.9));
       }
+      if (braids && y > 170 && y < 350 && [70, 230].some((side) => Math.abs(x - side) < 5)) [top[at], skin[at], mask[at], cloth[at]] = [1, 0, 0, 0];
       if (glasses && eyes.some((eye) => Math.abs(Math.hypot(x - eye.x, (y - eye.y) * 1.2) - 21) < 2)) other[at] = 1;
       if (beard && y > spots[2].y + 3 && far < 1.05 && Math.hypot(x - 150, y - spots[13].y) > 9) light[at] = 0.22 + 0.2 * ((x * 7 + y * 13) % 5 > 2 ? 1 : 0);
     }
@@ -112,8 +114,25 @@ test("lê o que cobre a cabeça, os óculos e a barba", () => {
   assert.ok(traitsOf(scene({ hair: 40, curly: true })).crown.curl > traitsOf(scene({ hair: 40 })).crown.curl + 0.3);
 });
 
+test("vê de que é feito o chapéu e acha as tranças dos dois lados", () => {
+  const weave = (cloth: "ribs" | "folds") => traitsOf(scene({ hair: 46, hat: true, cloth })).crown.weave;
+  assert.equal(weave("ribs"), "ribs");
+  assert.equal(weave("folds"), "folds");
+  const braided = scene({ hair: 24, braids: true });
+  const { locks } = traitsOf(braided);
+  assert.ok(locks[0]?.plait && locks[1]?.plait);
+  assert.deepEqual(traitsOf(scene({ hair: 24 })).locks, [null, null]);
+  // A linha desce até a ponta das duas.
+  const { line } = sketchOf(braided, traitsOf(braided), "least");
+  for (const side of [70, 230]) {
+    let low = 0;
+    for (let at = 0; at < line.length; at += 2) if (Math.abs(line[at] - side) < 14) low = Math.max(low, line[at + 1]);
+    assert.ok(low > 320, `lado ${side}: ${low}`);
+  }
+});
+
 test("o retrato é uma linha só em qualquer rosto, e as três versões são diferentes", () => {
-  for (const paint of [{}, { hair: 30 }, { hair: 45, fall: 320 }, { hair: 50, curly: true }, { hair: 30, hat: true }, { hair: 30, veil: true, fall: 375 }, { hair: 20, glasses: true, beard: true }] satisfies Paint[]) {
+  for (const paint of [{}, { hair: 30 }, { hair: 45, fall: 320 }, { hair: 50, curly: true }, { hair: 30, hat: true }, { hair: 46, hat: true, cloth: "ribs" }, { hair: 46, hat: true, cloth: "folds" }, { hair: 24, braids: true }, { hair: 30, veil: true, fall: 375 }, { hair: 20, glasses: true, beard: true }] satisfies Paint[]) {
     const room = scene(paint);
     const traits = traitsOf(room);
     const drawn = STYLES.map((style) => sketchOf(room, traits, style));
