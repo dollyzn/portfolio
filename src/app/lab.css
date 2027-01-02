@@ -1255,6 +1255,67 @@
   --b-stare: #d8d1bd;
 }
 
+.lab-blink {
+  --b-sun: #fff3cf;
+  --b-straw: #d9b35c;
+  --b-crown: #6f7f5b;
+}
+
+.dark .lab-blink {
+  --b-sun: #ffdca0;
+  --b-straw: #c09a4b;
+  --b-crown: #2f3d31;
+}
+
+/* O dia que chega e as estações trocam só as cores: o desenho é o mesmo. */
+.lab-blink svg[data-dawn="1"] {
+  --b-sky-high: #66707f;
+  --b-sky-low: #e3b592;
+}
+
+.lab-blink svg[data-dawn="2"] {
+  --b-sky-high: #8d93a5;
+  --b-sky-low: #f6bd88;
+  --b-mist: #f5d9bd;
+}
+
+.lab-blink svg[data-dawn="3"] {
+  --b-sky-high: #9cb8c6;
+  --b-sky-low: #ffdfae;
+  --b-far: #b7b894;
+  --b-mid: #97a06d;
+  --b-ground: #6a7448;
+  --b-road: #dbc79a;
+  --b-mist: #fff1d6;
+  --b-wall: #5c4f49;
+  --b-wall-far: #6b5d55;
+  --b-roof: #3a2f2e;
+}
+
+.lab-blink svg[data-season="bloom"] {
+  --b-crown: #d98fa0;
+}
+
+.lab-blink svg[data-season="gold"] {
+  --b-crown: #cf7a2c;
+}
+
+.lab-blink svg[data-season="snow"] {
+  --b-crown: #f4f2ec;
+  --b-far: #b6bec6;
+  --b-mid: #cfd5da;
+  --b-ground: #e9ebec;
+  --b-road: #c0c8ce;
+}
+
+.dark .lab-blink svg[data-season="snow"] {
+  --b-crown: #aeb8c4;
+  --b-far: #4b5663;
+  --b-mid: #66727f;
+  --b-ground: #808c99;
+  --b-road: #55616e;
+}
+
 .lab-blink :is(.lab-stage, .lab-poster) svg {
   width: 100%;
   height: 100%;
@@ -1289,6 +1350,18 @@
 
 .lab-blink-end button {
   pointer-events: auto;
+}
+
+/* No celular, a pergunta e o fim precisam da tela inteira. */
+@media (max-width: 47.99rem) {
+  :root:has(.lab-blink .lab-stage[data-words]) .lab-dock > div:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .lab-blink-lids {

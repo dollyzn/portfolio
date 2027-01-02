@@ -1725,14 +1725,13 @@
       "blink": {
         "title": "Don’t blink",
         "line": "Nothing moves while you look. The problem is blinking.",
-        "metaDescription": "A story in the fog that only moves on when you blink, with an announced scare or in a calm version. The camera notices your eyes, on your own device.",
-        "hint": "Take your time. With every blink, something is different. The space bar blinks too.",
-        "hintTouch": "Take your time. With every blink, something is different.",
+        "metaDescription": "A story in the fog that only moves on when you blink. Fast, slow or twice in a row, each way of blinking leads to one of nine endings, with or without a scare.",
+        "hint": "Nothing changes while you look. Each way of blinking leads to an ending. The space bar blinks too.",
+        "hintTouch": "Nothing changes while you look. Each way of blinking leads to an ending.",
         "scene": "A still scene that changes with every blink.",
         "blink": "Blink",
         "watching": "Watching your eyes",
         "again": "Back to the start",
-        "end": "Now you are the one waiting.",
         "best": "The longest you went without blinking: {seconds} s.",
         "story": {
           "0": "A field in the fog. Far away, a house with one lit window.",
@@ -1745,21 +1744,21 @@
           "7": "A room with a table, an oil lamp and a picture of the house.",
           "8": "The chair has been pulled out, and there is a hot cup. The picture now shows this room.",
           "9": "Through the window, someone is coming up the path.",
-          "10": "The lamp went out. Outside, someone has arrived with a lantern."
+          "10": "The lamp went out. Outside, someone has arrived with a lantern.",
+          "visit": "The visitor is sitting across the table, with a cup.",
+          "year": "The field again, as in the beginning, but with every window of the house lit.",
+          "morning": "The field in the morning, with birds in the sky."
         },
         "why": "With the camera, the story moves with your real blinks. You may not even notice the change.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 18 MB.",
         "without": "The Blink button and the space bar tell the same story.",
         "fright": {
-          "title": "This story has a scare in it.",
-          "warning": "Someone appears all of a sudden, with a strong sound. There is no blood, no violence and no flashing light. There is a calm version if you prefer.",
+          "title": "This story may have a scare in it.",
+          "warning": "Depending on how you blink, someone appears all of a sudden, with a strong sound. There is no blood, no violence and no flashing light. There is a calm version if you prefer.",
           "yes": "I want the scare",
           "no": "Calm version",
           "other": "Version with a scare",
-          "here": "A pale face suddenly appears, very close to the screen.",
-          "open": "It moved whenever you blinked.",
-          "return": "It never left.",
-          "stare": "Not blinking does not help either."
+          "here": "A pale face suddenly appears, very close to the screen."
         },
         "dread": {
           "far": "A field in the fog. Far away, a house with one lit window.",
@@ -1775,13 +1774,52 @@
           "window": "It is outside, pressed against the window.",
           "nobody": "There is no one at the window.",
           "corner": "The lamp went out. It is inside the room.",
-          "again": "The field again, as in the beginning. No light, no sound."
+          "again": "The field again, as in the beginning. No light, no sound.",
+          "back": "It went back, far away, beside the house.",
+          "wave": "It raised an arm, as if answering.",
+          "knock": "You are in the room. It waits outside the window, with a hand up.",
+          "tea": "It is sitting across the table, with a cup.",
+          "pale": "The sky is getting lighter. It is far away and still.",
+          "straw": "It is morning. Where it stood there is a scarecrow with a hat."
         },
         "behind": {
           "idea": "In films, things change when nobody is looking. Here, nobody is looking when you blink.",
-          "how": "MediaPipe measures how closed each eye is. The scene only changes while the eyelid is down, and the sound, made on the spot, moves one step with every blink.",
+          "how": "MediaPipe measures how closed each eye is. The scene only changes while the eyelid is down. The time between blinks picks the path: blinking fast, holding your eyes open and blinking twice in a row lead to different endings.",
           "hard": "Everyone’s open eye is different, and someone looking down seems to blink all the time.",
           "fix": "The maths is relative to each person’s open eye, which the page learns by itself. A blink is a short closing of both eyes: if it lasts, the person has just looked down."
+        },
+        "ends": {
+          "open": "It moved whenever you blinked.",
+          "return": "It never left.",
+          "stare": "Up close, not blinking does not help either.",
+          "straw": "By day, it was only a scarecrow.",
+          "tea": "It only wanted company.",
+          "guest": "Now you are the one waiting.",
+          "year": "You blinked, and a year went by.",
+          "dawn": "Morning came while you were looking.",
+          "visit": "You waved, and the visitor stayed."
+        },
+        "tips": {
+          "open": "What if you blink non-stop?",
+          "return": "What if you reach the room and wait calmly?",
+          "stare": "What if you stare when it is very close?",
+          "straw": "What if you do not blink while it is far away?",
+          "tea": "What if you blink twice in a row while it is looking?",
+          "guest": "What if you blink calmly to the end?",
+          "year": "What if you blink quickly?",
+          "dawn": "What if you take a long time before each blink?",
+          "visit": "What if you blink twice in a row at whoever is at the window?"
+        },
+        "found": "{count} of {all} endings",
+        "foundAll": "You have seen every ending of this version.",
+        "air": {
+          "bloom": "The trees are in bloom.",
+          "leaf": "The trees are full of leaves.",
+          "gold": "It is autumn, and the leaves have fallen.",
+          "snow": "It is snowing, and the field is white.",
+          "dawn1": "The sky is getting lighter.",
+          "dawn2": "The sun shows behind the fog.",
+          "dawn3": "The sun is up, and it is morning."
         }
       },
       "slit": {

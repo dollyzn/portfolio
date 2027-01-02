@@ -1725,14 +1725,13 @@
       "blink": {
         "title": "Não pisque",
         "line": "Nada se move enquanto você olha. O problema é piscar.",
-        "metaDescription": "Uma história na neblina que só avança quando você pisca, com um susto avisado ou em versão calma. A câmera percebe os seus olhos, no próprio aparelho.",
-        "hint": "Olhe com calma. A cada piscada, algo está diferente. A barra de espaço também pisca.",
-        "hintTouch": "Olhe com calma. A cada piscada, algo está diferente.",
+        "metaDescription": "Uma história na neblina que só avança quando você pisca. Depressa, devagar ou duas vezes seguidas, cada jeito de piscar leva a um de nove finais, com ou sem susto.",
+        "hint": "Nada muda enquanto você olha. Cada jeito de piscar leva a um final. A barra de espaço também pisca.",
+        "hintTouch": "Nada muda enquanto você olha. Cada jeito de piscar leva a um final.",
         "scene": "Uma cena parada, que muda a cada piscada.",
         "blink": "Piscar",
         "watching": "Vendo os seus olhos",
         "again": "Voltar ao começo",
-        "end": "Agora é você quem espera.",
         "best": "O máximo que você aguentou sem piscar: {seconds} s.",
         "story": {
           "0": "Um campo na neblina. Ao longe, uma casa com uma janela acesa.",
@@ -1745,21 +1744,21 @@
           "7": "Uma sala com uma mesa, uma lamparina e um quadro da casa.",
           "8": "A cadeira foi puxada, e há uma xícara quente. O quadro agora mostra esta sala.",
           "9": "Pela janela, alguém vem pelo caminho.",
-          "10": "A lamparina apagou. Lá fora, alguém chegou com uma lanterna."
+          "10": "A lamparina apagou. Lá fora, alguém chegou com uma lanterna.",
+          "visit": "A visita está sentada do outro lado da mesa, com uma xícara.",
+          "year": "O campo outra vez, como no começo, só que com todas as janelas da casa acesas.",
+          "morning": "O campo de manhã, com pássaros no céu."
         },
         "why": "Com a câmera, a história anda com as suas piscadas de verdade. Dá para não perceber a mudança acontecer.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 18 MB.",
         "without": "O botão Piscar e a barra de espaço contam a mesma história.",
         "fright": {
-          "title": "Esta história tem um susto.",
-          "warning": "Alguém aparece de repente, com um som forte. Não tem sangue, violência nem luz piscando. Se preferir, há uma versão calma.",
+          "title": "Esta história pode ter um susto.",
+          "warning": "Dependendo de como você pisca, alguém aparece de repente, com um som forte. Não tem sangue, violência nem luz piscando. Se preferir, há uma versão calma.",
           "yes": "Quero o susto",
           "no": "Versão calma",
           "other": "Versão com susto",
-          "here": "Um rosto pálido aparece de repente, muito perto da tela.",
-          "open": "Ele andava quando você piscava.",
-          "return": "Ele nunca foi embora.",
-          "stare": "Não piscar também não ajuda."
+          "here": "Um rosto pálido aparece de repente, muito perto da tela."
         },
         "dread": {
           "far": "Um campo na neblina. Ao longe, uma casa com uma janela acesa.",
@@ -1775,13 +1774,52 @@
           "window": "Ele está do lado de fora, colado na janela.",
           "nobody": "Não há ninguém na janela.",
           "corner": "A lamparina apagou. Ele está dentro da sala.",
-          "again": "O campo outra vez, como no começo. Não há nenhuma luz, nem som."
+          "again": "O campo outra vez, como no começo. Não há nenhuma luz, nem som.",
+          "back": "Ele voltou para longe, do lado da casa.",
+          "wave": "Ele levantou o braço, como quem responde.",
+          "knock": "Você está na sala. Ele espera do lado de fora da janela, com a mão levantada.",
+          "tea": "Ele está sentado do outro lado da mesa, com uma xícara.",
+          "pale": "O céu começa a clarear. Ele está longe e parado.",
+          "straw": "É de manhã. No lugar dele há um espantalho de chapéu."
         },
         "behind": {
           "idea": "Nos filmes, as coisas mudam quando ninguém está olhando. Aqui, ninguém está olhando quando você pisca.",
-          "how": "O MediaPipe mede o quanto cada olho está fechado. A cena só troca enquanto a pálpebra está embaixo, e o som, feito na hora, avança um passo a cada piscada.",
+          "how": "O MediaPipe mede o quanto cada olho está fechado. A cena só troca enquanto a pálpebra está embaixo. O tempo entre uma piscada e outra escolhe o caminho: quem pisca depressa, quem segura os olhos e quem pisca duas vezes seguidas chega a finais diferentes.",
           "hard": "Cada pessoa tem o olho aberto de um jeito, e quem olha para baixo parece estar piscando sem parar.",
           "fix": "A conta é feita sobre o olho aberto de cada um, que a página aprende sozinha. Piscada é um fechamento curto dos dois olhos: se demora, a pessoa só baixou o olhar."
+        },
+        "ends": {
+          "open": "Ele andava quando você piscava.",
+          "return": "Ele nunca foi embora.",
+          "stare": "De perto, não piscar também não ajuda.",
+          "straw": "De dia, era só um espantalho.",
+          "tea": "Ele só queria companhia.",
+          "guest": "Agora é você quem espera.",
+          "year": "Você piscou, e passou um ano.",
+          "dawn": "O dia chegou enquanto você olhava.",
+          "visit": "Você acenou, e a visita ficou."
+        },
+        "tips": {
+          "open": "E se você piscar sem parar?",
+          "return": "E se você chegar até a sala e esperar com calma?",
+          "stare": "E se você encarar quando ele estiver bem perto?",
+          "straw": "E se você ficar sem piscar quando ele estiver longe?",
+          "tea": "E se você piscar duas vezes seguidas quando ele estiver olhando?",
+          "guest": "E se você piscar com calma até o fim?",
+          "year": "E se você piscar depressa?",
+          "dawn": "E se você demorar bastante antes de cada piscada?",
+          "visit": "E se você piscar duas vezes seguidas para quem está na janela?"
+        },
+        "found": "{count} de {all} finais",
+        "foundAll": "Você viu todos os finais desta versão.",
+        "air": {
+          "bloom": "As árvores floriram.",
+          "leaf": "As árvores estão cheias de folhas.",
+          "gold": "É outono, e as folhas caíram.",
+          "snow": "Neva, e o campo está branco.",
+          "dawn1": "O céu começa a clarear.",
+          "dawn2": "O sol aparece atrás da neblina.",
+          "dawn3": "O sol subiu, e é de manhã."
         }
       },
       "slit": {

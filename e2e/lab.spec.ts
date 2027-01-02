@@ -528,7 +528,7 @@ test("achar a escrita da janela muda a hora do dia", async ({ page }) => {
 
 test("o susto é avisado, acontece em alguma piscada e dá para trocar pela calma", async ({ page }) => {
   await page.goto("/lab/nao-pisque");
-  await expect(page.getByText("Esta história tem um susto.")).toBeVisible();
+  await expect(page.getByText("Esta história pode ter um susto.")).toBeVisible();
   // Antes de escolher, nada anda.
   await page.keyboard.press(" ");
   await page.getByRole("button", { name: "Quero o susto" }).click();
@@ -549,11 +549,12 @@ test("quem prefere menos movimento começa na versão calma", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lab/nao-pisque");
   await expect(page.getByRole("button", { name: "Piscar" })).toBeVisible();
-  await expect(page.getByText("Esta história tem um susto.")).toHaveCount(0);
+  await expect(page.getByText("Esta história pode ter um susto.")).toHaveCount(0);
   await page.getByRole("button", { name: "Versão com susto" }).click();
-  await expect(page.getByText("Esta história tem um susto.")).toBeVisible();
+  await expect(page.getByText("Esta história pode ter um susto.")).toBeVisible();
 });
-test("na versão calma, o botão e a barra de espaço piscam até o fim da história", async ({ page }) => {
+test("na versão calma, piscar com calma vai até o fim, e piscar depressa faz passar o ano", async ({ page }) => {
+  test.slow();
   await page.goto("/lab/nao-pisque");
   await ready(page);
   await page.getByRole("button", { name: "Versão calma" }).click();
@@ -562,23 +563,53 @@ test("na versão calma, o botão e a barra de espaço piscam até o fim da hist�
   await blink.click();
   await expect(scene).toHaveAttribute("data-scene", "1");
   await expect(page.getByRole("status").filter({ hasText: "o pássaro saiu da árvore" })).toHaveCount(1);
-  // Piscar sem parar não acelera a tela: ela espera o olho abrir.
-  await page.waitForTimeout(800);
-  await page.keyboard.press(" ");
-  await page.keyboard.press(" ");
-  await expect(scene).toHaveAttribute("data-scene", "1");
+  // Depressa: cada piscada é uma estação, e a tela espera o olho abrir antes de fechar de novo.
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  for (let at = 2; at <= 10; at++) {
-    await expect(async () => {
-      await page.keyboard.press(" ");
-      await expect(scene).toHaveAttribute("data-scene", String(at), { timeout: 500 });
-    }).toPass();
+  for (const tell of ["As árvores floriram.", "As árvores estão cheias de folhas.", "É outono", "Neva"]) {
+    await page.waitForTimeout(760);
+    await page.keyboard.press(" ");
+    await expect(page.getByRole("status").filter({ hasText: tell })).toHaveCount(1);
   }
-  await expect(page.getByText("Agora é você quem espera.")).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(760);
+  await page.keyboard.press(" ");
+  await expect(page.getByText("Você piscou, e passou um ano.")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("1 de 4 finais")).toBeVisible();
+  await expect(page.getByText("E se você piscar com calma até o fim?")).toBeVisible();
+  // Com calma, a visita chega, e a conta dos finais fica guardada.
   await page.getByRole("button", { name: "Voltar ao começo" }).click();
   await expect(scene).toHaveAttribute("data-scene", "0");
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  for (let at = 1; at <= 10; at++) {
+    await page.waitForTimeout(2000);
+    await page.keyboard.press(" ");
+    await expect(scene).toHaveAttribute("data-tell", String(at));
+  }
+  await expect(page.getByText("Agora é você quem espera.")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("2 de 4 finais")).toBeVisible();
 });
-
+test("duas piscadas seguidas respondem a quem está olhando, e o susto não vem", async ({ page }) => {
+  test.slow();
+  await page.goto("/lab/nao-pisque");
+  await ready(page);
+  await page.getByRole("button", { name: "Quero o susto" }).click();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const scene = page.locator(".lab-stage");
+  const tell = () => scene.getAttribute("data-tell");
+  for (let at = 0; at < 14 && !["wave", "knock", "tea"].includes((await tell())!); at++) {
+    await page.waitForTimeout(2100);
+    await page.keyboard.press(" ");
+    // A primeira do par pode levar a outra cena: só responde quem ainda tem alguém na frente.
+    await page.waitForTimeout(350);
+    if (["closer", "beside", "window", "corner", "behind"].includes((await tell())!)) await page.keyboard.press(" ");
+    await page.waitForTimeout(900);
+  }
+  for (let at = 0; at < 3 && (await tell()) !== "tea"; at++) {
+    await page.waitForTimeout(2100);
+    await page.keyboard.press(" ");
+    await page.waitForTimeout(600);
+  }
+  await expect(page.getByText("Ele só queria companhia.")).toBeVisible({ timeout: 10_000 });
+});
 test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recusa um vídeo ruim", async ({ page }) => {
   await fakeMedia(page);
   await page.goto("/lab/camera-do-tempo");

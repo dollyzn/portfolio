@@ -1,5 +1,5 @@
 import { memo } from "react";
-import type { Light, Scene } from "@/lab/blink/story";
+import type { Light, Scene, Season } from "@/lab/blink/story";
 
 type Branch = { d: string; wide: number };
 /** Uma árvore pelada, sempre a mesma. */
@@ -17,13 +17,20 @@ const TREE = (() => {
   grow(0, 0, 0.05, 74, 9);
   return branches;
 })();
+/** As pontas dos galhos, onde nascem folhas e flores e onde a neve para. */
+const TIPS = TREE.filter(({ wide }) => wide < 2.4).map(({ d, wide }, at) => {
+  const [x, y] = d.split(" ").slice(-2).map(Number);
+  return { x, y, r: (wide < 1.5 ? 7 : 11) + ((at * 7) % 6) };
+});
 
-function Tree({ x, y, size, bird }: { x: number; y: number; size: number; bird?: boolean }) {
+function Tree({ x, y, size, bird, season }: { x: number; y: number; size: number; bird?: boolean; season?: Season }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`} stroke="var(--b-wall)" strokeLinecap="round" fill="none">
       {TREE.map(({ d, wide }) => (
         <path key={d} d={d} strokeWidth={wide} />
       ))}
+      {season && <path d={TIPS.map(({ x, y, r }, at) => (season === "gold" && at % 3 ? "" : season === "snow" ? `M${x - r * 0.8} ${y}q${r * 0.8}-${r * 0.9} ${r * 1.6} 0z` : `M${x - r} ${y}a${r} ${r * 0.9} 0 1 0 ${r * 2} 0a${r} ${r * 0.9} 0 1 0-${r * 2} 0`)).join("")} fill="var(--b-crown)" stroke="none" />}
+      {season === "gold" && <path d={TIPS.map((_, at) => `M${-70 + ((at * 37) % 150)} ${4 + ((at * 5) % 9)}q5-5 10 0-5 4-10 0`).join("")} fill="var(--b-crown)" stroke="none" />}
       {bird && <path d="M50-156q7-11 15-5l9 1-8 4q-1 9-10 10l-12 7 4-9z" fill="var(--b-roof)" stroke="none" />}
     </g>
   );
@@ -32,11 +39,26 @@ function Tree({ x, y, size, bird }: { x: number; y: number; size: number; bird?:
 const PERSON = "M-6.5-57a6.5 7.5 0 1 1 13 0a6.5 7.5 0 1 1-13 0zM-3-51h6q8 1 9 11l3 26h-4l-3-15 1.5 19H5l-1 10H1L0-10-1 0h-3l-1-10h-4.5l1.5-19-3 15h-4l3-26q1-10 9-11z";
 
 /** O outro: alto demais, com os braços compridos demais e a cabeça um pouco caída. Os pés ficam no zero. */
-function Other({ x, y, size, eyes }: { x: number; y: number; size: number; eyes?: boolean }) {
+function Other({ x, y, size, eyes, wave, straw }: { x: number; y: number; size: number; eyes?: boolean; wave?: boolean; straw?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`} fill="var(--b-other)">
       <path d="M-4-112q-9-3-8-15t11-12q10 2 9 14-1 11-8 13l1 6q12 1 15 10 3 16 4 36l4 34q1 9-2 10-3-1-3-9l-7-33-5-22q0 30 4 54l2 34h-8l-5-38-6 38h-8l2-36q3-26 2-52l-6 26-5 33q-1 8-4 8-3-2-1-11l4-35q1-22 5-36 3-8 13-9z" />
-      {eyes && <path d="M-6.500-125.500a1 .8 0 1 0 2 0a1 .8 0 1 0-2 0zM.5-126.500a1 .8 0 1 0 2 0a1 .8 0 1 0-2 0z" fill="var(--b-stare)" />}
+      {/* O braço que responde: comprido demais, e ainda assim um aceno. */}
+      {wave && <path d="M8-88Q28-104 27-128L25-149" stroke="var(--b-other)" strokeWidth="5" strokeLinecap="round" fill="none" />}
+      {wave && <path d="M25-148l-7-9M25-149l-2-12M25-149l4-11M25-148l9-7" stroke="var(--b-other)" strokeWidth="2.2" strokeLinecap="round" />}
+      {/* De dia: o pau que o segura, o chapéu e a palha que sai das mangas. */}
+      {straw && (
+        <g>
+          <path d="M0 6V-118M-44-86H46" stroke="var(--b-wall)" strokeWidth="5" strokeLinecap="round" />
+          <path d="M-40-91Q0-102 42-91L40-77Q0-84-38-77z" fill="var(--b-cloth)" />
+          <path d="M-14-92h30l6 58h-42z" fill="var(--b-cloth)" />
+          <path d="M-40-90l-12-5M-40-86l-14 1M-40-81l-11 7M42-90l13-5M42-86l14 1M42-81l11 7M-16-36l-5 12M-6-34l-2 14M6-34l2 14M18-36l6 11M-7-102l-8 6M7-102l8 6" stroke="var(--b-straw)" strokeWidth="2.4" strokeLinecap="round" />
+          <ellipse cx="0" cy="-118" rx="12" ry="14" fill="var(--b-straw)" />
+          <path d="M-6-122l4 4m0-4l-4 4M3-122l4 4m0-4l-4 4M-5-111q5 4 10 0" stroke="var(--b-roof)" strokeWidth="1.5" fill="none" />
+          <path d="M-25-127q25-9 50 0l-11-4-4-17H-10l-4 17z" fill="var(--b-gilt)" />
+        </g>
+      )}
+      {eyes && !straw && <path d="M-6.500-125.500a1 .8 0 1 0 2 0a1 .8 0 1 0-2 0zM.5-126.500a1 .8 0 1 0 2 0a1 .8 0 1 0-2 0z" fill="var(--b-stare)" />}
     </g>
   );
 }
@@ -108,32 +130,45 @@ const STANDS = [
   { x: 676, y: 1010, size: 4.6 },
 ] as const;
 
-function Field({ near, lit, bird, posts, someone, other }: Extract<Scene, { place: "field" }>) {
+function Field({ near, lit, bird, posts, someone, other, wave, straw, dawn, season }: Extract<Scene, { place: "field" }>) {
   const base = 588 + (near - 0.62) * 50;
   const ground = 560 + near * 6;
   return (
     <>
       <rect width="1600" height="1000" fill="url(#b-sky)" />
+      {dawn && <Sun x={1130} y={[0, 590, 500, 372][dawn] + near * 6} r={dawn === 3 ? 62 : 54} />}
       <path d={`M0 ${ground - 34}Q300 ${ground - 74} 640 ${ground - 36}T1220 ${ground - 52} 1600 ${ground - 30}V1000H0z`} fill="var(--b-far)" />
       <Mist rows={[[ground - 24, 62, 0]]} />
       <path d={`M0 ${ground}Q420 ${ground - 18} 800 ${ground + 4}T1600 ${ground - 6}V1000H0z`} fill="url(#b-ground)" />
       <path d={`M${800 - 13 * near} ${base}C${770 - near * 20} ${base + 120} 640 860 520 1000H1080C960 860 ${830 + near * 20} ${base + 120} ${800 + 13 * near} ${base}z`} fill="var(--b-road)" opacity="0.55" />
-      <Tree x={800 + 400 * near} y={base - 6 * near} size={near * 0.72} />
+      <Tree x={800 + 400 * near} y={base - 6 * near} size={near * 0.72} season={season} />
       <g transform={`translate(800 ${base}) scale(${near})`}>
         <House lit={lit} someone={someone} inside={near > 4} />
       </g>
-      <Tree x={800 - 215 * near} y={base + 18 * near} size={near * 0.95} bird={bird} />
+      <Tree x={800 - 215 * near} y={base + 18 * near} size={near * 0.95} bird={bird} season={season} />
       {posts &&
         [0, 1, 2, 3].map((post) => {
           const far = near * (0.7 + post * 0.62);
           const y = base + 14 + post * post * 17 * near;
           return [-1, 1].map((side) => <path key={`${post}${side}`} d={`M${800 + side * (46 + post * 44) * near} ${y}v${-26 * far}h${4.4 * far}v${26 * far}z`} fill="var(--b-wall)" />);
         })}
-      {other !== undefined && <Other {...STANDS[other]} eyes={other > 1} />}
+      {other !== undefined && <Other {...(straw ? { x: 655, y: 760, size: 1.7 } : STANDS[other])} eyes={other > 1} wave={wave} straw={straw} />}
+      {season === "snow" && <Flakes />}
+      {dawn === 3 && <path d="M560 250q14-16 26 0 14-14 28 0M640 300q11-13 21 0 11-11 22 0M470 320q10-12 19 0 10-10 20 0" stroke="var(--b-roof)" strokeWidth="5" strokeLinecap="round" fill="none" />}
       <Mist rows={[[ground + 50 + near * 20, 58, -9], [800, 120, -17]]} />
     </>
   );
 }
+
+/** O sol atrás da neblina: um disco claro, sem raio nenhum. */
+const Sun = ({ x, y, r }: { x: number; y: number; r: number }) => (
+  <g>
+    <circle cx={x} cy={y} r={r * 7} fill="url(#b-halo)" />
+    <circle cx={x} cy={y} r={r} fill="var(--b-sun)" />
+  </g>
+);
+/** A neve, parada no ar: aqui nada se move enquanto alguém olha. */
+const Flakes = () => <path d={Array.from({ length: 150 }, (_, at) => `M${(at * 613) % 1600} ${(at * 389) % 960}h.1`).join("")} stroke="#f6f4ef" strokeWidth="7" strokeLinecap="round" opacity="0.85" />;
 
 const BOOKS = (() => {
   let seed = 77;
@@ -153,10 +188,11 @@ const BOOKS = (() => {
 })();
 
 /** O campo visto da janela, ou dentro do quadro. */
-function View({ house, visitor, other }: { house?: boolean; visitor?: "far" | "near"; other?: boolean }) {
+function View({ house, visitor, other, wave, dawn, season }: { house?: boolean; visitor?: "far" | "near"; other?: boolean; wave?: boolean } & Pick<Scene, "dawn" | "season">) {
   return (
     <>
       <rect x="-130" y="-170" width="260" height="340" fill="url(#b-sky)" />
+      {dawn && <Sun x={70} y={[0, 30, 0, -50][dawn]} r={15} />}
       <path d="M-130 46Q-40 26 40 42T130 36V170H-130z" fill="var(--b-far)" />
       <path d="M-130 74Q0 62 130 76V170H-130z" fill="url(#b-ground)" />
       <path d="M-5 72Q-14 110-60 170H60Q14 110 5 72z" fill="var(--b-road)" opacity="0.6" />
@@ -171,7 +207,8 @@ function View({ house, visitor, other }: { house?: boolean; visitor?: "far" | "n
         </g>
       )}
       <ellipse cx="0" cy="78" rx="240" ry="34" fill="url(#b-mist)" />
-      {other && <Other x={50} y={170} size={2.2} eyes />}
+      {other && <Other x={wave ? 34 : 50} y={170} size={2.2} eyes wave={wave} />}
+      {season === "snow" && <path d={Array.from({ length: 30 }, (_, at) => `M${((at * 61) % 250) - 125} ${((at * 97) % 320) - 160}h.1`).join("")} stroke="#f6f4ef" strokeWidth="5" strokeLinecap="round" />}
       {visitor === "far" && <path d={PERSON} transform="translate(26 92) scale(0.5)" fill="var(--b-roof)" />}
       {visitor === "near" && (
         <g>
@@ -185,7 +222,8 @@ function View({ house, visitor, other }: { house?: boolean; visitor?: "far" | "n
   );
 }
 
-function Room({ out, cup, lamp, picture, visitor, other }: Extract<Scene, { place: "room" }>) {
+function Room({ out, cup, lamp, picture, visitor, other, wave, guest, dawn, season }: Extract<Scene, { place: "room" }>) {
+  const seated = guest || other === "tea";
   return (
     <>
       <rect width="1600" height="1000" fill={lamp ? "url(#b-wall-lit)" : "var(--b-room)"} />
@@ -211,7 +249,7 @@ function Room({ out, cup, lamp, picture, visitor, other }: Extract<Scene, { plac
       <path d="M1130 330h54" stroke="var(--b-gilt)" strokeWidth="6" strokeLinecap="round" />
       {out && <path d="M1157 334q26 8 32 40l12 196q-44 16-88 0l12-196q6-32 32-40z" fill="var(--b-wall)" />}
       <g transform="translate(822 330)">
-        <View visitor={visitor} other={other === "window"} />
+        <View visitor={visitor} other={other === "window"} wave={wave} dawn={dawn} season={season} />
         <path d="M0-170v340M-130-20h260" stroke="var(--b-frame)" strokeWidth="9" />
         <rect x="-136" y="-176" width="272" height="352" fill="none" stroke="var(--b-frame)" strokeWidth="16" />
         <path d="M-158 178h316v16h-316z" fill="var(--b-frame)" />
@@ -250,6 +288,19 @@ function Room({ out, cup, lamp, picture, visitor, other }: Extract<Scene, { plac
         </g>
       </g>
       {other === "corner" && <Other x={668} y={744} size={3.5} eyes />}
+      {/* Quem foi convidado senta do outro lado da mesa. */}
+      {seated && (
+        <g>
+          <clipPath id="b-seat">
+            <path d="M0 0H1600V770H0z" />
+          </clipPath>
+          <path d="M640 520h14v250h-14zM758 520h14v250h-14zM640 540h132v20H640z" fill="var(--b-chair)" />
+          <g clipPath="url(#b-seat)">
+            {other === "tea" ? <Other x={706} y={846} size={3.3} eyes /> : <path d={PERSON} transform="translate(706 836) scale(6.2)" fill="var(--b-roof)" />}
+          </g>
+          <path d="M630 764h152v16H630zM640 780h14v128h-14zM758 780h14v128h-14z" fill="var(--b-chair)" />
+        </g>
+      )}
       {!out && <path d="M752 640v-128q0-10 10-10h72q10 0 10 10v128h-12v-54h-68v54zM764 520h68v44h-68z" fillRule="evenodd" fill="var(--b-chair)" />}
       <path d="M600 640h420v18H600z" fill="var(--b-table)" />
       <path d="M618 658h384v22H618zM628 680h16v176h-16zM976 680h16v176h-16z" fill="var(--b-deep)" />
@@ -260,14 +311,14 @@ function Room({ out, cup, lamp, picture, visitor, other }: Extract<Scene, { plac
         {lamp && <path d="M0-72q8 12 0 20-8-8 0-20z" fill="#fff6dc" className="lab-blink-lamp" />}
       </g>
       {cup && (
-        <g transform="translate(742 640)">
+        <g transform={`translate(${seated ? 830 : 742} 640)`}>
           <path d="M-20-26h40q0 24-14 26h-12q-14-2-14-26zM20-22q14 0 12 9-2 8-15 7" fill="var(--b-cup)" stroke="var(--b-cup)" strokeWidth="3" />
           <path d="M-7-34q-7-10 0-20t0-20M7-36q-7-10 0-20t0-20" stroke="var(--b-cup)" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.5" className="lab-blink-steam" />
         </g>
       )}
-      {out && <path d="M664 902l10-250q0-12 12-11l64 9q11 2 11 13l-2 92 74 8v14l-6 118h-13l-3-104-62-8-3 126h-14l2-128-52-6-6 127zM688 664l-3 78 58 6 2-77z" fillRule="evenodd" fill="var(--b-chair)" />}
+      {seated && <path d="M640 614h40q0 24-14 26h-12q-14-2-14-26zM680 618q14 0 12 9-2 8-15 7" fill="var(--b-cup)" stroke="var(--b-cup)" strokeWidth="3" />}
+      {out && !seated && <path d="M664 902l10-250q0-12 12-11l64 9q11 2 11 13l-2 92 74 8v14l-6 118h-13l-3-104-62-8-3 126h-14l2-128-52-6-6 127zM688 664l-3 78 58 6 2-77z" fillRule="evenodd" fill="var(--b-chair)" />}
       {!lamp && <rect width="1600" height="1000" fill="var(--b-deep)" opacity={other ? 0.5 : 0.32} />}
-      {other === "chair" && <Other x={742} y={1130} size={6.6} eyes />}
     </>
   );
 }
@@ -275,7 +326,7 @@ function Room({ out, cup, lamp, picture, visitor, other }: Extract<Scene, { plac
 /** Uma cena inteira. Trocar de cena é trocar tudo de uma vez, com os olhos fechados. */
 export const BlinkScene = memo(function BlinkScene({ scene }: { scene: Scene }) {
   return (
-    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" data-dawn={scene.dawn} data-season={scene.season}>
       <defs>
         <linearGradient id="b-sky" x2="0" y2="1">
           <stop stopColor="var(--b-sky-high)" />

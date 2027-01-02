@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { EyeClosed, RotateCcw } from "lucide-react";
 import { IM_Fell_English } from "next/font/google";
 import { useFormatter, useTranslations } from "next-intl";
@@ -9,13 +9,15 @@ import { Controls } from "@/components/lab/experiment";
 import { SenseCard } from "@/components/lab/stage";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill } from "@/components/lab/use-tone";
-import { planFright, tensionAt, type Fright } from "@/lab/blink/dread";
 import { paintFace } from "@/lab/blink/face";
+import { found } from "@/lab/blink/found";
 import { createHush } from "@/lab/blink/hush";
 import { createLids } from "@/lab/blink/lids";
-import { BLINKS, STORY } from "@/lab/blink/story";
+import { createWalk, ENDS, HELD, paceOf, SCARES, type Beat, type End, type Version } from "@/lab/blink/path";
+import { STORY } from "@/lab/blink/story";
 import { openWatcher } from "@/lab/senses/watcher";
 import { createSpeaker } from "@/lab/audio/speaker";
+import { trailStore } from "@/lab/trail";
 import { cn } from "@/lib/utils";
 
 const fell = IM_Fell_English({ subsets: ["latin"], style: ["normal", "italic"], weight: "400", preload: false });
@@ -38,16 +40,19 @@ export default function BlinkLab() {
   const format = useFormatter();
   const still = useStill();
   /** Quem prefere menos movimento começa na calma, sem precisar escolher. */
-  const [mode, setMode] = useState<"asking" | "calm" | "fright">(still ? "calm" : "asking");
-  const [plan, setPlan] = useState<Fright | null>(null);
+  const [mode, setMode] = useState<"asking" | Version>(still ? "calm" : "asking");
+  const walk = useRef(createWalk("calm"));
+  const [beat, setBeat] = useState<Beat>(() => createWalk("calm").beat);
   const [fright, setFright] = useState<"here" | "gone" | null>(null);
-  const last = useRef<{ kind: Fright["kind"]; at: number } | undefined>(undefined);
+  /** As cenas da vez anterior: a próxima procura outro caminho. */
+  const known = useRef<readonly string[]>([]);
   const [at, setAt] = useState(0);
-  const [over, setOver] = useState(false);
+  const [over, setOver] = useState<End | null>(null);
   const [shut, setShut] = useState(false);
+  const kept = useSyncExternalStore(found.subscribe, found.read, () => "");
   /** O maior tempo de olhos abertos, em segundos. */
   const [best, setBest] = useState(0);
-  const now = useRef({ at: 0, since: 0, closing: 0, best: 0, ending: 0, staring: 0 });
+  const now = useRef({ since: 0, before: 9, closing: 0, again: false, best: 0, ending: 0, staring: 0, done: false });
   const eye = useRef<SVGSVGElement>(null);
   const hush = useRef<ReturnType<typeof createHush> | null>(null);
 
@@ -66,55 +71,55 @@ export default function BlinkLab() {
     };
   }, []);
 
+  const finish = (end: End) => {
+    found.keep(end);
+    trailStore.mark("blink", 2);
+    setBest(now.current.best);
+    setOver(end);
+  };
   /** Alguém chega: o rosto, o som e, depois, o escuro. Acontece uma vez só por história. */
-  const scare = (from: Fright) => {
+  const scare = (end: End) => {
     const state = now.current;
     clearTimeout(state.staring);
-    last.current = { kind: from.kind, at: from.beats.length };
-    state.at = Infinity;
+    state.done = true;
     setFright("here");
-    setBest(state.best);
     hush.current?.fright();
     navigator.vibrate?.(220);
     state.ending = window.setTimeout(() => {
       setFright("gone");
       state.ending = window.setTimeout(() => {
         setFright(null);
-        setOver(true);
+        finish(end);
       }, BLACK);
     }, FACE);
   };
-  /** Uma piscada na versão com susto. */
-  const step = (from: Fright) => {
-    const state = now.current;
-    if (state.at >= from.beats.length) return;
-    const time = performance.now();
-    if (state.at > 0) state.best = Math.max(state.best, (time - state.since) / 1000);
-    state.since = time;
-    clearTimeout(state.staring);
-    // A última cena já passou: ao abrir os olhos, é ele.
-    if (state.at === from.beats.length - 1) return scare(from);
-    state.at++;
-    setAt(state.at);
-    hush.current?.dread(from.beats[state.at], state.at, tensionAt(from, state.at));
-    if (from.kind === "stare" && state.at === from.beats.length - 1) state.staring = window.setTimeout(() => !document.hidden && scare(from), from.wait * 1000);
-  };
-  /** A cena seguinte. Quem chama garante que ninguém está vendo. */
+  /** Uma piscada. Quem chama garante que ninguém está vendo. */
   const turn = () => {
     const state = now.current;
-    if (mode === "asking") return;
-    if (plan) return step(plan);
-    if (state.at >= BLINKS) return;
+    const road = walk.current;
+    if (mode === "asking" || state.done) return;
     const time = performance.now();
-    if (state.at > 0) state.best = Math.max(state.best, (time - state.since) / 1000);
-    state.since = time;
-    state.at++;
-    setAt(state.at);
-    hush.current?.blink(state.at, STORY[state.at]);
-    if (state.at < BLINKS) return;
-    setBest(state.best);
-    hush.current?.end();
-    state.ending = window.setTimeout(() => setOver(true), SILENCE);
+    const open = (time - state.since) / 1000;
+    if (road.steps > 0) state.best = Math.max(state.best, open);
+    const pace = paceOf(open, state.before);
+    [state.since, state.before] = [time, open];
+    clearTimeout(state.staring);
+    const { end } = road.blink(pace);
+    if (end && SCARES.includes(end)) return scare(end);
+    const next = road.beat;
+    setBeat(next);
+    setAt(road.steps);
+    if (mode === "fright") hush.current?.dread(next, road.steps, road.tension);
+    else hush.current?.blink(road.steps, next);
+    if (end) {
+      state.done = true;
+      hush.current?.end(end);
+      state.ending = window.setTimeout(() => finish(end), SILENCE);
+      return;
+    }
+    const { wait } = road;
+    // Perto demais, encarar também acaba. De longe, quem segura os olhos ouve que deu certo.
+    state.staring = window.setTimeout(() => !document.hidden && (wait ? scare("stare") : hush.current?.settle()), (wait ?? HELD) * 1000);
   };
   const camera = useSense(
     (opening) => {
@@ -132,34 +137,44 @@ export default function BlinkLab() {
 
   const press = () => {
     const state = now.current;
-    if (state.closing || mode === "asking" || state.at >= (plan ? plan.beats.length : BLINKS)) return;
-    hush.current?.wake(STORY[state.at]);
+    if (mode === "asking" || state.done) return;
+    // Duas vezes seguidas também é um jeito de piscar: a segunda espera o olho abrir.
+    if (state.closing) return void (state.again = true);
+    hush.current?.wake(walk.current.beat);
     setShut(true);
     state.closing = window.setTimeout(() => {
       turn();
       state.closing = window.setTimeout(() => {
         setShut(false);
         // O olho precisa terminar de abrir antes de fechar de novo: a tela nunca pisca rápido.
-        state.closing = window.setTimeout(() => (state.closing = 0), 420);
+        state.closing = window.setTimeout(() => {
+          state.closing = 0;
+          if (state.again) pressed.current();
+          state.again = false;
+        }, 420);
       }, DARK);
     }, DOWN);
   };
+  const pressed = useRef(press);
+  useEffect(() => void (pressed.current = press));
   /** Do começo, em uma das versões. */
-  const begin = (next: "calm" | "fright") => {
+  const begin = (next: Version) => {
     const state = now.current;
     clearTimeout(state.ending);
     clearTimeout(state.staring);
-    Object.assign(state, { at: 0, best: 0, since: performance.now() });
-    const road = next === "fright" ? planFright(Math.random, last.current) : null;
-    setPlan(road);
+    Object.assign(state, { best: 0, since: performance.now(), before: 9, done: false, again: false });
+    if (next === "fright") known.current = mode === "fright" ? walk.current.seen : known.current;
+    const road = createWalk(next, Math.random, known.current);
+    walk.current = road;
     setMode(next);
+    setBeat(road.beat);
     setAt(0);
-    setOver(false);
+    setOver(null);
     setFright(null);
     hush.current?.calm();
-    hush.current?.wake(STORY[0]);
-    if (road) hush.current?.dread(road.beats[0], 0, 0);
-    else if (mode !== "asking") hush.current?.blink(0, STORY[0]);
+    hush.current?.wake(road.beat);
+    if (next === "fright") hush.current?.dread(road.beat, 0, 0);
+    else if (mode !== "asking") hush.current?.blink(0, road.beat);
   };
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
@@ -173,17 +188,22 @@ export default function BlinkLab() {
     return () => removeEventListener("keydown", listen);
   }, []);
 
+  const scary = mode === "fright";
+  const ends = ENDS[scary ? "fright" : "calm"];
+  const have = found.listOf(kept).filter((end) => (ends as readonly End[]).includes(end));
+  // Uma pista por vez, para um fim que ainda não apareceu.
+  const missing = ends.find((end) => !have.includes(end) && end !== over);
   return (
     <>
-      <div role="img" aria-label={t("scene")} className="lab-stage" data-scene={at}>
-        <BlinkScene scene={plan ? plan.beats[at] : STORY[at]} />
+      <div role="img" aria-label={t("scene")} className="lab-stage" data-scene={at} data-tell={beat.tell} data-words={mode === "asking" || !!over || undefined} data-end={over ?? undefined}>
+        <BlinkScene scene={mode === "asking" ? STORY[0] : beat} />
       </div>
       <div aria-hidden className="lab-blink-lids" data-shut={shut || undefined} />
       <p role="status" className="sr-only">
-        {fright ? t("fright.here") : plan ? t(`dread.${plan.beats[at].tell as "far"}`) : t(`story.${at as 0}`)}
+        {fright ? t("fright.here") : scary ? t(`dread.${beat.tell as "far"}`) : [t(`story.${beat.tell as "0"}`), beat.season && t(`air.${beat.season}`), beat.dawn && t(`air.dawn${beat.dawn}`)].filter(Boolean).join(" ")}
       </p>
       {/* O rosto é pintado no começo, escondido: na hora, ele não pode atrasar nem um quadro. */}
-      {plan && (
+      {scary && (
         <div aria-hidden className="lab-blink-fright" data-now={fright ?? undefined}>
           <canvas ref={face} />
         </div>
@@ -207,15 +227,24 @@ export default function BlinkLab() {
       {at === 0 && mode !== "asking" && !over && <p className={cn(fell.className, "lab-blink-title italic")}>{t("title")}</p>}
       {over && (
         <div className={cn(fell.className, "lab-blink-end")}>
-          <p className="text-[clamp(2rem,1.2rem+3.4vw,4.25rem)] italic leading-[1.02] tracking-[-0.01em]">{t(plan ? `fright.${plan.kind}` : "end")}</p>
+          <p className="text-[clamp(2rem,1.2rem+3.4vw,4.25rem)] italic leading-[1.02] tracking-[-0.01em]">{t(`ends.${over}`)}</p>
           {best > 0 && <p className="mt-4 text-[1.1875rem]">{t("best", { seconds: format.number(best, { maximumFractionDigits: 1 }) })}</p>}
+          <p className="mt-5 flex items-center gap-2.5 font-sans text-[0.9375rem]">
+            {ends.map((end) => (
+              <svg key={end} aria-hidden viewBox="0 0 40 24" className={cn("h-4 w-7", have.includes(end) ? "text-[#ffc566]" : "opacity-60")}>
+                <path d={have.includes(end) ? "M2 12Q20-6 38 12 20 30 2 12zM20 7a5 5 0 1 0 .1 0z" : "M2 10Q20 26 38 10M8 15l-3 4M20 18v5M32 15l3 4"} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+            ))}
+            <span>{t("found", { count: have.length, all: ends.length })}</span>
+          </p>
+          <p className="mt-2 max-w-[34ch] text-[1.1875rem] italic">{missing ? t(`tips.${missing}`) : t("foundAll")}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2 font-sans">
-            <button type="button" onClick={() => begin(plan ? "fright" : "calm")} className="button bg-[#f3eee2] text-[#1b1e23]">
+            <button type="button" onClick={() => begin(scary ? "fright" : "calm")} className="button bg-[#f3eee2] text-[#1b1e23]">
               <RotateCcw aria-hidden className="size-4.5" />
               {t("again")}
             </button>
-            <button type="button" onClick={() => (plan ? begin("calm") : setMode("asking"))} className="button border border-[#f3eee2]/50 text-[#f3eee2]">
-              {t(plan ? "fright.no" : "fright.other")}
+            <button type="button" onClick={() => (scary ? begin("calm") : setMode("asking"))} className="button border border-[#f3eee2]/50 text-[#f3eee2]">
+              {t(scary ? "fright.no" : "fright.other")}
             </button>
           </div>
         </div>
@@ -223,8 +252,8 @@ export default function BlinkLab() {
       <Controls>
         {/* Dá para sair da tensão a qualquer hora, sem sair da página. */}
         {!over && !fright && mode !== "asking" && (
-          <button type="button" onClick={() => (plan ? begin("calm") : setMode("asking"))} className="button border border-line bg-raised text-[0.9375rem] hover:border-quiet">
-            {t(plan ? "fright.no" : "fright.other")}
+          <button type="button" onClick={() => (scary ? begin("calm") : setMode("asking"))} className="button border border-line bg-raised text-[0.9375rem] hover:border-quiet">
+            {t(scary ? "fright.no" : "fright.other")}
           </button>
         )}
         {watched ? (
@@ -251,7 +280,7 @@ export default function BlinkLab() {
           sense={{
             ...camera,
             start() {
-              hush.current?.wake(plan ? plan.beats[at] : STORY[at]);
+              hush.current?.wake(beat);
               camera.start();
             },
           }}

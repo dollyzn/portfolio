@@ -1,5 +1,5 @@
 import { breeze, hissOf, type createSpeaker } from "../audio/speaker";
-import type { Beat } from "./dread";
+import type { Beat, End } from "./path";
 import type { Scene } from "./story";
 
 type Sound = { audio: AudioContext; out: AudioNode };
@@ -42,6 +42,19 @@ function knock({ audio, out }: Sound, pitch: number, wait: number, volume: numbe
   wood.stop(at + long);
 }
 
+/** Um pio. */
+function chirp({ audio, out }: Sound, pitch: number, wait: number) {
+  const at = audio.currentTime + wait;
+  const [voice, gain] = [audio.createOscillator(), audio.createGain()];
+  voice.frequency.setValueAtTime(pitch, at);
+  voice.frequency.exponentialRampToValueAtTime(pitch * 0.72, at + 0.11);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(0.05, at + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.13);
+  voice.connect(gain).connect(out);
+  voice.start(at);
+  voice.stop(at + 0.15);
+}
 /** Uma respiração perto demais: ar que entra curto e sai longo. */
 function breath({ audio, out }: Sound, wait: number, volume: number) {
   const at = audio.currentTime + wait;
@@ -168,12 +181,27 @@ export function createHush(speaker: ReturnType<typeof createSpeaker>) {
       key(sound, STEPS[at % STEPS.length], 0.05, 0.22);
       key(sound, STEPS[at % STEPS.length] - 12, 0.05, 0.12);
     },
-    /** Três batidas na porta, e um acorde que enfim descansa. */
-    end() {
+    /** O fim sem susto. Cada um tem o seu som, e todos descansam no mesmo acorde. */
+    end(kind: End) {
       const sound = speaker.now;
       if (!sound) return;
-      for (const wait of [1.6, 2.05, 2.5]) knock(sound, 105, wait, 0.5, 0.16);
-      for (const pitch of [38, 50, 57, 62, 66]) key(sound, pitch, 4, 0.13, 7);
+      level = 0;
+      if (kind === "guest") for (const wait of [1.6, 2.05, 2.5]) knock(sound, 105, wait, 0.5, 0.16);
+      // O ano que passou, em uma subida só.
+      if (kind === "year") [50, 54, 57, 62, 66, 69, 74, 78].forEach((pitch, at) => key(sound, pitch, 0.3 + at * 0.19, 0.13, 3));
+      // O dia: pássaros, que são só um apito curto caindo.
+      if (kind === "dawn" || kind === "straw") for (const [wait, pitch] of [[0.5, 3100], [0.68, 2700], [1.5, 3500], [1.64, 3200], [1.78, 3500], [2.9, 2900]]) chirp(sound, pitch, wait);
+      // A louça na mesa.
+      if (kind === "tea" || kind === "visit") for (const [wait, pitch] of [[0.5, 2100], [0.62, 2760], [1.5, 2340]]) knock(sound, pitch, wait, 0.09, 0.3);
+      for (const pitch of [38, 50, 57, 62, 66]) key(sound, pitch, kind === "guest" ? 4 : 2.2, 0.13, 7);
+    },
+    /** Segurou os olhos por tempo bastante: uma quinta ao longe, e o coração sossega. */
+    settle() {
+      const sound = speaker.now;
+      if (!sound) return;
+      level *= 0.4;
+      key(sound, 62, 0, 0.07, 6);
+      key(sound, 69, 0.3, 0.06, 6);
     },
     /**
      * A versão com susto. Cada piscada tem o seu som, e o coração aperta com a
