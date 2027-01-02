@@ -431,8 +431,8 @@
 
 /* Em tela muito pequena, a dica dá lugar à cena. */
 @media (max-height: 43rem) and (max-width: 24rem) {
-  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch, .lab-shadows) .lab-dock h1 + p,
-  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch, .lab-shadows) .lab-dock h1 ~ p {
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch, .lab-shadows, .lab-paper, .lab-table, .lab-beacon, .lab-fire, .lab-antipode) .lab-dock h1 + p,
+  :is(.lab-slit, .lab-duet, .lab-domino, .lab-torch, .lab-shadows, .lab-paper, .lab-table, .lab-beacon, .lab-fire, .lab-antipode) .lab-dock h1 ~ p {
     display: none;
   }
 }
@@ -5555,6 +5555,11 @@
     gap: 0.375rem;
     padding-inline: 0.625rem;
     font-size: 0.875rem;
+  }
+
+  /* Sem o ícone, cabem dois por fileira. Quem só tem o ícone fica com ele. */
+  .lab-paper .lab-controls .button:not(:has([class*="sr-only"])) > svg {
+    display: none;
   }
 }
 
