@@ -83,9 +83,13 @@ export default function PaperLab() {
   /** Quanto do pé da tela os botões cobrem agora. No computador eles ficam no canto, e a folha passa ao lado. */
   const footOf = () => {
     const [box, low] = [host.current!.getBoundingClientRect(), document.querySelector(".lab-dock")?.getBoundingClientRect()];
-    return low && box.width < 768 ? Math.min(0.55, Math.max(0, (box.bottom - low.top) / box.height)) : 0.06;
+    return low && box.height && box.width < 768 ? Math.min(0.55, Math.max(0, (box.bottom - low.top) / box.height)) : 0.06;
   };
-  const aspect = () => host.current!.clientWidth / host.current!.clientHeight;
+  /** Ao sair da página, a cena fica uns instantes sem tamanho: uma folha nascida ali teria zero de largura. */
+  const aspect = () => {
+    const { clientWidth, clientHeight } = host.current!;
+    return clientWidth && clientHeight ? clientWidth / clientHeight : innerWidth / innerHeight;
+  };
   const seat = (list: readonly { info: Saved }[]) => band.current?.seat(list.map(({ info }) => ({ id: info.id, gait: info.gait, size: info.tall })));
   const settle = (next: typeof beasts) => {
     crew.current = next;

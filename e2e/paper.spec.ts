@@ -161,3 +161,11 @@ test("sem câmera, dá para desenhar, e uma foto enviada vira bicho", async ({ p
   await page.getByRole("button", { name: "2 bichos" }).click();
   await expect(page.getByRole("group", { name: "Como o bicho 2 se move" }).getByRole("button", { name: "Nada" })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("quem sai no instante em que a folha nasce não deixa um desenho sem tamanho para trás", async ({ page }) => {
+  // O próprio `page` falha com qualquer aviso da placa de vídeo.
+  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.head.insertAdjacentHTML("beforeend", "<style>.lab-stage, .lab-dock { display: none !important }</style>")));
+  await page.goto("/lab/papel-vivo");
+  await expect(page.locator(".lab-stage canvas").first()).toBeAttached();
+  await page.waitForTimeout(1500);
+});
