@@ -3054,6 +3054,78 @@
           "caption": "As linhas são o esqueleto que o desenho ganhou: dourado é perna ou asa, e o círculo apagado é para onde ele quer ir.",
           "sheet": "folha"
         }
+      },
+      "table": {
+        "title": "Mesa de som",
+        "line": "Aponte a câmera para a mesa: a caneca, a chave e a tampinha viram uma banda de deep house.",
+        "metaDescription": "A câmera olha para a sua mesa, e objetos comuns viram um instrumento: mover muda a música, girar mexe no filtro, e dois juntos conversam. Tudo no aparelho.",
+        "hint": "Arraste um objeto. Gire pela bolinha em volta dele. Chegue dois perto um do outro.",
+        "hintTouch": "Arraste um objeto. Gire pela bolinha em volta dele. Chegue dois perto um do outro.",
+        "scene": "{count, plural, =0 {Uma mesa de madeira vazia e em silêncio.} one {Uma mesa de madeira no escuro. Um objeto toca e acende a mesa em volta dele.} other {Uma mesa de madeira no escuro. # objetos tocam juntos, e cada um acende a mesa em volta dele.}}",
+        "sceneCamera": "{count, plural, =0 {A imagem da sua mesa, à espera do primeiro objeto.} one {A imagem da sua mesa. Um objeto está tocando.} other {A imagem da sua mesa. # objetos estão tocando.}}",
+        "handleToy": "{name}: {part}. Setas movem, Q e E giram, Delete tira da mesa, Enter troca o som.",
+        "handle": "{name}: {part}. Enter troca o som, Delete esquece.",
+        "handleGone": "{name}: {part}. Está fora da mesa, em silêncio.",
+        "object": "Objeto {number}",
+        "toys": {
+          "cap": "Tampinha",
+          "eraser": "Borracha",
+          "mug": "Caneca",
+          "key": "Chave",
+          "pencil": "Lápis",
+          "button": "Botão",
+          "spoon": "Colher",
+          "orange": "Laranja"
+        },
+        "parts": {
+          "kick": "Bumbo",
+          "bass": "Baixo",
+          "chords": "Acordes",
+          "hat": "Pratos",
+          "piano": "Piano",
+          "clap": "Palmas",
+          "organ": "Órgão",
+          "voice": "Voz"
+        },
+        "tray": "Pôr e tirar da mesa",
+        "choose": "Som de {name}",
+        "takeOff": "Tirar da mesa",
+        "forget": "Esquecer",
+        "close": "Fechar",
+        "why": "Aponte a câmera para a sua mesa. Os objetos que estão nela viram a banda.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada. Nada fica guardado.",
+        "without": "Dá para tocar com os objetos desta mesa desenhada.",
+        "guide": {
+          "first": "Apoie o celular na beirada, olhando a mesa de cima.",
+          "second": "Deixe os objetos separados um do outro.",
+          "third": "Toque em cada um, aqui na tela."
+        },
+        "words": {
+          "place": "Apoie o celular olhando a mesa de cima.",
+          "touch": "Toque em um objeto, aqui na tela.",
+          "dark": "Está escuro. Acenda uma luz.",
+          "moved": "A câmera mexeu. Achando tudo de novo.",
+          "unsure": "Não vi onde esse objeto termina. Afaste dos outros ou use um de outra cor.",
+          "faint": "Esse quase some na mesa. Se ele se perder, tente um de outra cor.",
+          "full": "A banda está completa, com {count} objetos."
+        },
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filmed": "Vídeo pronto",
+        "filmNote": "Feito neste aparelho. Com a câmera ligada, a sua mesa aparece nele.",
+        "keep": "Guardar",
+        "discard": "Descartar",
+        "file": "mesa-de-som",
+        "behind": {
+          "idea": "Batucar na mesa todo mundo já fez. Aqui a mesa responde, com as coisas que já estavam nela.",
+          "how": "Um toque separa o objeto da mesa pela cor e pela borda, e ele vira umas duzentas amostras de cor. A cada leitura, essas amostras são encaixadas de novo na imagem, em todo lugar e em todo ângulo possível. A posição escolhe a frase, o giro mexe no filtro, e a distância diz quem conversa com quem.",
+          "hard": "A mão passa na frente o tempo todo, e uma chave não pode virar caneta quando as duas somem juntas.",
+          "fix": "Só a parte que melhor encaixa conta, então meio objeto tapado ainda é ele. Um pedaço que entra pela borda da imagem é braço, e o que está debaixo dele continua tocando. Quem volta só é reconhecido se nenhum outro sumido encaixar melhor ali."
+        },
+        "xray": {
+          "caption": "A linha dourada é o contorno que ele aprendeu, e a porcentagem é o quanto o objeto ainda encaixa nela. Os quadradinhos são o que mudou na mesa.",
+          "stranger": "ainda não apresentado"
+        }
       }
     },
     "warming": "Preparando a leitura",

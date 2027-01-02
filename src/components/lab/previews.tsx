@@ -994,4 +994,46 @@ function PaperPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+function TablePreview() {
+  const waves = (x: number, y: number, size: number, ink: string, wait: string) => (
+    <g stroke={ink} fill="none">
+      {[0, 1].map((at) => (
+        <circle key={at} className="lab-table-wave" cx={x} cy={y} r={size} strokeWidth="5" style={{ animationDelay: `calc(${wait} - ${at * 0.98}s)` }} />
+      ))}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        {[["a", "#ffb42e"], ["b", "#ff5a36"], ["c", "#6fe9ff"]].map(([id, ink]) => (
+          <radialGradient key={id} id={`table-${id}`}>
+            <stop offset=".35" stopColor={ink} stopOpacity=".75" />
+            <stop offset="1" stopColor={ink} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
+      <rect width="600" height="380" fill="#3a2417" />
+      <path d="M0 96H600M0 190H600M0 286H600" stroke="#24150c" strokeWidth="4" />
+      <path d="M0 40q150 18 300 2t300 8M0 142q180-20 330 0t270-6M0 236q120 16 320 0t280 8M0 336q200-18 380 0t220-4" stroke="#553621" strokeWidth="3" fill="none" />
+      <circle cx="236" cy="168" r="210" fill="url(#table-a)" />
+      <circle cx="96" cy="292" r="120" fill="url(#table-b)" />
+      <circle cx="468" cy="236" r="170" fill="url(#table-c)" />
+      {waves(236, 168, 120, "#ffd68a", "0s")}
+      {waves(96, 292, 60, "#ff9a80", "-.5s")}
+      {waves(468, 236, 90, "#b5f4ff", "-.25s")}
+      <path d="M322 172H352" stroke="#2f7f86" strokeWidth="34" strokeLinecap="round" />
+      <circle cx="236" cy="168" r="90" fill="#3a8a90" />
+      <circle cx="236" cy="168" r="78" fill="#a9d4d3" />
+      <circle cx="238" cy="172" r="69" fill="#4a2815" />
+      <ellipse cx="214" cy="146" rx="22" ry="10" fill="#fff" opacity=".22" transform="rotate(-34 214 146)" />
+      <circle cx="96" cy="292" r="36" fill="#c93a2b" stroke="#8d2318" strokeWidth="7" strokeDasharray="6 5" />
+      <path d="M96 270l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#f6dfb8" />
+      <g transform="rotate(-24 468 236)" fill="#d8ab47">
+        <path fillRule="evenodd" d="M414 202a34 34 0 1 0 .1 0zM402 226a10 10 0 1 1-.1 0z" />
+        <path d="M440 226H548l8 10-8 12h-8l-8-9-10 16-10-14-10 11-10-11H440z" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, table: TablePreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

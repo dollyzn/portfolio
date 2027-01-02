@@ -3054,6 +3054,78 @@
           "caption": "The lines are the skeleton the drawing was given: gold is a leg or a wing, and the faint circle is where it wants to go.",
           "sheet": "page"
         }
+      },
+      "table": {
+        "title": "Sound table",
+        "line": "Point the camera at your table: the mug, the key and the bottle cap become a deep house band.",
+        "metaDescription": "The camera looks at your table and ordinary objects become an instrument: moving changes the music, turning works the filter, and two together talk. All on your device.",
+        "hint": "Drag an object. Turn it by the dot around it. Bring two close together.",
+        "hintTouch": "Drag an object. Turn it by the dot around it. Bring two close together.",
+        "scene": "{count, plural, =0 {A wooden table, empty and silent.} one {A wooden table in the dark. One object plays and lights the table around it.} other {A wooden table in the dark. # objects play together, and each one lights the table around it.}}",
+        "sceneCamera": "{count, plural, =0 {The picture of your table, waiting for the first object.} one {The picture of your table. One object is playing.} other {The picture of your table. # objects are playing.}}",
+        "handleToy": "{name}: {part}. Arrows move, Q and E turn, Delete takes it off, Enter changes the sound.",
+        "handle": "{name}: {part}. Enter changes the sound, Delete forgets it.",
+        "handleGone": "{name}: {part}. It is off the table, silent.",
+        "object": "Object {number}",
+        "toys": {
+          "cap": "Bottle cap",
+          "eraser": "Eraser",
+          "mug": "Mug",
+          "key": "Key",
+          "pencil": "Pencil",
+          "button": "Button",
+          "spoon": "Spoon",
+          "orange": "Orange"
+        },
+        "parts": {
+          "kick": "Kick",
+          "bass": "Bass",
+          "chords": "Chords",
+          "hat": "Hats",
+          "piano": "Piano",
+          "clap": "Claps",
+          "organ": "Organ",
+          "voice": "Voice"
+        },
+        "tray": "Put on and take off the table",
+        "choose": "Sound of {name}",
+        "takeOff": "Take off",
+        "forget": "Forget",
+        "close": "Close",
+        "why": "Point the camera at your table. The objects on it become the band.",
+        "privacy": "The picture is read on this device and never sent. Nothing is kept.",
+        "without": "You can play with the objects on this drawn table.",
+        "guide": {
+          "first": "Prop the phone at the edge, looking down at the table.",
+          "second": "Keep the objects apart from each other.",
+          "third": "Tap each one, here on the screen."
+        },
+        "words": {
+          "place": "Prop the phone so it looks down at the table.",
+          "touch": "Tap an object, here on the screen.",
+          "dark": "It is dark. Turn on a light.",
+          "moved": "The camera moved. Finding everything again.",
+          "unsure": "I could not see where that object ends. Move it away from the others or use one in another colour.",
+          "faint": "That one almost blends into the table. If it gets lost, try another colour.",
+          "full": "The band is complete, with {count} objects."
+        },
+        "film": "Record video",
+        "stopFilm": "Stop recording",
+        "filmed": "Video ready",
+        "filmNote": "Made on this device. With the camera on, your table shows in it.",
+        "keep": "Keep",
+        "discard": "Discard",
+        "file": "sound-table",
+        "behind": {
+          "idea": "Everyone has drummed on a table. Here the table answers, with the things that were already on it.",
+          "how": "A tap separates the object from the table by colour and edge, and it becomes some two hundred colour samples. On each reading, those samples are fitted back into the picture, in every place and at every angle. Position picks the phrase, turning works the filter, and distance says who talks to whom.",
+          "hard": "Hands cross the view all the time, and a key must not turn into a pen when both disappear together.",
+          "fix": "Only the best fitting part counts, so an object half covered is still itself. A shape that comes in from the edge of the picture is an arm, and whatever is under it keeps playing. Something that comes back is only recognised if no other missing object fits better there."
+        },
+        "xray": {
+          "caption": "The golden line is the outline it learned, and the percentage is how well the object still fits it. The small squares are what changed on the table.",
+          "stranger": "not introduced yet"
+        }
       }
     },
     "warming": "Getting ready",
