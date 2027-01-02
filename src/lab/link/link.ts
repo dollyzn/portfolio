@@ -56,7 +56,7 @@ type Options<M> = {
   socket?(url: string): WebSocket;
 };
 
-const meetingUrl = () => Object.assign(new URL(MEETING_PATH, location.href), { protocol: location.protocol === "https:" ? "wss:" : "ws:" }).href;
+export const meetingUrl = () => Object.assign(new URL(MEETING_PATH, location.href), { protocol: location.protocol === "https:" ? "wss:" : "ws:" }).href;
 
 export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url, socket: dial = (to) => new WebSocket(to) }: Options<M>) {
   const clear: LinkView = { state: "off", why: null, room: null, code: null, path: null, want: "auto", first: false };

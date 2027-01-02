@@ -1,6 +1,6 @@
 /** Tudo aqui parte só de intervalos, em milissegundos. Nenhuma tecla é conhecida. */
 
-export const KEYS = 40;
+export const KEYS = 30;
 /** Uma pausa deste tamanho vira cicatriz. */
 export const PAUSE = 900;
 const SCARS = 5;

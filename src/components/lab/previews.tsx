@@ -733,4 +733,164 @@ function CansPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** O campo no escuro: cada luz no seu tempo, e o capim que aparece com elas. */
+function FirefliesPreview() {
+  const flies = [[300, 196, 1, 2.4, "#dcff5c"], [120, 128, 0.62, 2.9, "#ffcf52"], [214, 84, 0.46, 3.3, "#9dff7a"], [404, 92, 0.5, 2.7, "#ffa94d"], [498, 142, 0.66, 3.1, "#7dffc8"]] as const;
+  const grass = Array.from({ length: 46 }, (_, at) => {
+    const [x, tall, lean] = [at * 13.5 - 4, 74 + ((at * 53) % 88), ((at * 29) % 44) - 22];
+    return `M${x - 5} 384Q${x + lean * 0.2} ${384 - tall * 0.6} ${x + lean} ${384 - tall}Q${x + lean * 0.3 + 4} ${384 - tall * 0.55} ${x + 6} 384Z`;
+  }).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        {flies.map(([x, , , , tint]) => (
+          <radialGradient key={x} id={`fly-${x}`}>
+            <stop offset="0" stopColor="#fffde0" />
+            <stop offset="0.14" stopColor={tint} />
+            <stop offset="0.45" stopColor={tint} stopOpacity="0.28" />
+            <stop offset="1" stopColor={tint} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
+      <rect width="600" height="380" fill="#06141c" />
+      <path d="M0 214q40-54 92-34 34-46 88-20 40-40 96-6 52-44 104-4 46-36 98 6 52-26 122 22v202H0z" fill="#04100f" />
+      <path d={grass} fill="#0d2a1c" />
+      {flies.map(([x, y, size, pace, tint]) => (
+        <g key={x} className="lab-fireflies-glow" style={{ "--pace": `${pace}s` } as React.CSSProperties}>
+          <circle cx={x} cy={y} r={150 * size} fill={`url(#fly-${x})`} opacity="0.75" />
+          <clipPath id={`grass-${x}`}>
+            <circle cx={x} cy={y + 60 * size} r={170 * size} />
+          </clipPath>
+          <path d={grass} fill={tint} opacity="0.34" clipPath={`url(#grass-${x})`} />
+        </g>
+      ))}
+      <path d="M262 384Q282 290 318 214Q302 300 284 384Z" fill="#8fb53c" />
+      <g transform="translate(302 200) rotate(-26)">
+        <path d="M-30 4Q-8-14 14-2L10 8Q-10 14-30 4Z" fill="#17110b" />
+        <ellipse cx="15" cy="0" rx="9" ry="7.500" fill="#e9d9a0" />
+        <circle cx="15" cy="0" r="3.500" fill="#c4452c" />
+        <circle cx="25" cy="1" r="5" fill="#17110b" />
+        <path d="M28-2q8-9 15-8M28 0q9-4 16 0" stroke="#17110b" strokeWidth="1.500" fill="none" />
+        <ellipse cx="-24" cy="6" rx="9" ry="6" fill="#f4ffb0" />
+      </g>
+    </svg>
+  );
+}
+
+/** O disco visto de cima, com um sol desenhado nele, e o braço que lê do selo à borda. */
+function VinylPreview() {
+  const rays = Array.from({ length: 8 }, (_, at) => {
+    const [angle, far] = [(at / 8) * Math.PI * 2, at % 2 ? 150 : 122];
+    return `M${(Math.cos(angle) * 96).toFixed(1)} ${(Math.sin(angle) * 96).toFixed(1)}L${(Math.cos(angle + 0.14) * far).toFixed(1)} ${(Math.sin(angle + 0.14) * far).toFixed(1)}`;
+  }).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="var(--page)" />
+      <circle cx="306" cy="200" r="176" fill="#000" opacity="0.16" />
+      <circle cx="300" cy="190" r="174" fill="var(--vinyl-dark)" />
+      <g transform="translate(300 190)">
+        <g className="lab-vinyl-spin">
+          <circle r="168" fill="var(--vinyl-disc)" />
+          <g fill="none" stroke="var(--vinyl-groove)" strokeWidth="1.5">
+            {[66, 82, 98, 114, 130, 146, 160].map((r) => (
+              <circle key={r} r={r} />
+            ))}
+          </g>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <circle r="58" stroke="var(--vinyl-drums)" strokeWidth="7" strokeDasharray="0 11.400" />
+            <path d="M78 0Q88 44 52 58 30 92 0 78 -46 88 -58 52 -92 30 -78 0 -88 -46 -52 -58 -30 -92 0 -78 46 -88 58 -52 92 -30 78 0Z" stroke="var(--vinyl-bass)" strokeWidth="11" />
+            <path d={rays} stroke="var(--vinyl-piano)" strokeWidth="9" />
+            <path d="M-108-20A110 110 0 0 1-20-108M-116-20A118 118 0 0 1-20-116M-100-20A102 102 0 0 1-20-100" stroke="var(--vinyl-chords)" strokeWidth="3.500" />
+            <circle r="158" stroke="var(--vinyl-drums)" strokeWidth="9" strokeDasharray="0 124" />
+          </g>
+          <circle r="42" fill="var(--vinyl-label)" />
+          <path d="M-22-12h44M-14 14h28" stroke="var(--vinyl-dark)" strokeWidth="4" strokeLinecap="round" />
+          <circle r="5" fill="var(--vinyl-dark)" />
+        </g>
+      </g>
+      <g transform="translate(300 190) rotate(-35)">
+        <rect x="44" y="-6" width="158" height="12" rx="6" fill="var(--vinyl-dark)" />
+        {[58, 72, 86, 100, 114, 128, 142, 156].map((x, at) => (
+          <circle key={x} cx={x} r={at === 2 || at === 6 ? 5 : 2.6} fill={at === 2 ? "var(--vinyl-piano)" : at === 6 ? "var(--vinyl-drums)" : "#ffe9a8"} />
+        ))}
+        <circle cx="202" r="13" fill="#ffe9a8" />
+        <circle cx="202" r="5" fill="var(--vinyl-dark)" />
+      </g>
+    </svg>
+  );
+}
+
+/** Uma caneca acordada olha para a pera, que dorme. */
+function LivingPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" className="fill-[#8dcabd] dark:fill-[#2c2347]" />
+      <path d="M60 0h130L120 190H-10ZM210 0h130L270 190H140Z" className="fill-[#fff8d8]/40 dark:fill-[#ffb25c]/15" />
+      <rect y="292" width="600" height="88" className="fill-[#f6d9ae] dark:fill-[#5c3733]" />
+      <ellipse cx="262" cy="332" rx="160" ry="14" opacity="0.18" />
+      <ellipse cx="482" cy="330" rx="70" ry="9" opacity="0.18" />
+      <path d="M352 150q88-22 88 50t-98 66" fill="none" stroke="#a92d1d" strokeWidth="30" strokeLinecap="round" />
+      <path d="M118 84H362C362 230 360 290 350 308Q342 330 306 330H174Q138 330 130 308C120 290 118 230 118 84Z" fill="#dc4a34" />
+      <path d="M118 84H152C152 230 156 300 176 330H174Q138 330 130 308C120 290 118 230 118 84Z" fill="#f27b64" />
+      <ellipse cx="240" cy="84" rx="122" ry="20" fill="#f6836c" />
+      <ellipse cx="240" cy="85" rx="108" ry="14" fill="#3a1a10" />
+      <g className="lab-living-blink">
+        <circle cx="192" cy="176" r="39" fill="#fffaf0" stroke="#5a150c" strokeWidth="6" />
+        <circle cx="288" cy="176" r="39" fill="#fffaf0" stroke="#5a150c" strokeWidth="6" />
+        <g className="lab-living-look">
+          <circle cx="197" cy="179" r="21" fill="#7a4a22" />
+          <circle cx="283" cy="179" r="21" fill="#7a4a22" />
+          <circle cx="197" cy="179" r="11" fill="#12080a" />
+          <circle cx="283" cy="179" r="11" fill="#12080a" />
+          <circle cx="190" cy="171" r="6" fill="#fff" />
+          <circle cx="276" cy="171" r="6" fill="#fff" />
+        </g>
+      </g>
+      <path d="M168 124q24-16 46-4M266 120q24-12 46 4" fill="none" stroke="#5a150c" strokeWidth="9" strokeLinecap="round" />
+      <path d="M190 240q50 14 100 0-8 62-50 62t-50-62Z" fill="#3a0a12" stroke="#5a150c" strokeWidth="7" strokeLinejoin="round" />
+      <path d="M204 246q36 9 72 0l-3 12q-33 9-66 0Z" fill="#fff8ea" />
+      <path d="M212 288q28-22 56 0-12 12-28 12t-28-12Z" fill="#e0606a" />
+      <path d="M482 178c20 0 24 22 27 40 5 22 33 32 33 68 0 30-26 42-60 42s-60-12-60-42c0-36 28-46 33-68 3-18 7-40 27-40Z" fill="#bcc645" />
+      <path d="M482 178q0-18 12-28" fill="none" stroke="#4b2e17" strokeWidth="6" strokeLinecap="round" />
+      <path d="M448 264q14 10 28 0M490 264q14 10 28 0" fill="none" stroke="#4d5a14" strokeWidth="5" strokeLinecap="round" />
+      <path d="M474 294q9 5 18 0" fill="none" stroke="#4d5a14" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A mesa no escuro, acesa só pela onda do quique, e quem espera do outro lado. */
+function PongPreview() {
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" className="fill-[#0f4350] dark:fill-[#04060a]" />
+      <g fill="none" stroke="#ffb04a" strokeLinecap="round" opacity="0.5">
+        <path d="M40 346L214 176H386L560 346Z" strokeWidth="5" />
+        <path d="M300 346V176" strokeWidth="3.500" />
+      </g>
+      <path d="M128 236H472M128 212H472" stroke="#dff6ff" strokeWidth="2.500" opacity="0.55" />
+      <g fill="none" stroke="#ffb04a">
+        <ellipse className="lab-pong-wave" cx="352" cy="292" rx="190" ry="62" strokeWidth="7" />
+        <ellipse className="lab-pong-wave" cx="352" cy="292" rx="190" ry="62" strokeWidth="7" />
+      </g>
+      <circle cx="352" cy="286" r="10" fill="#fffaf0" />
+      <g fill="#8fdcf8">
+        <ellipse cx="268" cy="106" rx="24" ry="26" />
+        <ellipse cx="332" cy="106" rx="24" ry="26" />
+      </g>
+      <g className="lab-pong-eyes" fill="#04060a">
+        <circle cx="270" cy="112" r="12" />
+        <circle cx="334" cy="112" r="12" />
+      </g>
+      <g fill="#dfe9ef" opacity="0.5">
+        <circle cx="92" cy="84" r="7" />
+        <circle cx="112" cy="84" r="7" />
+        <circle cx="492" cy="62" r="8" />
+        <circle cx="515" cy="62" r="8" />
+        <circle cx="436" cy="118" r="6" />
+        <circle cx="453" cy="118" r="6" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

@@ -7,6 +7,7 @@ import { PREVIEWS } from "@/components/lab/previews";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
 import { HoverLink } from "@/components/site/hover-link";
 import { Panel } from "@/components/site/panel";
+import { Link } from "@/i18n/navigation";
 import { localeOf, type LocaleParams } from "@/i18n/locale";
 import { EXPERIMENTS, sensesOf, type ExperimentId, type SenseId } from "@/lab/experiments";
 import { pageMetadata } from "@/lib/metadata";
@@ -60,6 +61,11 @@ export default async function LabPage({ params }: LocaleParams) {
       <NextIntlClientProvider messages={{ lab: { ...lab, items: {} } } as never}>
         <Gallery cards={cards} titles={titles} />
       </NextIntlClientProvider>
+      <p className="mt-14 text-soft">
+        <Link href="/lab/creditos" className="link py-2">
+          {t("behind.credits")}
+        </Link>
+      </p>
     </Panel>
   );
 }

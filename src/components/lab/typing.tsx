@@ -20,6 +20,10 @@ const INKS: Record<"light" | "dark", Ink> = {
   light: { paper: "#ece5d3", ink: "#1d1a33", glow: 0 },
   dark: { paper: "#07090a", ink: "#c6ff3a", glow: 1 },
 };
+/** O exemplo que se carimba sozinho na abertura: um ritmo qualquer, em ms, com alguma irregularidade. */
+const DEMO = Array.from({ length: 24 }, (_, at) => 150 + Math.round(Math.sin(at * 2.3) * 70 + Math.sin(at * 0.9) * 45));
+/** Entre um carimbo e outro do exemplo, em ms: a digital inteira aparece em pouco mais de um segundo. */
+const DEMO_BEAT = 50;
 /** Só para escrever o nome do arquivo e a legenda: o papel salvo tem sempre a mesma cara. */
 const FILE = "digital-do-teclado.png";
 
@@ -82,14 +86,31 @@ export default function TypingLab() {
       ink: INKS[tone],
       still,
       frame(width, height) {
-        const narrow = width < 768;
-        const tall = narrow ? Math.min(height - 350, width * 1.12) : Math.min(height * 0.84, width * 0.6);
-        return { x: (width - tall * 0.8) / 2, y: narrow ? height - 172 - tall : (height - tall) / 2, height: tall };
+        if (width >= 768) {
+          const tall = Math.min(height * 0.84, width * 0.6);
+          return { x: (width - tall * 0.8) / 2, y: (height - tall) / 2, height: tall };
+        }
+        // Em pé, o dedo cabe entre o texto de cima e os botões, que mudam de tamanho no fim.
+        const foot = (document.querySelector(".lab-dock")?.getBoundingClientRect().top ?? height) - node.getBoundingClientRect().top - 12;
+        const tall = Math.min(foot - 178, width * 1.12);
+        return { x: (width - tall * 0.8) / 2, y: height - foot, height: tall };
       },
     });
+    // Uma folha vazia não explica nada: um exemplo se carimba sozinho, e a primeira tecla o apaga.
+    let at = 0;
+    const demo = setInterval(() => {
+      const gap = DEMO[at++];
+      print.press(seedOf(Math.round((at / DEMO.length) * (KEYS - 1)), gap), mouldOf(rhythmOf(DEMO)), [], at === DEMO.length);
+      if (at === DEMO.length) clearInterval(demo);
+    }, DEMO_BEAT);
     return {
       ...print,
+      clear() {
+        clearInterval(demo);
+        print.clear();
+      },
       stop() {
+        clearInterval(demo);
         print.stop();
         speaker.stop();
       },
@@ -102,6 +123,7 @@ export default function TypingLab() {
     if (!engine.current || done) return;
     if (!last.current) {
       last.current = time;
+      engine.current.clear();
       setStarted(true);
       click.current(false);
       return;
@@ -157,9 +179,10 @@ export default function TypingLab() {
         <p className={cn(typed.className, "lab-typing-ask")}>
           <span className="pointer-coarse:hidden">{t("ask")}</span>
           <span className="pointer-fine:hidden">{t("askTouch")}</span>
+          {!past && <small>{t("sample")}</small>}
         </p>
       )}
-      <div className={cn(typed.className, "lab-typing-card")}>
+      <div className={cn(typed.className, "lab-typing-card")} hidden={!started}>
         <p className="tabular-nums">{t("count", { count: Math.min(KEYS, gaps.length + Number(started)), total: KEYS })}</p>
         {/* A única coisa que o site ficou sabendo: a distância entre uma tecla e outra. */}
         <svg viewBox="0 0 240 26" className="mt-2 h-6.5 w-60 max-w-full" aria-hidden>

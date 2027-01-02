@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { LogoMark } from "@/components/ui/icons";
 import { fontPath } from "@/fonts/path";
 import type { AppLocale, AppPath } from "@/i18n/routing";
-import { experimentAt, slugOf } from "@/lab/experiments";
+import { experimentAt, EXPERIMENTS, slugOf } from "@/lab/experiments";
 import { site } from "@/lib/site";
 import { SHARE_SIZE } from "./file";
 
@@ -25,12 +25,16 @@ const TEXTS = {
   "/contato": "contact",
   "/colofao": "colophon",
   "/lab": "lab",
-} as const satisfies Record<Exclude<AppPath, "/" | `/lab/${string}`>, string>;
+  "/lab/creditos": "credits",
+} as const satisfies Record<Exclude<AppPath, "/" | (typeof EXPERIMENTS)[number]["path"]>, string>;
+
+const sceneOf = (path: AppPath) => (path.startsWith("/lab/") ? experimentAt(slugOf(path)) : undefined);
 
 async function wordsOf(locale: AppLocale, path: Exclude<AppPath, "/">) {
-  const experiment = path.startsWith("/lab/") && experimentAt(slugOf(path));
+  const experiment = sceneOf(path);
   const t = await getTranslations({ locale, namespace: experiment ? `lab.items.${experiment.id}` : TEXTS[path as keyof typeof TEXTS] });
-  return { title: t("title"), body: t("metaDescription") };
+  // A cena já explica metade: ao lado dela basta a frase do cartão da galeria.
+  return { title: t("title"), body: t(experiment ? "line" : "metaDescription") };
 }
 
 /** Fotos das próprias telas. O gerador não lê webp. */
@@ -59,7 +63,8 @@ function Words({ title, body, width }: { title: string; body: string; width: num
 export async function renderShare(locale: AppLocale, path: AppPath) {
   const meta = await getTranslations({ locale, namespace: "meta" });
   const { title, body } = path === "/" ? { title: site.name, body: `${meta("role")}. ${meta("ogBody")}` } : await wordsOf(locale, path);
-  const name = PICTURES[path];
+  const scene = sceneOf(path);
+  const name = scene ? `lab/${scene.id}` : PICTURES[path];
   const image = name && (await picture(name));
 
   const frame = (children: ReactNode) => <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", background: PAGE, color: INK, fontFamily: "Geist" }}>{children}</div>;
@@ -67,6 +72,14 @@ export async function renderShare(locale: AppLocale, path: AppPath) {
   /* eslint-disable @next/next/no-img-element, jsx-a11y/alt-text -- isto vira uma imagem, não uma página */
   const layout = !image ? (
     frame(<Words title={title} body={body} width={940} />)
+  ) : scene ? (
+    frame(
+      <>
+        <img src={image} width={760} height={630} style={{ position: "absolute", left: 440, top: 0 }} />
+        <div style={{ position: "absolute", left: 440, top: 0, width: 760, height: 630, background: "linear-gradient(to right, rgba(14,14,16,1) 4%, rgba(14,14,16,0.8) 18%, rgba(14,14,16,0) 46%)" }} />
+        <Words title={title} body={body} width={580} />
+      </>,
+    )
   ) : path.startsWith("/mira") ? (
     frame(
       <>

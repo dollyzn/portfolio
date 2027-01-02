@@ -1,22 +1,31 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowRight, LoaderCircle, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, LoaderCircle, ScanLine, Volume2, VolumeX } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { Behind } from "@/components/lab/behind";
 import { SENSE_ICONS } from "@/components/lab/sense-icons";
+import { TourGuide, TourNext, useVisiting, type Visit } from "@/components/lab/tour";
 import type { Sense } from "@/components/lab/use-sense";
+import { useXray } from "@/components/lab/xray";
 import { Link } from "@/i18n/navigation";
 import type { AppPath } from "@/i18n/routing";
-import type { SenseId } from "@/lab/experiments";
+import type { ExperimentId, SenseId } from "@/lab/experiments";
 import { TROUBLES, type Trouble } from "@/lab/senses/sense";
 import { soundFlag } from "@/lab/audio/speaker";
+import { xray } from "@/lab/xray";
 import { cn } from "@/lib/utils";
 
-/** O canto de cima à direita: som e próximo experimento. */
-export function StageTools({ next, sound }: { next: { href: AppPath; title: string }; sound?: boolean }) {
+/** O canto de cima à direita: som, raio X, como foi feito e próximo experimento. */
+export function StageTools({ id, next, sound, plate, visit }: { id: ExperimentId; next: { href: AppPath; title: string }; /** O lugar deste na visita guiada, se ele faz parte dela. */ visit?: Visit; sound?: boolean; /** Este experimento tem raio X. */ plate?: boolean }) {
   const t = useTranslations("lab");
   const on = useSyncExternalStore(soundFlag.subscribe, soundFlag.read, () => true);
+  const seeing = useXray();
+  const touring = useVisiting() && !!visit;
+  useEffect(() => () => xray.write(false), [id]);
   return (
+    <>
+    {touring && <TourGuide {...visit} />}
     <div data-lab-tools className="absolute right-2 top-2 z-3 flex items-center sm:right-4 sm:top-4">
       {sound && (
         <button type="button" onClick={() => soundFlag.write(!on)} className="icon-button hover:bg-ink/10">
@@ -24,11 +33,23 @@ export function StageTools({ next, sound }: { next: { href: AppPath; title: stri
           <span className="sr-only">{on ? t("mute") : t("unmute")}</span>
         </button>
       )}
-      <Link href={next.href} className="flex min-h-11 items-center gap-2 rounded-full px-3 text-[0.9375rem] transition-colors hover:bg-ink/10">
-        <span className="max-sm:sr-only">{t("next", { title: next.title })}</span>
-        <ArrowRight aria-hidden className="size-4.5" />
-      </Link>
+      {plate && (
+        <button type="button" aria-pressed={seeing} onClick={() => xray.write(!seeing)} title={t("xray")} className="icon-button hover:bg-ink/10 aria-pressed:bg-ink aria-pressed:text-raised">
+          <ScanLine aria-hidden className="size-5" />
+          <span className="sr-only">{t("xray")}</span>
+        </button>
+      )}
+      <Behind id={id} />
+      {touring ? (
+        <TourNext next={visit.next} />
+      ) : (
+        <Link href={next.href} className="flex min-h-11 items-center gap-2 rounded-full px-3 text-[0.9375rem] transition-colors hover:bg-ink/10">
+          <span className="max-sm:sr-only">{t("next", { title: next.title })}</span>
+          <ArrowRight aria-hidden className="size-4.5" />
+        </Link>
+      )}
     </div>
+    </>
   );
 }
 

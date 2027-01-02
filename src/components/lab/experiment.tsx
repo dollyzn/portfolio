@@ -10,9 +10,12 @@ import type { ExperimentId } from "@/lab/experiments";
 function Loading() {
   const t = useTranslations("lab");
   return (
-    <p role="status" className="absolute inset-0 grid place-items-center text-ink">
-      {t("opening")}
-    </p>
+    <div className="absolute inset-0 grid place-items-center">
+      {/* A cor da página é da cena, e nem sempre combina com a do texto: ele traz a própria. */}
+      <p role="status" className="rounded-full bg-raised px-5 py-2.5 text-ink">
+        {t("opening")}
+      </p>
+    </div>
   );
 }
 
@@ -48,6 +51,10 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   fold: dynamic(() => import("./fold"), { ssr: false, loading: Loading }),
   cans: dynamic(() => import("./cans"), { ssr: false, loading: Loading }),
   train: dynamic(() => import("./train"), { ssr: false, loading: Loading }),
+  fireflies: dynamic(() => import("./fireflies"), { ssr: false, loading: Loading }),
+  vinyl: dynamic(() => import("./vinyl"), { ssr: false, loading: Loading }),
+  living: dynamic(() => import("./living"), { ssr: false, loading: Loading }),
+  pong: dynamic(() => import("./pong"), { ssr: false, loading: Loading }),
   kintsugi: dynamic(() => import("./kintsugi"), { ssr: false, loading: Loading }),
 };
 

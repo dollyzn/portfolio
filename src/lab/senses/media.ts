@@ -17,8 +17,8 @@ async function openMedia(constraints: MediaStreamConstraints, { signal, lost }: 
 
 export type Camera = Sensor & { video: HTMLVideoElement };
 
-export async function openCamera(opening: Pick<Opening, "signal" | "lost">, facing: "user" | "environment" = "user"): Promise<Camera> {
-  const { stream, stop } = await openMedia({ video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } }, opening);
+export async function openCamera(opening: Pick<Opening, "signal" | "lost">, facing: "user" | "environment" = "user", [width, height] = [640, 480]): Promise<Camera> {
+  const { stream, stop } = await openMedia({ video: { facingMode: facing, width: { ideal: width }, height: { ideal: height }, frameRate: { ideal: 30 } } }, opening);
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;

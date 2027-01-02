@@ -14,6 +14,8 @@ type Experiment = {
   deep?: boolean;
   /** Para duas pessoas ou dois aparelhos: `best` é onde ele foi feito para isso, e `can`, onde é um extra. */
   pair?: "best" | "can";
+  /** Tem o raio X: mostra, ao vivo, o que acontece por baixo. */
+  xray?: boolean;
 };
 
 /**
@@ -21,10 +23,14 @@ type Experiment = {
  * vizinhos com cor, sentido e ritmo diferentes. O endereço em português é o nome do arquivo interno.
  */
 export const EXPERIMENTS = [
-  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can" },
+  { id: "fireflies", path: "/lab/vaga-lumes", sense: "none", sound: true, pair: "best", xray: true },
+  { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can", xray: true },
+  { id: "vinyl", path: "/lab/disco-desenhado", sense: "none", sound: true },
+  { id: "living", path: "/lab/coisas-com-vida", sense: "camera", also: "microphone", sound: true, xray: true },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
-  { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true },
+  { id: "pong", path: "/lab/pingue-pongue-no-escuro", sense: "motion", sound: true, pair: "best" },
+  { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true, xray: true },
   { id: "cans", path: "/lab/telefone-de-lata", sense: "microphone", sound: true, pair: "best" },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
   { id: "faces", path: "/lab/caretas", sense: "camera", sound: true, deep: true },
@@ -32,7 +38,7 @@ export const EXPERIMENTS = [
   { id: "blink", path: "/lab/nao-pisque", sense: "camera", sound: true },
   { id: "torch", path: "/lab/lanterna", sense: "none", also: "motion", sound: true, deep: true, pair: "best" },
   { id: "window", path: "/lab/janela", sense: "camera", sound: true, deep: true },
-  { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can" },
+  { id: "pond", path: "/lab/duas-janelas", sense: "none", sound: true, deep: true, pair: "can", xray: true },
   { id: "whistle", path: "/lab/assobio", sense: "microphone", sound: true },
   { id: "floor", path: "/lab/da-sala-a-pista", sense: "none", sound: true, deep: true },
   { id: "body", path: "/lab/corpo-na-pista", sense: "camera", also: "motion", sound: true },

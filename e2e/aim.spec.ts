@@ -23,6 +23,17 @@ async function shoot(page: Page, what?: "alvo" | "segredo", index?: number) {
   await page.mouse.up();
 }
 
+/** Mira em um segredo e atira no mesmo instante: com a página lenta, entre um e outro o coice do tiro anterior já mudou a mira. */
+const snap = (page: Page, index = 0) =>
+  page.locator("[data-panel] canvas").evaluate((canvas, index) => {
+    const at = (canvas as Stage).engine.cursor("segredo", index);
+    const box = canvas.getBoundingClientRect();
+    const event = { bubbles: true, pointerType: "mouse", clientX: box.left + (((at?.x ?? 0) + 1) / 2) * box.width, clientY: box.top + ((1 - (at?.y ?? 0)) / 2) * box.height };
+    canvas.dispatchEvent(new PointerEvent("pointermove", { ...event, button: -1 }));
+    canvas.dispatchEvent(new PointerEvent("pointerdown", { ...event, button: 0 }));
+    window.dispatchEvent(new PointerEvent("pointerup", event));
+  }, index);
+
 const tab = (page: Page, name: string) => page.getByRole("tab", { name }).click();
 
 /** O botão da faca durante a rodada. Com mouse ele não aparece, mas diz se ela está na mão. */
@@ -107,10 +118,10 @@ test("o bloco fora do lugar abre um mundo novo", async ({ page }) => {
   await tab(page, "Jogar");
   await page.getByRole("button", { name: "Começar" }).click();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
-  for (let hit = 0; hit < 4; hit++) await shoot(page, "segredo");
+  for (let hit = 0; hit < 4; hit++) await snap(page);
   // São cinco tiros, ou mais, se uma galinha passar na frente.
   await expect(async () => {
-    await shoot(page, "segredo");
+    await snap(page);
     await expect(page.getByText("Você quebrou o bloco.")).toBeVisible({ timeout: 2000 });
   }).toPass();
   // Procurar segredo não estraga a precisão.
@@ -235,7 +246,7 @@ test("no Natal tem presente na sala; em junho, nem sinal", async ({ page }) => {
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
   // Às vezes uma galinha passa na frente do presente: atira de novo.
   await expect(async () => {
-    await shoot(page, "segredo", 1);
+    await snap(page, 1);
     await expect(page.getByText("Feliz Natal! A skin Bengala doce é sua.")).toBeVisible({ timeout: 2000 });
   }).toPass();
   await page.keyboard.press("Escape");
@@ -317,12 +328,12 @@ test("o queijo da orla acaba, e o Pipo só repõe com aprovação", async ({ pag
   const skins = () => page.evaluate(() => JSON.parse(localStorage.getItem("nsantos:mira")!).open ?? []) as Promise<string[]>;
   // Um alvo pode nascer na frente do carrinho e levar um dos tiros.
   await expect(async () => {
-    await shoot(page, "segredo");
+    await snap(page);
     await expect(page.getByText("O queijo acabou.")).toBeVisible({ timeout: 700 });
   }).toPass({ timeout: 80_000 });
   expect(await skins()).not.toContain("pipo");
   await expect(async () => {
-    await shoot(page, "segredo", 1);
+    await snap(page, 1);
     await expect(page.getByText("Aprovado!")).toBeVisible({ timeout: 700 });
   }).toPass({ timeout: 30_000 });
   expect(await skins()).toContain("pipo");
@@ -363,15 +374,8 @@ test("com três estrelas dá para tentar a sorte, e letra errada não libera nad
   await page.getByRole("button", { name: "Começar" }).click();
   await expect(page.getByText("0 de 20, nenhum erro")).toBeVisible();
   await expect(async () => {
-    // A cada tiro as galinhas correm: mirar e atirar no mesmo quadro, para a bala não chegar atrasada.
-    await page.locator("[data-panel] canvas").evaluate((canvas) => {
-      const at = (canvas as Stage).engine.cursor("segredo", 1);
-      const box = canvas.getBoundingClientRect();
-      const event = { bubbles: true, pointerType: "mouse", clientX: box.left + (((at?.x ?? 0) + 1) / 2) * box.width, clientY: box.top + ((1 - (at?.y ?? 0)) / 2) * box.height };
-      canvas.dispatchEvent(new PointerEvent("pointermove", { ...event, button: -1 }));
-      canvas.dispatchEvent(new PointerEvent("pointerdown", { ...event, button: 0 }));
-      window.dispatchEvent(new PointerEvent("pointerup", event));
-    });
+    // A cada tiro as galinhas correm.
+    await snap(page, 1);
     await expect(page.getByText("Procurado: 3 de 3 estrelas")).toBeAttached({ timeout: 300 });
   }).toPass({ timeout: 60_000, intervals: [50] });
   await page.keyboard.type("hesoyam");

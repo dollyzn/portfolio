@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { Berkshire_Swash } from "next/font/google";
-import { BookOpen, Building2, Circle, Crosshair, Download, Flame as FlameIcon, Hand, ImageDown, Sparkles, Square, TreePine, Waves, Wheat, X } from "lucide-react";
+import { BookOpen, Building2, Circle, Crosshair, Flame as FlameIcon, Hand, ImageDown, Sparkles, Square, TreePine, Waves, Wheat } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Clip } from "@/components/lab/clip";
 import { Controls } from "@/components/lab/experiment";
 import { Failed } from "@/components/lab/failed";
 import { HandIcon } from "@/components/lab/hand-icon";
@@ -15,8 +16,9 @@ import { useEngine } from "@/components/lab/use-engine";
 import { useLink, type Pair } from "@/components/lab/use-link";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill, useTone } from "@/components/lab/use-tone";
+import { Xray } from "@/components/lab/xray";
 import { diagnosing } from "@/lab/audio/vitals";
-import { keep, keepCanvas } from "@/lab/keep";
+import { keepCanvas } from "@/lab/keep";
 import { openFacing } from "@/lab/senses/facing";
 import { openWatcher } from "@/lab/senses/watcher";
 import { createFlame, HOME, type Flame } from "@/lab/shadows/candle";
@@ -24,10 +26,11 @@ import { RARE, type Beast } from "@/lab/shadows/hands";
 import { flameOf, isCandle, readMail, type Mail } from "@/lab/shadows/mail";
 import { SCENES, type Scene } from "@/lab/shadows/mood";
 import { isDuo } from "@/lab/shadows/poses";
-import { film, LONGEST, videoKind, type Film } from "@/lab/shadows/record";
+import { film, LONGEST, videoKind, type Film } from "@/lab/record";
 import { KNOWN, mountTheatre } from "@/lab/shadows/theatre";
 import { createTune, type Tune } from "@/lab/shadows/tune";
 import { drawCandle } from "@/lab/shadows/wick";
+import { drawBones } from "@/lab/shadows/xray";
 import { aimOf, centreOn, type Centre } from "@/lab/torch/aim";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +44,6 @@ const QUICK = 260;
 const NEAR = 14;
 const STEP = 0.05;
 
-type Clip = { blob: Blob; url: string };
 type Play = { scene: Scene; story: boolean };
 
 /** A vela da outra tela, quando um celular a leva. */
@@ -61,7 +63,7 @@ function Wall({ remote, onRelight, onBorn, onLit }: { remote: { current: Remote 
   const [hint, setHint] = useState<Beast | null>(null);
   const [end, setEnd] = useState<"story" | "parade" | null>(null);
   const [play, setPlay] = useState<Play>({ scene: "forest", story: true });
-  const [clip, setClip] = useState<Clip | null>(null);
+  const [clip, setClip] = useState<Blob | null>(null);
   const [shot, setShot] = useState<number | null>(null);
   const recorder = useRef<Film | null>(null);
   const watched = useSyncExternalStore(noop, diagnosing, () => false);
@@ -210,7 +212,7 @@ function Wall({ remote, onRelight, onBorn, onLit }: { remote: { current: Remote 
       recorder.current = null;
       engine.current?.cut();
       setShot(null);
-      if (blob) setClip({ blob, url: URL.createObjectURL(blob) });
+      if (blob) setClip(blob);
     });
     if (!recorder.current) return wall.cut();
     setShot(0);
@@ -228,7 +230,6 @@ function Wall({ remote, onRelight, onBorn, onLit }: { remote: { current: Remote 
     const count = setInterval(() => setShot((old) => (old === null ? null : Math.min(LONGEST, old + 1))), 1000);
     return () => clearInterval(count);
   }, [filming]);
-  useEffect(() => () => void (clip && URL.revokeObjectURL(clip.url)), [clip]);
 
   const next = hint ?? KNOWN.find((beast) => !found.includes(beast));
   const shown: readonly Beast[] = found.includes(RARE) ? [...KNOWN, RARE] : KNOWN;
@@ -321,6 +322,18 @@ function Wall({ remote, onRelight, onBorn, onLit }: { remote: { current: Remote 
       <p role="status" className="sr-only">
         {said}
       </p>
+      <Xray
+        caption={t(seeing ? "xray.camera" : "xray.caption")}
+        draw={(pen) => {
+          const seen = engine.current?.bones();
+          if (!seen) return;
+          drawBones(pen, {
+            light: seen.light,
+            hands: seen.hands.map(({ beast, ...hand }) => ({ ...hand, guess: beast && t(`beasts.${beast}`) })),
+            beasts: seen.beasts.map(({ mood, ...one }) => ({ ...one, label: t(`xray.moods.${mood}`) })),
+          });
+        }}
+      />
       {end && (
         <div className="lab-shadows-end">
           <p className={cn(swash.className, "text-[clamp(3.5rem,2rem+6vw,7rem)] leading-none")}>{t("end")}</p>
@@ -337,20 +350,7 @@ function Wall({ remote, onRelight, onBorn, onLit }: { remote: { current: Remote 
         </div>
       )}
       {clip && (
-        <section aria-label={t("filmed")} className="lab-shadows-clip">
-          <video src={clip.url} autoPlay loop muted playsInline aria-label={t("filmed")} className="max-h-[34vh] w-full rounded-2xl object-contain" />
-          <p className="mt-2.5 text-[0.9375rem] text-soft">{t("filmNote")}</p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <button type="button" autoFocus onClick={() => void keep(clip.blob, `teatro-de-sombras.${clip.blob.type.includes("mp4") ? "mp4" : "webm"}`)} className="button button-primary min-h-11 px-4.5">
-              <Download aria-hidden className="size-4.5" />
-              {t("keep")}
-            </button>
-            <button type="button" onClick={() => setClip(null)} className="button min-h-11 px-4.5 hover:bg-surface">
-              <X aria-hidden className="size-4.5" />
-              {t("discard")}
-            </button>
-          </div>
-        </section>
+        <Clip blob={clip} file="teatro-de-sombras" title={t("filmed")} note={t("filmNote")} keepIt={t("keep")} drop={t("discard")} onClose={() => setClip(null)} />
       )}
       {failed && <Failed />}
       {watched && <TuningPanel read={() => engine.current?.readings() ?? []} />}

@@ -65,6 +65,170 @@
   justify-content: flex-end;
 }
 
+/* ── Raio X: a chapa por cima da cena ─────────────────────────── */
+
+.lab-xray {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(5 11 20 / 0.62);
+  pointer-events: none;
+}
+
+.lab-xray > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-xray-caption {
+  position: absolute;
+  top: 4.25rem;
+  left: 50%;
+  width: max-content;
+  max-width: min(34rem, calc(100% - 2rem));
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem;
+  background: rgb(6 12 20 / 0.82);
+  color: #e6f7ff;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+
+/* Em tela pequena a legenda ficaria em cima do desenho: ela é lida e sai. */
+@media (width < 40rem) {
+  .lab-xray-caption {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-xray-caption {
+    animation: lab-xray-read 0.6s ease-in 9s forwards;
+  }
+}
+
+@keyframes lab-xray-read {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-xray {
+    animation: lab-xray-in 0.3s ease-out;
+  }
+}
+
+@keyframes lab-xray-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Como foi feito ───────────────────────────────────────────── */
+
+.lab-behind {
+  width: min(33rem, calc(100vw - 2rem));
+  max-height: min(44rem, calc(100dvh - 2rem));
+  padding: 1.5rem 1.625rem 1.25rem;
+  overflow-y: auto;
+  border-color: var(--line);
+}
+
+.lab-behind h3 {
+  margin-top: 1.125rem;
+  font-weight: 600;
+}
+
+.lab-behind section > p {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  line-height: 1.5;
+}
+
+/* ── Visita guiada ────────────────────────────────────────────── */
+
+.lab-tour {
+  position: absolute;
+  top: 4.25rem;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  transform: translateX(-50%);
+}
+
+.lab-tour-steps {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+
+.lab-tour-steps > i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink), transparent 78%);
+}
+
+.lab-tour-steps > i[data-on] {
+  background: var(--ink);
+}
+
+/* Em tela estreita, os pontos vão para cima do texto, e a legenda do raio X toma o lugar da faixa. */
+@media (width < 75rem) {
+  .lab-tour:has(~ [data-lab-tools] [aria-pressed="true"]) {
+    display: none;
+  }
+}
+
+@media (width < 40rem) {
+  .lab-tour {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.5rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .lab-tour-steps {
+    grid-column: 1;
+  }
+
+  .lab-tour > p {
+    grid-area: 2 / 1;
+  }
+
+  .lab-tour > button {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+  }
+}
+
+@media (width >= 75rem) {
+  .lab-tour {
+    top: 1rem;
+  }
+
+  :has(> .lab-tour) .lab-xray-caption {
+    top: 4.5rem;
+  }
+}
+
 /* ── Galeria ──────────────────────────────────────────────────── */
 
 .lab-gallery {
@@ -621,13 +785,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -902,20 +1066,18 @@
 
 .lab-typing-ask {
   position: absolute;
-  inset: 172px 0 auto;
+  inset: 4.25rem 1.25rem auto;
   z-index: 1;
   display: grid;
-  place-content: center;
-  height: min(100% - 350px, 112vw);
-  text-align: center;
-  font-size: clamp(1.375rem, 0.9rem + 2.4vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  gap: 0.5rem;
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
   pointer-events: none;
 }
 
 .lab-typing-ask > span {
-  max-width: 9em;
+  max-width: 11em;
 }
 
 .lab-typing-ask > span::after {
@@ -925,6 +1087,13 @@
   height: 0.12em;
   margin-left: 0.1em;
   background: var(--accent);
+}
+
+.lab-typing-ask > small {
+  max-width: 24em;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 
 /* A digital de antes, para comparar. */
@@ -957,8 +1126,15 @@
 
 @media (width >= 48rem) {
   .lab-typing-ask {
-    inset: 0;
-    height: auto;
+    inset: 21% auto auto 1.75rem;
+  }
+
+  .lab-typing-ask > span {
+    max-width: 5em;
+  }
+
+  .lab-typing-ask > small {
+    max-width: 15em;
   }
 
   .lab-typing-card {
@@ -1152,6 +1328,7 @@
 
 /* O aviso, antes de tudo. */
 .lab-blink-ask {
+  user-select: none;
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -1623,7 +1800,7 @@
     padding: 0.625rem 1rem;
   }
 
-  :root[data-lab-busy] .lab-shadows .lab-dock > div:first-child {
+  :root[data-lab-busy] :is(.lab-shadows, .lab-living) .lab-dock > div:first-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1638,7 +1815,7 @@
   }
 }
 
-.lab-shadows-clip {
+.lab-clip {
   position: absolute;
   top: 4.5rem;
   left: 50%;
@@ -1768,7 +1945,7 @@
 
 /* No escuro, o branco vira tinta e a melodia canta em azul-petróleo. */
 .dark .lab-band-panel[data-player="melody"] {
-  --panel: #007a78;
+  --panel: #0a918e;
   --eye: #fffdf6;
   --pupil: #12080c;
   --blush: #ff4f8f;
@@ -2266,8 +2443,9 @@
 }
 
 @media (width < 48rem) {
+  /* O visor dos números fica logo abaixo dos botões do alto. */
   .lab-safe-dial {
-    top: 37%;
+    top: calc(min(66vw, 33svh) + 4.25rem);
     width: min(132vw, 66svh);
   }
 
@@ -2361,7 +2539,19 @@
   position: absolute;
   top: 4.25rem;
   left: 1.25rem;
+  isolation: isolate;
   color: var(--ink);
+}
+
+/* Nuvem clara e horizonte passam por trás das letras menores: um pedaço de céu mais fundo segura a leitura. */
+.lab-sky-head::before {
+  content: "";
+  position: absolute;
+  inset: -5rem -8rem -5rem -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--page) 42%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .lab-sky-city {
@@ -2534,9 +2724,13 @@
   pointer-events: none;
 }
 
+/* O abajur e as luzes passam por trás das palavras: a mancha escura garante a leitura nas duas cenas. */
 .lab-floor-call > span {
   display: inline-block;
   max-width: 24ch;
+  padding: 0.1em 0.55em 0.18em;
+  border-radius: 999px;
+  background: rgb(38 9 6 / 0.72);
 }
 
 .lab-floor-names {
@@ -4183,5 +4377,410 @@
 
   49% {
     transform: scaleY(0.1);
+  }
+}
+
+/* ── Vaga-lumes: a noite, e a luz que mostra o capim ───────────── */
+
+.lab-fireflies {
+  --page: #f4f6df;
+  --raised: #f4f6df;
+  --surface: #e2e8bf;
+  --ink: #14241b;
+  --soft: #3d5244;
+  --quiet: #53675a;
+  --line: #c8d2a2;
+  --accent: #42690f;
+  --fly-glow: #dcff5c;
+}
+
+.dark .lab-fireflies {
+  --page: #04100d;
+  --raised: #0c1f1a;
+  --surface: #173229;
+  --ink: #f0f6dc;
+  --soft: #b9cbb4;
+  --quiet: #98ac96;
+  --line: #264438;
+  --accent: #d6f46a;
+}
+
+.lab-fireflies .button-primary {
+  background: var(--fly-glow);
+  color: #14241b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-fireflies-glow {
+    animation: lab-fireflies-glow var(--pace) ease-in-out infinite;
+  }
+}
+
+@keyframes lab-fireflies-glow {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* ── Disco desenhado: tinta sobre vinil ───────────────────────── */
+
+.lab-vinyl {
+  --page: #ffc61a;
+  --raised: #fff8e6;
+  --surface: #f4e6bd;
+  --ink: #24122b;
+  --soft: #574353;
+  --quiet: #6b5664;
+  --line: #e2cf98;
+  --accent: #b5261f;
+  --vinyl-disc: #fff8e6;
+  --vinyl-groove: #e3d3aa;
+  --vinyl-dark: #24122b;
+  --vinyl-label: #ff5a36;
+  --vinyl-piano: #2346e0;
+  --vinyl-bass: #24122b;
+  --vinyl-drums: #e3342f;
+  --vinyl-chords: #0a9367;
+}
+
+.dark .lab-vinyl {
+  --page: #321058;
+  --raised: #1a0a2c;
+  --surface: #321a4d;
+  --ink: #f9efff;
+  --soft: #cdb9dd;
+  --quiet: #ab95bf;
+  --line: #4a2b6c;
+  --accent: #ffd23f;
+  --vinyl-disc: #17101f;
+  --vinyl-groove: #31263f;
+  --vinyl-dark: #0c0612;
+  --vinyl-label: #ff7a4d;
+  --vinyl-piano: #7fa2ff;
+  --vinyl-bass: #ffd23f;
+  --vinyl-drums: #ff6b5e;
+  --vinyl-chords: #52e0a4;
+}
+
+.lab-vinyl-case {
+  display: grid;
+  gap: 0.125rem;
+  width: 25rem;
+  max-width: 100%;
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--raised);
+}
+
+.lab-vinyl-tool {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 0.25rem 0;
+  border-radius: 1.125rem;
+  color: var(--ink);
+  font-size: clamp(0.6875rem, 0.6rem + 0.4vw, 0.75rem);
+  line-height: 1.2;
+}
+
+.lab-vinyl-tool:hover {
+  background: var(--surface);
+}
+
+.lab-vinyl-pot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--ink-of, var(--surface));
+  color: var(--ink);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s;
+}
+
+.lab-vinyl-pot[data-ink] {
+  color: #fff;
+}
+
+.dark .lab-vinyl-pot[data-ink] {
+  color: #0c0612;
+}
+
+[aria-pressed="true"] > .lab-vinyl-pot {
+  outline-color: var(--ink);
+}
+
+[aria-pressed="true"].lab-vinyl-tool {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-vinyl-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-vinyl-spin 7s linear infinite;
+  }
+}
+
+@keyframes lab-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Coisas com vida: cozinha de dia, cozinha de noite ─────────── */
+
+.lab-living {
+  --page: #f0cda0;
+  --raised: #fff6e6;
+  --surface: #f3e0c2;
+  --ink: #2f1a16;
+  --soft: #5c423a;
+  --quiet: #6f5347;
+  --line: #e0c39b;
+  --accent: #b5331f;
+}
+
+.dark .lab-living {
+  --page: #2b1b26;
+  --raised: #20131f;
+  --surface: #3d2835;
+  --ink: #fff0e2;
+  --soft: #d9bfb4;
+  --quiet: #b79a92;
+  --line: #543846;
+  --accent: #ffb36b;
+}
+
+/* Sobre a câmera ou uma foto não há mesa embaixo do texto: ele ganha a própria. */
+.lab-living-live .lab-dock > div:first-child {
+  padding: 0.625rem 1rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--raised) 90%, transparent);
+}
+
+.lab-living-point {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.lab-living-case {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 100%;
+  padding: 0.3125rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-living-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-living-blink 4.6s infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-living-look {
+    animation: lab-living-look 7s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-living-blink {
+  0%, 93%, 100% {
+    transform: none;
+  }
+
+  96% {
+    transform: scaleY(0.06);
+  }
+}
+
+@keyframes lab-living-look {
+  0%, 30% {
+    transform: none;
+  }
+
+  36%, 58% {
+    transform: translateX(13px);
+  }
+
+  64%, 82% {
+    transform: translate(-12px, 4px);
+  }
+
+  90%, 100% {
+    transform: none;
+  }
+}
+
+/* ── Pingue-pongue no escuro: só o som acende a mesa ───────────── */
+
+.lab-pong {
+  --page: #0c3440;
+  --raised: #eaf6f4;
+  --surface: #d2e7e5;
+  --ink: #0b2a33;
+  --soft: #34535b;
+  --quiet: #47656c;
+  --line: #a9c9c8;
+  --accent: #96480a;
+}
+
+.lab-pong .button-primary {
+  color: var(--raised);
+}
+
+.dark .lab-pong {
+  --page: #020305;
+  --raised: #12161d;
+  --surface: #222934;
+  --ink: #f2f0ea;
+  --soft: #b9bcc2;
+  --quiet: #969ba4;
+  --line: #2c343f;
+  --accent: #ffb04a;
+}
+
+.lab-pong-board {
+  position: absolute;
+  top: max(4rem, 9%);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: calc(100% - 2rem);
+  color: #f4f1e8;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.lab-pong-score {
+  display: flex;
+  gap: 0.6em;
+  font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #ffc36b;
+}
+
+.lab-pong-theirs {
+  color: #9fe8ff;
+}
+
+.lab-pong-call {
+  min-height: 1.3em;
+  margin-top: 0.25rem;
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 500;
+}
+
+.lab-pong-call[data-loud] {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 600;
+}
+
+.lab-pong-rally {
+  font-size: 1.125rem;
+}
+
+.lab-pong-rivals {
+  display: flex;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lab-pong-rivals > button {
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+@media (width < 24rem) {
+  .lab-pong-rivals > button {
+    padding-inline: 0.625rem;
+  }
+}
+
+.lab-pong-rivals > button:hover {
+  background: var(--surface);
+}
+
+.lab-pong-rivals > button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--raised);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-pong-call {
+    animation: lab-pong-call 0.25s ease-out;
+  }
+
+  :root:not([data-motion="off"]) .lab-pong-wave {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lab-pong-wave 3s linear infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-pong-wave + .lab-pong-wave {
+    animation-delay: -1.5s;
+  }
+
+  :root:not([data-motion="off"]) .lab-pong-eyes {
+    animation: lab-pong-eyes 3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-pong-call {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes lab-pong-wave {
+  from {
+    opacity: 1;
+    transform: scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes lab-pong-eyes {
+  from {
+    transform: translate(-7px, 5px);
+  }
+
+  to {
+    transform: translate(7px, 7px);
   }
 }

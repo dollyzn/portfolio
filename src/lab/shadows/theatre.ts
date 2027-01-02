@@ -725,6 +725,22 @@ export function mountTheatre(host: HTMLElement, { tone: firstTone, still, scene:
   };
 
   return {
+    /** Para o raio X: os ossos já na parede, a vela e quem anda solto. Só lê; nada aqui muda a cena. */
+    bones() {
+      const hands = views.flatMap((view, slot) => {
+        const one = held.find((what) => what?.slots.includes(slot));
+        // Com o bicho na parede a mão some da cena, mas é ela que continua mandando nele.
+        if (!view || (view.show < 0.3 && !one)) return [];
+        const { up, thumb } = view.reading;
+        const hold = camera ? holds[slot] : null;
+        return [{ spots: spotsOf(view).map(({ x, y }) => landed(throws[slot ? "right" : "left"], x, y, ground)), open: [thumb, ...up], beast: one?.beast ?? hold?.pose ?? (camera ? null : puppet.asked), sure: one ? 1 : clamp(hold?.part ?? 0) }];
+      });
+      const beasts = troupe.actors.filter(({ cast }) => !cast).map((one) => {
+        const spot = landed(throws.cast, one.x * scale, ground - one.y * scale, ground);
+        return { x: spot.x, y: spot.y, wide: BODY[one.beast].wide * scale, tall: BODY[one.beast].tall * scale, beast: one.beast, mood: one.mood };
+      });
+      return { light: { x: width / 2 + light.x * width * 0.4, y: ground * 0.52 - light.y * ground * 0.24 }, hands, beasts };
+    },
     get flame(): Flame {
       return { x: light.to.x, y: light.to.y, near: light.to.near };
     },

@@ -78,7 +78,8 @@
     "metaDescription": "The choices behind the portfolio: few dependencies, 3D in code, accessibility and tests.",
     "lead": "The choices I made here, and the reason for each.",
     "source": "The code is on GitHub",
-    "making": "How the aim trainer was made"
+    "making": "How the aim trainer was made",
+    "credits": "Lab credits"
   },
   "notFound": {
     "title": "Page not found",
@@ -202,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-one experiments with camera, sound and motion."
+      "body": "Thirty-five experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1346,11 +1347,44 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-one toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty-five toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
     "unmute": "Turn sound on",
+    "xray": "X-ray",
+    "behind": {
+      "title": "How it was made",
+      "idea": "The idea",
+      "how": "The technique",
+      "hard": "The hard part",
+      "fix": "How I solved it",
+      "code": "See the code",
+      "credits": "Lab credits",
+      "close": "Close"
+    },
+    "tour": {
+      "name": "Guided tour",
+      "start": "3-minute tour",
+      "step": "Stop {at} of {total}.",
+      "next": "Continue: {title}",
+      "finish": "Finish",
+      "leave": "Leave the tour",
+      "tips": {
+        "vinyl": "Draw on the record and listen to the drawing. Then scratch it with a finger on the label.",
+        "shadows": "Tap the wall to turn the hand into an animal, then let go. The camera is optional.",
+        "domino": "Draw a path and knock over the first piece.",
+        "train": "Open the window and speed up: the music changes with it.",
+        "fireflies": "Wait for the fireflies to get in step. Then turn on the X-ray up there."
+      },
+      "end": {
+        "title": "That was the tour",
+        "text": "Every experiment has a button that tells how it was made. The others are in the gallery, and my everyday work is on the home page.",
+        "all": "See the whole Lab",
+        "work": "See the projects",
+        "talk": "Talk to me"
+      }
+    },
     "opening": "Opening.",
     "asking": "Answer the browser's request.",
     "loadingModel": "Downloading the model",
@@ -1413,6 +1447,12 @@
           "second": "found again.",
           "third": "is it night yet?",
           "last": "come back soon."
+        },
+        "behind": {
+          "idea": "Turn the screen into a window: when your head moves, the scene changes the way it really would.",
+          "how": "MediaPipe finds the eyes, and the distance between them tells how close the person is. Three.js draws the scene with a perspective skewed on purpose, that of someone looking through that frame.",
+          "hard": "The model trembles a little even when the person is still. Smoothing too much removed the tremor, but the scene lagged and the illusion was gone.",
+          "fix": "The filter changes with speed: it holds a lot when the head is still and almost nothing when it moves."
         }
       },
       "conductor": {
@@ -1456,7 +1496,13 @@
         },
         "why": "With the camera, one hand is enough: height is force, and the side picks the section.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 22 MB.",
-        "without": "The cursor, a finger and the arrow keys conduct just as well."
+        "without": "The cursor, a finger and the arrow keys conduct just as well.",
+        "behind": {
+          "idea": "Conduct an orchestra with your hand, without learning anything first.",
+          "how": "MediaPipe follows the palm: height is intensity, the side brings out a section and a closed hand holds the note. The piece is Pachelbel’s Canon in D, played by synthesized instruments.",
+          "hard": "On a phone, synthesizing the whole orchestra live alongside the camera made the sound crackle.",
+          "fix": "Each section’s passages are prepared beforehand and only mixed during the piece. The gesture changes volume and brightness, and only reaches the sound when it really changes."
+        }
       },
       "colour": {
         "title": "World colour",
@@ -1491,7 +1537,13 @@
           "white": "white"
         },
         "hintTouch": "Show an object to the camera, upload a photo or tap the picture to change it. Tap a colour to copy it.",
-        "another": "Change the object"
+        "another": "Change the object",
+        "behind": {
+          "idea": "Point the camera at something and watch the whole site put on its colour.",
+          "how": "A thumbnail of the image is grouped into five colours in the OKLab space, where the distance between two colours matches what the eye finds similar.",
+          "hard": "Any colour can make text unreadable, and the wall behind an object usually takes up more room than the object.",
+          "fix": "The centre of the image weighs more, and grey weighs less. Each colour is lightened or darkened until the text has enough contrast, in both themes."
+        }
       },
       "liquid": {
         "title": "Liquid",
@@ -1514,7 +1566,13 @@
         "turn": "Turn it over",
         "why": "With the motion sensor, the phone becomes the glass: tilt it and shake it.",
         "privacy": "The sensor reading stays on this device and is never sent.",
-        "without": "The cursor, a finger and the arrow keys still move the liquid."
+        "without": "The cursor, a finger and the arrow keys still move the liquid.",
+        "behind": {
+          "idea": "Fill the screen with a real liquid that knows which way the phone is turned.",
+          "how": "A particle and grid simulation (APIC), written in TypeScript and run on every frame. Water, honey and metal are the same maths with different viscosities, each with its own shader.",
+          "hard": "Loose particles pile up over time, and the liquid would seem to shrink.",
+          "fix": "On each step, one more calculation pushes crowded particles apart and pulls loose ones together, so the volume stays the same. Honey, thick enough to make the maths unstable, is solved for the whole grid at once."
+        }
       },
       "breath": {
         "title": "Breath",
@@ -1529,7 +1587,13 @@
         },
         "why": "With the microphone, just blow for real, close to the device.",
         "privacy": "The sound is measured on this device and is never recorded or sent.",
-        "without": "Holding the click, a touch or the space bar blows just the same."
+        "without": "Holding the click, a touch or the space bar blows just the same.",
+        "behind": {
+          "idea": "Everyone knows what to do with a dandelion.",
+          "how": "The microphone is read on the device, and a breath shows up as hiss spread over every frequency. The seeds sit on the sunflower spiral, which covers a sphere evenly.",
+          "hard": "Talking loudly or playing music also makes noise, and it would release the seeds.",
+          "fix": "Voice and music have peaks at certain frequencies, and breath does not. The page measures how spread out the sound is, and the steady noise of the place stops counting."
+        }
       },
       "antipode": {
         "title": "The other side",
@@ -1569,7 +1633,13 @@
         "noWeather": "The weather service did not answer. Try again in a moment.",
         "why": "With your location, the crossing starts exactly where you are.",
         "privacy": "The maths happens on this device. Your location is only used in a request if you ask for the weather.",
-        "without": "You can also pick any point on the globe without saying where you are."
+        "without": "You can also pick any point on the globe without saying where you are.",
+        "behind": {
+          "idea": "If you dug straight down, where would you come out?",
+          "how": "The opposite point is a simple calculation. The work is in the globe, drawn in a shader like an engraved map: land is made of strokes, fuller on the side where it is night.",
+          "hard": "Lines drawn on a sphere get thicker up close and turn into a blur at the edges.",
+          "fix": "The shader measures how much each line would change from one point of the screen to the next and adjusts its thickness: it is the same at any distance."
+        }
       },
       "pond": {
         "title": "Two windows",
@@ -1603,13 +1673,29 @@
           "top": "Above",
           "bottom": "Below"
         },
-        "move": "Change side"
+        "move": "Change side",
+        "behind": {
+          "idea": "What if the pond were not in the page but behind the screen? Each window shows only the piece underneath it.",
+          "how": "Between windows, positions are measured in pixels of the computer’s screen. Between devices, the fish cross over WebRTC and, if the network does not allow it, through a service that only passes messages on.",
+          "hard": "With losses and delays on the network, a fish could vanish on the way or show up twice.",
+          "fix": "Each fish has one owner at a time, and whoever hands it over only forgets it after the other side confirms. Every crossing has a number, and repeated messages are ignored. A test moves fish through losses, delays and drops and checks that the total never changes."
+        },
+        "xray": {
+          "caption": "Each fish picks a destination and curves towards it. The golden line is its heading right now.",
+          "far": "The fish that belong to this device, and the path messages take to the other one.",
+          "direct": "direct, {ms} ms",
+          "relay": "through the server, {ms} ms",
+          "none": "no path right now",
+          "here": "this device",
+          "there": "the other one",
+          "server": "server"
+        }
       },
       "typing": {
         "title": "Typing print",
         "line": "The way you type becomes a fingerprint that is yours alone.",
         "metaDescription": "Your typing rhythm becomes the drawing of a fingerprint, to save as an image.",
-        "hint": "Only the time between keys is measured, on this device. What you type is neither kept nor sent.",
+        "hint": "Type or click to your own beat. Only the time between keys is measured, on this device. What you type is neither kept nor sent.",
         "hintTouch": "Only the time between taps is measured, on this device. Nothing is sent.",
         "scene": "A fingerprint that grows with every key. The rhythm shapes the ridges, and each long pause leaves a scar.",
         "ask": "Type anything",
@@ -1627,7 +1713,14 @@
         "save": "Save image",
         "again": "Make another",
         "alike": "{part} like the last one. Now ask someone else to try.",
-        "before": "The last one. Try to match it."
+        "before": "The last one. Try to match it.",
+        "sample": "This one is a sample. Yours comes out different, from your rhythm.",
+        "behind": {
+          "idea": "Everyone types to a rhythm, and that rhythm is almost a signature. Here it becomes a fingerprint.",
+          "how": "The gaps between keys define the template of the lines, and a filter that looks for waves in each direction makes the ridges grow from it, drop by drop, as in programs that generate synthetic fingerprints.",
+          "hard": "A page that reads the keyboard has to make clear that it does not read what the person writes.",
+          "fix": "The code only keeps the distance between one key and the next, in milliseconds. No letter is read, and the screen itself shows everything it found out."
+        }
       },
       "blink": {
         "title": "Don’t blink",
@@ -1683,6 +1776,12 @@
           "nobody": "There is no one at the window.",
           "corner": "The lamp went out. It is inside the room.",
           "again": "The field again, as in the beginning. No light, no sound."
+        },
+        "behind": {
+          "idea": "In films, things change when nobody is looking. Here, nobody is looking when you blink.",
+          "how": "MediaPipe measures how closed each eye is. The scene only changes while the eyelid is down, and the sound, made on the spot, moves one step with every blink.",
+          "hard": "Everyone’s open eye is different, and someone looking down seems to blink all the time.",
+          "fix": "The maths is relative to each person’s open eye, which the page learns by itself. A blink is a short closing of both eyes: if it lasts, the person has just looked down."
         }
       },
       "slit": {
@@ -1709,7 +1808,13 @@
         "broken": "I could not open that video. Try an MP4 or WebM.",
         "why": "With the camera, the one who bends is you. Turn slowly, or wave a hand in front.",
         "privacy": "The picture stays on this device only, for a few seconds, and is never sent.",
-        "without": "You can upload a video or play with the dancer."
+        "without": "You can upload a video or play with the dancer.",
+        "behind": {
+          "idea": "What if each strip of the image came from a different moment? The top is now, the bottom is a few seconds ago.",
+          "how": "The last seconds of the camera are kept on the graphics card, one frame per layer of a texture, and a shader chooses which moment each point of the screen comes from.",
+          "hard": "Between one frame and the next the image came out in steps, and on some devices the queue of frames wrapped around at the wrong place.",
+          "fix": "The shader blends the two neighbouring frames, and the position in the queue is calculated with whole numbers, because the remainder of a fractional division is not the same on every graphics card."
+        }
       },
       "shadows": {
         "title": "Shadow theatre",
@@ -1788,7 +1893,35 @@
         "dragFlame": "Drag the flame and watch the wall on the other screen.",
         "near": "Far from the wall or close to it",
         "centre": "Centre the candle",
-        "relight": "Tap the candle to light it"
+        "relight": "Tap the candle to light it",
+        "behind": {
+          "idea": "Bring back the game of making animals with your hands on the wall, using the shadow of your own hand, and let the animal stay alive once the hand is gone.",
+          "how": "MediaPipe reads 21 points on each hand. The silhouette is built around those bones, with the width measured in the image, and a WebGL shader casts everything on the wall the way a candle would.",
+          "hard": "Real hands shake, tilt and cross each other. With too much tolerance one animal turned into another; with too little, nothing was born.",
+          "fix": "Poses are read as angles and proportions, which do not change with size or distance, and have to hold for a moment to count. The limits were tuned with 149 real hands, taken from freely licensed photos."
+        },
+        "xray": {
+          "caption": "The drawn hand has the same 21 points the camera would give. The ring on each finger closes as it stretches.",
+          "camera": "The 21 points the camera reads from your hand, already on the wall. The ring on each finger closes as it stretches.",
+          "moods": {
+            "fall": "falling",
+            "idle": "idle",
+            "walk": "strolling",
+            "greet": "making friends",
+            "chase": "chasing",
+            "flee": "fleeing",
+            "hide": "hiding",
+            "eat": "eating",
+            "sleep": "sleeping",
+            "shelter": "in the shelter",
+            "perch": "perched",
+            "fly": "flying",
+            "land": "landing",
+            "pet": "being petted",
+            "act": "in the story",
+            "leave": "leaving"
+          }
+        }
       },
       "band": {
         "title": "One-voice band",
@@ -1848,7 +1981,13 @@
           "light": "bright"
         },
         "key": "{note} {mode, select, minor {minor} other {major}}",
-        "chords": "Chords"
+        "chords": "Chords",
+        "behind": {
+          "idea": "Any sound, even a knock on the table, has rhythm, pitch and character. You can build a band out of that.",
+          "how": "The recording is analysed on the device: notes, pieces, brightness, and how the sound starts and ends. From that come the style, key, tempo and melody, played by instruments made with maths in a Web Worker.",
+          "hard": "A speaking voice slides all the time, and a note that slides sounds out of tune.",
+          "fix": "Pitch is measured every hundredth of a second and the sound is read faster or slower until it stays still. Claps and knocks, which have no note, become percussion in the rhythm they came in."
+        }
       },
       "whistle": {
         "title": "Whistle",
@@ -1865,7 +2004,13 @@
         "again": "Fly again",
         "why": "With the microphone, your whistle is the pilot, or your voice. Every note has a height in the sky.",
         "privacy": "The sound is measured on this device and thrown away at once. Nothing is recorded or sent.",
-        "without": "The cursor, your finger and the arrow keys fly it too."
+        "without": "The cursor, your finger and the arrow keys fly it too.",
+        "behind": {
+          "idea": "A whistle already has a shape: it rises, falls, stops. It was only missing someone to fly along it.",
+          "how": "Pitch is measured straight from the microphone’s waveform. It guides a swallow, and the whole flight becomes the line of a mountain range, which then sings back.",
+          "hard": "Sometimes the pitch reading is wrong, and a single error would make the bird jump across the screen.",
+          "fix": "The middle value of the last three readings wins, so a single mistake does not count. The whistle is pulled to the nearest note without changing the person’s melody."
+        }
       },
       "safe": {
         "title": "Safe",
@@ -1904,6 +2049,12 @@
           "forgives": "All forgiven.",
           "hunts": "It almost caught you.",
           "dozes": "Asleep again."
+        },
+        "behind": {
+          "idea": "Open a safe by ear alone, as in the films.",
+          "how": "Each mark on the dial gives a click made on the spot, lower near the right number. The phone works as the dial too: turning the device turns the combination.",
+          "hard": "Spinning fast goes through every number and would open the door by luck, and a shaky hand would lose the right one.",
+          "fix": "You have to stop on the number for a moment. Above a certain speed the clicks blur and tell you nothing, and a small tremor does not restart the wait."
         }
       },
       "sky": {
@@ -1943,7 +2094,13 @@
         "privacy": "Your position is used only on this device, for the maths. It is never sent or stored.",
         "motionWhy": "With motion, you point your phone at the sky and see what is in that direction.",
         "motionPrivacy": "The phone's direction is read only on this device and is not stored.",
-        "without": "You can choose a city and drag the sky."
+        "without": "You can choose a city and drag the sky.",
+        "behind": {
+          "idea": "The sky above you right now, even in daylight or with clouds, and in any other place and date.",
+          "how": "The positions of the sun, the moon and the planets are calculated on the device. The stars come from an open source catalogue, and the phone becomes the window through its tilt and compass.",
+          "hard": "A compass points to magnetic north. In Brazil it is some twenty degrees away from true north, and the sky would be out of place.",
+          "fix": "The page calculates the magnetic declination of the place with the international model of the Earth’s field and corrects the heading. The tests check the maths against eclipses and planetary encounters that have already happened."
+        }
       },
       "letters": {
         "title": "Heavy Letters",
@@ -1984,6 +2141,12 @@
           "slow": "{word}: the letters fall in slow motion.",
           "big": "{word}: the letters grow until they shove each other.",
           "tiny": "{word}: the letters shrink and walk in line."
+        },
+        "behind": {
+          "idea": "Words that behave like what they say: lead is heavy, a balloon rises, ice slides.",
+          "how": "A physics engine written for this experiment: each letter is a box measured by its ink, with its own weight, friction and bounce. Known words have sound and behaviour.",
+          "hard": "A letter standing up would not stop trembling, and the result changed depending on whether the screen ran at 60 or 165 frames per second.",
+          "fix": "Each frame is split into short steps, of at most 1/120 of a second, and each letter’s spin slowly tires until it settles. A test compares the two screen speeds."
         }
       },
       "floor": {
@@ -2017,7 +2180,13 @@
           "denied": "MIDI not allowed"
         },
         "loading": "Tuning the piano: {part}",
-        "lost": "The piano did not arrive. Check your connection and reload the page."
+        "lost": "The piano did not arrive. Check your connection and reload the page.",
+        "behind": {
+          "idea": "A phrase played alone at home can be the same one that fills a dance floor. Here you can hear the way between the two.",
+          "how": "The phrase is analysed: key, tempo and the chords that fit it. A sequencer builds deep house around it, and the room is drawn in a shader, with the light tied to the music.",
+          "hard": "Nobody plays exactly on time. Forcing every note onto the grid would ruin the person’s phrase.",
+          "fix": "The page tries several tempos and picks the one where the phrase lands closest to the beat with the least change. Its shape stays the same."
+        }
       },
       "reply": {
         "title": "Piano that answers",
@@ -2050,7 +2219,13 @@
           "denied": "MIDI not allowed"
         },
         "loading": "Tuning the piano: {part}",
-        "lost": "The piano did not arrive. Check your connection and reload the page."
+        "lost": "The piano did not arrive. Check your connection and reload the page.",
+        "behind": {
+          "idea": "Talk to a piano: you play a phrase and it answers like someone who listened.",
+          "how": "No AI model. The page notes which step tends to follow which and the rhythms you use, and builds the answer from that, in the key and mood of the conversation.",
+          "hard": "Repeating the phrase would sound like an echo, and making one up, like someone who had not been listening.",
+          "fix": "It quotes the start of your phrase in its own way, goes on with the steps and rhythms it has learned and closes according to the mood: at home, with a question or stamping its foot."
+        }
       },
       "booth": {
         "title": "DJ booth",
@@ -2082,7 +2257,13 @@
         "recording": "Stop, {seconds} s",
         "save": "Download",
         "file": "booth",
-        "failed": "The record did not open. Reload the page."
+        "failed": "The record did not open. Reload the page.",
+        "behind": {
+          "idea": "A DJ booth that will not let anyone get it wrong: any combination works.",
+          "how": "Four layers with three versions each, all in F minor and on the same time grid. A scheduler on the Web Audio API handles the steps, the filters, the build-up and the drop.",
+          "hard": "A press at the wrong moment would sound crooked, and a drop outside the bar would lose its punch.",
+          "fix": "The first layer starts at once and the others wait for the bar. The drop only lands at the start of a bar, with at least one beat of silence before it."
+        }
       },
       "body": {
         "title": "Body on the floor",
@@ -2117,7 +2298,13 @@
         "pause": "Stop",
         "arms": "Arms up",
         "save": "Keep it",
-        "file": "body-on-the-floor"
+        "file": "body-on-the-floor",
+        "behind": {
+          "idea": "Dancing usually comes after the music. Here the music comes after the dancer.",
+          "how": "MediaPipe reads thirteen joints of the body. The amount of movement brings in the layers of an afro house track, raised arms hold the drum roll and a hand that brakes plays a drum.",
+          "hard": "At a desk the camera sees neither hips nor legs, and the model guesses where they are, with shaky results.",
+          "fix": "What was not seen is left out. Those parts are completed by a body that dances on its own, attached to the joints the camera really saw."
+        }
       },
       "oneline": {
         "title": "One-line portrait",
@@ -2154,6 +2341,12 @@
           "dark": "Your face needs light",
           "side": "Turn to the light",
           "ready": "That looks good"
+        },
+        "behind": {
+          "idea": "A portrait made of a single line, as if the pen never left the paper.",
+          "how": "MediaPipe separates hair, skin and clothes and marks the features of the face. A sketcher written in TypeScript decides the gestures and stitches them into one path, in a Web Worker.",
+          "hard": "The first version followed only the lights and darks of the photo, and with so many strokes it was hard to find the face among them.",
+          "fix": "The drawing now starts from the shapes of the face, in a few curves, in the order a hand would draw them. The version that follows the photo is still there, as one of the four."
         }
       },
       "fold": {
@@ -2189,7 +2382,13 @@
         "perform": "Fold it for me",
         "undo": "Undo",
         "flip": "Turn over",
-        "renew": "New sheet"
+        "renew": "New sheet",
+        "behind": {
+          "idea": "A square of paper you fold with a finger and that wakes up once it looks like an animal.",
+          "how": "The sheet is a set of polygons cut by the creases. To recognise the animal, the folded shape is compared with the known ones on a grid, turned and mirrored.",
+          "hard": "Paper does not tear or go through paper. When you pull a corner, you need to know what comes along and what stays.",
+          "fix": "Each layer remembers where it is now and where it was on the open sheet. So the page knows which pieces share a crease or an edge, and only folds what can move without tearing."
+        }
       },
       "torch": {
         "title": "Torch",
@@ -2223,7 +2422,13 @@
         "why": "Moving the phone aims the torch. Hold it like a real one and tap recentre.",
         "privacy": "Only the direction of the aim goes to the other device. Nothing is stored.",
         "without": "Drag your finger on the lens to move the light.",
-        "pairWhy": "The phone becomes the torch, and the museum stays on the larger screen."
+        "pairWhy": "The phone becomes the torch, and the museum stays on the larger screen.",
+        "behind": {
+          "idea": "A dark museum and a torch in your hand. The phone already has the right shape.",
+          "how": "The phone sends its tilt to the computer over WebRTC. The canvases were painted by code, with a relief map, and a shader lights each brushstroke depending on where the light comes from.",
+          "hard": "Some people hold the phone flat, like a torch; others upright, pointing with its back. And the compass jumps when it passes north.",
+          "fix": "When you centre it, the page notices which part of the device is closest to horizontal and points with that. Angles are counted from there, so passing north does not throw the light to the other side."
+        }
       },
       "duet": {
         "title": "Piano for two",
@@ -2238,7 +2443,13 @@
         "swap": "Swap sides",
         "baseOn": "Mute the beat",
         "baseOff": "Bring in the beat",
-        "pairWhy": "Each screen becomes half of the same piano. The other person's notes arrive in time with the beat."
+        "pairWhy": "Each screen becomes half of the same piano. The other person's notes arrive in time with the beat.",
+        "behind": {
+          "idea": "Sit at the piano with someone on another device, each with their own half.",
+          "how": "WebRTC carries only the notes, and each side makes the sound by itself. A drum loop runs on a clock the two devices share.",
+          "hard": "No network is instant. Even with a short delay, the other person’s note would fall between beats, and the duet would fall apart.",
+          "fix": "The other person’s note always waits a whole number of steps of the beat. It comes a little later, but in rhythm, and the wait grows or shrinks with the network."
+        }
       },
       "faces": {
         "title": "Face synth",
@@ -2254,7 +2465,13 @@
         "again": "Learn my face again",
         "baseOn": "Mute the beat",
         "baseOff": "Bring in the beat",
-        "missing": "I can't find your face. Face the camera, with light on your face."
+        "missing": "I can't find your face. Face the camera, with light on your face.",
+        "behind": {
+          "idea": "The face has dozens of muscles and hardly any instrument uses them. Here the mouth, the eyebrows and the tilt of the head are the controls.",
+          "how": "MediaPipe measures how much each part of the face moved. Those numbers shape a clay head in 3D and, at the same time, the sound of the synthesizer.",
+          "hard": "A moving mouth never lands exactly on a note, and a sound that slides all the time is tiring.",
+          "fix": "The eyebrows choose among notes that fit the track, and each change waits for the next step of the beat. Tilting the head adds an echo or chops the voice in time with the beat."
+        }
       },
       "glass": {
         "title": "Note on glass",
@@ -2285,7 +2502,13 @@
         "drawing": "A drawing appeared.",
         "why": "There is a note on this glass. Blow into the microphone to fog it up.",
         "privacy": "The sound is heard on this device and thrown away at once. Nothing is sent or recorded.",
-        "without": "Rub the glass with your finger or cursor, or use the Breathe button."
+        "without": "Rub the glass with your finger or cursor, or use the Breathe button.",
+        "behind": {
+          "idea": "Write with your finger on a misted window and send it to someone, who has to blow to read it.",
+          "how": "The mist is a grid that fogs, dries and releases drops, which gather water and run. A shader bends the street behind according to the thickness of the water.",
+          "hard": "A note is personal, and storing other people’s messages on a server made no sense.",
+          "fix": "The drawing is reduced to the points that matter and travels inside the link itself, after the #. That part of the address is never sent to the server: only whoever gets the link can read it."
+        }
       },
       "domino": {
         "title": "Dominoes",
@@ -2299,7 +2522,13 @@
         "another": "Another path",
         "clear": "Clear the table",
         "loading": "Tuning the piano",
-        "full": "That is every tile. Knock them down!"
+        "full": "That is every tile. Knock them down!",
+        "behind": {
+          "idea": "Draw a path and hear the drawing as it falls. The speed of your hand becomes the rhythm.",
+          "how": "Three.js for the pieces and custom maths for the fall. Each piece plays a recorded piano note: turning the line one way raises the melody, and the other way lowers it.",
+          "hard": "When the drawing crossed itself, the pieces went through each other.",
+          "fix": "The line that arrives later climbs a wooden bridge, with steps low enough for one piece to still knock the next and room for the line below to fall without touching it."
+        }
       },
       "cans": {
         "title": "Tin can phone",
@@ -2323,7 +2552,13 @@
         "pairWhy": "Each person holds a can, and the voice goes from one to the other. The macaw at the window is whoever is on the other side.",
         "viaDirect": "Your voice goes straight from one device to the other. Nothing is recorded.",
         "viaServer": "Your voice goes through this site's server, which only passes it on. Nothing is recorded there.",
-        "whyPair": "With the microphone, hold the can and talk for up to 10 seconds. When you let go, your voice runs along the string to the other person."
+        "whyPair": "With the microphone, hold the can and talk for up to 10 seconds. When you let go, your voice runs along the string to the other person.",
+        "behind": {
+          "idea": "For many people the first phone was a can with a string. This one works between two devices, and you can see the voice on the string.",
+          "how": "The voice is reduced to 16 thousand samples per second at four bits each (ADPCM, written here) and travels in quarter-second pieces, over WebRTC or through the server, which only passes it on.",
+          "hard": "On the fallback path messages have a maximum size, and two people talking at once would run over each other.",
+          "fix": "Each piece fits in one message and can be opened on its own. Speech starts travelling while the person is still talking, only plays once it is complete, and two messages never run over each other."
+        }
       },
       "train": {
         "title": "Night train",
@@ -2346,6 +2581,25 @@
           "station": "A station.",
           "tunnel": "A tunnel.",
           "works": "Factories and cranes."
+        },
+        "behind": {
+          "idea": "The noise of the rails is already almost a beat. The trip is the road to it becoming music.",
+          "how": "A sequencer on the Web Audio API schedules every note slightly ahead of time. The landscape is drawn by shaders, and each stretch of the route lasts a whole number of bars.",
+          "hard": "Making the world and the music turn together: the tunnel has to reach the window on the first beat of the bar, whatever the speed.",
+          "fix": "Each stretch of the route is counted in bars, not metres. When the bar turns, the mouth of the tunnel appears exactly at the edge of the window, and the train enters it as the kick drops out."
+        },
+        "xray": {
+          "caption": "Every note is set slightly before it sounds. The empty circles already have a time, and they light up as they cross the line.",
+          "wait": "The trip has not started yet. The notes show up here once the train leaves.",
+          "now": "now",
+          "next": "already set",
+          "lead": "melody",
+          "chords": "chords",
+          "bass": "bass",
+          "claps": "claps",
+          "hats": "hats",
+          "kick": "kick",
+          "rails": "rails"
         }
       },
       "kintsugi": {
@@ -2367,7 +2621,13 @@
           "loose": "The vase broke.",
           "done": "The vase is whole again, with gold seams."
         },
-        "drag": "Drag the pieces to the vase"
+        "drag": "Drag the pieces to the vase",
+        "behind": {
+          "idea": "In kintsugi, broken pottery is glued with gold and the seam stays visible. The repair is the beautiful part.",
+          "how": "The wall of the vase is unrolled into a flat sheet, broken there and rolled back in 3D with Three.js. Near the blow the shards are small; far from it, large.",
+          "hard": "The shards must fit without gaps and, before that, sit on the table without ending up under the title or the buttons on a small screen.",
+          "fix": "The jagged edge comes from one calculation shared by both sides of each seam, so they always match. Each shard is pushed to the nearest free spot and, if there is still no room, the camera steps back."
+        }
       },
       "quiet": {
         "title": "Do nothing",
@@ -2391,6 +2651,175 @@
           "anteater": "An anteater with a pup on its back.",
           "fireflies": "Fireflies. Night is falling.",
           "jaguar": "A jaguar. Nobody moves."
+        },
+        "behind": {
+          "idea": "A page that rewards doing nothing. Keeping still is the interaction.",
+          "how": "Canvas 2D drawn like a woodcut: each ink is a sheet, and they add up over time. The water, the crickets and the animals are sounds made on the spot, with no recordings.",
+          "hard": "Knowing what counts as movement. A wobbly table or a nervous sensor must not scare the animals away.",
+          "fix": "Shakes of a few pixels do not count, and after a scare there is a moment of forgiveness: a hand that is still coming to rest does not frighten them twice."
+        }
+      },
+      "fireflies": {
+        "title": "Fireflies",
+        "line": "Every phone is a firefly. Together in the dark, they fall into step and become music.",
+        "metaDescription": "Two to six phones in the dark, each one a firefly out of rhythm. Little by little they sync up, and the glow and the sound become a deep house played by everyone.",
+        "hint": "Each firefly plays one part. Click yours to change how it plays. Click the others to startle them, and they have to find each other again.",
+        "hintTouch": "Each firefly plays one part. Tap yours to change how it plays. Tap the others to startle them, and they have to find each other again.",
+        "scene": "A dark field at night. Fireflies glow out of rhythm and, little by little, all together, and their light shows the grass around them. Space plays with yours.",
+        "light": "Light up",
+        "scare": "Startle them all",
+        "pass": "Switch parts",
+        "photo": "Keep the photo",
+        "file": "fireflies",
+        "mine": "you: {part}",
+        "yours": "Your part: {parts}.",
+        "together": "All in step.",
+        "apart": "Each at its own pace.",
+        "parts": {
+          "drums": "kick and frog",
+          "bass": "bass",
+          "chords": "chords",
+          "keys": "melody",
+          "hats": "crickets",
+          "pad": "mist"
+        },
+        "nudge": "Adjust the sound of this device",
+        "late": "Sound late?",
+        "sooner": "Play sooner",
+        "later": "Play later",
+        "ms": "{ms} ms",
+        "pairWhy": "Two to six devices. Each one becomes a firefly and plays one part of the same song. People can come and go at any time.",
+        "behind": {
+          "idea": "Real fireflies get in step without a conductor: each one watches its neighbours and adjusts a little. Here every phone is one of them, and the music only exists once the group agrees.",
+          "how": "The Kuramoto model, which describes this kind of synchrony, on top of a clock shared by the devices. WebRTC connects everyone to everyone, and each part of the music has a single owner.",
+          "hard": "Six speakers only sound like one song if the clocks agree, and every network message arrives with a different delay.",
+          "fix": "The devices exchange round-trip messages, keep the fastest one and estimate the shared time from it. Each sound is set for a moment on that clock, not for when the message arrives."
+        },
+        "xray": {
+          "caption": "One turn of the circle is one glow. Each firefly is pulled towards the arrow, which is the average of the group and grows as they agree.",
+          "order": "in sync"
+        }
+      },
+      "vinyl": {
+        "title": "Drawn record",
+        "line": "Draw on a spinning record, and the drawing becomes music.",
+        "metaDescription": "A spinning record becomes a sheet of paper: each colour is an instrument, and the distance from the centre is the note. Draw, scratch with your finger and keep the cover.",
+        "hint": "Draw on the record. Closer to the rim, higher notes. Hold the pen still and the record draws the ring by itself. Grab the label to scratch.",
+        "hintTouch": "Draw on the record. Closer to the rim, higher notes. Hold your finger still and the record draws the ring by itself. Grab the label to scratch.",
+        "scene": "A turntable seen from above. The record spins slowly, covered in coloured strokes, and each stroke sounds as it passes under the needle. Up and down arrows pick the height, Space stamps a dot at the needle, the side arrows scratch, and numbers 1 to 4 change the colour.",
+        "side": "SIDE A",
+        "speed": "2 bars",
+        "drop": "Drop the needle",
+        "inks": "Colours",
+        "ink": {
+          "piano": "Piano",
+          "bass": "Bass",
+          "drums": "Drums",
+          "chords": "Chords"
+        },
+        "wipe": "Erase",
+        "scratch": "Scratch",
+        "brake": "Stop the record",
+        "spin": "Spin the record",
+        "undo": "Undo",
+        "clear": "Clear the record",
+        "another": "Another drawing",
+        "save": "Keep the cover",
+        "count": "{count, plural, =0 {Blank record.} one {# stroke on the record.} other {# strokes on the record.}}",
+        "cover": "Drawn record",
+        "coverLine": "{count, plural, one {# note per turn} other {# notes per turn}}",
+        "file": "drawn-record",
+        "behind": {
+          "idea": "A record whose groove is the drawing: watch a doodle spin and hear what it says.",
+          "how": "Each point of the drawing becomes a note: the angle is the time and the distance from the centre is the pitch. The whole turn is rendered ahead of time and stored as a recording, which the needle reads in an AudioWorklet.",
+          "hard": "A long stroke keeps hitting the same note and sounds like a machine gun.",
+          "fix": "The arc turns into the groove each instrument would play on a dance floor: the kick marks the beat, the bass answers, the chord holds. And since the music is pressed on the record, scratching just moves the reading, both ways."
+        }
+      },
+      "living": {
+        "title": "Living things",
+        "line": "Tap a mug and it opens its eyes, looks at you and speaks with your voice.",
+        "metaDescription": "Point the camera at a mug, a shoe or a plant and tap the screen: the thing gets eyes and a mouth, looks around and speaks with your voice. All on your device.",
+        "hint": "Tap a thing and it wakes up. Drag its eyes and mouth, poke it, and speak for it.",
+        "hintTouch": "Tap a thing and it wakes up. Drag its eyes and mouth, poke it, and speak for it.",
+        "scene": "A table with a plant pot, a mug, a kettle, a boot and a pear. Some have eyes and a mouth, blink and look around. Enter wakes the next one, V moves to another, the arrows move the face, plus and minus change its size, and Delete removes it.",
+        "sceneCamera": "The image from your camera. Enter gives life to whatever is in the middle, V moves to another, the arrows move the face, plus and minus change its size, and Delete removes it.",
+        "point": "Point at a thing and tap it.",
+        "cast": "{count, plural, =0 {Nobody awake.} one {One thing awake.} other {# things awake.}}",
+        "why": "With the camera, the things in your home come to life. Point at a mug, a shoe or a plant.",
+        "privacy": "The image is read on this device. Nothing is sent or stored.",
+        "without": "You can play with the example table or upload a photo.",
+        "micWhy": "With the microphone, hold the button and speak: the chosen thing repeats it in its own voice.",
+        "micPrivacy": "Your voice stays on this device and is gone once spoken.",
+        "micWithout": "They keep chatting with each other, in their own language.",
+        "lend": "Speak for it",
+        "hold": "Hold and speak",
+        "holding": "I am listening…",
+        "again": "Say it again",
+        "change": "Change the face",
+        "remove": "Remove the face",
+        "picture": "Keep the picture",
+        "film": "Record a video",
+        "stopFilm": "Stop recording",
+        "filmed": "Video ready",
+        "filmNote": "Made on this device, with only the scene and their voices.",
+        "keep": "Keep",
+        "discard": "Discard",
+        "upload": "Upload a photo",
+        "table": "Back to the table",
+        "broken": "I could not open that file. Try a JPG, PNG or WebP image.",
+        "file": "living-things",
+        "behind": {
+          "idea": "Everyone has seen a face in a power socket. Here the object you choose gets a real one, and it stays attached.",
+          "how": "A tracker written for this experiment, with no AI model: firm points on the object are followed from one frame to the next (Lucas-Kanade), and the majority decides how it moved, turned and grew.",
+          "hard": "The error in each frame is tiny but it adds up, and the face slid off the object. A plain mug has almost no firm points to follow.",
+          "fix": "A snapshot from the start corrects the drift and finds the object again when it comes back. Where the object is too smooth, the face follows the movement of the whole scene. The eyelids are the object’s own surface, folded by a shader."
+        },
+        "xray": {
+          "caption": "The image is a mesh that bends along with the mouth and the eyes. With the camera, the golden points hold the face to the object.",
+          "points": "points",
+          "lost": "searching"
+        }
+      },
+      "pong": {
+        "title": "Ping-pong in the dark",
+        "line": "The phone is the paddle, and the ball exists only as sound.",
+        "metaDescription": "A ping-pong game where the ball cannot be seen: you hear it coming, hit it on time and it flies to the other phone. Alone, three opponents wait in the dark.",
+        "hint": "Listen: the ball bounces on the table and reaches you. Click when it is time to hit. It slowly fades, and headphones make it better.",
+        "hintTouch": "Listen to the ball bounce, and tap when it is time to hit. Headphones make it better.",
+        "scene": "A ping-pong table in the dark. It lights up only where the sound of the ball passes. On the other side, a pair of eyes follows the ball. Space or Enter hits: the ball bounces on the table and, right after that, it is time.",
+        "goal": "The game goes up to {goal} points.",
+        "serve": "Tap to serve",
+        "serveMove": "Swing the paddle to serve",
+        "theirServe": "{name} is about to serve",
+        "exact": "On time!",
+        "early": "Early",
+        "late": "Late",
+        "point": "Your point",
+        "theirPoint": "Point to {name}",
+        "won": "You won",
+        "lost": "{name} won",
+        "rally": "{count, plural, one {# hit} other {# hits}}",
+        "score": "{mine} to {theirs}",
+        "again": "Play again",
+        "against": "Who to play against",
+        "other": "the other side",
+        "left": "The other one left. Tap to serve",
+        "rivals": {
+          "lurdes": "Lurdes",
+          "tonho": "Tonho",
+          "wall": "The Wall"
+        },
+        "help": "See the ball",
+        "why": "With motion, the phone becomes the paddle: turn your wrist gently when it is time to hit. No strength needed.",
+        "privacy": "Hold it tight and keep an arm of space around you. The motion stays on this device.",
+        "without": "You can play by tapping the screen, with the same timing.",
+        "pairWhy": "With another phone, the ball goes from one to the other. Face each other, hold tight and keep some space around you.",
+        "behind": {
+          "idea": "Take the ball off the screen and see whether ping-pong still works by ear alone.",
+          "how": "The sound of the ball changes side, strength and brightness as it gets closer. The bounce always falls at the same point of the path, and that is how you learn when to hit.",
+          "hard": "Between two phones, a hit arrives over the network after it has happened, and both have to agree on who missed.",
+          "fix": "Plays carry a time on a shared clock, and only the receiving side decides whether the ball was returned. Simulated matches showed rallies that never ended, so the margin for a good hit shrinks with every stroke."
         }
       }
     },
@@ -2444,6 +2873,53 @@
       "again": "Create another invite",
       "back": "Carry on with one",
       "why": "{why, select, lost {The invite has expired or no longer exists.} full {This invite already has two devices.} toy {This code belongs to another experiment.} tries {Too many attempts. Wait ten minutes.} busy {The service is full right now. Try again shortly.} other {Could not reach the meeting service.}}"
+    },
+    "crowd": {
+      "use": "Bring other phones",
+      "title": "Join devices",
+      "privacy": "The devices connect straight to each other, with no sign-up. That means one can see the internet address (IP) of another. Nothing is kept.",
+      "scan": "Point the camera of the other devices at the drawing. The same invite works for everyone.",
+      "count": "{count} devices together",
+      "more": "Bring more",
+      "hide": "Hide",
+      "leave": "Leave",
+      "away": "One device dropped. Coming back.",
+      "waiting": "Waiting for the other devices.",
+      "full": "This group already has six devices.",
+      "alone": "Carry on alone"
+    }
+  },
+  "credits": {
+    "title": "Credits",
+    "metaDescription": "Who made the recordings, data, models, libraries and typefaces used in the Lab and the rest of the site, with the licence of each one.",
+    "lead": "The Lab was built on the work of many people. Here is what came from elsewhere, who made it and under which licence.",
+    "public": "Public domain",
+    "traditional": "French folk song",
+    "ours": "Anything not on this list was made for the site: the drawings, the scenes, the other sounds and the music are generated by code.",
+    "groups": {
+      "recordings": "Recordings",
+      "scores": "Scores",
+      "data": "Data",
+      "models": "Models",
+      "libraries": "Libraries",
+      "fonts": "Typefaces"
+    },
+    "uses": {
+      "piano": "The piano of the musical experiments. Seventeen notes, chosen, trimmed, levelled and compressed.",
+      "meows": "Meows, trimmed, filtered and levelled.",
+      "purr": "A purr, trimmed and levelled.",
+      "canon": "The piece you conduct in Conductor, in an arrangement made here.",
+      "moon": "The music box in Window, in an arrangement made here.",
+      "earth": "The outline of the Earth and the cities in The other side.",
+      "stars": "The stars and constellation lines in The Sky Now.",
+      "north": "The compass correction in The Sky Now.",
+      "weather": "Time and weather in The other side and on the GitHub island.",
+      "hands": "Points from real hands, used only in the tests of Shadow theatre. No photo is kept on the site.",
+      "hand": "The points of the hand in Conductor and Shadow theatre.",
+      "face": "The features of the face in Don’t blink, Face synth and One-line portrait.",
+      "eyes": "Where the eyes are, in Window.",
+      "body": "The joints of the body in Body on the floor.",
+      "parts": "Hair, skin and clothes in One-line portrait. The weights were stored in half precision."
     }
   }
 }

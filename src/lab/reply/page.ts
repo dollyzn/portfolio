@@ -1,7 +1,7 @@
 import { createLoop, onSize } from "../loop";
 import type { Said } from "./mind";
 
-export type Inks = { page: string; you: string; him: string; faint: string };
+export type Inks = { page: string; you: string; him: string; faint: string; ivory: string; ebony: string };
 type Mark = Said & { who: "you" | "him"; /** Em segundos, dentro da troca inteira. */ from: number };
 type Row = { marks: Mark[]; /** Quanto tempo a troca ocupa na folha: cresce enquanto se toca. */ span: number; wide: number; place: number; size: number; clear: number; born: number };
 
@@ -40,8 +40,49 @@ export function mountPage(host: HTMLElement, { inks, still, look }: { inks: Inks
     canvas.width = Math.round(wide * sharp);
     canvas.height = Math.round(high * sharp);
   });
-  const middle = () => (width < 768 ? 0.43 : 0.5) * height;
-  const band = () => Math.min(height * (width < 768 ? 0.38 : 0.52), 470);
+  /** Em celular baixo, a folha sobe e encolhe para não entrar debaixo do título. */
+  const short = () => width < 768 && height < 720;
+  const middle = () => (short() ? 0.4 : width < 768 ? 0.43 : 0.5) * height;
+  const band = () => Math.min(height * (short() ? 0.34 : width < 768 ? 0.38 : 0.52), 470);
+
+  /** O teclado de pé, na beira da folha: a altura de cada tecla é a altura da nota. Ele mostra onde tocar sem dizer. */
+  const keys = () => Math.min(104, Math.max(46, width * 0.085));
+  const BLACK = [1, 3, 6, 8, 10];
+  const drawKeys = (lit: Map<number, string>) => {
+    const [wide, tall] = [keys(), band()];
+    const each = tall / (HIGH - LOW);
+    const at = (note: number) => middle() - (heightOf(note) - 0.5) * tall;
+    const black = (note: number) => BLACK.includes(note % 12);
+    paint.globalAlpha = 1;
+    paint.fillStyle = colours.ivory;
+    paint.beginPath();
+    paint.roundRect(-12, at(HIGH) - each * 0.5, wide + 12, tall + each, 10);
+    paint.fill();
+    paint.save();
+    paint.clip();
+    for (let note = LOW; note <= HIGH; note++) {
+      const y = at(note);
+      if (black(note)) continue;
+      const [top, foot] = [y - each * (black(note + 1) ? 1 : 0.5), y + each * (black(note - 1) ? 1 : 0.5)];
+      const colour = lit.get(note);
+      if (colour) {
+        paint.fillStyle = colour;
+        paint.fillRect(0, top, wide, foot - top);
+      }
+      paint.fillStyle = colours.faint;
+      paint.fillRect(0, foot - 0.75, wide, 1.5);
+    }
+    for (let note = LOW; note <= HIGH; note++) {
+      if (!black(note)) continue;
+      paint.fillStyle = lit.get(note) ?? colours.ebony;
+      paint.beginPath();
+      paint.roundRect(-6, at(note) - each * 0.48, wide * 0.6 + 6, each * 0.96, 3);
+      paint.fill();
+    }
+    paint.restore();
+  };
+  /** As teclas que soam neste instante de uma linha, na cor de quem toca. */
+  const sounding = (marks: readonly Mark[], now: number) => marks.filter(({ from, long }) => now >= from && now < from + Math.max(0.18, long)).map(({ note, who }) => [note, who === "you" ? colours.you : colours.him] as const);
 
   const drawRow = (to: CanvasRenderingContext2D, row: Row, x0: number, y0: number, wide: number, tall: number, scale: number, now: number | null) => {
     const { marks, span } = row;
@@ -100,8 +141,10 @@ export function mountPage(host: HTMLElement, { inks, still, look }: { inks: Inks
       paint.globalAlpha = 1;
       paint.fillStyle = colours.page;
       paint.fillRect(0, 0, width, height);
-      const margin = Math.max(24, width * 0.07);
-      const room = width - margin * 2;
+      const margin = keys() + Math.max(16, width * 0.03);
+      const room = width - margin - Math.max(20, width * 0.05);
+      const lit = new Map(row ? sounding(row.marks, now) : []);
+      if (hover !== null) lit.set(hover, colours.you);
       if (row && who === "you") row.span = Math.max(row.span, now * 1.9 + 0.6, 4.5);
       const follow = still ? 1 : 1 - Math.exp(-seconds * 6);
       rows.forEach((one, at) => {
@@ -119,11 +162,12 @@ export function mountPage(host: HTMLElement, { inks, still, look }: { inks: Inks
       if (!row) {
         const lap = still ? 5 : clock % INVITE_LAP;
         const marks = INVITE.filter(({ at }) => at <= lap).map((mark) => ({ ...mark, from: mark.at }));
-        const clear = 0.38 * Math.min(1, (INVITE_LAP - lap) / 1.2);
+        const clear = 0.6 * Math.min(1, (INVITE_LAP - lap) / 1.2);
         paint.globalAlpha = clear;
+        if (!still) for (const [note, colour] of sounding(marks, lap)) lit.set(note, colour);
         drawRow(paint, { marks, span: 4, wide: 4, place: 0, size: 1, clear, born: 0 }, margin, middle(), room, band(), 1, still ? null : lap);
       }
-      paint.globalAlpha = 1;
+      drawKeys(lit);
       if (thinking && row) {
         // Ele pensa: um ponto respira onde a sua linha parou.
         const last = row.marks[row.marks.length - 1];

@@ -1,4 +1,4 @@
-import { createLoop, grain, onSize } from "../loop";
+import { bare, createLoop, grain, onSize } from "../loop";
 import { createFluid, LIQUIDS, NATURES, type Fluid, type Hand, type LiquidId } from "./fluid";
 
 /** As cores de um líquido: o fundo, a palavra atrás dele e o corpo, do raso ao fundo. */
@@ -224,7 +224,7 @@ export function mountLiquid(host: HTMLElement, { inks, words, liquid, font, stil
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     reshape();
-    const tall = Math.min(canvas.height, fluid!.rows * [9, 9, 8][quality]);
+    const tall = Math.min(canvas.height, fluid!.rows * (bare() ? 4 : [9, 9, 8][quality]));
     const across = Math.round((tall * width) / height);
     for (const one of [sums, sharp, spare]) fit(one, across, tall);
     for (const one of [low, lowSpare]) fit(one, Math.max(2, Math.round(across / 5)), Math.max(2, Math.round(tall / 5)));

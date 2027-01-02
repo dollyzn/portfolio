@@ -53,6 +53,7 @@ export default function ConductorLab() {
     }
     setPhase("playing");
   };
+  const start = useRef(() => {});
   const camera = useSense((opening) => openWatcher("hand", opening, (hands, at) => baton.see(hands, at)), {
     onStart: () => phase === "waiting" && begin(),
     onStop: () => baton.leave(),
@@ -89,6 +90,8 @@ export default function ConductorLab() {
         }, 3600);
       },
     });
+    // Quem veio da galeria já clicou no site: a orquestra começa sozinha, e a mão já manda nela.
+    if (navigator.userActivation?.hasBeenActive) setTimeout(() => start.current());
     return {
       ...built,
       stop() {
@@ -98,8 +101,20 @@ export default function ConductorLab() {
       },
     };
   });
+  useEffect(() => {
+    start.current = begin;
+  });
   useDock(host, (part) => (engine.current ? engine.current.raise(part) : false));
   useEffect(() => void engine.current?.paint(COLOURS[tone]), [engine, tone]);
+
+  // Um toque em qualquer lugar do palco também começa: o botão é só para quem procura um.
+  useEffect(() => {
+    if (phase !== "waiting") return;
+    const node = host.current!;
+    const wake = () => start.current();
+    node.addEventListener("click", wake);
+    return () => node.removeEventListener("click", wake);
+  }, [phase]);
 
   useEffect(() => {
     if (watched) return;

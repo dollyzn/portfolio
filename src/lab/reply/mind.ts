@@ -178,6 +178,12 @@ export function opener(memory: Memory, random: () => number = Math.random): Said
   return steps.map((step, at) => ({ note: noteAt(start + step, key), at: at * 0.42, long: at === 2 ? 1.2 : 0.36, force: 0.38 }));
 }
 
+/** O bom-dia dele: uma frase curta que sobe, para em cima e deixa a pergunta no ar. */
+export function greeting(): Said[] {
+  const melody = [62, 65, 69, 72, 69, 74].map((note, at) => ({ note, at: [0, 0.3, 0.6, 0.9, 1.5, 1.8][at], long: [0.34, 0.34, 0.34, 0.6, 0.34, 1.8][at], force: 0.34 + at * 0.03 }));
+  return [...melody, { note: 50, at: 0, long: 1.7, force: 0.26 }, { note: 53, at: 1.8, long: 2, force: 0.26 }].sort((a, b) => a.at - b.at);
+}
+
 /** Quanto silêncio encerra a sua vez: quem toca devagar ganha mais tempo. */
 export function waitOf(said: readonly Said[]) {
   const gaps = said.slice(1).map(({ at }, index) => at - said[index].at);

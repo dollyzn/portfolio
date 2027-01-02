@@ -8,9 +8,11 @@ import { Failed } from "@/components/lab/failed";
 import { useAwakeScreen } from "@/components/lab/use-awake-screen";
 import { useEngine } from "@/components/lab/use-engine";
 import { useStill, useTone } from "@/components/lab/use-tone";
+import { Xray } from "@/components/lab/xray";
 import { createRoute, type Place } from "@/lab/train/route";
 import type { Ride } from "@/lab/train/score";
 import { createCarriage, type Carriage } from "@/lab/train/sound";
+import { drawScore, LANES } from "@/lab/train/xray";
 import { mountWindow, type Hour, type TrainWindow } from "@/lab/train/view";
 
 const HOURS: Record<"light" | "dark", Hour> = {
@@ -123,6 +125,13 @@ export default function TrainLab() {
         onPointerCancel={() => void (press.current.id = -1)}
       />
       {failed && <Failed />}
+      <Xray
+        caption={t(playing ? "xray.caption" : "xray.wait")}
+        draw={(pen) => {
+          const score = train.current?.score();
+          drawScore(pen, { now: 0, marks: [], bar: null, ...score, names: Object.fromEntries(LANES.map((lane) => [lane, t(`xray.${lane}`)])) as Record<(typeof LANES)[number], string>, words: { now: t("xray.now"), next: t("xray.next") } });
+        }}
+      />
       <Controls>
         <p role="status" className="sr-only">
           {t(`places.${place}`)}

@@ -19,8 +19,8 @@ import { cn } from "@/lib/utils";
 const pen = Rosarivo({ subsets: ["latin"], weight: "400", style: "italic", preload: false });
 
 const INKS: Record<"light" | "dark", Inks> = {
-  light: { page: "#dcd6ec", you: "#24123a", him: "#cf3f12", faint: "#b9afd6" },
-  dark: { page: "#1a0f28", you: "#efe8ff", him: "#ff8a4c", faint: "#3b2a55" },
+  light: { page: "#dcd6ec", you: "#24123a", him: "#cf3f12", faint: "#b9afd6", ivory: "#fbf9ff", ebony: "#24123a" },
+  dark: { page: "#1a0f28", you: "#efe8ff", him: "#ff8a4c", faint: "#3b2a55", ivory: "#d9cdf0", ebony: "#0b0514" },
 };
 /** Da mão esquerda para a direita, na posição das teclas: cada uma sobe um degrau da escala. */
 const KEYS = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote"];
@@ -90,6 +90,8 @@ export default function ReplyLab() {
           onReply: sheet.reply,
           onTurn: (next, feeling) => setState((last) => ({ turn: next, mood: feeling ?? (next === "you" ? null : last.mood) })),
         });
+        // Quem veio da galeria já clicou no site, e ele cumprimenta. Em link direto, o som espera o primeiro toque.
+        if (navigator.userActivation?.hasBeenActive) talk.current.greet();
       },
       () => setLost(true),
     );

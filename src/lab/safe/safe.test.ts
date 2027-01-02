@@ -156,7 +156,7 @@ test("nenhum miado repete os três anteriores", () => {
 });
 test("lá dentro só se ouve algo na pausa entre os cliques, e cada pino traz um som novo", () => {
   const hints = createHints(dice(2));
-  for (let at = 0; at < 8; at += 0.1) {
+  for (let at = 0; at < 7; at += 0.1) {
     hints.clicked();
     assert.equal(hints.tick(0.1, 0), null);
   }

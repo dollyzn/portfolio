@@ -50,7 +50,8 @@ async function camera(page: Page) {
   });
   await page.goto("/lab/teatro-de-sombras");
   const ask = page.locator("#lab-controls").getByRole("button", { name: "Ligar a câmera" });
-  await expect(page.locator("#lab-controls section")).toContainText("Nada é enviado nem gravado");
+  // Os botões só chegam com a parede já preparada, e sem placa de vídeo isso é o que mais demora.
+  await expect(page.locator("#lab-controls section")).toContainText("Nada é enviado nem gravado", LONG);
   await ask.click();
   await expect(page.getByRole("button", { name: "Desligar a câmera" })).toBeVisible(LONG);
   return (...hands: Flat[]) => page.evaluate((next) => void Object.assign(window, { __hands: next }), hands);

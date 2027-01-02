@@ -34,6 +34,8 @@ export type Outfit = Record<HeldId, SkinId>;
 type Loadout = { gun: GunId; world: WorldId; outfit: Outfit; knife: boolean; season: Season | null; night: boolean };
 
 const EYE = 1.65;
+/** Quanto esperar por uma resposta da placa de vídeo, em milésimos. */
+const PATIENCE = 3000;
 /** Até onde a câmera gira, em radianos: mantém o cenário sempre no quadro. */
 const MAX = { yaw: 0.75, pitch: 0.4 };
 /** Quanto o cursor solto vira a câmera, da ponta ao meio da tela. */
@@ -391,14 +393,24 @@ export function mountEngine(canvas: HTMLCanvasElement, loadout: Loadout, { onCha
     if (phase === "paused") renderer.render(scene, camera);
     else wake();
   }
-  /** Espera a placa de vídeo dar conta do que já foi pedido, sem prender a página: perguntar algo a ela antes disso prende. */
+  /**
+   * Espera a placa de vídeo dar conta do que já foi pedido, sem prender a página: perguntar algo a ela antes disso prende.
+   * Depois de muito uso, o navegador às vezes nunca responde. Por isso a espera tem fim: seguir sem a resposta custa
+   * no máximo um engasgo, e esperar para sempre deixaria o jogo carregando sem abrir.
+   */
+  let deaf = false;
   function rest() {
     return new Promise<void>((done) => {
+      // Quem não respondeu uma vez não responde mais: não vale esperar de novo.
+      if (deaf) return done();
       const fence = context!.fenceSync(context!.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (!fence) return done();
       context!.flush();
+      const since = performance.now();
       const check = () => {
-        if (!disposed && !context!.isContextLost() && context!.getSyncParameter(fence, context!.SYNC_STATUS) !== context!.SIGNALED) return void setTimeout(check, 8);
+        const waited = performance.now() - since;
+        if (!disposed && waited < PATIENCE && !context!.isContextLost() && context!.getSyncParameter(fence, context!.SYNC_STATUS) !== context!.SIGNALED) return void setTimeout(check, 8);
+        deaf = waited >= PATIENCE;
         context!.deleteSync(fence);
         done();
       };

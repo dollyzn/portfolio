@@ -23,7 +23,7 @@ const PAUSE = { known: 520, other: 1100 };
 const FRESH = 1500;
 const TRIO = 3;
 /** A ordem do passeio de abertura, e a das primeiras sugestões. */
-const TOUR = ["lead", "balloon", "glass", "feather", "fire", "party", "water"] as const satisfies readonly Trait[];
+const TOUR = ["fire", "lead", "balloon", "glass", "party", "feather", "water"] as const satisfies readonly Trait[];
 const FIRST = ["ice", "fear", "rocket"] as const;
 
 export default function LettersLab() {

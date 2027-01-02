@@ -1,8 +1,8 @@
 # Serviço de encontro
 
-Dois aparelhos não têm como se achar sozinhos na internet. Este serviço apresenta um ao outro e, se a conexão direta não abrir, repassa os recados. Usam ele o lago em "Duas janelas", a "Lanterna" e o "Piano a dois".
+Dois aparelhos não têm como se achar sozinhos na internet. Este serviço apresenta um ao outro e, se a conexão direta não abrir, repassa os recados. Usam ele o lago em "Duas janelas", a "Lanterna", o "Piano a dois", o "Teatro de sombras", o "Telefone de lata", o "Pingue-pongue no escuro" e os "Vaga-lumes".
 
-Ele guarda só na memória: salas com dois lugares, por no máximo duas horas. Não registra conteúdo, códigos nem endereços.
+Ele guarda só na memória: salas com dois lugares, por no máximo duas horas. Só os Vaga-lumes aceitam até seis aparelhos por sala; a lista de quem aceita mais de dois fica em `src/lab/link/protocol.ts`. Não registra conteúdo, códigos nem endereços.
 
 | Porta | Para quê | Quem alcança |
 | --- | --- | --- |

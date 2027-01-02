@@ -10,12 +10,14 @@ import { Pairing } from "@/components/lab/pairing";
 import { useEngine } from "@/components/lab/use-engine";
 import { useLink } from "@/components/lab/use-link";
 import { useStill, useTone } from "@/components/lab/use-tone";
+import { Xray } from "@/components/lab/xray";
 import { mountLake, type Census } from "@/lab/pond/lake";
 import { mountFarLake } from "@/lab/pond/far";
 import type { Fish } from "@/lab/pond/pond";
 import type { Side } from "@/lab/pond/seam";
 import { createTwin, readMail, type Count, type Mail, type Twin } from "@/lab/pond/twin";
 import type { Water } from "@/lab/pond/water";
+import { drawChart, type Road } from "@/lab/pond/xray";
 import { breeze, createSpeaker, type Speaker } from "@/lab/audio/speaker";
 import { cn } from "@/lib/utils";
 
@@ -119,6 +121,13 @@ function NearLake({ seed, whole }: { /** Os peixes de quem acabou de desligar o 
     <>
       <div ref={host} role="img" aria-label={t(split ? "sceneSplit" : "scene")} className="lab-stage" onPointerUp={() => wake.current()} />
       {failed && <Failed />}
+      <Xray
+        caption={t("xray.caption")}
+        draw={(pen) => {
+          const chart = engine.current?.chart();
+          if (chart) drawChart(pen, chart, null);
+        }}
+      />
       <Controls>
         <div className="lab-pond-plate">
           <p className={cn(brush.className, "flex items-baseline gap-2 text-[2.5rem] leading-none tabular-nums")}>
@@ -170,7 +179,7 @@ function NearLake({ seed, whole }: { /** Os peixes de quem acabou de desligar o 
 const ARROWS: [Side, typeof ArrowUp][] = [["left", ArrowLeft], ["top", ArrowUp], ["bottom", ArrowDown], ["right", ArrowRight]];
 
 /** O lago deste aparelho, encostado no de outro. */
-function FarLake({ twin, now, linked }: { twin: Twin; now(): number; /** O outro está ouvindo agora. */ linked: boolean }) {
+function FarLake({ twin, now, linked, road }: { twin: Twin; now(): number; /** O outro está ouvindo agora. */ linked: boolean; /** Por onde os recados vão agora, e quanto demoram. */ road(): { path: Road["path"]; round: number | null } }) {
   const t = useTranslations("lab.items.pond");
   const host = useRef<HTMLDivElement>(null);
   const tone = useTone();
@@ -202,6 +211,15 @@ function FarLake({ twin, now, linked }: { twin: Twin; now(): number; /** O outro
       <div ref={host} role="img" aria-label={t("sceneFar")} className="lab-stage" data-here={count.here} data-passing={count.passing} data-there={count.there} data-seam={seam.mine} onPointerUp={() => wake.current()} />
       {linked && <div aria-hidden className="lab-pond-seam" data-side={seam.mine} data-asking={asking || undefined} style={{ [upright ? "top" : "left"]: `calc(50% + ${from}px)`, [upright ? "height" : "width"]: opening[1] - opening[0] }} />}
       {failed && <Failed />}
+      <Xray
+        caption={t(linked ? "xray.far" : "xray.caption")}
+        draw={(pen) => {
+          const chart = engine.current?.chart();
+          if (!chart) return;
+          const { path, round } = road();
+          drawChart(pen, chart, { path, label: path ? t(`xray.${path}`, { ms: Math.max(1, Math.round(round ?? 1)) }) : t("xray.none"), here: t("xray.here"), there: t("xray.there"), server: t("xray.server") });
+        }}
+      />
       <Controls>
         <div className="lab-pond-plate">
           <p className={cn(brush.className, "flex items-baseline gap-2 text-[2.5rem] leading-none tabular-nums")}>
@@ -303,7 +321,7 @@ export default function PondLab() {
   };
   return (
     <>
-      {far ? <FarLake key={far.turn} twin={far.twin} now={() => pair.read()?.now() ?? performance.now()} linked={state === "on" || state === "away"} /> : <NearLake key="perto" seed={seed} whole={!!pair.invite || !!seed} />}
+      {far ? <FarLake key={far.turn} twin={far.twin} now={() => pair.read()?.now() ?? performance.now()} linked={state === "on" || state === "away"} road={() => ({ path: pair.view.path, round: pair.read()?.stats().round ?? null })} /> : <NearLake key="perto" seed={seed} whole={!!pair.invite || !!seed} />}
       {!second && (
         <Controls>
           <Pairing pair={{ ...pair, leave }} why={t("why")} />

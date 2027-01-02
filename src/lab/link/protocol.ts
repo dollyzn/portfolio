@@ -15,6 +15,10 @@ export const LARGEST_BODY = 4_000;
 /** Quanto o serviço guarda o lugar de quem caiu. */
 export const GRACE = 120_000;
 
+/** Quantos cabem em uma sala. Só quem está nesta lista aceita mais de dois. */
+const SEATS: Readonly<Record<string, number>> = { vagalumes: 6 };
+export const seatsOf = (toy: string) => (Object.hasOwn(SEATS, toy) ? SEATS[toy] : 2);
+
 const ROOM = /^[\w-]{22}$/;
 const TOY = /^[a-z]{2,12}$/;
 const record = (value: unknown) => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
@@ -32,7 +36,7 @@ export const readCode = (typed: string) => {
  * partida do serviço fez a sala: se for a de agora, ela acabou mesmo e não volta. `pair`
  * só os dois sentados conhecem, não está no convite e muda quando entra outra pessoa.
  */
-export type Renew = { run: string; pair: string; toy: string; first: boolean };
+export type Renew = { run: string; pair: string; toy: string; first: boolean; /** Em uma roda, o lugar na fila de chegada. */ place?: number };
 
 /** Do aparelho para o serviço. */
 export type Ask =
@@ -43,12 +47,15 @@ export type Ask =
   | { do: "back"; room: string; seat: string; renew?: Renew }
   | { do: "code" | "leave" | "ping" }
   /** A apresentação entre os dois aparelhos. */
-  | { do: "sign"; data: string }
-  /** O plano B: o serviço só repassa, sem olhar. */
-  | { do: "pass"; data: string };
+  | { do: "sign"; data: string; to?: string }
+  /** O plano B: o serviço só repassa, sem olhar. Em uma roda, `to` diz para quem. */
+  | { do: "pass"; data: string; to?: string };
 
 export const WHYS = ["lost", "full", "toy", "tries", "busy"] as const;
-/** lost: sala ou código não existe mais. full: já tem dois. toy: é de outro experimento. tries: tentativas demais. busy: serviço cheio. */
+/** Quem está em uma roda, do que chegou primeiro ao último. */
+export type Mate = { life: string; here: boolean };
+
+/** lost: sala ou código não existe mais. full: não cabe mais ninguém. toy: é de outro experimento. tries: tentativas demais. busy: serviço cheio. */
 export type Why = (typeof WHYS)[number];
 
 /** Do serviço para o aparelho. */
@@ -58,16 +65,25 @@ export type Tell =
   | { is: "code"; code: string; lasts: number }
   /** `life` muda quando é outra pessoa no lugar, e fica igual em quem só caiu e voltou. */
   | { is: "peer"; here: boolean; life: string; first: boolean; pair?: string }
+  /** A roda inteira, a cada entrada, queda ou saída. `me` é quem ouve. Com `part`, o serviço acabou de reiniciar e ainda falta gente voltar. */
+  | { is: "crowd"; me: string; mates: Mate[]; pair?: string; part?: true }
   | { is: "gone" | "pong" }
-  | { is: "sign"; data: string }
-  | { is: "pass"; data: string }
+  | { is: "sign"; data: string; from?: string }
+  | { is: "pass"; data: string; from?: string }
   | { is: "no"; why: Why };
 
+const isLife = (value: unknown): value is string => text(value, 40);
+const readMates = (value: unknown): Mate[] | null => {
+  if (!Array.isArray(value) || !value.length || value.length > 12) return null;
+  const mates = value.map(record).map((one) => (one && isLife(one.life) && typeof one.here === "boolean" ? { life: one.life, here: one.here } : null));
+  return mates.every((one) => one !== null) ? mates : null;
+};
 const readRenew = (value: unknown): Renew | null => {
   const said = record(value);
   if (!said) return null;
-  const { run, pair, toy, first } = said;
-  return isRoom(run) && isRoom(pair) && typeof toy === "string" && TOY.test(toy) && typeof first === "boolean" ? { run, pair, toy, first } : null;
+  const { run, pair, toy, first, place } = said;
+  if (place !== undefined && !(Number.isSafeInteger(place) && (place as number) >= 0 && (place as number) < 12)) return null;
+  return isRoom(run) && isRoom(pair) && typeof toy === "string" && TOY.test(toy) && typeof first === "boolean" ? { run, pair, toy, first, ...(place === undefined ? {} : { place: place as number }) } : null;
 };
 const parsed = (raw: unknown) => {
   if (typeof raw !== "string" || raw.length > LARGEST) return null;
@@ -81,7 +97,7 @@ const parsed = (raw: unknown) => {
 export function readAsk(raw: unknown): Ask | null {
   const said = parsed(raw);
   if (!said) return null;
-  const { toy, room, seat, code, data, renew } = said;
+  const { toy, room, seat, code, data, renew, to } = said;
   const game = typeof toy === "string" && TOY.test(toy) ? toy : null;
   switch (said.do) {
     case "open":
@@ -102,7 +118,8 @@ export function readAsk(raw: unknown): Ask | null {
       return { do: said.do };
     case "sign":
     case "pass":
-      return text(data, LARGEST) ? { do: said.do, data: data as string } : null;
+      if (!text(data, LARGEST) || (to !== undefined && !isLife(to))) return null;
+      return { do: said.do, data: data as string, ...(to === undefined ? {} : { to }) };
     default:
       return null;
   }
@@ -111,7 +128,7 @@ export function readAsk(raw: unknown): Ask | null {
 export function readTell(raw: unknown): Tell | null {
   const said = parsed(raw);
   if (!said) return null;
-  const { room, seat, first, stun, code, lasts, here, life, data, why, run, pair } = said;
+  const { room, seat, first, stun, code, lasts, here, life, data, why, run, pair, me, mates, from, part } = said;
   switch (said.is) {
     case "room":
       return isRoom(room) && isRoom(seat) && typeof first === "boolean" ? { is: "room", room, seat, first, stun: typeof stun === "string" && /^stun:[\w.:[\]-]{1,120}$/.test(stun) ? stun : null, ...(isRoom(run) ? { run } : {}) } : null;
@@ -119,12 +136,17 @@ export function readTell(raw: unknown): Tell | null {
       return typeof code === "string" && readCode(code) === code && typeof lasts === "number" ? { is: "code", code, lasts } : null;
     case "peer":
       return typeof here === "boolean" && typeof first === "boolean" && text(life, 40) ? { is: "peer", here, first, life: life as string, ...(isRoom(pair) ? { pair } : {}) } : null;
+    case "crowd": {
+      const all = readMates(mates);
+      return all && isLife(me) && all.some((one) => one.life === me) ? { is: "crowd", me, mates: all, ...(isRoom(pair) ? { pair } : {}), ...(part === true ? { part } : {}) } : null;
+    }
     case "gone":
     case "pong":
       return { is: said.is };
     case "sign":
     case "pass":
-      return text(data, LARGEST) ? { is: said.is, data: data as string } : null;
+      if (!text(data, LARGEST) || (from !== undefined && !isLife(from))) return null;
+      return { is: said.is, data: data as string, ...(from === undefined ? {} : { from }) };
     case "no":
       return WHYS.includes(why as Why) ? { is: "no", why: why as Why } : null;
     default:
@@ -141,7 +163,7 @@ export type Packet =
   | { k: "fast"; n: number; body: unknown }
   /** Ida e volta, para medir o atraso e acertar os relógios. */
   | { k: "ping"; at: number }
-  | { k: "pong"; at: number; mine: number }
+  | { k: "pong"; at: number; mine: number; /** Em uma roda, quanto somar a `mine` para ter a hora comum. */ off?: number }
   /** O caminho que o outro aparelho pediu no diagnóstico. */
   | { k: "want"; path: Want };
 export const WANTS = ["auto", "direct", "relay"] as const;
@@ -153,7 +175,7 @@ export function readPacket(raw: unknown): Packet | null {
   if (typeof raw === "string" && raw.length > LARGEST_BODY + 200) return null;
   const said = parsed(raw);
   if (!said) return null;
-  const { n, seen, at, mine, path, body } = said;
+  const { n, seen, at, mine, path, body, off } = said;
   switch (said.k) {
     case "sure":
       return count(n) && count(seen) && body !== undefined ? { k: "sure", n, seen, body } : null;
@@ -164,7 +186,7 @@ export function readPacket(raw: unknown): Packet | null {
     case "ping":
       return Number.isFinite(at) ? { k: "ping", at: at as number } : null;
     case "pong":
-      return Number.isFinite(at) && Number.isFinite(mine) ? { k: "pong", at: at as number, mine: mine as number } : null;
+      return Number.isFinite(at) && Number.isFinite(mine) && (off === undefined || Number.isFinite(off)) ? { k: "pong", at: at as number, mine: mine as number, ...(off === undefined ? {} : { off: off as number }) } : null;
     case "want":
       return WANTS.includes(path as Want) ? { k: "want", path: path as Want } : null;
     default:

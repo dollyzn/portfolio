@@ -55,6 +55,7 @@ export default function SafeLab() {
   const still = useStill();
   const dial = useRef<HTMLDivElement>(null);
   const face = useRef<SVGGElement>(null);
+  const door = useRef<HTMLDivElement>(null);
   const chalk = useRef<SVGGElement>(null);
   const work = useRef<{ lock: Lock; owed: number; held: boolean; show: number; since: number } | null>(null);
   const steel = useRef<ReturnType<typeof createSteel> | null>(null);
@@ -87,14 +88,16 @@ export default function SafeLab() {
         if (!now) return;
         const { lock } = now;
         if (lock.open) return cat.current?.step(seconds);
-        if (now.since) {
-          const hint = hints.tick(seconds, lock.fallen);
-          if (hint) {
+        // Alguém mexe lá dentro antes mesmo do primeiro giro: é isso que dá vontade de abrir. O som espera o toque.
+        const hint = hints.tick(seconds, lock.fallen);
+        if (hint) {
+          if (now.since) {
             sound(voice, hint, lock.fallen);
             clearTimeout(rumble);
             rumble = window.setTimeout(() => !lock.open && voice.purr(0), RUMBLE);
-            setStir({ id: ++stirs, hint, spot: (stirs * 5 + lock.fallen) % SPOTS.length });
           }
+          setStir({ id: ++stirs, hint, spot: (stirs * 5 + lock.fallen) % SPOTS.length });
+          if (!still) door.current?.animate([0, -5, 4, -3, 2, 0].map((by) => ({ transform: `translate(${by}px, ${by / -2}px) rotate(${by * 0.03}deg)` })), { duration: 420, easing: "ease-out" });
         }
         if (now.show > 0 && !still) {
           now.show -= seconds;
@@ -214,7 +217,7 @@ export default function SafeLab() {
             <button type="button" onClick={pet} aria-label={t("pet")} className="lab-safe-pet" />
           </div>
         </div>
-        <div className="lab-safe-door" inert={open}>
+        <div ref={door} className="lab-safe-door" inert={open}>
           <i aria-hidden className="lab-safe-hinge" />
           <i aria-hidden className="lab-safe-hinge" />
           {/* O que se ouve lá dentro também se vê: a porta treme naquele ponto. */}

@@ -271,6 +271,11 @@ export function mountLake(host: HTMLElement, { water, still, panes, seed, room, 
 
   return {
     paint,
+    /** Para o raio X: cada peixe, o rumo dele e as janelas abertas, medidos desta tela. */
+    chart: () => ({
+      fish: shoal.map(({ x, y, angle, speed, goal }) => ({ x: x - view.x, y: y - view.y, angle, speed, goal: { x: goal.x - view.x, y: goal.y - view.y } })),
+      panes: split ? frames.map((frame) => ({ ...frame, x: frame.x - view.x, y: frame.y - view.y })) : [],
+    }),
     /** Troca entre o lago inteiro e as duas janelas de mentira. */
     split(next: boolean) {
       if (next === split) return;
