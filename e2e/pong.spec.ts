@@ -52,6 +52,24 @@ test("sozinho: o saque, a troca de bolas, o ponto perdido e o jogo inteiro", asy
   await expect(stage(page)).toHaveAttribute("data-score", "0-0");
 });
 
+test("um toque na mão avisa um pouco antes da hora, sempre à mesma distância", async ({ page }) => {
+  await page.addInitScript(() => {
+    const buzzes: [at: number, due: number][] = [];
+    Object.assign(window, { __buzzes: buzzes });
+    navigator.vibrate = (pattern) => {
+      const due = Number(document.querySelector<HTMLElement>(".lab-stage")?.dataset.due);
+      if (pattern === 18) buzzes.push([performance.now(), due]);
+      return true;
+    };
+  });
+  await open(page);
+  await hand(page);
+  await page.keyboard.press("Space");
+  const buzzes = () => page.evaluate(() => (window as unknown as { __buzzes: [number, number][] }).__buzzes);
+  await expect.poll(async () => (await buzzes()).length, { timeout: 30_000 }).toBeGreaterThan(3);
+  for (const [at, due] of await buzzes()) expect(Math.abs(due - at - 300)).toBeLessThan(90);
+});
+
 test("quem não ouve vê a bola o tempo todo, e troca de adversário", async ({ page }) => {
   await open(page);
   const help = page.getByRole("button", { name: "Ver a bola" });

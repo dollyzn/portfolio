@@ -34,6 +34,13 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 
 /** A folga para acertar, em segundos para cada lado. Aperta conforme a troca cresce, e afrouxa para quem está errando. */
 export const roomOf = (rally: number, ease: number) => (TIGHT + (WIDE - TIGHT) * 0.91 ** rally) * (1 + ease * 0.35);
+/**
+ * De quando até quando a batida vale, em segundos ao redor da chegada. Com o celular na mão a folga é maior, e maior ainda depois da hora:
+ * o braço demora mais do que o dedo, e o sensor só conta quando ele já saiu do lugar.
+ */
+export const windowOf = (room: number, loose: boolean): readonly [early: number, late: number] => (loose ? [room * 1.1 + 0.015, room * 1.2 + 0.03] : [room, room]);
+/** Quanto tempo antes da hora o aparelho avisa na mão. É sempre o mesmo, e sempre depois do quique: é isso que o torna um compasso. */
+export const CUE = 0.27;
 /** Quanto a próxima viagem dura. */
 export const longOf = (rally: number, touch: Touch) => clamp(SLOW * 0.958 ** rally * (touch === "perfect" ? 0.9 : touch === "soft" ? 1.12 : 1), FAST, 1.7);
 export const arrival = ({ at, long }: Ball) => at + long;
@@ -68,10 +75,12 @@ type Options = {
   seed: number;
   onEvent(event: Event): void;
   send?(mail: Mail): void;
+  /** A batida vem do movimento do celular? */
+  loose?(): boolean;
 };
 export type Match = ReturnType<typeof createMatch>;
 
-export function createMatch({ rival, first = true, seed, onEvent, send }: Options) {
+export function createMatch({ rival, first = true, seed, onEvent, send, loose = () => false }: Options) {
   const next = dice(seed);
   /** Uma medida que quase sempre é pequena e às vezes não é, como a mão de alguém. */
   const shaky = () => (next() + next() + next() + next() - 2) * 1.73;
@@ -89,6 +98,9 @@ export function createMatch({ rival, first = true, seed, onEvent, send }: Option
   let swung = -Infinity;
   /** Uma raquetada por bola: bater sem parar não é jogar. */
   let missed = 0;
+  /** A bola em que o braço se mexeu antes da hora: a primeira vez é se armar, e não errar. */
+  let strayed = 0;
+  const mine = (): readonly [early: number, late: number] => windowOf(roomOf(rally, ease), loose());
 
   const launch = (from: Who, at: number, touch: Touch, lane: number, long = longOf(rally, touch)) => {
     ball = { n: ++n, from, at, long, lane, touch };
@@ -143,7 +155,7 @@ export function createMatch({ rival, first = true, seed, onEvent, send }: Option
       return ease;
     },
     /** A pessoa mexeu a raquete. Devolve o que aconteceu, para quem quiser responder na hora. */
-    swing(at: number, eager = EAGER): "serve" | "hit" | "whiff" | "again" | null {
+    swing(at: number): "serve" | "hit" | "whiff" | "again" | null {
       if (at - swung < 0.12) return null;
       swung = at;
       if (phase === "over") return "again";
@@ -155,8 +167,13 @@ export function createMatch({ rival, first = true, seed, onEvent, send }: Option
       }
       if (phase !== "fly" || !ball || ball.from === 0 || missed === ball.n) return null;
       const gap = at - arrival(ball);
-      const room = roomOf(rally, ease);
-      if (gap < -eager) return null;
+      const [early, late] = mine();
+      if (gap < -Math.max(loose() ? ARMED : EAGER, early)) return null;
+      if (gap < -early && loose() && strayed !== ball.n) {
+        strayed = ball.n;
+        return null;
+      }
+      const room = gap < 0 ? early : late;
       if (Math.abs(gap) > room) {
         missed = ball.n;
         onEvent({ kind: "whiff", who: 0 });
@@ -166,6 +183,12 @@ export function createMatch({ rival, first = true, seed, onEvent, send }: Option
       ease = clamp(ease - 0.06, 0, 1);
       launch(0, at, touchOf(gap, room), clamp(gap / room, -1, 1));
       return "hit";
+    },
+    /** A bola está ao alcance da raquete? */
+    near(at: number) {
+      if (phase !== "fly" || ball?.from !== 1 || missed === ball.n) return false;
+      const [early, late] = mine();
+      return at > arrival(ball) - early && at < arrival(ball) + late;
     },
     step(now: number) {
       if (phase === "point" && resume !== null && now >= resume) {
@@ -181,10 +204,10 @@ export function createMatch({ rival, first = true, seed, onEvent, send }: Option
       if (phase !== "fly" || !ball) return;
       if (ball.from === 1) {
         // Passou da raquete: o ponto é do outro.
-        if (now > arrival(ball) + roomOf(rally, ease)) {
-          const at = arrival(ball) + roomOf(rally, ease);
+        const at = arrival(ball) + mine()[1];
+        if (now > at) {
           send?.({ t: "miss", n: ball.n, at });
-          lose(0, missed === ball.n ? "early" : "late", at);
+          lose(0, missed === ball.n || strayed === ball.n ? "early" : "late", at);
         }
         return;
       }
