@@ -1036,4 +1036,41 @@ function TablePreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, table: TablePreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** O facho varre o mar, e só existe o que ele toca. */
+function BeaconPreview() {
+  const rows = Array.from({ length: 13 }, (_, at) => 196 + at * at * 1.05 + at * 3);
+  const sea = rows.map((y, at) => `M0 ${y}${Array.from({ length: 12 }, (_, step) => `q${25} ${(step + at) % 2 ? -4 - at * 0.6 : 4 + at * 0.6} 50 0`).join("")}`).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <clipPath id="beacon-cone">
+          <path className="lab-beacon-cone" d="M432 74L90 250Q230 330 420 268z" />
+        </clipPath>
+        <clipPath id="beacon-pool">
+          <ellipse className="lab-beacon-pool" cx="250" cy="262" rx="190" ry="62" />
+        </clipPath>
+      </defs>
+      <rect width="600" height="380" fill="var(--page)" />
+      <path d={sea} stroke="#f4e8cf" strokeWidth="1.4" opacity=".28" fill="none" />
+      <g clipPath="url(#beacon-cone)">
+        <path d={Array.from({ length: 15 }, (_, at) => `M432 74L${40 + at * 30} ${330 - Math.abs(at - 7) * 3}`).join("")} stroke="#ffe7ae" strokeWidth="3.5" opacity=".7" />
+      </g>
+      <g clipPath="url(#beacon-pool)">
+        <rect y="190" width="600" height="190" fill="#3c4a4c" />
+        <path d={sea} stroke="#ffe7ae" strokeWidth="5" fill="none" />
+        <path d="M168 268l22-62 14 26 12-58 34 94z" fill="#0d1826" stroke="#ffe7ae" strokeWidth="3" />
+        <path d="M194 222l-10 40M216 190l8 72M222 206l14 56" stroke="#ffe7ae" strokeWidth="3" />
+      </g>
+      <path d="M420 78h24l9 118h-42z" fill="#0d1826" stroke="#f4e8cf" strokeWidth="3" />
+      <path d="M417 104h30M415 132h34M413 160h38" stroke="#f4e8cf" strokeWidth="3" />
+      <circle cx="432" cy="70" r="11" fill="#fff6dc" />
+      <g className="lab-beacon-boat">
+        <path d="M398 318q34 26 92 0l-12 34h-64z" fill="#0d1826" stroke="#f4e8cf" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M442 314V232q40 34 44 72z" fill="#0d1826" stroke="#f4e8cf" strokeWidth="3" strokeLinejoin="round" />
+        <circle cx="404" cy="310" r="5" fill="#ff9d5c" />
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, beacon: BeaconPreview, table: TablePreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

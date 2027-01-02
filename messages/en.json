@@ -3126,6 +3126,104 @@
           "caption": "The golden line is the outline it learned, and the percentage is how well the object still fits it. The small squares are what changed on the table.",
           "stranger": "not introduced yet"
         }
+      },
+      "beacon": {
+        "title": "Lighthouse",
+        "line": "One sees the map, the other steers in the dark. Only talking gets the boat home.",
+        "metaDescription": "A game for two devices: one person keeps the lighthouse and sees the map, the other steers the boat and sees only what the light reaches. Play by voice, by light signals or with a virtual helper.",
+        "hint": "Steer the boat or keep the light. On your own, a virtual helper does the other half.",
+        "hintTouch": "Steer the boat or keep the light. On your own, a virtual helper does the other half.",
+        "scene": "The sea at night, seen from the bow of a boat. Only what the lighthouse touches can be seen. Left and right arrows steer, space raises and lowers the sail, and 1, 2 and 3 flash the lantern.",
+        "scenePaper": "The chart of the sea seen from the lighthouse, with rocks, currents, fog and the wind on its way. The arrows move the light, and 1, 2 and 3 change its colour.",
+        "steerBoat": "Steer the boat",
+        "keepLight": "Keep the light",
+        "beginSkipper": "Raise the sail and drag sideways. Follow the light.",
+        "beginKeeper": "Drag the light. The boat shows only when the light touches it.",
+        "raise": "Raise the sail",
+        "lower": "Lower the sail",
+        "lantern": "Boat lantern",
+        "lampOf": "Light colour",
+        "lamps": {
+          "white": "White",
+          "green": "Green",
+          "red": "Red"
+        },
+        "asks": {
+          "white": "Look",
+          "green": "This way",
+          "red": "Stop"
+        },
+        "means": {
+          "white": "White: look around",
+          "green": "Green: this way",
+          "red": "Red: lower the sail"
+        },
+        "signs": {
+          "here": "I am here",
+          "yes": "Yes",
+          "no": "No"
+        },
+        "signTold": "The boat flashed: {sign}",
+        "lightTold": "{lamp} light {side, select, left {on the left} right {on the right} other {ahead}}",
+        "shapes": {
+          "tooth": "a tooth",
+          "horns": "two horns",
+          "table": "a table",
+          "hump": "a hump",
+          "finger": "a finger",
+          "arch": "an arch"
+        },
+        "says": {
+          "windLeft": "Wind coming, and it pushes to the left",
+          "windRight": "Wind coming, and it pushes to the right",
+          "lost": "I lost sight of you. Flash the lantern",
+          "here": "I am here",
+          "rock": "I see {shape} on the {side, select, left {left} other {right}}",
+          "dark": "It is dark here. Find me",
+          "stop": "Stopped, sail down",
+          "hold": "Hold tight"
+        },
+        "windLeft": "Wind in",
+        "windRight": "Wind in",
+        "held": "The wind passed and did not take you",
+        "blown": "The wind carried the boat",
+        "leg": "{leg, select, 1 {First buoy lit} other {Second buoy lit}}",
+        "beasts": {
+          "crab": "a crab",
+          "seal": "a seal",
+          "gull": "a gull",
+          "octopus": "an octopus",
+          "penguin": "a penguin",
+          "turtle": "a turtle"
+        },
+        "bump": "Oops! You woke {beast}, and now you have company",
+        "bumpFar": "The boat woke {beast}",
+        "bumpBare": "That rock was already awake",
+        "took": "The other one left. A virtual helper took over",
+        "home": "You made it home",
+        "dawn": "The sun got there first",
+        "homeLine": "The trip took {time}.",
+        "dawnLine": "In daylight, the whole way is there to see.",
+        "routeTitle": "The route of the night",
+        "routeAlt": "The chart with the path of the boat and, under it, the path of the light. There {bumps, plural, =0 {were no bumps} one {was # bump} other {were # bumps}}.",
+        "crew": "{crew} came along.",
+        "crewNone": "Nobody woke up on the way.",
+        "swap": "Swap roles",
+        "again": "Another night",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "theyMute": "The other side has no microphone. Light signals are enough.",
+        "whyVoice": "With the microphone, you plan the way by voice. Without it, light signals are enough to get home.",
+        "withoutVoice": "Light signals give the same chance of getting home.",
+        "viaDirect": "Your voice goes straight from one device to the other. Nothing is recorded.",
+        "viaServer": "Your voice goes through the site's server, which only passes it on. Nothing is recorded there.",
+        "pairWhy": "With someone else, one keeps the light and the other steers the boat. Each sees half of what there is to know.",
+        "behind": {
+          "idea": "A game nobody wins alone: one holds the map, the other holds the boat.",
+          "how": "The keeper does not know where the boat is, and the boat does not know what is around it. The light solves one problem at a time: over the boat it shows where it is, and ahead of it, the rocks.",
+          "hard": "People who cannot speak or hear needed the same chance, and a new map every night could be born with no way through.",
+          "fix": "Two virtual partners, using only the light and the lantern, played hundreds of nights. Every map they tried had a way through, and they got home in about three minutes. With nobody at the light, most boats never arrive."
+        }
       }
     },
     "warming": "Getting ready",

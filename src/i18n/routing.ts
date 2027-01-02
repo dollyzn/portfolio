@@ -49,6 +49,7 @@ export const routing = defineRouting({
     "/lab/pingue-pongue-no-escuro": { en: "/lab/ping-pong-in-the-dark" },
     "/lab/papel-vivo": { en: "/lab/living-paper" },
     "/lab/mesa-de-som": { en: "/lab/sound-table" },
+    "/lab/farol": { en: "/lab/lighthouse" },
     "/lab/chamada-desenhada": { en: "/lab/drawn-call" },
     "/lab/mesmo-vidro": { en: "/lab/same-glass" },
     "/lab/grilos": { en: "/lab/crickets" },

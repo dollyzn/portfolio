@@ -3126,6 +3126,104 @@
           "caption": "A linha dourada é o contorno que ele aprendeu, e a porcentagem é o quanto o objeto ainda encaixa nela. Os quadradinhos são o que mudou na mesa.",
           "stranger": "ainda não apresentado"
         }
+      },
+      "beacon": {
+        "title": "Farol",
+        "line": "Um vê o mapa, o outro conduz no escuro. Só conversando o barco chega.",
+        "metaDescription": "Um jogo para dois aparelhos: uma pessoa cuida do farol e vê o mapa, a outra conduz o barco e só vê o que a luz alcança. Dá para jogar por voz, por sinais de luz ou com um ajudante virtual.",
+        "hint": "Conduza o barco ou cuide do farol. Sozinho, um ajudante virtual faz a outra parte.",
+        "hintTouch": "Conduza o barco ou cuide do farol. Sozinho, um ajudante virtual faz a outra parte.",
+        "scene": "O mar à noite, visto da proa de um barco. Só aparece o que a luz do farol toca. Setas para os lados viram o barco, espaço sobe e baixa a vela, e 1, 2 e 3 piscam o lampião.",
+        "scenePaper": "O mapa do mar visto do farol, com as pedras, as correntes, a neblina e o vento que vem. As setas levam a luz, e 1, 2 e 3 trocam a cor dela.",
+        "steerBoat": "Conduzir o barco",
+        "keepLight": "Cuidar do farol",
+        "beginSkipper": "Suba a vela e arraste para os lados. Siga a luz.",
+        "beginKeeper": "Arraste a luz. O barco só aparece quando ela encosta nele.",
+        "raise": "Subir a vela",
+        "lower": "Baixar a vela",
+        "lantern": "Lampião do barco",
+        "lampOf": "Cor da luz",
+        "lamps": {
+          "white": "branca",
+          "green": "verde",
+          "red": "vermelha"
+        },
+        "asks": {
+          "white": "Olhe",
+          "green": "Por aqui",
+          "red": "Pare"
+        },
+        "means": {
+          "white": "Branca: olhe em volta",
+          "green": "Verde: por aqui",
+          "red": "Vermelha: baixe a vela"
+        },
+        "signs": {
+          "here": "Estou aqui",
+          "yes": "Sim",
+          "no": "Não"
+        },
+        "signTold": "O barco piscou: {sign}",
+        "lightTold": "Luz {lamp} {side, select, left {à esquerda} right {à direita} other {à frente}}",
+        "shapes": {
+          "tooth": "um dente",
+          "horns": "dois chifres",
+          "table": "uma mesa",
+          "hump": "uma corcova",
+          "finger": "um dedo",
+          "arch": "um arco"
+        },
+        "says": {
+          "windLeft": "Vem vento, e ele empurra para a esquerda",
+          "windRight": "Vem vento, e ele empurra para a direita",
+          "lost": "Perdi você de vista. Pisque o lampião",
+          "here": "Estou aqui",
+          "rock": "Vejo {shape} à {side, select, left {esquerda} other {direita}}",
+          "dark": "Está escuro aqui. Me ache",
+          "stop": "Parei, vela baixa",
+          "hold": "Segure firme"
+        },
+        "windLeft": "Vento em",
+        "windRight": "Vento em",
+        "held": "O vento passou e não levou você",
+        "blown": "O vento levou o barco",
+        "leg": "{leg, select, 1 {Primeira boia acesa} other {Segunda boia acesa}}",
+        "beasts": {
+          "crab": "um caranguejo",
+          "seal": "uma foca",
+          "gull": "uma gaivota",
+          "octopus": "um polvo",
+          "penguin": "um pinguim",
+          "turtle": "uma tartaruga"
+        },
+        "bump": "Opa! Você acordou {beast}, e agora tem companhia",
+        "bumpFar": "O barco acordou {beast}",
+        "bumpBare": "Essa pedra já estava acordada",
+        "took": "O outro saiu. Um ajudante virtual ficou no lugar",
+        "home": "Vocês chegaram",
+        "dawn": "O sol chegou primeiro",
+        "homeLine": "A viagem levou {time}.",
+        "dawnLine": "Com o dia claro, dá para ver o caminho todo.",
+        "routeTitle": "A rota da noite",
+        "routeAlt": "O mapa com o caminho do barco e, por baixo, o da luz. Foram {bumps, plural, =0 {nenhuma batida} one {# batida} other {# batidas}}.",
+        "crew": "Vieram junto {crew}.",
+        "crewNone": "Ninguém acordou no caminho.",
+        "swap": "Trocar de papel",
+        "again": "Outra noite",
+        "mute": "Ficar mudo",
+        "unmute": "Voltar a falar",
+        "theyMute": "O outro lado está sem microfone. Os sinais de luz bastam.",
+        "whyVoice": "Com o microfone, vocês combinam o caminho por voz. Sem ele, os sinais de luz bastam para chegar.",
+        "withoutVoice": "Os sinais de luz dão a mesma chance de chegar.",
+        "viaDirect": "A voz vai direto de um aparelho para o outro. Nada fica gravado.",
+        "viaServer": "A voz passa pelo servidor do site, que só repassa. Nada fica gravado nele.",
+        "pairWhy": "Com outra pessoa, um cuida do farol e o outro conduz o barco. Cada um vê metade do que é preciso saber.",
+        "behind": {
+          "idea": "Um jogo que não se vence sozinho: o mapa está com um, e o barco, com o outro.",
+          "how": "O farol não sabe onde o barco está, e o barco não sabe o que há em volta. A luz resolve um problema de cada vez: em cima do barco ela mostra onde ele está, e na frente dele mostra as pedras.",
+          "hard": "Quem não fala nem ouve precisava ter a mesma chance, e um mapa diferente a cada noite podia nascer sem saída.",
+          "fix": "Dois parceiros virtuais, que usam só a luz e o lampião, jogaram centenas de noites. Todo mapa que passou por eles tinha caminho, e eles chegaram em perto de três minutos. Sem ninguém no farol, a maioria não chega."
+        }
       }
     },
     "warming": "Preparando a leitura",

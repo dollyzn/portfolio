@@ -53,7 +53,7 @@
 
 /* Com outro aparelho ligado, a tela é do experimento: o título fica só para quem ouve a página. */
 :root[data-lab-linked] .lab-dock > div:first-child,
-:root:has(.lab-table-stage[data-mode="camera"]) .lab-dock > div:first-child {
+:root:has(:is(.lab-table-stage[data-mode="camera"], .lab-beacon-stage:is([data-phase="go"], [data-phase="over"]))) .lab-dock > div:first-child {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -786,13 +786,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-beacon, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-beacon, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -5432,7 +5432,7 @@
   --accent: #ffb066;
 }
 
-:root:has(.lab-table-stage[data-mode="camera"]) .lab-dock {
+:root:has(:is(.lab-table-stage[data-mode="camera"], .lab-beacon-stage:is([data-phase="go"], [data-phase="over"]))) .lab-dock {
   justify-content: flex-end;
 }
 
@@ -5598,5 +5598,269 @@
   to {
     opacity: 0;
     transform: scale(1.9);
+  }
+}
+
+/* Farol: xilogravura, tinta azul no claro e preta no escuro. */
+.lab-beacon {
+  --page: #16283f;
+  --raised: #f4e8cf;
+  --surface: #e4d4b3;
+  --ink: #16283f;
+  --soft: #41536a;
+  --quiet: #5d6d80;
+  --line: #d3c29d;
+  --accent: #ad3814;
+}
+
+.dark .lab-beacon {
+  --page: #07090d;
+  --raised: #14181f;
+  --surface: #242a33;
+  --ink: #f1e6ce;
+  --soft: #c2b8a2;
+  --quiet: #9b937f;
+  --line: #39404a;
+  --accent: #ff9a55;
+}
+
+.lab-beacon .button-primary {
+  background: var(--accent);
+  color: #fff7e8;
+}
+
+.dark .lab-beacon .button-primary {
+  color: #1a0e05;
+}
+
+.lab-beacon-word {
+  position: absolute;
+  top: max(4.25rem, 9%);
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: min(31rem, calc(100% - 2rem));
+  translate: -50% 0;
+  padding: 0.3rem 1rem 0.45rem;
+  border: 2px solid currentColor;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  pointer-events: none;
+  animation: lab-beacon-word 5.5s both;
+}
+
+.lab-beacon-word[data-lamp]::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.45em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+
+[data-lamp="white"] {
+  --lamp: #fff0c2;
+}
+
+[data-lamp="green"] {
+  --lamp: #5fe394;
+}
+
+[data-lamp="red"] {
+  --lamp: #ff6a4a;
+}
+
+@keyframes lab-beacon-word {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) :is(.lab-beacon-cone, .lab-beacon-pool) {
+    animation: lab-beacon-sweep 7s ease-in-out infinite alternate;
+  }
+
+  :root:not([data-motion="off"]) .lab-beacon-boat {
+    transform-origin: 444px 340px;
+    animation: lab-beacon-rock 3.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-beacon-sweep {
+  from {
+    transform: translateX(-46px);
+  }
+  to {
+    transform: translateX(120px);
+  }
+}
+
+@keyframes lab-beacon-rock {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg) translateY(4px);
+  }
+}
+
+.lab-beacon-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lab-beacon-deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lab-beacon-sail {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff7e8;
+  font-weight: 600;
+}
+
+.dark .lab-beacon-sail {
+  color: #1a0e05;
+}
+
+.lab-beacon-sail[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.lab-beacon-row {
+  display: flex;
+  max-width: 100%;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lab-beacon-row button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.lab-beacon-row button:hover {
+  background: var(--surface);
+}
+
+.lab-beacon-lamps button {
+  min-height: 3rem;
+  padding: 0 1.1rem;
+}
+
+.lab-beacon-lamps button[aria-pressed="true"] {
+  background: var(--lamp);
+  color: #14181f;
+  font-weight: 600;
+}
+
+.lab-beacon-voice {
+  display: flex;
+  max-width: 24rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 1rem 0.25rem 0.25rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.lab-beacon-end {
+  position: absolute;
+  inset: 4rem 1rem 1rem;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: auto;
+  max-width: 68rem;
+  max-height: 44rem;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+  color: var(--ink);
+  text-align: center;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  overflow: auto;
+}
+
+.lab-beacon-end h2 {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lab-beacon-route {
+  width: 100%;
+  min-height: 9rem;
+  flex: 1;
+}
+
+@media (width >= 48rem) {
+  .lab-beacon-end {
+    max-height: 32rem;
+  }
+}
+
+.lab-beacon-crew {
+  max-width: 40rem;
+  margin-bottom: 0.4rem;
+}
+
+@media (width < 30rem) {
+  .lab-beacon-row button {
+    gap: 0.35rem;
+    padding: 0 0.7rem;
+    font-size: 0.9375rem;
+  }
+
+  .lab-beacon-lamps {
+    width: 100%;
+  }
+
+  .lab-beacon-lamps button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 0.25rem;
+  }
+}
+
+@media (width < 23rem) {
+  .lab-beacon-row svg {
+    display: none;
   }
 }
