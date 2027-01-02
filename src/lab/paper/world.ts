@@ -407,10 +407,11 @@ export function mountWorld(host: HTMLElement, { night, still, beat, ...told }: O
   };
   const flatHit = (x: number, y: number, plane: T.Plane) => rayAt(x, y).intersectPlane(plane, new T.Vector3());
   /** Onde ele aparece na tela, em pixels. */
-  const boxOf = ({ beast, info }: Kept) => {
-    const from = spot.set(beast.x, beast.y + beast.size * 0.5, beast.z).project(camera);
+  const boxOf = ({ beast, info, birth }: Kept) => {
+    const size = birth ? birth.size : beast.size;
+    const from = spot.set(beast.x, beast.y + size * 0.5, beast.z).project(camera);
     const middle = { x: ((from.x + 1) / 2) * width, y: ((1 - from.y) / 2) * height };
-    const edge = spot.set(beast.x, beast.y + beast.size, beast.z).project(camera);
+    const edge = spot.set(beast.x, beast.y + size, beast.z).project(camera);
     const half = Math.abs(((1 - edge.y) / 2) * height - middle.y);
     return { ...middle, tall: half, wide: half * info.ratio };
   };
@@ -564,20 +565,21 @@ export function mountWorld(host: HTMLElement, { night, still, beat, ...told }: O
       call(herd.map(({ beast }) => beast), to, land);
       return "called";
     },
-    /** Para o raio X: cada bicho na tela, com as juntas dele. */
+    /** Para o raio X: cada bicho na tela, com as juntas dele. Vale desde a folha: lidas no próprio papel, elas se dobram junto com ele. */
     seen() {
-      const at = (x: number, y: number, z: number) => {
-        spot.set(x, y, z).project(camera);
-        return { x: ((spot.x + 1) / 2) * width, y: ((1 - spot.y) / 2) * height };
-      };
-      return open < 1
-        ? []
-        : herd.filter((one) => !one.birth).map((one) => {
-            const { beast, body, info } = one;
-            const side = beast.turn < 0 ? -1 : 1;
-            const place = (u: number, v: number) => at(beast.x + (u - 0.5) * info.ratio * beast.size * side, beast.y + (info.bones.foot - v) * beast.size * beast.stretch, beast.z);
-            return { id: info.id, gait: beast.gait, box: boxOf(one), middle: place(...info.bones.middle), limbs: info.bones.limbs.map(({ root, tip, role }) => ({ role, root: place(...root), tip: place(...tip) })), goal: beast.goal && at(beast.goal.x, Math.max(0, beast.goal.y), beast.goal.z), round: body.round };
-          });
+      const shown = () => ({ x: ((spot.x + 1) / 2) * width, y: ((1 - spot.y) / 2) * height });
+      return herd
+        .filter((one) => one.birth || open >= 1)
+        .map((one) => {
+          const { beast, body, info, mesh, at } = one;
+          const place = ([u, v]: readonly [number, number]) => {
+            const point = (Math.round(clamp(v) * MESH) * (MESH + 1) + Math.round(clamp(u) * MESH)) * 3;
+            mesh.localToWorld(spot.set(at[point], at[point + 1], at[point + 2])).project(camera);
+            return shown();
+          };
+          const goalOf = ({ x, y, z }: { x: number; y: number; z: number }) => (spot.set(x, Math.max(0, y), z).project(camera), shown());
+          return { id: info.id, gait: beast.gait, box: boxOf(one), middle: place(info.bones.middle), limbs: body.limbs.map(({ root, tip, role }) => ({ role, root: place(root), tip: place(tip) })), goal: beast.goal && goalOf(beast.goal), round: body.round };
+        });
     },
     get open() {
       return open;

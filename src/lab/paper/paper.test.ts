@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { castOf } from "./bones.ts";
 import { lensOf, poseOf, type Spot } from "./flat.ts";
 import { wireBrain } from "./kind.ts";
 import { lift } from "./lift.ts";
+import { SAMPLES } from "./pad.ts";
 import { paletteOf } from "./palette.ts";
 import { findSheet, type Picture } from "./sheet.ts";
 
@@ -74,6 +76,20 @@ test("o bicho sai inteiro com caneta, lápis, pauta e papel amassado, e anda", (
     const middle = (Math.round(skin.height * 0.5) * skin.width + Math.round(skin.width * 0.5)) * 4;
     assert.ok(skin.data[3] === 0 && skin.data[middle + 3] === 255 && skin.data[middle] > 180, `${JSON.stringify(look)} ${skin.data.slice(middle, middle + 4)}`);
   }
+});
+
+test("os bichos de exemplo olham para a frente, e cada parte é o que parece", () => {
+  const wanted = [["walk", { leg: 2, tail: 1, wing: 0 }], ["fly", { wing: 1, leg: 2 }], ["swim", { tail: 2, leg: 0, wing: 0 }]] as const;
+  SAMPLES.forEach((lines, at) => {
+    const made = lift(photo({ lines: lines.map(({ dots }) => dots.map(([x, y]): Spot => [x + 0.5, y + 0.5])) }), CORNERS, think);
+    assert.ok(typeof made !== "string");
+    const [{ gait, bones }] = made.cuts;
+    const [name, parts] = wanted[at];
+    assert.equal(gait, name);
+    assert.equal(bones.face, 1, `${name} anda de costas`);
+    const cast = castOf(bones, gait);
+    for (const [role, count] of Object.entries(parts)) assert.equal(cast.filter((limb) => limb.role === role).length, count, `${name}: ${role}`);
+  });
 });
 
 test("folha em branco, e sala sem folha, não viram bicho", () => {

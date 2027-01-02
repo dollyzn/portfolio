@@ -172,7 +172,7 @@ export function bonesOf(body: ArrayLike<number>, width: number, height: number, 
     feet.push([from, x - 1]);
     from = -1;
   }
-  const slim = feet.filter(([from, to]) => to - from < spanX * 0.27 && to - from > 1);
+  const slim = feet.filter(([from, to]) => to - from < spanX * 0.34 && to - from > 1);
   if (feet.length > 1)
     for (const [from, to] of slim) {
       if (limbs.length > 30) break;
@@ -229,10 +229,33 @@ export function bonesOf(body: ArrayLike<number>, width: number, height: number, 
       heavy += dark[at] * deep[at];
       if (Math.abs(side) > 0.45) ends[side > 0 ? 1 : 0] += deep[at] * (1 + 0.6 * (1 - (y - top) / spanY));
     }
-  const tail = sides[0];
+  // A ponta lateral mais comprida, seja fina ou gorda, é a cauda, e a cabeça fica do outro lado. Com uma de cada lado, são asas: não dizem nada.
+  const reach = (limb?: Limb) => (limb ? Math.hypot((limb.tip[0] - limb.root[0]) * w, (limb.tip[1] - limb.root[1]) * h) : 0);
+  const lateral = limbs.filter(({ role, tip }) => role !== "leg" && Math.abs(tip[0] - cx) > broad * 0.34).sort((a, b) => reach(b) - reach(a));
+  const against = lateral.find(({ tip }) => (tip[0] - cx) * (lateral[0].tip[0] - cx) < 0);
+  const tail = reach(against) < reach(lateral[0]) * 0.75 ? lateral[0] : undefined;
   const votes = (heavy ? pull / heavy : 0) * 1.6 + (ends[1] - ends[0]) / (ends[0] + ends[1] + 1) + (tail ? Math.sign(cx - tail.tip[0]) * 0.35 : 0);
   const edge = mask.reduce((sum, one, at) => sum + Number(one && deep[at] <= 1), 0);
   return { limbs, owner, along, grid: { w, h }, middle: [cx, cy], face: votes >= 0 ? 1 : -1, round: Math.min(1, ((4 * Math.PI * area) / (edge * 1.08) ** 2) * Math.min(1, Math.min(spanX, spanY) / Math.max(spanX, spanY) + 0.05)), foot: low };
+}
+
+/**
+ * O papel de cada parte depende de como o bicho vive. A silhueta sozinha confunde cauda grossa com
+ * asa, e as duas pontas do rabo do peixe com pernas; sabendo o jeito dele, dá para acertar.
+ */
+export function castOf({ limbs: raw, middle, face }: Bones, gait: Gait): Limb[] {
+  const behind = ({ tip }: Limb) => (middle[0] - tip[0]) * face;
+  // A orelha ou o bico, do lado da cabeça, não é cauda.
+  const limbs = raw.map((limb): Limb => (limb.role === "tail" && behind(limb) < 0 ? { ...limb, role: "arm" } : limb));
+  const wings = limbs.filter(({ role }) => role === "wing");
+  if (gait === "fly") {
+    // Vista de cima, com uma asa de cada lado, já está certo. De lado, a asa é a que sobe, e a de trás é cauda.
+    const sides = new Set(wings.map(({ tip }) => Math.sign(tip[0] - middle[0]))).size;
+    const raised = limbs.filter((limb) => limb.role !== "leg" && limb.tip[1] < middle[1] - 0.2 && limb.tip[1] < limb.root[1] && limb.size > 0.02 && behind(limb) > -0.05);
+    if (sides > 1 || !raised.length) return limbs;
+    return limbs.map((limb) => (raised.includes(limb) ? { ...limb, role: "wing" } : limb.role === "wing" && behind(limb) > 0.25 ? { ...limb, role: "tail" } : limb));
+  }
+  return limbs.map((limb) => (behind(limb) > 0.25 && ((limb.role === "wing" && wings.length === 1) || (gait === "swim" && (limb.role === "wing" || limb.role === "leg"))) ? { ...limb, role: "tail" } : limb));
 }
 
 function peak(far: Int32Array, names: Int32Array, name: number, at: number, w: number, h: number) {

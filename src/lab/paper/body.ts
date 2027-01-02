@@ -1,4 +1,4 @@
-import type { Bones, Limb } from "./bones.ts";
+import { castOf, type Bones, type Limb } from "./bones.ts";
 import type { Gait } from "./kind.ts";
 
 /** Quantas casas tem a malha do papel, em cada lado. */
@@ -29,7 +29,9 @@ export type Motion = {
 type Spot = { x: number; y: number; limb: number; along: number };
 
 /** O corpo de papel: uma malha presa aos ossos. Altura 1, com o pé no zero e o meio em x = 0. */
-export function createBody({ limbs, owner, along, grid, foot, middle, round }: Bones, ratio: number, gait: Gait) {
+export function createBody(bones: Bones, ratio: number, gait: Gait) {
+  const { owner, along, grid, foot, middle, round } = bones;
+  const limbs = castOf(bones, gait);
   const spots: Spot[] = [];
   /** O quadradinho de dentro mais perto: a margem de papel acompanha a parte em que está colada. */
   const near = (u: number, v: number) => {
@@ -155,6 +157,6 @@ export function createBody({ limbs, owner, along, grid, foot, middle, round }: B
       out[to + 2] = -read(1) * top - under + Math.sin(angle) * z;
     }
   };
-  return { pose, legs: legs.length, book, /** Onde está o meio do corpo. */ middle: [midX, midY] as const, top, round, joints };
+  return { pose, limbs, legs: legs.length, book, /** Onde está o meio do corpo. */ middle: [midX, midY] as const, top, round, joints };
 }
 export type Body = ReturnType<typeof createBody>;
