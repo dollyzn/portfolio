@@ -9,7 +9,7 @@ import { Failed } from "@/components/lab/failed";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { createBreath, listen } from "@/lab/breath/blow";
 import { KEY, LONGEST, pack, ROOM, sizeOf, thin, unpack, type Note, type Point } from "@/lab/glass/note";
 import { createPane } from "@/lab/glass/sound";
@@ -68,7 +68,7 @@ export default function GlassLab() {
     let wave: Float32Array<ArrayBuffer> | undefined;
     let bins: Uint8Array<ArrayBuffer> | undefined;
     const glass = mountGlass(node, {
-      hour: HOURS[tone],
+      hour: HOURS[toneNow()],
       font: finger.style.fontFamily,
       still,
       space: () => ({ top: 64, bottom: (document.querySelector(".lab-dock")?.getBoundingClientRect().top ?? node.clientHeight) - node.getBoundingClientRect().top - 12 }),

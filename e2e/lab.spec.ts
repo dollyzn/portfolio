@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { faint } from "./legible";
 
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
@@ -459,6 +460,24 @@ test("atravessa a Terra pelo globo, e o clima só é pedido com um clique e arre
   await expect(info).toContainText("27 °C");
   await expect(info.getByRole("link", { name: "Open-Meteo" })).toBeVisible();
   expect(sent.map((body) => JSON.parse(body))).toEqual([{ lat: 15.8, lon: 132.1 }]);
+});
+
+test("quem troca o tema enquanto o globo carrega não fica com as cores antigas", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/lab/terra.webp", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  const asked = page.waitForRequest("**/lab/terra.webp");
+  await page.goto("/lab/outro-lado-do-mundo");
+  await asked;
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  gate.resolve();
+  await expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+  await page.waitForTimeout(600);
+  expect((await faint(page, "dark", [])).map(({ name }) => name)).toEqual([]);
 });
 
 test("do outro lado, a viagem continua por túneis retos, e o relógio leva o sol dos dois céus", async ({ page }) => {

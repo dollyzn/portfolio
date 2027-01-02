@@ -10,7 +10,7 @@ import { SenseCard } from "@/components/lab/stage";
 import { TwoSkies } from "@/components/lab/two-skies";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { coarse, type Report } from "@/island/weather";
 import cities from "@/lab/antipode/cities.json";
 import { antipodeOf, lightOf, nearestTo, seaOffset, sunHeight, type City, type Place } from "@/lab/antipode/geo";
@@ -91,7 +91,7 @@ export default function AntipodeLab() {
     const breath = setInterval(() => song.breathe(performance.now() / 1000), 120);
     setDry({ from: isLand.current(BRASILIA), to: isLand.current(antipodeOf(BRASILIA)) });
     const globe = mountGlobe(node, {
-      atlas: ATLASES[tone],
+      atlas: ATLASES[toneNow()],
       map,
       still,
       start: BRASILIA,

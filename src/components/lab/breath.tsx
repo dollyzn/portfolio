@@ -7,7 +7,7 @@ import { Controls } from "@/components/lab/experiment";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { createBreath, listen } from "@/lab/breath/blow";
 import { mountMeadow, type Air, type Dusk } from "@/lab/breath/meadow";
 import { openMicrophone } from "@/lab/senses/media";
@@ -91,7 +91,7 @@ export default function BreathLab() {
       return { force, from };
     };
     const meadow = mountMeadow(node, {
-      dusk: DUSKS[tone],
+      dusk: DUSKS[toneNow()],
       still,
       wish: { lines: [t("wish.first"), t("wish.second")], font: letter.style.fontFamily },
       air,
