@@ -138,14 +138,22 @@ test("duas mãos: juntas viram um bicho só, e perder uma delas o solta", async 
   await is(page, /"held":\["(turtle","ox|ox","turtle)"\]/);
 });
 
-test("a história anda sozinha e com ajuda, e o modo livre termina em desfile", async ({ page }) => {
+/** O Teatro em tela pequena e com o tempo contado em quadros. Aqui importa a história, e não o tamanho da parede: menor, ela custa menos para quem desenha no processador. */
+async function told(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Aqui importa a história, e não o tamanho da parede: menor, ela custa menos para quem desenha no processador.
   await page.setViewportSize({ width: 720, height: 520 });
   await steadyFrames(page);
   await page.goto("/lab/teatro-de-sombras");
   await ready(page);
+}
+// Dois testes, e não um: cada história tem o seu tempo, e a soma das duas não cabia no limite com a máquina cheia.
+test("a história anda sozinha", async ({ page }) => {
+  await told(page);
   await lives(page, /"scene":"forest".*"part":1/, 20);
+});
+
+test("no modo livre, todos os bichos saem da mão, terminam em desfile, e a história seguinte começa", async ({ page }) => {
+  await told(page);
   await page.getByRole("button", { name: "Com história" }).click();
   await is(page, /"act":"play".*"part":-1/);
   const said = page.getByRole("status").filter({ hasText: "Na sua mão" });

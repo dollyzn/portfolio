@@ -1002,6 +1002,17 @@ test("o piano escuta, responde no humor pedido e guarda a conversa", async ({ pa
 });
 
 test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page }) => {
+  // O tempo da gravação é o do som: com a máquina cheia ele atrasa, e o relógio do sistema, no WSL, anda aos saltos.
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        Object.assign(window, { __heard: () => this.currentTime });
+      }
+    };
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { __heard(): number }).__heard());
   await page.goto("/lab/cabine");
   await ready(page);
   const beat = page.getByRole("button", { name: /^Batida/ });
@@ -1011,7 +1022,7 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   await page.keyboard.press("2");
   await expect(page.getByRole("button", { name: /^Baixo/ })).toHaveAccessibleName("Baixo, versão 1 de 3");
   await page.getByRole("button", { name: "Gravar 1 minuto" }).click();
-  const began = Date.now();
+  const began = await heard();
   const filter = page.getByRole("slider", { name: "Filtro" });
   await filter.fill("-0.5");
   await expect(filter).toHaveAttribute("aria-valuetext", /Só o grave, 50/);
@@ -1025,7 +1036,7 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   await page.keyboard.up("Enter");
   await expect(page.locator(".lab-booth-line")).toHaveText("Virou", { timeout: 9000 });
   // A virada espera o compasso, então quanto se grava varia: o arquivo tem de ter o tempo que passou, e não um número fixo.
-  const passed = (Date.now() - began) / 1000;
+  const passed = (await heard()) - began;
   await page.getByRole("button", { name: /^Parar/ }).click();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar" }).click()]);
   expect(file.suggestedFilename()).toBe("cabine.wav");
