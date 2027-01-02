@@ -785,13 +785,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -5211,5 +5211,199 @@
 
   3% {
     stroke: var(--crickets-lit);
+  }
+}
+
+/* Papel vivo: papel de bala e mesa de corte no claro; no escuro, o mesmo teatrinho com a luz apagada. */
+.lab-paper {
+  --page: #f4e6cf;
+  --raised: #fffdf6;
+  --surface: #f2e8d5;
+  --ink: #1d1b22;
+  --soft: #57505c;
+  --quiet: #6b6470;
+  --line: #e2d5bd;
+  --accent: #0f7264;
+}
+
+.dark .lab-paper {
+  --page: #14161f;
+  --raised: #1b1e2a;
+  --surface: #292d3c;
+  --ink: #f6f1e6;
+  --soft: #c0bdc9;
+  --quiet: #9d9bab;
+  --line: #343949;
+  --accent: #63d6c0;
+}
+
+.lab-paper-stage {
+  touch-action: none;
+  cursor: grab;
+}
+
+.lab-paper-stage:active {
+  cursor: grabbing;
+}
+
+.lab-paper-drawing,
+.lab-paper-drawing:active {
+  cursor: crosshair;
+}
+
+.lab-paper-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.lab-paper-row:empty {
+  display: none;
+}
+
+/* Em tela estreita os botões se encaixam um no outro: o mundo precisa do espaço. */
+@media (width < 48rem) {
+  .lab-paper-row {
+    display: contents;
+  }
+
+  .lab-paper .lab-controls > .button,
+  .lab-paper .lab-paper-row > .button {
+    padding-inline: 0.875rem;
+  }
+}
+
+@media (width < 23rem) {
+  .lab-paper .lab-controls > .button,
+  .lab-paper .lab-paper-row > .button {
+    gap: 0.375rem;
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+.lab-paper-word {
+  max-width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+  line-height: 1.375;
+}
+
+.lab-paper-word:is([data-word="still"], [data-word="reading"]) {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+.lab-paper-drawer {
+  width: 26rem;
+  max-width: 100%;
+  max-height: min(21rem, 46vh);
+  overflow-y: auto;
+  padding: 0.75rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-paper-drawer li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+}
+
+.lab-paper-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.25rem;
+  border-radius: 0.875rem;
+  background: var(--surface);
+}
+
+.lab-paper-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lab-paper-drawer li > [role="group"] {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.lab-paper-drawer li > [role="group"] > button {
+  display: grid;
+  place-items: center;
+  flex: 0 1 2.5rem;
+  min-width: 0;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  color: var(--soft);
+}
+
+.lab-paper-drawer li > [role="group"] > button:hover {
+  background: var(--surface);
+}
+
+.lab-paper-drawer li > [role="group"] > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+.lab-paper-case {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.375rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+}
+
+.lab-paper-pen {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+}
+
+.lab-paper-pen > i {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.lab-paper-pen[aria-pressed="true"] > i {
+  box-shadow:
+    0 0 0 3px var(--raised),
+    0 0 0 5px var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-paper-pop {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: lab-paper-pop 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-paper-pop {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+
+  50% {
+    transform: rotate(2deg) translateY(-6px) scaleY(1.03);
   }
 }

@@ -2983,6 +2983,77 @@
           "fix": "The reader subtracts what was already sounding and compares each note with itself. The message carries a 24-bit check: if it does not add up, the cricket asks for a repeat and combines both attempts instead of showing something wrong."
         },
         "more": "Write and volume"
+      },
+      "paper": {
+        "title": "Living paper",
+        "line": "Draw a creature on paper, point the camera, and it peels off the page.",
+        "metaDescription": "Draw a creature on real paper and point the camera: it peels off the page, comes alive and enters a world made of your lines and colours. All on your device.",
+        "hint": "Draw a creature on paper and point the camera. Then tap it, drag it, or call it by tapping the ground.",
+        "hintTouch": "Draw a creature on paper and point the camera. Then tap it, drag it, or call it by tapping the ground.",
+        "scene": "{count, plural, =0 {A world of cut paper, empty, waiting for a drawing.} one {A world of cut paper, with hills, hanging clouds and sea. One drawing lives in it.} other {A world of cut paper, with hills, hanging clouds and sea. # drawings live in it: they walk, fly, swim and notice each other.}}",
+        "sceneCamera": "The picture from your camera. When the whole page is in view and still, the drawing peels off it.",
+        "scenePad": "A blank page on the table. Draw with your finger or the mouse.",
+        "why": "Point the camera at a drawing on paper. It peels off the page and comes alive.",
+        "privacy": "The picture is read on this device and never sent. Only the cut-out drawing is kept, right here.",
+        "without": "You can draw on the screen or upload a photo of the page.",
+        "words": {
+          "look": "Show the whole page. If it does not fit, tap Release it now.",
+          "still": "Found the page. Hold still.",
+          "reading": "Reading the drawing…",
+          "dark": "It is dark. Move closer to a light.",
+          "nosheet": "I could not find a drawing on paper. Move closer or use a table of another colour.",
+          "blank": "I found the page but saw no drawing. Move closer or go over the lines."
+        },
+        "now": "Release it now",
+        "draw": "Draw here",
+        "upload": "Upload a photo",
+        "pens": "Pens",
+        "pen": {
+          "0": "Black",
+          "1": "Red",
+          "2": "Blue",
+          "3": "Green",
+          "4": "Orange"
+        },
+        "undo": "Undo",
+        "wake": "Bring it to life",
+        "leave": "Back to the world",
+        "beasts": "Creatures",
+        "beastsCount": "{count, plural, one {# creature} other {# creatures}}",
+        "greet": "Creature {number}: {gait}",
+        "gait": "How creature {number} moves",
+        "gaits": {
+          "walk": "Walks",
+          "fly": "Flies",
+          "swim": "Swims",
+          "crawl": "Crawls",
+          "hop": "Hops",
+          "roll": "Rolls"
+        },
+        "remove": "Delete creature {number}",
+        "removeAll": "Delete all",
+        "removeSure": "Really delete",
+        "keptHere": "Kept only on this device.",
+        "notKept": "This browser did not allow storage. The creatures live until you close the page.",
+        "full": "The world is full, with {count} creatures. Delete one to call another.",
+        "broken": "I could not open that file. Try a JPG, PNG or WebP image.",
+        "film": "Record video",
+        "stopFilm": "Stop recording",
+        "filmed": "Video ready",
+        "filmNote": "Made on this device, with only the paper world and its music.",
+        "keep": "Save",
+        "discard": "Discard",
+        "file": "living-paper",
+        "behind": {
+          "idea": "Every child has wanted a drawing to leave the page. Here it does, at the angle the page is held, and without a cut.",
+          "how": "The page is found by its four corners, which give its position in space. The light on the paper is measured and removed, the line is separated from shadows and rulings, and the silhouette becomes a mesh tied to legs, wings and tail. A small network, trained on doodles, guesses how it moves.",
+          "hard": "Crumpled paper has more shadow than ink, pencil barely shows, and real drawings never close their outline.",
+          "fix": "A smooth surface imitates the light on the paper and ignores the ink. Gaps in the outline are closed from the smallest up, only until there is an inside. And when the network is wrong, one tap changes the way it moves."
+        },
+        "xray": {
+          "caption": "The lines are the skeleton the drawing was given: gold is a leg or a wing, and the faint circle is where it wants to go.",
+          "sheet": "page"
+        }
       }
     },
     "warming": "Getting ready",

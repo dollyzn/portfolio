@@ -2983,6 +2983,77 @@
           "fix": "O leitor desconta o que já vinha soando e compara cada nota com ela mesma. O recado leva uma conferência de 24 bits: se a conta não fecha, o grilo pede para repetir e soma as duas tentativas, em vez de mostrar algo errado."
         },
         "more": "Escrever e volume"
+      },
+      "paper": {
+        "title": "Papel vivo",
+        "line": "Desenhe um bicho em um papel, aponte a câmera, e ele se solta da folha.",
+        "metaDescription": "Desenhe um bicho em um papel de verdade e aponte a câmera: ele descola da folha, ganha vida e entra em um mundo com o seu traço e as suas cores. Tudo no aparelho.",
+        "hint": "Desenhe um bicho em um papel e aponte a câmera. Depois, toque nele, arraste, ou chame tocando no chão.",
+        "hintTouch": "Desenhe um bicho em um papel e aponte a câmera. Depois, toque nele, arraste, ou chame tocando no chão.",
+        "scene": "{count, plural, =0 {Um mundo de papel recortado, vazio, à espera de um desenho.} one {Um mundo de papel recortado, com morros, nuvens penduradas e mar. Um desenho vive nele.} other {Um mundo de papel recortado, com morros, nuvens penduradas e mar. # desenhos vivem nele, andam, voam, nadam e reparam uns nos outros.}}",
+        "sceneCamera": "A imagem da sua câmera. Quando a folha aparece inteira e parada, o desenho se solta dela.",
+        "scenePad": "Uma folha em branco sobre a mesa. Desenhe com o dedo ou com o mouse.",
+        "why": "Aponte a câmera para um desenho em papel. Ele se solta da folha e ganha vida.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada. Só o desenho recortado fica guardado, aqui mesmo.",
+        "without": "Dá para desenhar na tela ou enviar uma foto do papel.",
+        "words": {
+          "look": "Mostre a folha inteira. Se ela não couber, toque em Soltar agora.",
+          "still": "Achei a folha. Segure firme.",
+          "reading": "Lendo o desenho…",
+          "dark": "Está escuro. Chegue perto de uma luz.",
+          "nosheet": "Não achei um desenho em papel. Chegue mais perto ou use uma mesa de outra cor.",
+          "blank": "Achei a folha, mas não vi desenho. Chegue mais perto ou reforce o traço."
+        },
+        "now": "Soltar agora",
+        "draw": "Desenhar aqui",
+        "upload": "Enviar uma foto",
+        "pens": "Canetas",
+        "pen": {
+          "0": "Preta",
+          "1": "Vermelha",
+          "2": "Azul",
+          "3": "Verde",
+          "4": "Laranja"
+        },
+        "undo": "Desfazer",
+        "wake": "Dar vida",
+        "leave": "Voltar para o mundo",
+        "beasts": "Bichos",
+        "beastsCount": "{count, plural, one {# bicho} other {# bichos}}",
+        "greet": "Bicho {number}: {gait}",
+        "gait": "Como o bicho {number} se move",
+        "gaits": {
+          "walk": "Anda",
+          "fly": "Voa",
+          "swim": "Nada",
+          "crawl": "Se arrasta",
+          "hop": "Pula",
+          "roll": "Rola"
+        },
+        "remove": "Apagar o bicho {number}",
+        "removeAll": "Apagar todos",
+        "removeSure": "Apagar mesmo",
+        "keptHere": "Guardados só neste aparelho.",
+        "notKept": "Este navegador não deixou guardar. Os bichos vivem até você fechar a página.",
+        "full": "O mundo está cheio, com {count} bichos. Apague um para chamar outro.",
+        "broken": "Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.",
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filmed": "Vídeo pronto",
+        "filmNote": "Feito neste aparelho, só com o mundo de papel e a música dele.",
+        "keep": "Guardar",
+        "discard": "Descartar",
+        "file": "papel-vivo",
+        "behind": {
+          "idea": "Toda criança já quis que o desenho saísse do papel. Aqui ele sai, no ângulo em que a folha está na mão da pessoa, e sem corte.",
+          "how": "A folha é achada pelos quatro cantos, e deles sai a posição dela no espaço. A luz do papel é medida e descontada, o traço é separado da sombra e da pauta, e a silhueta vira uma malha presa a pernas, asas e cauda. Uma rede pequena, treinada com rabiscos, dá o palpite de como ele se move.",
+          "hard": "Papel amassado tem mais sombra do que tinta, lápis quase não aparece, e desenho de verdade nunca fecha o contorno.",
+          "fix": "Uma superfície lisa imita a luz do papel e ignora o que é tinta. As frestas do contorno são fechadas da menor para a maior, só até existir um lado de dentro. E quando a rede erra, a pessoa troca o jeito de andar em um toque."
+        },
+        "xray": {
+          "caption": "As linhas são o esqueleto que o desenho ganhou: dourado é perna ou asa, e o círculo apagado é para onde ele quer ir.",
+          "sheet": "folha"
+        }
       }
     },
     "warming": "Preparando a leitura",

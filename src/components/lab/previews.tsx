@@ -969,4 +969,29 @@ function CricketsPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** O bicho se levanta da folha, e o buraco dele fica no papel. */
+function PaperPreview() {
+  const shape = "M-120 0C-152-48-168-100-144-112-128-60-96-28-20-32 48-40 64-80 60-136 88-104 120-108 148-140 152-88 172-52 160-16 124 0 104 8L108 56V124L76 128 72 64 56 56 52 124H24V60H-32L-36 124H-68V56H-88V124L-120 120Z";
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#178a78" />
+      <path d="M0 60H600M0 130H600M0 200H600M0 270H600M0 340H600M60 0V380M130 0V380M200 0V380M270 0V380M340 0V380M410 0V380M480 0V380M550 0V380" stroke="#fff" opacity="0.16" strokeWidth="2" />
+      <path d="M108 84 452 48 520 346 72 356Z" fill="#0d5c50" opacity="0.5" />
+      <path d="M100 72 444 40 512 336 64 344Z" fill="#fbf8f0" />
+      <g transform="translate(262 212) scale(1 .62) skewX(-8)">
+        <path d={shape} fill="#d8d0c0" stroke="#c5bba8" strokeWidth="5" strokeLinejoin="round" />
+      </g>
+      <g className="lab-paper-pop" fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <path d={shape} transform="translate(330 196) scale(1.12)" stroke="#fffdf6" strokeWidth="34" fill="#fffdf6" />
+        <g transform="translate(330 196) scale(1.12)">
+          <path d={shape} stroke="#f08a13" strokeWidth="9" />
+          <path d="M-72-26q8 32-4 60M-26-26q8 34-4 62M22-26q8 30-6 58" stroke="#e5352b" strokeWidth="9" />
+          <path d="M96-68h2M138-68h2" stroke="#1d1b22" strokeWidth="14" />
+          <path d="M98-34q14 14 24 0 12 14 24 0" stroke="#1d1b22" strokeWidth="8" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
