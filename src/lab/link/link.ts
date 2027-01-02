@@ -51,6 +51,8 @@ type Options<M> = {
   onPart?(): void;
   onHear(message: M): void;
   onChange?(view: LinkView): void;
+  /** A voz do outro chegou, ou parou de chegar. Só existe pelo caminho direto. */
+  onVoice?(voice: MediaStream | null): void;
   /** Para os testes. */
   url?: string;
   socket?(url: string): WebSocket;
@@ -58,7 +60,7 @@ type Options<M> = {
 
 export const meetingUrl = () => Object.assign(new URL(MEETING_PATH, location.href), { protocol: location.protocol === "https:" ? "wss:" : "ws:" }).href;
 
-export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url, socket: dial = (to) => new WebSocket(to) }: Options<M>) {
+export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, onVoice, url, socket: dial = (to) => new WebSocket(to) }: Options<M>) {
   const clear: LinkView = { state: "off", why: null, room: null, code: null, path: null, want: "auto", first: false };
   let view = clear;
   let socket: WebSocket | null = null;
@@ -66,6 +68,7 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
   /** O outro: quem é, e se o serviço ainda o vê. */
   let peer: { life: string; here: boolean; pair?: string } | null = null;
   let direct: ReturnType<typeof createDirect> | null = null;
+  let voice: MediaStreamTrack | null = null;
   let post = createPost();
   let tally = createTally();
   const clock = createClock();
@@ -157,7 +160,8 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
     attempt = { at: -Infinity, count: 0 };
     silentSince = performance.now();
     peer = { life, here: true };
-    direct = createDirect({ first, stun: seat?.stun ?? null, sign: (data) => ask({ do: "sign", data }), onPacket: (raw) => take("direct", raw), onChange: () => tick() });
+    direct = createDirect({ first, stun: seat?.stun ?? null, sign: (data) => ask({ do: "sign", data }), onPacket: (raw) => take("direct", raw), onChange: () => tick(), onVoice });
+    direct.talk(voice);
     change({ state: "meeting", first, code: null, path: null });
     onMeet?.(first);
   };
@@ -379,6 +383,11 @@ export function createLink<M>({ toy, read, onMeet, onPart, onHear, onChange, url
     },
     /** O relógio que os dois aparelhos têm em comum, em milissegundos. */
     now: () => performance.now() + (view.first ? 0 : clock.gap),
+    /** A minha voz, que só sai pelo caminho direto. Vazio, cala. */
+    talk(track: MediaStreamTrack | null) {
+      voice = track;
+      direct?.talk(track);
+    },
     want(path: Want) {
       change({ want: path });
       for (const way of ["direct", "relay"] as const) put(way, { k: "want", path });

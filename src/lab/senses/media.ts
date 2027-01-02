@@ -38,11 +38,13 @@ export async function openCamera(opening: Pick<Opening, "signal" | "lost">, faci
   };
 }
 
-export type Microphone = Sensor & { audio: AudioContext; analyser: AnalyserNode; source: AudioNode };
+export type Microphone = Sensor & { audio: AudioContext; analyser: AnalyserNode; source: AudioNode; stream: MediaStream };
+/** Os filtros de uma chamada: sem o primeiro, cada um ouviria a própria voz voltar da caixa do outro. */
+export const CALL_FILTERS = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
 /** O som cru: sem os filtros de chamada, que tratam sopro como ruído e apagam. */
-export async function openMicrophone(opening: Pick<Opening, "signal" | "lost">): Promise<Microphone> {
-  const { stream, stop } = await openMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }, opening);
+export async function openMicrophone(opening: Pick<Opening, "signal" | "lost">, filters: MediaTrackConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }): Promise<Microphone> {
+  const { stream, stop } = await openMedia({ audio: filters }, opening);
   const audio = new AudioContext();
   const analyser = audio.createAnalyser();
   analyser.fftSize = 1024;
@@ -55,6 +57,7 @@ export async function openMicrophone(opening: Pick<Opening, "signal" | "lost">):
     audio,
     analyser,
     source,
+    stream,
     stop() {
       stop();
       void audio.close();
@@ -63,8 +66,8 @@ export async function openMicrophone(opening: Pick<Opening, "signal" | "lost">):
 }
 
 /** O microfone entregue em pedaços, sem perder nenhum: serve para gravar. */
-export async function openEar(opening: Pick<Opening, "signal" | "lost">, onBlock: (block: Float32Array, rate: number) => void): Promise<Microphone> {
-  const mic = await openMicrophone(opening);
+export async function openEar(opening: Pick<Opening, "signal" | "lost">, onBlock: (block: Float32Array, rate: number) => void, filters?: MediaTrackConstraints): Promise<Microphone> {
+  const mic = await openMicrophone(opening, filters);
   try {
     await mic.audio.audioWorklet.addModule("/lab/ouvido.js");
   } catch (error) {
