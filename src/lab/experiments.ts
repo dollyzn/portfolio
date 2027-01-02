@@ -25,12 +25,16 @@ type Experiment = {
  * vizinhos com cor, sentido e ritmo diferentes. O endereço em português é o nome do arquivo interno.
  */
 export const EXPERIMENTS = [
+  { id: "paper", path: "/lab/papel-vivo", sense: "camera", sound: true, deep: true, xray: true },
+  { id: "fire", path: "/lab/fogueira", sense: "none", sound: true, deep: true, talk: true },
+  { id: "table", path: "/lab/mesa-de-som", sense: "camera", sound: true, deep: true, xray: true },
   { id: "fireflies", path: "/lab/vaga-lumes", sense: "none", sound: true, pair: "best", xray: true },
   { id: "call", path: "/lab/chamada-desenhada", sense: "camera", also: "microphone", sound: true, pair: "best", talk: true, xray: true },
-  { id: "pane", path: "/lab/mesmo-vidro", sense: "none", sound: true, deep: true, pair: "best", talk: true },
+  { id: "beacon", path: "/lab/farol", sense: "none", also: "microphone", sound: true, deep: true, pair: "best", talk: true },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can", xray: true },
-  { id: "vinyl", path: "/lab/disco-desenhado", sense: "none", sound: true },
+  { id: "pane", path: "/lab/mesmo-vidro", sense: "none", sound: true, deep: true, pair: "best", talk: true },
   { id: "crickets", path: "/lab/grilos", sense: "microphone", sound: true, pair: "best", talk: true, xray: true },
+  { id: "vinyl", path: "/lab/disco-desenhado", sense: "none", sound: true },
   { id: "living", path: "/lab/coisas-com-vida", sense: "camera", also: "microphone", sound: true, xray: true },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },

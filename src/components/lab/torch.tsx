@@ -11,7 +11,7 @@ import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useLink, type Pair } from "@/components/lab/use-link";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill } from "@/components/lab/use-tone";
 import { openFacing } from "@/lab/senses/facing";
 import { aimOf, centreOn, nudge, wallOf, type Aim, type Centre } from "@/lab/torch/aim";
 import { isTorch, readMail, type Mail } from "@/lab/torch/mail";
@@ -35,7 +35,6 @@ type Shared = { aim: Aim & { on: boolean }; middle: { x: number; y: number } | n
 function Museum({ remote, onFind }: { /** A mira que vem do celular, quando há um. */ remote: { current: Shared | null }; onFind(id: FindId): void }) {
   const t = useTranslations("lab.items.torch");
   const host = useRef<HTMLDivElement>(null);
-  const tone = useTone();
   const still = useStill();
   const local = useRef<Beam | null>(null);
   const night = useRef<ReturnType<typeof createNight> | null>(null);
@@ -47,7 +46,7 @@ function Museum({ remote, onFind }: { /** A mira que vem do celular, quando há 
     await document.fonts.load(`19px ${fraunces.style.fontFamily}`).catch(() => {});
     const sound = createNight();
     const view = await mountMuseum(node, {
-      light: LIGHTS[tone],
+      light: LIGHTS[toneNow()],
       font: fraunces.style.fontFamily,
       titles: { sitter: t("works.sitter"), moons: t("works.moons"), grapes: t("works.grapes"), sea: t("works.sea"), empty: t("works.empty"), sparks: t("works.sparks"), home: "" },
       still,

@@ -146,6 +146,8 @@ export function createTableSound(clock: () => number) {
       hit("table", at + long * BOUNCE, far * 0.9, lane * (from ? 0.7 : 0.35), 0.95, 1 + (touch === "perfect" ? 0.06 : 0));
       if (rally >= RISES) note(LADDER[(rally - RISES) % LADDER.length] / (rally - RISES >= LADDER.length ? 1 : 2), at + long * BOUNCE, far * 0.6, lane * 0.3, 0.16);
     },
+    /** O aviso de quem não sente vibração, como no iPhone: uma batida grave e baixa, quase um coração. */
+    cue: (at: number) => note(73.42, at, 0, 0, 0.3, 0.14),
     whiff(who: Who) {
       const now = speaker.now;
       if (!now) return;

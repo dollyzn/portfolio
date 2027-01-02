@@ -203,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e oito experimentos com câmera, som e movimento."
+      "body": "Quarenta e dois experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1347,7 +1347,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Quarenta e dois brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -1598,9 +1598,9 @@
       "antipode": {
         "title": "Outro lado do mundo",
         "line": "Um túnel reto pelo centro da Terra: descubra onde você sairia.",
-        "metaDescription": "Um globo que mostra o ponto oposto ao seu, com a hora local, a luz do dia e o clima de lá.",
-        "hint": "Aponte para um lugar e clique para atravessar a Terra. Arraste, ou use as setas, para girar.",
-        "hintTouch": "Toque em um lugar para atravessar a Terra. Arraste para girar.",
+        "metaDescription": "Um globo que mostra o ponto oposto ao seu. Viaje por túneis retos, compare o céu e a hora dos dois lados e ouça uma melodia feita com as coordenadas de cada lugar.",
+        "hint": "Aponte para um lugar e clique para atravessar a Terra. Do outro lado, cada clique cava um túnel novo.",
+        "hintTouch": "Toque em um lugar para atravessar a Terra. Do outro lado, cada toque cava um túnel novo.",
         "scene": "Um globo terrestre com uma linha que entra em um ponto e sai do lado oposto. As setas giram o globo.",
         "under": "Agora, do outro lado",
         "there": "Você saiu aqui. Hora local",
@@ -1627,7 +1627,7 @@
           "snow": "neve",
           "fog": "neblina"
         },
-        "askWeather": "Ver o clima de lá",
+        "askWeather": "Consultar",
         "asking": "Consultando o clima",
         "weatherNote": "Envia ao Open-Meteo as coordenadas deste ponto, arredondadas para uns 10 km. Por elas dá para deduzir a sua região.",
         "noWeather": "O clima não respondeu. Tente de novo daqui a pouco.",
@@ -1636,10 +1636,33 @@
         "without": "Também dá para escolher qualquer ponto no globo, sem informar onde você está.",
         "behind": {
           "idea": "Se você cavasse reto para baixo, onde sairia?",
-          "how": "O ponto oposto é uma conta simples. O trabalho está no globo, desenhado em um shader como um mapa gravado: a terra é feita de traços, mais cheios no lado em que é noite.",
+          "how": "O ponto oposto é uma conta simples. O trabalho está no globo, desenhado em um shader como um mapa gravado: a terra é feita de traços, mais cheios no lado em que é noite. A melodia sai das coordenadas: lugares opostos têm o mesmo desenho de notas, um de cabeça para baixo em relação ao outro. Não é a música de nenhum país.",
           "hard": "Linhas desenhadas em uma esfera engrossam de perto e viram uma mancha nas bordas.",
           "fix": "O shader mede o quanto cada traço mudaria de um ponto da tela para o vizinho e ajusta a grossura: ela é a mesma em qualquer distância."
-        }
+        },
+        "thereAbout": "Você saiu aqui. Hora aproximada",
+        "city": "Você saiu em {city}.",
+        "skies": "Os dois céus do túnel. Deste lado: {there} De onde você veio: {here}",
+        "listen": "Ouvir a melodia de",
+        "earTo": "Aqui, {time}",
+        "earFrom": "Lá, {time}",
+        "timeNow": "Agora. Arraste o sol",
+        "shifted": "{hours, plural, =0 {} other {# h}} {minutes, plural, =0 {} other {# min}} {way, select, on {depois} other {antes}}",
+        "toNow": "Voltar para agora",
+        "shift": "Adiantar ou atrasar o relógio, em minutos",
+        "tunnel": "Túnel reto de {km} km, a até {depth} km de fundo.",
+        "dug": "Já são {count} túneis e {km} km por dentro da Terra.",
+        "next": "Próximo túnel",
+        "crossAim": "Ir até a mira",
+        "crossAgain": "Outro lado daqui",
+        "chase": {
+          "rise": "Nascer do sol",
+          "set": "Pôr do sol",
+          "midnight": "Meia-noite"
+        },
+        "wander": "Surpresa",
+        "restart": "Recomeçar",
+        "weatherThere": "Clima de lá"
       },
       "pond": {
         "title": "Duas janelas",
@@ -1725,14 +1748,13 @@
       "blink": {
         "title": "Não pisque",
         "line": "Nada se move enquanto você olha. O problema é piscar.",
-        "metaDescription": "Uma história na neblina que só avança quando você pisca, com um susto avisado ou em versão calma. A câmera percebe os seus olhos, no próprio aparelho.",
-        "hint": "Olhe com calma. A cada piscada, algo está diferente. A barra de espaço também pisca.",
-        "hintTouch": "Olhe com calma. A cada piscada, algo está diferente.",
+        "metaDescription": "Uma história na neblina que só avança quando você pisca. Depressa, devagar ou duas vezes seguidas, cada jeito de piscar leva a um de nove finais, com ou sem susto.",
+        "hint": "Nada muda enquanto você olha. Cada jeito de piscar leva a um final. A barra de espaço também pisca.",
+        "hintTouch": "Nada muda enquanto você olha. Cada jeito de piscar leva a um final.",
         "scene": "Uma cena parada, que muda a cada piscada.",
         "blink": "Piscar",
         "watching": "Vendo os seus olhos",
         "again": "Voltar ao começo",
-        "end": "Agora é você quem espera.",
         "best": "O máximo que você aguentou sem piscar: {seconds} s.",
         "story": {
           "0": "Um campo na neblina. Ao longe, uma casa com uma janela acesa.",
@@ -1745,21 +1767,21 @@
           "7": "Uma sala com uma mesa, uma lamparina e um quadro da casa.",
           "8": "A cadeira foi puxada, e há uma xícara quente. O quadro agora mostra esta sala.",
           "9": "Pela janela, alguém vem pelo caminho.",
-          "10": "A lamparina apagou. Lá fora, alguém chegou com uma lanterna."
+          "10": "A lamparina apagou. Lá fora, alguém chegou com uma lanterna.",
+          "visit": "A visita está sentada do outro lado da mesa, com uma xícara.",
+          "year": "O campo outra vez, como no começo, só que com todas as janelas da casa acesas.",
+          "morning": "O campo de manhã, com pássaros no céu."
         },
         "why": "Com a câmera, a história anda com as suas piscadas de verdade. Dá para não perceber a mudança acontecer.",
         "privacy": "A imagem é lida neste aparelho e nunca é enviada nem guardada. O modelo tem 18 MB.",
         "without": "O botão Piscar e a barra de espaço contam a mesma história.",
         "fright": {
-          "title": "Esta história tem um susto.",
-          "warning": "Alguém aparece de repente, com um som forte. Não tem sangue, violência nem luz piscando. Se preferir, há uma versão calma.",
+          "title": "Esta história pode ter um susto.",
+          "warning": "Dependendo de como você pisca, alguém aparece de repente, com um som forte. Não tem sangue, violência nem luz piscando. Se preferir, há uma versão calma.",
           "yes": "Quero o susto",
           "no": "Versão calma",
           "other": "Versão com susto",
-          "here": "Um rosto pálido aparece de repente, muito perto da tela.",
-          "open": "Ele andava quando você piscava.",
-          "return": "Ele nunca foi embora.",
-          "stare": "Não piscar também não ajuda."
+          "here": "Um rosto pálido aparece de repente, muito perto da tela."
         },
         "dread": {
           "far": "Um campo na neblina. Ao longe, uma casa com uma janela acesa.",
@@ -1775,13 +1797,52 @@
           "window": "Ele está do lado de fora, colado na janela.",
           "nobody": "Não há ninguém na janela.",
           "corner": "A lamparina apagou. Ele está dentro da sala.",
-          "again": "O campo outra vez, como no começo. Não há nenhuma luz, nem som."
+          "again": "O campo outra vez, como no começo. Não há nenhuma luz, nem som.",
+          "back": "Ele voltou para longe, do lado da casa.",
+          "wave": "Ele levantou o braço, como quem responde.",
+          "knock": "Você está na sala. Ele espera do lado de fora da janela, com a mão levantada.",
+          "tea": "Ele está sentado do outro lado da mesa, com uma xícara.",
+          "pale": "O céu começa a clarear. Ele está longe e parado.",
+          "straw": "É de manhã. No lugar dele há um espantalho de chapéu."
         },
         "behind": {
           "idea": "Nos filmes, as coisas mudam quando ninguém está olhando. Aqui, ninguém está olhando quando você pisca.",
-          "how": "O MediaPipe mede o quanto cada olho está fechado. A cena só troca enquanto a pálpebra está embaixo, e o som, feito na hora, avança um passo a cada piscada.",
+          "how": "O MediaPipe mede o quanto cada olho está fechado. A cena só troca enquanto a pálpebra está embaixo. O tempo entre uma piscada e outra escolhe o caminho: quem pisca depressa, quem segura os olhos e quem pisca duas vezes seguidas chega a finais diferentes.",
           "hard": "Cada pessoa tem o olho aberto de um jeito, e quem olha para baixo parece estar piscando sem parar.",
           "fix": "A conta é feita sobre o olho aberto de cada um, que a página aprende sozinha. Piscada é um fechamento curto dos dois olhos: se demora, a pessoa só baixou o olhar."
+        },
+        "ends": {
+          "open": "Ele andava quando você piscava.",
+          "return": "Ele nunca foi embora.",
+          "stare": "De perto, não piscar também não ajuda.",
+          "straw": "De dia, era só um espantalho.",
+          "tea": "Ele só queria companhia.",
+          "guest": "Agora é você quem espera.",
+          "year": "Você piscou, e passou um ano.",
+          "dawn": "O dia chegou enquanto você olhava.",
+          "visit": "Você acenou, e a visita ficou."
+        },
+        "tips": {
+          "open": "E se você piscar sem parar?",
+          "return": "E se você chegar até a sala e esperar com calma?",
+          "stare": "E se você encarar quando ele estiver bem perto?",
+          "straw": "E se você ficar sem piscar quando ele estiver longe?",
+          "tea": "E se você piscar duas vezes seguidas quando ele estiver olhando?",
+          "guest": "E se você piscar com calma até o fim?",
+          "year": "E se você piscar depressa?",
+          "dawn": "E se você demorar bastante antes de cada piscada?",
+          "visit": "E se você piscar duas vezes seguidas para quem está na janela?"
+        },
+        "found": "{count} de {all} finais",
+        "foundAll": "Você viu todos os finais desta versão.",
+        "air": {
+          "bloom": "As árvores floriram.",
+          "leaf": "As árvores estão cheias de folhas.",
+          "gold": "É outono, e as folhas caíram.",
+          "snow": "Neva, e o campo está branco.",
+          "dawn1": "O céu começa a clarear.",
+          "dawn2": "O sol aparece atrás da neblina.",
+          "dawn3": "O sol subiu, e é de manhã."
         }
       },
       "slit": {
@@ -2811,7 +2872,7 @@
           "wall": "A Parede"
         },
         "help": "Ver a bola",
-        "why": "Com o movimento, o celular vira a raquete: vire o punho de leve na hora de bater. Não precisa de força.",
+        "why": "Com o movimento, o celular vira a raquete: vire o punho de leve na hora de bater. Não precisa de força, e um toque na mão avisa um pouco antes da hora. No iPhone, o aviso é um som grave.",
         "privacy": "Segure firme e deixe um braço de espaço em volta. O movimento fica neste aparelho.",
         "without": "Dá para jogar tocando na tela, no mesmo tempo.",
         "pairWhy": "Com outro celular, a bola vai de um para o outro. Fiquem de frente, segurem firme e deixem espaço em volta.",
@@ -2983,6 +3044,286 @@
           "fix": "O leitor desconta o que já vinha soando e compara cada nota com ela mesma. O recado leva uma conferência de 24 bits: se a conta não fecha, o grilo pede para repetir e soma as duas tentativas, em vez de mostrar algo errado."
         },
         "more": "Escrever e volume"
+      },
+      "paper": {
+        "title": "Papel vivo",
+        "line": "Desenhe um bicho em um papel, aponte a câmera, e ele se solta da folha.",
+        "metaDescription": "Desenhe um bicho em um papel de verdade e aponte a câmera: ele descola da folha, ganha vida e entra em um mundo com o seu traço e as suas cores. Tudo no aparelho.",
+        "hint": "Desenhe um bicho em um papel e aponte a câmera. Depois, toque nele, arraste, ou chame tocando no chão.",
+        "hintTouch": "Desenhe um bicho em um papel e aponte a câmera. Depois, toque nele, arraste, ou chame tocando no chão.",
+        "scene": "{count, plural, =0 {Um mundo de papel recortado, vazio, à espera de um desenho.} one {Um mundo de papel recortado, com morros, nuvens penduradas e mar. Um desenho vive nele.} other {Um mundo de papel recortado, com morros, nuvens penduradas e mar. # desenhos vivem nele, andam, voam, nadam e reparam uns nos outros.}}",
+        "sceneCamera": "A imagem da sua câmera. Quando a folha aparece inteira e parada, o desenho se solta dela.",
+        "scenePad": "Uma folha em branco sobre a mesa. Desenhe com o dedo ou com o mouse.",
+        "why": "Aponte a câmera para um desenho em papel. Ele se solta da folha e ganha vida.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada. Só o desenho recortado fica guardado, aqui mesmo.",
+        "without": "Dá para desenhar na tela ou enviar uma foto do papel.",
+        "words": {
+          "look": "Mostre a folha inteira. Se ela não couber, toque em Soltar agora.",
+          "still": "Achei a folha. Segure firme.",
+          "reading": "Lendo o desenho…",
+          "dark": "Está escuro. Chegue perto de uma luz.",
+          "nosheet": "Não achei um desenho em papel. Chegue mais perto ou use uma mesa de outra cor.",
+          "blank": "Achei a folha, mas não vi desenho. Chegue mais perto ou reforce o traço."
+        },
+        "now": "Soltar agora",
+        "draw": "Desenhar aqui",
+        "upload": "Enviar uma foto",
+        "pens": "Canetas",
+        "pen": {
+          "0": "Preta",
+          "1": "Vermelha",
+          "2": "Azul",
+          "3": "Verde",
+          "4": "Laranja"
+        },
+        "undo": "Desfazer",
+        "wake": "Dar vida",
+        "leave": "Voltar para o mundo",
+        "beasts": "Bichos",
+        "beastsCount": "{count, plural, one {# bicho} other {# bichos}}",
+        "greet": "Bicho {number}: {gait}",
+        "gait": "Como o bicho {number} se move",
+        "gaits": {
+          "walk": "Anda",
+          "fly": "Voa",
+          "swim": "Nada",
+          "crawl": "Se arrasta",
+          "hop": "Pula",
+          "roll": "Rola"
+        },
+        "remove": "Apagar o bicho {number}",
+        "removeAll": "Apagar todos",
+        "removeSure": "Apagar mesmo",
+        "keptHere": "Guardados só neste aparelho.",
+        "notKept": "Este navegador não deixou guardar. Os bichos vivem até você fechar a página.",
+        "full": "O mundo está cheio, com {count} bichos. Apague um para chamar outro.",
+        "broken": "Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.",
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filmed": "Vídeo pronto",
+        "filmNote": "Feito neste aparelho, só com o mundo de papel e a música dele.",
+        "keep": "Guardar",
+        "discard": "Descartar",
+        "file": "papel-vivo",
+        "behind": {
+          "idea": "Toda criança já quis que o desenho saísse do papel. Aqui ele sai, no ângulo em que a folha está na mão da pessoa, e sem corte.",
+          "how": "A folha é achada pelos quatro cantos, e deles sai a posição dela no espaço. A luz do papel é medida e descontada, o traço é separado da sombra e da pauta, e a silhueta vira uma malha presa a pernas, asas e cauda. Uma rede pequena, treinada com rabiscos, dá o palpite de como ele se move.",
+          "hard": "Papel amassado tem mais sombra do que tinta, lápis quase não aparece, e desenho de verdade nunca fecha o contorno.",
+          "fix": "Uma superfície lisa imita a luz do papel e ignora o que é tinta. As frestas do contorno são fechadas da menor para a maior, só até existir um lado de dentro. E quando a rede erra, a pessoa troca o jeito de andar em um toque."
+        },
+        "xray": {
+          "caption": "As linhas são o esqueleto que o desenho ganhou: dourado é perna ou asa, e o círculo apagado é para onde ele quer ir.",
+          "sheet": "folha"
+        }
+      },
+      "table": {
+        "title": "Mesa de som",
+        "line": "Aponte a câmera para a mesa: a caneca, a chave e a tampinha viram uma banda de deep house.",
+        "metaDescription": "A câmera olha para a sua mesa, e objetos comuns viram um instrumento: mover muda a música, girar mexe no filtro, e dois juntos conversam. Tudo no aparelho.",
+        "hint": "Arraste um objeto. Gire pela bolinha em volta dele. Chegue dois perto um do outro.",
+        "hintTouch": "Arraste um objeto. Gire pela bolinha em volta dele. Chegue dois perto um do outro.",
+        "scene": "{count, plural, =0 {Uma mesa de madeira vazia e em silêncio.} one {Uma mesa de madeira no escuro. Um objeto toca e acende a mesa em volta dele.} other {Uma mesa de madeira no escuro. # objetos tocam juntos, e cada um acende a mesa em volta dele.}}",
+        "sceneCamera": "{count, plural, =0 {A imagem da sua mesa, à espera do primeiro objeto.} one {A imagem da sua mesa. Um objeto está tocando.} other {A imagem da sua mesa. # objetos estão tocando.}}",
+        "handleToy": "{name}: {part}. Setas movem, Q e E giram, Delete tira da mesa, Enter troca o som.",
+        "handle": "{name}: {part}. Enter troca o som, Delete esquece.",
+        "handleGone": "{name}: {part}. Está fora da mesa, em silêncio.",
+        "object": "Objeto {number}",
+        "toys": {
+          "cap": "Tampinha",
+          "eraser": "Borracha",
+          "mug": "Caneca",
+          "key": "Chave",
+          "pencil": "Lápis",
+          "button": "Botão",
+          "spoon": "Colher",
+          "orange": "Laranja"
+        },
+        "parts": {
+          "kick": "Bumbo",
+          "bass": "Baixo",
+          "chords": "Acordes",
+          "hat": "Pratos",
+          "piano": "Piano",
+          "clap": "Palmas",
+          "organ": "Órgão",
+          "voice": "Voz"
+        },
+        "tray": "Pôr e tirar da mesa",
+        "choose": "Som de {name}",
+        "takeOff": "Tirar da mesa",
+        "forget": "Esquecer",
+        "close": "Fechar",
+        "why": "Aponte a câmera para a sua mesa. Os objetos que estão nela viram a banda.",
+        "privacy": "A imagem é lida neste aparelho e nunca é enviada. Nada fica guardado.",
+        "without": "Dá para tocar com os objetos desta mesa desenhada.",
+        "guide": {
+          "first": "Apoie o celular na beirada, olhando a mesa de cima.",
+          "second": "Deixe os objetos separados um do outro.",
+          "third": "Toque em cada um, aqui na tela."
+        },
+        "words": {
+          "place": "Apoie o celular olhando a mesa de cima.",
+          "touch": "Toque em um objeto, aqui na tela.",
+          "dark": "Está escuro. Acenda uma luz.",
+          "moved": "A câmera mexeu. Achando tudo de novo.",
+          "unsure": "Não vi onde esse objeto termina. Afaste dos outros ou use um de outra cor.",
+          "faint": "Esse quase some na mesa. Se ele se perder, tente um de outra cor.",
+          "full": "A banda está completa, com {count} objetos."
+        },
+        "film": "Gravar vídeo",
+        "stopFilm": "Parar de gravar",
+        "filmed": "Vídeo pronto",
+        "filmNote": "Feito neste aparelho. Com a câmera ligada, a sua mesa aparece nele.",
+        "keep": "Guardar",
+        "discard": "Descartar",
+        "file": "mesa-de-som",
+        "behind": {
+          "idea": "Batucar na mesa todo mundo já fez. Aqui a mesa responde, com as coisas que já estavam nela.",
+          "how": "Um toque separa o objeto da mesa pela cor e pela borda, e ele vira umas duzentas amostras de cor. A cada leitura, essas amostras são encaixadas de novo na imagem, em todo lugar e em todo ângulo possível. A posição escolhe a frase, o giro mexe no filtro, e a distância diz quem conversa com quem.",
+          "hard": "A mão passa na frente o tempo todo, e uma chave não pode virar caneta quando as duas somem juntas.",
+          "fix": "Só a parte que melhor encaixa conta, então meio objeto tapado ainda é ele. Um pedaço que entra pela borda da imagem é braço, e o que está debaixo dele continua tocando. Quem volta só é reconhecido se nenhum outro sumido encaixar melhor ali."
+        },
+        "xray": {
+          "caption": "A linha dourada é o contorno que ele aprendeu, e a porcentagem é o quanto o objeto ainda encaixa nela. Os quadradinhos são o que mudou na mesa.",
+          "stranger": "ainda não apresentado"
+        }
+      },
+      "beacon": {
+        "title": "Farol",
+        "line": "Um vê o mapa, o outro conduz no escuro. Só conversando o barco chega.",
+        "metaDescription": "Um jogo para dois aparelhos: uma pessoa cuida do farol e vê o mapa, a outra conduz o barco e só vê o que a luz alcança. Dá para jogar por voz, por sinais de luz ou com um ajudante virtual.",
+        "hint": "Conduza o barco ou cuide do farol. Sozinho, um ajudante virtual faz a outra parte.",
+        "hintTouch": "Conduza o barco ou cuide do farol. Sozinho, um ajudante virtual faz a outra parte.",
+        "scene": "O mar à noite, visto da proa de um barco. Só aparece o que a luz do farol toca. Setas para os lados viram o barco, espaço sobe e baixa a vela, e 1, 2 e 3 piscam o lampião.",
+        "scenePaper": "O mapa do mar visto do farol, com as pedras, as correntes, a neblina e o vento que vem. As setas levam a luz, e 1, 2 e 3 trocam a cor dela.",
+        "steerBoat": "Conduzir o barco",
+        "keepLight": "Cuidar do farol",
+        "beginSkipper": "Suba a vela e arraste para os lados. Siga a luz.",
+        "beginKeeper": "Arraste a luz. O barco só aparece quando ela encosta nele.",
+        "raise": "Subir a vela",
+        "lower": "Baixar a vela",
+        "lantern": "Lampião do barco",
+        "lampOf": "Cor da luz",
+        "lamps": {
+          "white": "branca",
+          "green": "verde",
+          "red": "vermelha"
+        },
+        "asks": {
+          "white": "Olhe",
+          "green": "Por aqui",
+          "red": "Pare"
+        },
+        "means": {
+          "white": "Branca: olhe em volta",
+          "green": "Verde: por aqui",
+          "red": "Vermelha: baixe a vela"
+        },
+        "signs": {
+          "here": "Estou aqui",
+          "yes": "Sim",
+          "no": "Não"
+        },
+        "signTold": "O barco piscou: {sign}",
+        "lightTold": "Luz {lamp} {side, select, left {à esquerda} right {à direita} other {à frente}}",
+        "shapes": {
+          "tooth": "um dente",
+          "horns": "dois chifres",
+          "table": "uma mesa",
+          "hump": "uma corcova",
+          "finger": "um dedo",
+          "arch": "um arco"
+        },
+        "says": {
+          "windLeft": "Vem vento, e ele empurra para a esquerda",
+          "windRight": "Vem vento, e ele empurra para a direita",
+          "lost": "Perdi você de vista. Pisque o lampião",
+          "here": "Estou aqui",
+          "rock": "Vejo {shape} à {side, select, left {esquerda} other {direita}}",
+          "dark": "Está escuro aqui. Me ache",
+          "stop": "Parei, vela baixa",
+          "hold": "Segure firme"
+        },
+        "windLeft": "Vento em",
+        "windRight": "Vento em",
+        "held": "O vento passou e não levou você",
+        "blown": "O vento levou o barco",
+        "leg": "{leg, select, 1 {Primeira boia acesa} other {Segunda boia acesa}}",
+        "beasts": {
+          "crab": "um caranguejo",
+          "seal": "uma foca",
+          "gull": "uma gaivota",
+          "octopus": "um polvo",
+          "penguin": "um pinguim",
+          "turtle": "uma tartaruga"
+        },
+        "bump": "Opa! Você acordou {beast}, e agora tem companhia",
+        "bumpFar": "O barco acordou {beast}",
+        "bumpBare": "Essa pedra já estava acordada",
+        "took": "O outro saiu. Um ajudante virtual ficou no lugar",
+        "home": "Vocês chegaram",
+        "dawn": "O sol chegou primeiro",
+        "homeLine": "A viagem levou {time}.",
+        "dawnLine": "Com o dia claro, dá para ver o caminho todo.",
+        "routeTitle": "A rota da noite",
+        "routeAlt": "O mapa com o caminho do barco e, por baixo, o da luz. Foram {bumps, plural, =0 {nenhuma batida} one {# batida} other {# batidas}}.",
+        "crew": "Vieram junto {crew}.",
+        "crewNone": "Ninguém acordou no caminho.",
+        "swap": "Trocar de papel",
+        "again": "Outra noite",
+        "mute": "Ficar mudo",
+        "unmute": "Voltar a falar",
+        "theyMute": "O outro lado está sem microfone. Os sinais de luz bastam.",
+        "whyVoice": "Com o microfone, vocês combinam o caminho por voz. Sem ele, os sinais de luz bastam para chegar.",
+        "withoutVoice": "Os sinais de luz dão a mesma chance de chegar.",
+        "viaDirect": "A voz vai direto de um aparelho para o outro. Nada fica gravado.",
+        "viaServer": "A voz passa pelo servidor do site, que só repassa. Nada fica gravado nele.",
+        "pairWhy": "Com outra pessoa, um cuida do farol e o outro conduz o barco. Cada um vê metade do que é preciso saber.",
+        "behind": {
+          "idea": "Um jogo que não se vence sozinho: o mapa está com um, e o barco, com o outro.",
+          "how": "O farol não sabe onde o barco está, e o barco não sabe o que há em volta. A luz resolve um problema de cada vez: em cima do barco ela mostra onde ele está, e na frente dele mostra as pedras.",
+          "hard": "Quem não fala nem ouve precisava ter a mesma chance, e um mapa diferente a cada noite podia nascer sem saída.",
+          "fix": "Dois parceiros virtuais, que usam só a luz e o lampião, jogaram centenas de noites. Todo mapa que passou por eles tinha caminho, e eles chegaram em perto de três minutos. Sem ninguém no farol, a maioria não chega."
+        }
+      },
+      "fire": {
+        "title": "Fogueira",
+        "line": "Sente à roda com quem está no Lab agora. Ninguém tem nome, só brilho.",
+        "metaDescription": "Uma fogueira à noite, com todo mundo que está na página neste momento. Cada pessoa é uma faísca sem nome, e a conversa é por gestos: brilhar, soprar a brasa, jogar lenha e tocar uma nota.",
+        "hint": "Você é a faísca com o risco de giz no chão. Ande pela roda, sopre o fogo e toque as estrelas.",
+        "hintTouch": "Você é a faísca com o risco de giz no chão. Toque no chão para andar, no fogo para soprar e nas estrelas para tocar.",
+        "scene": "Uma fogueira à noite, em giz, com uma faísca para cada pessoa que está aqui agora. As setas levam a sua pela roda, 1 a 4 fazem os gestos, e as letras de A a Ç tocam as estrelas.",
+        "gestures": "Gestos",
+        "does": {
+          "glow": "Brilhar",
+          "blow": "Soprar",
+          "log": "Lenha",
+          "note": "Nota"
+        },
+        "did": {
+          "glow": "Uma faísca brilhou",
+          "blow": "Uma faísca soprou a brasa",
+          "log": "Uma faísca jogou lenha",
+          "note": "Uma faísca tocou uma estrela"
+        },
+        "came": "Chegou mais uma faísca",
+        "went": "Uma faísca foi embora",
+        "states": {
+          "joining": "Chegando perto do fogo",
+          "alone": "Sem ligação agora. Esta fogueira é só sua.",
+          "full": "As rodas estão cheias. Esta fogueira é só sua por enquanto.",
+          "asleep": "Você cochilou e saiu da roda."
+        },
+        "only": "{others, plural, =0 {Só você por aqui agora} one {Só você nesta roda, e mais # em outra} other {Só você nesta roda, e mais # em outras}}",
+        "here": "Você e mais {here, plural, one {# faísca} other {# faíscas}} aqui agora{others, plural, =0 {} one {, e mais # em outra roda} other {, e mais # em outras rodas}}",
+        "privacy": "Cada faísca é uma pessoa de verdade. Os gestos passam pelo servidor do site, que não guarda nada.",
+        "wake": "Voltar para a roda",
+        "behind": {
+          "idea": "Um site costuma ser um lugar vazio, mesmo cheio de gente. Aqui dá para sentir que há mais alguém na página.",
+          "how": "Cada aparelho manda só o lugar e o gesto, em poucas letras, e o servidor repassa para a roda. Cada faísca tem um punhado de notas e uma volta de tamanho próprio no piano, então a música muda com quem chega e quase nunca se repete.",
+          "hard": "Juntar desconhecidos sem abrir espaço para ofensa, sem dizer quem é ninguém e sem inventar companhia quando a página está vazia.",
+          "fix": "O servidor só entende cinco gestos: um texto ou um desenho nem tem onde caber. Ele repassa e esquece. O número de cada faísca é sorteado a cada visita, e as rodas têm até dez pessoas. Se não há ninguém, a fogueira diz."
+        }
       }
     },
     "warming": "Preparando a leitura",
@@ -3077,6 +3418,7 @@
       "stars": "As estrelas e as linhas das constelações do Céu de agora.",
       "north": "A correção da bússola no Céu de agora.",
       "weather": "A hora e o clima no Outro lado do mundo e na ilha do GitHub.",
+      "doodles": "Desenhos feitos por milhares de pessoas, usados para ensinar o Papel vivo a reconhecer pernas, asas e barbatanas. Nenhum desenho fica no site, só o que a rede aprendeu.",
       "hands": "Pontos de mãos reais, usados só nos testes do Teatro de sombras. Nenhuma foto fica no site.",
       "hand": "Os pontos da mão no Maestro e no Teatro de sombras.",
       "face": "Os traços do rosto em Não pisque, Caretas, Retrato de uma linha e Chamada desenhada.",

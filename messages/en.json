@@ -203,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-eight experiments with camera, sound and motion."
+      "body": "Forty-two experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1347,7 +1347,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-eight toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Forty-two toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -1598,9 +1598,9 @@
       "antipode": {
         "title": "The other side",
         "line": "A straight tunnel through the centre of the Earth: find out where you would come out.",
-        "metaDescription": "A globe that shows the point opposite yours, with its local time, daylight and weather.",
-        "hint": "Point at a place and click to cross the Earth. Drag, or use the arrow keys, to turn it.",
-        "hintTouch": "Tap a place to cross the Earth. Drag to turn it.",
+        "metaDescription": "A globe that shows the point opposite yours. Travel through straight tunnels, compare the sky and the time on both sides, and hear a melody made from each place's coordinates.",
+        "hint": "Point at a place and click to cross the Earth. On the other side, every click digs a new tunnel.",
+        "hintTouch": "Tap a place to cross the Earth. On the other side, every tap digs a new tunnel.",
         "scene": "A globe with a line going in at one point and coming out on the opposite side. The arrow keys turn it.",
         "under": "Right now, on the other side",
         "there": "You came out here. Local time",
@@ -1627,7 +1627,7 @@
           "snow": "snow",
           "fog": "fog"
         },
-        "askWeather": "See the weather there",
+        "askWeather": "Check it",
         "asking": "Checking the weather",
         "weatherNote": "Sends the coordinates of this point to Open-Meteo, rounded to about 10 km. Your own region can be worked out from them.",
         "noWeather": "The weather service did not answer. Try again in a moment.",
@@ -1636,10 +1636,33 @@
         "without": "You can also pick any point on the globe without saying where you are.",
         "behind": {
           "idea": "If you dug straight down, where would you come out?",
-          "how": "The opposite point is a simple calculation. The work is in the globe, drawn in a shader like an engraved map: land is made of strokes, fuller on the side where it is night.",
+          "how": "The opposite point is a simple calculation. The work is in the globe, drawn in a shader like an engraved map: land is made of strokes, fuller on the side where it is night. The melody comes from the coordinates: opposite places share the same pattern of notes, one upside down from the other. It is not the music of any country.",
           "hard": "Lines drawn on a sphere get thicker up close and turn into a blur at the edges.",
           "fix": "The shader measures how much each line would change from one point of the screen to the next and adjusts its thickness: it is the same at any distance."
-        }
+        },
+        "thereAbout": "You came out here. Approximate time",
+        "city": "You came out in {city}.",
+        "skies": "The two skies of the tunnel. This side: {there} Where you came from: {here}",
+        "listen": "Hear the melody of",
+        "earTo": "Here, {time}",
+        "earFrom": "There, {time}",
+        "timeNow": "Now. Drag the sun",
+        "shifted": "{hours, plural, =0 {} other {# h}} {minutes, plural, =0 {} other {# min}} {way, select, on {later} other {earlier}}",
+        "toNow": "Back to now",
+        "shift": "Move the clock forward or back, in minutes",
+        "tunnel": "A straight tunnel of {km} km, down to {depth} km deep.",
+        "dug": "That makes {count} tunnels and {km} km inside the Earth.",
+        "next": "Next tunnel",
+        "crossAim": "Go to the mark",
+        "crossAgain": "Opposite from here",
+        "chase": {
+          "rise": "Sunrise",
+          "set": "Sunset",
+          "midnight": "Midnight"
+        },
+        "wander": "Surprise me",
+        "restart": "Start over",
+        "weatherThere": "Weather there"
       },
       "pond": {
         "title": "Two windows",
@@ -1725,14 +1748,13 @@
       "blink": {
         "title": "Don’t blink",
         "line": "Nothing moves while you look. The problem is blinking.",
-        "metaDescription": "A story in the fog that only moves on when you blink, with an announced scare or in a calm version. The camera notices your eyes, on your own device.",
-        "hint": "Take your time. With every blink, something is different. The space bar blinks too.",
-        "hintTouch": "Take your time. With every blink, something is different.",
+        "metaDescription": "A story in the fog that only moves on when you blink. Fast, slow or twice in a row, each way of blinking leads to one of nine endings, with or without a scare.",
+        "hint": "Nothing changes while you look. Each way of blinking leads to an ending. The space bar blinks too.",
+        "hintTouch": "Nothing changes while you look. Each way of blinking leads to an ending.",
         "scene": "A still scene that changes with every blink.",
         "blink": "Blink",
         "watching": "Watching your eyes",
         "again": "Back to the start",
-        "end": "Now you are the one waiting.",
         "best": "The longest you went without blinking: {seconds} s.",
         "story": {
           "0": "A field in the fog. Far away, a house with one lit window.",
@@ -1745,21 +1767,21 @@
           "7": "A room with a table, an oil lamp and a picture of the house.",
           "8": "The chair has been pulled out, and there is a hot cup. The picture now shows this room.",
           "9": "Through the window, someone is coming up the path.",
-          "10": "The lamp went out. Outside, someone has arrived with a lantern."
+          "10": "The lamp went out. Outside, someone has arrived with a lantern.",
+          "visit": "The visitor is sitting across the table, with a cup.",
+          "year": "The field again, as in the beginning, but with every window of the house lit.",
+          "morning": "The field in the morning, with birds in the sky."
         },
         "why": "With the camera, the story moves with your real blinks. You may not even notice the change.",
         "privacy": "The image is read on this device and is never sent or stored. The model is 18 MB.",
         "without": "The Blink button and the space bar tell the same story.",
         "fright": {
-          "title": "This story has a scare in it.",
-          "warning": "Someone appears all of a sudden, with a strong sound. There is no blood, no violence and no flashing light. There is a calm version if you prefer.",
+          "title": "This story may have a scare in it.",
+          "warning": "Depending on how you blink, someone appears all of a sudden, with a strong sound. There is no blood, no violence and no flashing light. There is a calm version if you prefer.",
           "yes": "I want the scare",
           "no": "Calm version",
           "other": "Version with a scare",
-          "here": "A pale face suddenly appears, very close to the screen.",
-          "open": "It moved whenever you blinked.",
-          "return": "It never left.",
-          "stare": "Not blinking does not help either."
+          "here": "A pale face suddenly appears, very close to the screen."
         },
         "dread": {
           "far": "A field in the fog. Far away, a house with one lit window.",
@@ -1775,13 +1797,52 @@
           "window": "It is outside, pressed against the window.",
           "nobody": "There is no one at the window.",
           "corner": "The lamp went out. It is inside the room.",
-          "again": "The field again, as in the beginning. No light, no sound."
+          "again": "The field again, as in the beginning. No light, no sound.",
+          "back": "It went back, far away, beside the house.",
+          "wave": "It raised an arm, as if answering.",
+          "knock": "You are in the room. It waits outside the window, with a hand up.",
+          "tea": "It is sitting across the table, with a cup.",
+          "pale": "The sky is getting lighter. It is far away and still.",
+          "straw": "It is morning. Where it stood there is a scarecrow with a hat."
         },
         "behind": {
           "idea": "In films, things change when nobody is looking. Here, nobody is looking when you blink.",
-          "how": "MediaPipe measures how closed each eye is. The scene only changes while the eyelid is down, and the sound, made on the spot, moves one step with every blink.",
+          "how": "MediaPipe measures how closed each eye is. The scene only changes while the eyelid is down. The time between blinks picks the path: blinking fast, holding your eyes open and blinking twice in a row lead to different endings.",
           "hard": "Everyone’s open eye is different, and someone looking down seems to blink all the time.",
           "fix": "The maths is relative to each person’s open eye, which the page learns by itself. A blink is a short closing of both eyes: if it lasts, the person has just looked down."
+        },
+        "ends": {
+          "open": "It moved whenever you blinked.",
+          "return": "It never left.",
+          "stare": "Up close, not blinking does not help either.",
+          "straw": "By day, it was only a scarecrow.",
+          "tea": "It only wanted company.",
+          "guest": "Now you are the one waiting.",
+          "year": "You blinked, and a year went by.",
+          "dawn": "Morning came while you were looking.",
+          "visit": "You waved, and the visitor stayed."
+        },
+        "tips": {
+          "open": "What if you blink non-stop?",
+          "return": "What if you reach the room and wait calmly?",
+          "stare": "What if you stare when it is very close?",
+          "straw": "What if you do not blink while it is far away?",
+          "tea": "What if you blink twice in a row while it is looking?",
+          "guest": "What if you blink calmly to the end?",
+          "year": "What if you blink quickly?",
+          "dawn": "What if you take a long time before each blink?",
+          "visit": "What if you blink twice in a row at whoever is at the window?"
+        },
+        "found": "{count} of {all} endings",
+        "foundAll": "You have seen every ending of this version.",
+        "air": {
+          "bloom": "The trees are in bloom.",
+          "leaf": "The trees are full of leaves.",
+          "gold": "It is autumn, and the leaves have fallen.",
+          "snow": "It is snowing, and the field is white.",
+          "dawn1": "The sky is getting lighter.",
+          "dawn2": "The sun shows behind the fog.",
+          "dawn3": "The sun is up, and it is morning."
         }
       },
       "slit": {
@@ -2811,7 +2872,7 @@
           "wall": "The Wall"
         },
         "help": "See the ball",
-        "why": "With motion, the phone becomes the paddle: turn your wrist gently when it is time to hit. No strength needed.",
+        "why": "With motion, the phone becomes the paddle: turn your wrist gently when it is time to hit. No strength needed, and a tap in your hand warns you just before. On iPhone, the cue is a low sound.",
         "privacy": "Hold it tight and keep an arm of space around you. The motion stays on this device.",
         "without": "You can play by tapping the screen, with the same timing.",
         "pairWhy": "With another phone, the ball goes from one to the other. Face each other, hold tight and keep some space around you.",
@@ -2983,6 +3044,286 @@
           "fix": "The reader subtracts what was already sounding and compares each note with itself. The message carries a 24-bit check: if it does not add up, the cricket asks for a repeat and combines both attempts instead of showing something wrong."
         },
         "more": "Write and volume"
+      },
+      "paper": {
+        "title": "Living paper",
+        "line": "Draw a creature on paper, point the camera, and it peels off the page.",
+        "metaDescription": "Draw a creature on real paper and point the camera: it peels off the page, comes alive and enters a world made of your lines and colours. All on your device.",
+        "hint": "Draw a creature on paper and point the camera. Then tap it, drag it, or call it by tapping the ground.",
+        "hintTouch": "Draw a creature on paper and point the camera. Then tap it, drag it, or call it by tapping the ground.",
+        "scene": "{count, plural, =0 {A world of cut paper, empty, waiting for a drawing.} one {A world of cut paper, with hills, hanging clouds and sea. One drawing lives in it.} other {A world of cut paper, with hills, hanging clouds and sea. # drawings live in it: they walk, fly, swim and notice each other.}}",
+        "sceneCamera": "The picture from your camera. When the whole page is in view and still, the drawing peels off it.",
+        "scenePad": "A blank page on the table. Draw with your finger or the mouse.",
+        "why": "Point the camera at a drawing on paper. It peels off the page and comes alive.",
+        "privacy": "The picture is read on this device and never sent. Only the cut-out drawing is kept, right here.",
+        "without": "You can draw on the screen or upload a photo of the page.",
+        "words": {
+          "look": "Show the whole page. If it does not fit, tap Release it now.",
+          "still": "Found the page. Hold still.",
+          "reading": "Reading the drawing…",
+          "dark": "It is dark. Move closer to a light.",
+          "nosheet": "I could not find a drawing on paper. Move closer or use a table of another colour.",
+          "blank": "I found the page but saw no drawing. Move closer or go over the lines."
+        },
+        "now": "Release it now",
+        "draw": "Draw here",
+        "upload": "Upload a photo",
+        "pens": "Pens",
+        "pen": {
+          "0": "Black",
+          "1": "Red",
+          "2": "Blue",
+          "3": "Green",
+          "4": "Orange"
+        },
+        "undo": "Undo",
+        "wake": "Bring it to life",
+        "leave": "Back to the world",
+        "beasts": "Creatures",
+        "beastsCount": "{count, plural, one {# creature} other {# creatures}}",
+        "greet": "Creature {number}: {gait}",
+        "gait": "How creature {number} moves",
+        "gaits": {
+          "walk": "Walks",
+          "fly": "Flies",
+          "swim": "Swims",
+          "crawl": "Crawls",
+          "hop": "Hops",
+          "roll": "Rolls"
+        },
+        "remove": "Delete creature {number}",
+        "removeAll": "Delete all",
+        "removeSure": "Really delete",
+        "keptHere": "Kept only on this device.",
+        "notKept": "This browser did not allow storage. The creatures live until you close the page.",
+        "full": "The world is full, with {count} creatures. Delete one to call another.",
+        "broken": "I could not open that file. Try a JPG, PNG or WebP image.",
+        "film": "Record video",
+        "stopFilm": "Stop recording",
+        "filmed": "Video ready",
+        "filmNote": "Made on this device, with only the paper world and its music.",
+        "keep": "Save",
+        "discard": "Discard",
+        "file": "living-paper",
+        "behind": {
+          "idea": "Every child has wanted a drawing to leave the page. Here it does, at the angle the page is held, and without a cut.",
+          "how": "The page is found by its four corners, which give its position in space. The light on the paper is measured and removed, the line is separated from shadows and rulings, and the silhouette becomes a mesh tied to legs, wings and tail. A small network, trained on doodles, guesses how it moves.",
+          "hard": "Crumpled paper has more shadow than ink, pencil barely shows, and real drawings never close their outline.",
+          "fix": "A smooth surface imitates the light on the paper and ignores the ink. Gaps in the outline are closed from the smallest up, only until there is an inside. And when the network is wrong, one tap changes the way it moves."
+        },
+        "xray": {
+          "caption": "The lines are the skeleton the drawing was given: gold is a leg or a wing, and the faint circle is where it wants to go.",
+          "sheet": "page"
+        }
+      },
+      "table": {
+        "title": "Sound table",
+        "line": "Point the camera at your table: the mug, the key and the bottle cap become a deep house band.",
+        "metaDescription": "The camera looks at your table and ordinary objects become an instrument: moving changes the music, turning works the filter, and two together talk. All on your device.",
+        "hint": "Drag an object. Turn it by the dot around it. Bring two close together.",
+        "hintTouch": "Drag an object. Turn it by the dot around it. Bring two close together.",
+        "scene": "{count, plural, =0 {A wooden table, empty and silent.} one {A wooden table in the dark. One object plays and lights the table around it.} other {A wooden table in the dark. # objects play together, and each one lights the table around it.}}",
+        "sceneCamera": "{count, plural, =0 {The picture of your table, waiting for the first object.} one {The picture of your table. One object is playing.} other {The picture of your table. # objects are playing.}}",
+        "handleToy": "{name}: {part}. Arrows move, Q and E turn, Delete takes it off, Enter changes the sound.",
+        "handle": "{name}: {part}. Enter changes the sound, Delete forgets it.",
+        "handleGone": "{name}: {part}. It is off the table, silent.",
+        "object": "Object {number}",
+        "toys": {
+          "cap": "Bottle cap",
+          "eraser": "Eraser",
+          "mug": "Mug",
+          "key": "Key",
+          "pencil": "Pencil",
+          "button": "Button",
+          "spoon": "Spoon",
+          "orange": "Orange"
+        },
+        "parts": {
+          "kick": "Kick",
+          "bass": "Bass",
+          "chords": "Chords",
+          "hat": "Hats",
+          "piano": "Piano",
+          "clap": "Claps",
+          "organ": "Organ",
+          "voice": "Voice"
+        },
+        "tray": "Put on and take off the table",
+        "choose": "Sound of {name}",
+        "takeOff": "Take off",
+        "forget": "Forget",
+        "close": "Close",
+        "why": "Point the camera at your table. The objects on it become the band.",
+        "privacy": "The picture is read on this device and never sent. Nothing is kept.",
+        "without": "You can play with the objects on this drawn table.",
+        "guide": {
+          "first": "Prop the phone at the edge, looking down at the table.",
+          "second": "Keep the objects apart from each other.",
+          "third": "Tap each one, here on the screen."
+        },
+        "words": {
+          "place": "Prop the phone so it looks down at the table.",
+          "touch": "Tap an object, here on the screen.",
+          "dark": "It is dark. Turn on a light.",
+          "moved": "The camera moved. Finding everything again.",
+          "unsure": "I could not see where that object ends. Move it away from the others or use one in another colour.",
+          "faint": "That one almost blends into the table. If it gets lost, try another colour.",
+          "full": "The band is complete, with {count} objects."
+        },
+        "film": "Record video",
+        "stopFilm": "Stop recording",
+        "filmed": "Video ready",
+        "filmNote": "Made on this device. With the camera on, your table shows in it.",
+        "keep": "Keep",
+        "discard": "Discard",
+        "file": "sound-table",
+        "behind": {
+          "idea": "Everyone has drummed on a table. Here the table answers, with the things that were already on it.",
+          "how": "A tap separates the object from the table by colour and edge, and it becomes some two hundred colour samples. On each reading, those samples are fitted back into the picture, in every place and at every angle. Position picks the phrase, turning works the filter, and distance says who talks to whom.",
+          "hard": "Hands cross the view all the time, and a key must not turn into a pen when both disappear together.",
+          "fix": "Only the best fitting part counts, so an object half covered is still itself. A shape that comes in from the edge of the picture is an arm, and whatever is under it keeps playing. Something that comes back is only recognised if no other missing object fits better there."
+        },
+        "xray": {
+          "caption": "The golden line is the outline it learned, and the percentage is how well the object still fits it. The small squares are what changed on the table.",
+          "stranger": "not introduced yet"
+        }
+      },
+      "beacon": {
+        "title": "Lighthouse",
+        "line": "One sees the map, the other steers in the dark. Only talking gets the boat home.",
+        "metaDescription": "A game for two devices: one person keeps the lighthouse and sees the map, the other steers the boat and sees only what the light reaches. Play by voice, by light signals or with a virtual helper.",
+        "hint": "Steer the boat or keep the light. On your own, a virtual helper does the other half.",
+        "hintTouch": "Steer the boat or keep the light. On your own, a virtual helper does the other half.",
+        "scene": "The sea at night, seen from the bow of a boat. Only what the lighthouse touches can be seen. Left and right arrows steer, space raises and lowers the sail, and 1, 2 and 3 flash the lantern.",
+        "scenePaper": "The chart of the sea seen from the lighthouse, with rocks, currents, fog and the wind on its way. The arrows move the light, and 1, 2 and 3 change its colour.",
+        "steerBoat": "Steer the boat",
+        "keepLight": "Keep the light",
+        "beginSkipper": "Raise the sail and drag sideways. Follow the light.",
+        "beginKeeper": "Drag the light. The boat shows only when the light touches it.",
+        "raise": "Raise the sail",
+        "lower": "Lower the sail",
+        "lantern": "Boat lantern",
+        "lampOf": "Light colour",
+        "lamps": {
+          "white": "White",
+          "green": "Green",
+          "red": "Red"
+        },
+        "asks": {
+          "white": "Look",
+          "green": "This way",
+          "red": "Stop"
+        },
+        "means": {
+          "white": "White: look around",
+          "green": "Green: this way",
+          "red": "Red: lower the sail"
+        },
+        "signs": {
+          "here": "I am here",
+          "yes": "Yes",
+          "no": "No"
+        },
+        "signTold": "The boat flashed: {sign}",
+        "lightTold": "{lamp} light {side, select, left {on the left} right {on the right} other {ahead}}",
+        "shapes": {
+          "tooth": "a tooth",
+          "horns": "two horns",
+          "table": "a table",
+          "hump": "a hump",
+          "finger": "a finger",
+          "arch": "an arch"
+        },
+        "says": {
+          "windLeft": "Wind coming, and it pushes to the left",
+          "windRight": "Wind coming, and it pushes to the right",
+          "lost": "I lost sight of you. Flash the lantern",
+          "here": "I am here",
+          "rock": "I see {shape} on the {side, select, left {left} other {right}}",
+          "dark": "It is dark here. Find me",
+          "stop": "Stopped, sail down",
+          "hold": "Hold tight"
+        },
+        "windLeft": "Wind in",
+        "windRight": "Wind in",
+        "held": "The wind passed and did not take you",
+        "blown": "The wind carried the boat",
+        "leg": "{leg, select, 1 {First buoy lit} other {Second buoy lit}}",
+        "beasts": {
+          "crab": "a crab",
+          "seal": "a seal",
+          "gull": "a gull",
+          "octopus": "an octopus",
+          "penguin": "a penguin",
+          "turtle": "a turtle"
+        },
+        "bump": "Oops! You woke {beast}, and now you have company",
+        "bumpFar": "The boat woke {beast}",
+        "bumpBare": "That rock was already awake",
+        "took": "The other one left. A virtual helper took over",
+        "home": "You made it home",
+        "dawn": "The sun got there first",
+        "homeLine": "The trip took {time}.",
+        "dawnLine": "In daylight, the whole way is there to see.",
+        "routeTitle": "The route of the night",
+        "routeAlt": "The chart with the path of the boat and, under it, the path of the light. There {bumps, plural, =0 {were no bumps} one {was # bump} other {were # bumps}}.",
+        "crew": "{crew} came along.",
+        "crewNone": "Nobody woke up on the way.",
+        "swap": "Swap roles",
+        "again": "Another night",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "theyMute": "The other side has no microphone. Light signals are enough.",
+        "whyVoice": "With the microphone, you plan the way by voice. Without it, light signals are enough to get home.",
+        "withoutVoice": "Light signals give the same chance of getting home.",
+        "viaDirect": "Your voice goes straight from one device to the other. Nothing is recorded.",
+        "viaServer": "Your voice goes through the site's server, which only passes it on. Nothing is recorded there.",
+        "pairWhy": "With someone else, one keeps the light and the other steers the boat. Each sees half of what there is to know.",
+        "behind": {
+          "idea": "A game nobody wins alone: one holds the map, the other holds the boat.",
+          "how": "The keeper does not know where the boat is, and the boat does not know what is around it. The light solves one problem at a time: over the boat it shows where it is, and ahead of it, the rocks.",
+          "hard": "People who cannot speak or hear needed the same chance, and a new map every night could be born with no way through.",
+          "fix": "Two virtual partners, using only the light and the lantern, played hundreds of nights. Every map they tried had a way through, and they got home in about three minutes. With nobody at the light, most boats never arrive."
+        }
+      },
+      "fire": {
+        "title": "Campfire",
+        "line": "Sit by the fire with whoever is in the Lab right now. Nobody has a name, only a glow.",
+        "metaDescription": "A campfire at night, shared with everyone on the page at this moment. Each person is a nameless spark, and you talk in gestures: glow, blow on the embers, add a log and play a note.",
+        "hint": "You are the spark with the chalk mark on the ground. Walk around the circle, blow on the fire and play the stars.",
+        "hintTouch": "You are the spark with the chalk mark on the ground. Tap the ground to walk, the fire to blow and the stars to play.",
+        "scene": "A campfire at night, in chalk, with one spark for each person here right now. The arrows move yours around the circle, 1 to 4 make the gestures, and the home row letters play the stars.",
+        "gestures": "Gestures",
+        "does": {
+          "glow": "Glow",
+          "blow": "Blow",
+          "log": "Log",
+          "note": "Note"
+        },
+        "did": {
+          "glow": "A spark glowed",
+          "blow": "A spark blew on the embers",
+          "log": "A spark added a log",
+          "note": "A spark played a star"
+        },
+        "came": "Another spark arrived",
+        "went": "A spark left",
+        "states": {
+          "joining": "Walking up to the fire",
+          "alone": "No connection right now. This fire is all yours.",
+          "full": "The circles are full. This fire is all yours for now.",
+          "asleep": "You dozed off and left the circle."
+        },
+        "only": "{others, plural, =0 {Just you here right now} one {Just you in this circle, and # more in another} other {Just you in this circle, and # more in others}}",
+        "here": "You and {here, plural, one {# more spark} other {# more sparks}} here right now{others, plural, =0 {} one {, and # more in another circle} other {, and # more in other circles}}",
+        "privacy": "Every spark is a real person. Gestures go through the site's server, which keeps nothing.",
+        "wake": "Back to the circle",
+        "behind": {
+          "idea": "A website tends to feel empty even when it is full of people. Here you can sense someone else on the page.",
+          "how": "Each device sends only its place and its gesture, in a few characters, and the server passes them to the circle. Each spark has a handful of piano notes and a loop of its own length, so the music changes with whoever arrives and hardly ever repeats.",
+          "hard": "Bringing strangers together with no room for insults, without saying who anyone is, and without inventing company when the page is empty.",
+          "fix": "The server understands only five gestures: there is nowhere for a text or a drawing to fit. It passes them on and forgets. Each spark's number is drawn anew on every visit, and circles hold up to ten people. If nobody is there, the fire says so."
+        }
       }
     },
     "warming": "Getting ready",
@@ -3077,6 +3418,7 @@
       "stars": "The stars and constellation lines in The Sky Now.",
       "north": "The compass correction in The Sky Now.",
       "weather": "Time and weather in The other side and on the GitHub island.",
+      "doodles": "Drawings made by thousands of people, used to teach Living paper to recognise legs, wings and fins. No drawing is kept on the site, only what the network learned.",
       "hands": "Points from real hands, used only in the tests of Shadow theatre. No photo is kept on the site.",
       "hand": "The points of the hand in Conductor and Shadow theatre.",
       "face": "The features of the face in Don’t blink, Face synth, One-line portrait and Drawn call.",

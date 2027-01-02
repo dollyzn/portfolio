@@ -9,7 +9,7 @@ import { Failed } from "@/components/lab/failed";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { LIQUIDS, type LiquidId } from "@/lab/liquid/fluid";
 import { mountLiquid, type Ink, type Push } from "@/lab/liquid/view";
 import { createVoice } from "@/lab/liquid/voice";
@@ -56,7 +56,7 @@ export default function LiquidLab() {
     wake.current = voice.wake;
     let last = performance.now();
     const view = mountLiquid(node, {
-      inks: INKS[tone],
+      inks: INKS[toneNow()],
       words: { water: t("words.water"), honey: t("words.honey"), metal: t("words.metal") },
       liquid: kind.current,
       font: poster.style.fontFamily,

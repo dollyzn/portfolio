@@ -1,6 +1,6 @@
 # Serviço de encontro
 
-Dois aparelhos não têm como se achar sozinhos na internet. Este serviço apresenta um ao outro e, se a conexão direta não abrir, repassa os recados. Usam ele o lago em "Duas janelas", a "Lanterna", o "Piano a dois", o "Teatro de sombras", o "Telefone de lata", o "Pingue-pongue no escuro" e os "Vaga-lumes".
+Dois aparelhos não têm como se achar sozinhos na internet. Este serviço apresenta um ao outro e, se a conexão direta não abrir, repassa os recados. Usam ele o lago em "Duas janelas", a "Lanterna", o "Piano a dois", o "Teatro de sombras", o "Telefone de lata", o "Pingue-pongue no escuro", os "Vaga-lumes", a "Chamada desenhada", "Mesmo vidro", os "Grilos" e o "Farol". A "Fogueira" também mora aqui, com regras próprias: veja [A Fogueira](#a-fogueira).
 
 Ele guarda só na memória: salas com dois lugares, por no máximo duas horas. Só os Vaga-lumes aceitam até seis aparelhos por sala; a lista de quem aceita mais de dois fica em `src/lab/link/protocol.ts`. Não registra conteúdo, códigos nem endereços.
 
@@ -39,7 +39,7 @@ O site não muda em nenhum passo. Os comandos são na VPS, na pasta do portfóli
 
 ## Atualizar
 
-O deploy do site não mexe neste serviço. Ele só precisa de atualização quando algo em `servico/` ou em `src/lab/link/protocol.ts` mudar:
+O deploy do site não mexe neste serviço. Ele só precisa de atualização quando algo em `servico/`, em `src/lab/link/protocol.ts` ou em `src/lab/fire/protocol.ts` mudar:
 
 ```sh
 docker compose -f docker-compose.encontro.yml pull
@@ -64,6 +64,25 @@ O deploy pode subir e atualizar este serviço a cada versão. O usuário do depl
 3. No script de deploy, chame o comando depois da verificação de saúde do site, com `|| echo ...` no fim: uma falha aqui não pode derrubar o deploy.
 
 Para deixar de atualizar junto, apague o comando autorizado e a linha do script.
+
+## A Fogueira
+
+Quem abre `/lab/fogueira` entra em uma roda de até dez pessoas que estão na página naquele momento. Ela usa o endereço `/encontro/fogueira`, que o bloco `location /encontro` do nginx já cobre: nada muda nele.
+
+- **O que passa:** só o lugar na roda e quatro gestos. Um texto não cabe no que o serviço entende, e quem tenta mandar é desligado.
+- **O que fica:** nada. Tudo vive na memória e some quando a pessoa sai. Nenhum aparelho vê o endereço de outro.
+- **Limites, separados das salas:** 200 pessoas ao todo, 5 por endereço, 40 chegadas por endereço em dez minutos e 16 recados por segundo. Quinze minutos sem gesto, e a faísca sai. Estão em `FIRE_LIMITS`, em `servico/fogueira.ts`.
+- **Quanto gasta:** com 30 clientes simulados mexendo sem parar, perto de 3 KB por segundo para cada um e 3% de um núcleo, medidos no computador de casa.
+
+### Desligar só a Fogueira
+
+No `.env` da VPS, acrescente `,sem-fogueira` ao fim de `ENCONTRO_ORIGENS`. Se essa linha não existir, escreva `ENCONTRO_ORIGENS=https://nsantos.dev,https://www.nsantos.dev,sem-fogueira`. Depois, suba o serviço de novo:
+
+```sh
+docker compose -f docker-compose.encontro.yml up -d
+```
+
+As salas dos outros experimentos continuam. Quem abrir a Fogueira vê o fogo aceso e o aviso de que está sem ligação. Para religar, apague a palavra e repita o comando.
 
 ## Desfazer
 

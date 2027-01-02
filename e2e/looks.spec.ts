@@ -89,6 +89,12 @@ test.describe("sem movimento", () => {
 
 test("trocar de tema sem parar chama uma granada, uma só, e o site volta", async ({ page }) => {
   await found(page, { sound: false });
+  // Como no WSL: o relógio do sistema é corrigido aos saltos, e isso não pode apagar a conta.
+  await page.addInitScript(() => {
+    const real = Date.now.bind(Date);
+    const from = performance.now();
+    Date.now = () => real() + Math.floor((performance.now() - from) / 250) * 3000;
+  });
   await page.goto("/");
   const button = page.getByRole("button", { name: /^Usar tema/ });
   // Os cinco cliques têm de caber em quatro segundos: sem esperar a animação do tema entre um e outro.

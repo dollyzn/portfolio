@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { faint } from "./legible";
 
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Vaga-lumes", "Chamada desenhada", "Mesmo vidro", "Teatro de sombras", "Disco desenhado", "Grilos", "Coisas com vida", "Não faça nada", "Retrato de uma linha", "Pingue-pongue no escuro", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Cor do mundo", "Cofre"];
+const ALL = ["Papel vivo", "Fogueira", "Mesa de som", "Vaga-lumes", "Chamada desenhada", "Farol", "Teatro de sombras", "Mesmo vidro", "Grilos", "Disco desenhado", "Coisas com vida", "Não faça nada", "Retrato de uma linha", "Pingue-pongue no escuro", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Cor do mundo", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -100,23 +101,23 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.goto("/lab");
   const titles = page.getByRole("main").getByRole("heading", { level: 2 });
   await page.getByRole("button", { name: "Sem permissão" }).click();
-  await expect(titles).toHaveText(["Vaga-lumes", "Mesmo vidro", "Disco desenhado", "Não faça nada", "Trem da madrugada", "Dominó", "Kintsugi", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado"]);
+  await expect(titles).toHaveText(["Fogueira", "Vaga-lumes", "Farol", "Mesmo vidro", "Disco desenhado", "Não faça nada", "Trem da madrugada", "Dominó", "Kintsugi", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado"]);
   await page.getByRole("link", { name: "Letras com peso" }).click();
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Movimento" }).click();
   await expect(titles).toHaveText(["Teatro de sombras", "Pingue-pongue no escuro", "Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
   await page.getByRole("button", { name: "Para dois" }).click();
-  await expect(titles).toHaveText(["Vaga-lumes", "Chamada desenhada", "Mesmo vidro", "Teatro de sombras", "Grilos", "Pingue-pongue no escuro", "Telefone de lata", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
+  await expect(titles).toHaveText(["Vaga-lumes", "Chamada desenhada", "Farol", "Teatro de sombras", "Mesmo vidro", "Grilos", "Pingue-pongue no escuro", "Telefone de lata", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
   await page.getByRole("button", { name: "Conversas" }).click();
-  await expect(titles).toHaveText(["Chamada desenhada", "Mesmo vidro", "Grilos", "Telefone de lata"]);
+  await expect(titles).toHaveText(["Fogueira", "Chamada desenhada", "Farol", "Mesmo vidro", "Grilos", "Telefone de lata"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
   await expect(page.locator(".lab-poster").last()).not.toHaveAttribute("data-live", "");
 });
 test("a surpresa abre um experimento que a pessoa ainda não viu", async ({ page }) => {
-  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["fireflies", "call", "pane", "crickets", "window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "kintsugi", "train", "cans", "quiet", "vinyl", "living", "pong"]);
+  await page.addInitScript((ids) => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(ids.map((id) => [id, 1])))), ["paper", "table", "beacon", "fire", "fireflies", "call", "pane", "crickets", "window", "shadows", "liquid", "whistle", "blink", "band", "typing", "antipode", "pond", "conductor", "slit", "safe", "breath", "colour", "sky", "floor", "reply", "booth", "body", "oneline", "fold", "torch", "duet", "faces", "glass", "domino", "kintsugi", "train", "cans", "quiet", "vinyl", "living", "pong"]);
   await page.goto("/lab");
   await page.getByRole("button", { name: "Me surpreenda" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Letras com peso");
@@ -133,7 +134,7 @@ test("o que fica guardado só conta depois do uso, e dá para apagar", async ({ 
   await page.evaluate(() => localStorage.setItem("nsantos:lab", JSON.stringify(Object.fromEntries(["fireflies", "window", "shadows", "liquid", "whistle", "blink", "band", "sky"].map((id) => [id, 2])))));
   await page.reload();
   const box = page.locator("section", { has: page.locator("#achados") });
-  await expect(box.getByText("8 de 38")).toBeVisible();
+  await expect(box.getByText("8 de 42")).toBeVisible();
   await box.getByRole("button", { name: "Sacudir" }).click();
   await box.getByRole("button", { name: "Esvaziar" }).click();
   await expect(box).toHaveCount(0);
@@ -453,11 +454,66 @@ test("atravessa a Terra pelo globo, e o clima só é pedido com um clique e arre
   const info = page.locator(".lab-antipode-info");
   await expect(info).toContainText("Você saiu aqui", { timeout: 20_000 });
   expect(sent).toEqual([]);
-  await expect(info).toContainText("Envia ao Open-Meteo");
-  await info.getByRole("button", { name: "Ver o clima de lá" }).click();
+  await info.getByText("Clima de lá").click();
+  await expect(info.getByText("Envia ao Open-Meteo")).toBeVisible();
+  await info.getByRole("button", { name: "Consultar" }).click();
   await expect(info).toContainText("27 °C");
   await expect(info.getByRole("link", { name: "Open-Meteo" })).toBeVisible();
   expect(sent.map((body) => JSON.parse(body))).toEqual([{ lat: 15.8, lon: 132.1 }]);
+});
+
+test("quem troca o tema enquanto o globo carrega não fica com as cores antigas", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/lab/terra.webp", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  const asked = page.waitForRequest("**/lab/terra.webp");
+  await page.goto("/lab/outro-lado-do-mundo");
+  await asked;
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  gate.resolve();
+  await expect(page.locator(".lab-stage canvas").first()).toBeVisible();
+  await page.waitForTimeout(600);
+  expect((await faint(page, "dark", [])).map(({ name }) => name)).toEqual([]);
+});
+
+test("do outro lado, a viagem continua por túneis retos, e o relógio leva o sol dos dois céus", async ({ page }) => {
+  test.slow();
+  await page.goto("/lab/outro-lado-do-mundo");
+  await ready(page);
+  await page.getByRole("button", { name: "Atravessar" }).click();
+  const stage = page.locator(".lab-stage");
+  const info = page.locator(".lab-antipode-info");
+  await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
+  await expect(info).toContainText("Túnel reto de 12.740 km, a até 6.370 km de fundo.");
+  // Os dois lados se ouvem, um de cada vez.
+  const [here, there] = [info.getByRole("button", { name: /^Aqui/ }), info.getByRole("button", { name: /^Lá/ })];
+  await expect(here).toHaveAttribute("aria-pressed", "true");
+  await there.click();
+  await expect(there).toHaveAttribute("aria-pressed", "true");
+  const clock = await info.locator("time").innerText();
+  await info.getByRole("slider").fill("180");
+  await expect(info).toContainText("3 h depois");
+  await expect(info.locator("time")).not.toHaveText(clock);
+  await info.getByRole("button", { name: "Voltar para agora" }).click();
+  await expect(info).toContainText("Agora. Arraste o sol");
+  // O pôr do sol é o caso difícil: o sol desce enquanto a pessoa viaja, e ela ainda precisa chegar a tempo.
+  await page.getByRole("button", { name: "Pôr do sol" }).click();
+  await expect(stage).toHaveAttribute("data-phase", "crossing");
+  await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
+  await expect(info).toContainText("O sol está baixo no horizonte.");
+  await expect(info).toContainText("Já são 2 túneis");
+  // Com as setas, a mira anda e o botão vai até ela.
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Ir até a mira" }).click();
+  await expect(stage).toHaveAttribute("data-dug", "3");
+  await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
+  await page.getByRole("button", { name: "Recomeçar" }).click();
+  await expect(page.getByRole("button", { name: "Atravessar" })).toBeVisible();
 });
 
 test("com a localização liberada, sai do outro lado de onde a pessoa está", async ({ page, context }) => {
@@ -528,7 +584,7 @@ test("achar a escrita da janela muda a hora do dia", async ({ page }) => {
 
 test("o susto é avisado, acontece em alguma piscada e dá para trocar pela calma", async ({ page }) => {
   await page.goto("/lab/nao-pisque");
-  await expect(page.getByText("Esta história tem um susto.")).toBeVisible();
+  await expect(page.getByText("Esta história pode ter um susto.")).toBeVisible();
   // Antes de escolher, nada anda.
   await page.keyboard.press(" ");
   await page.getByRole("button", { name: "Quero o susto" }).click();
@@ -549,11 +605,12 @@ test("quem prefere menos movimento começa na versão calma", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lab/nao-pisque");
   await expect(page.getByRole("button", { name: "Piscar" })).toBeVisible();
-  await expect(page.getByText("Esta história tem um susto.")).toHaveCount(0);
+  await expect(page.getByText("Esta história pode ter um susto.")).toHaveCount(0);
   await page.getByRole("button", { name: "Versão com susto" }).click();
-  await expect(page.getByText("Esta história tem um susto.")).toBeVisible();
+  await expect(page.getByText("Esta história pode ter um susto.")).toBeVisible();
 });
-test("na versão calma, o botão e a barra de espaço piscam até o fim da história", async ({ page }) => {
+test("na versão calma, piscar com calma vai até o fim, e piscar depressa faz passar o ano", async ({ page }) => {
+  test.slow();
   await page.goto("/lab/nao-pisque");
   await ready(page);
   await page.getByRole("button", { name: "Versão calma" }).click();
@@ -562,23 +619,53 @@ test("na versão calma, o botão e a barra de espaço piscam até o fim da hist�
   await blink.click();
   await expect(scene).toHaveAttribute("data-scene", "1");
   await expect(page.getByRole("status").filter({ hasText: "o pássaro saiu da árvore" })).toHaveCount(1);
-  // Piscar sem parar não acelera a tela: ela espera o olho abrir.
-  await page.waitForTimeout(800);
-  await page.keyboard.press(" ");
-  await page.keyboard.press(" ");
-  await expect(scene).toHaveAttribute("data-scene", "1");
+  // Depressa: cada piscada é uma estação, e a tela espera o olho abrir antes de fechar de novo.
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  for (let at = 2; at <= 10; at++) {
-    await expect(async () => {
-      await page.keyboard.press(" ");
-      await expect(scene).toHaveAttribute("data-scene", String(at), { timeout: 500 });
-    }).toPass();
+  for (const tell of ["As árvores floriram.", "As árvores estão cheias de folhas.", "É outono", "Neva"]) {
+    await page.waitForTimeout(760);
+    await page.keyboard.press(" ");
+    await expect(page.getByRole("status").filter({ hasText: tell })).toHaveCount(1);
   }
-  await expect(page.getByText("Agora é você quem espera.")).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(760);
+  await page.keyboard.press(" ");
+  await expect(page.getByText("Você piscou, e passou um ano.")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("1 de 4 finais")).toBeVisible();
+  await expect(page.getByText("E se você piscar com calma até o fim?")).toBeVisible();
+  // Com calma, a visita chega, e a conta dos finais fica guardada.
   await page.getByRole("button", { name: "Voltar ao começo" }).click();
   await expect(scene).toHaveAttribute("data-scene", "0");
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  for (let at = 1; at <= 10; at++) {
+    await page.waitForTimeout(2000);
+    await page.keyboard.press(" ");
+    await expect(scene).toHaveAttribute("data-tell", String(at));
+  }
+  await expect(page.getByText("Agora é você quem espera.")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("2 de 4 finais")).toBeVisible();
 });
-
+test("duas piscadas seguidas respondem a quem está olhando, e o susto não vem", async ({ page }) => {
+  test.slow();
+  await page.goto("/lab/nao-pisque");
+  await ready(page);
+  await page.getByRole("button", { name: "Quero o susto" }).click();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const scene = page.locator(".lab-stage");
+  const tell = () => scene.getAttribute("data-tell");
+  for (let at = 0; at < 14 && !["wave", "knock", "tea"].includes((await tell())!); at++) {
+    await page.waitForTimeout(2100);
+    await page.keyboard.press(" ");
+    // A primeira do par pode levar a outra cena: só responde quem ainda tem alguém na frente.
+    await page.waitForTimeout(350);
+    if (["closer", "beside", "window", "corner", "behind"].includes((await tell())!)) await page.keyboard.press(" ");
+    await page.waitForTimeout(900);
+  }
+  for (let at = 0; at < 3 && (await tell()) !== "tea"; at++) {
+    await page.waitForTimeout(2100);
+    await page.keyboard.press(" ");
+    await page.waitForTimeout(600);
+  }
+  await expect(page.getByText("Ele só queria companhia.")).toBeVisible({ timeout: 10_000 });
+});
 test("a câmera do tempo começa cheia, muda de direção, guarda a foto e recusa um vídeo ruim", async ({ page }) => {
   await fakeMedia(page);
   await page.goto("/lab/camera-do-tempo");
@@ -935,6 +1022,17 @@ test("o piano escuta, responde no humor pedido e guarda a conversa", async ({ pa
 });
 
 test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page }) => {
+  // O tempo da gravação é o do som: com a máquina cheia ele atrasa, e o relógio do sistema, no WSL, anda aos saltos.
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        Object.assign(window, { __heard: () => this.currentTime });
+      }
+    };
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { __heard(): number }).__heard());
   await page.goto("/lab/cabine");
   await ready(page);
   const beat = page.getByRole("button", { name: /^Batida/ });
@@ -944,7 +1042,7 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   await page.keyboard.press("2");
   await expect(page.getByRole("button", { name: /^Baixo/ })).toHaveAccessibleName("Baixo, versão 1 de 3");
   await page.getByRole("button", { name: "Gravar 1 minuto" }).click();
-  const began = Date.now();
+  const began = await heard();
   const filter = page.getByRole("slider", { name: "Filtro" });
   await filter.fill("-0.5");
   await expect(filter).toHaveAttribute("aria-valuetext", /Só o grave, 50/);
@@ -958,7 +1056,7 @@ test("a cabine toca, vira no compasso e grava um arquivo com som", async ({ page
   await page.keyboard.up("Enter");
   await expect(page.locator(".lab-booth-line")).toHaveText("Virou", { timeout: 9000 });
   // A virada espera o compasso, então quanto se grava varia: o arquivo tem de ter o tempo que passou, e não um número fixo.
-  const passed = (Date.now() - began) / 1000;
+  const passed = (await heard()) - began;
   await page.getByRole("button", { name: /^Parar/ }).click();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar" }).click()]);
   expect(file.suggestedFilename()).toBe("cabine.wav");

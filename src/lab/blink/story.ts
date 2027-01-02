@@ -1,6 +1,10 @@
 export type Light = "left" | "right" | "attic" | "door";
-type Field = { place: "field"; /** O tamanho da casa: quanto maior, mais perto. */ near: number; lit: Light[]; bird?: boolean; posts?: boolean; /** Onde alguém aparece. */ someone?: "left" | "door"; /** Quem espera do lado de fora, do mais longe ao mais perto. */ other?: 0 | 1 | 2 | 3 };
-type Room = { place: "room"; /** A cadeira já puxada para quem chega. */ out?: boolean; cup?: boolean; lamp: boolean; picture: "house" | "room" | "empty"; /** Lá fora, a distância de quem vem. */ visitor?: "far" | "near"; /** Quem já entrou. */ other?: "window" | "corner" | "chair" };
+/** O tempo que passa por cima de qualquer cena: o dia que vem chegando, de 0 a 3, e a estação do ano. */
+type Air = { dawn?: 1 | 2 | 3; season?: Season };
+export const SEASONS = ["bloom", "leaf", "gold", "snow"] as const;
+export type Season = (typeof SEASONS)[number];
+type Field = Air & { place: "field"; /** O tamanho da casa: quanto maior, mais perto. */ near: number; lit: Light[]; bird?: boolean; posts?: boolean; /** Onde alguém aparece. */ someone?: "left" | "door"; /** Quem espera do lado de fora, do mais longe ao mais perto. */ other?: 0 | 1 | 2 | 3; /** Ele levanta o braço, respondendo. */ wave?: boolean; /** De dia, dá para ver o que ele era. */ straw?: boolean };
+type Room = Air & { place: "room"; /** A cadeira já puxada para quem chega. */ out?: boolean; cup?: boolean; lamp: boolean; picture: "house" | "room" | "empty"; /** Lá fora, a distância de quem vem. */ visitor?: "far" | "near"; /** Quem já entrou. */ other?: "window" | "corner" | "tea"; wave?: boolean; /** A visita da versão calma, já sentada. */ guest?: boolean };
 export type Scene = Field | Room;
 
 /**

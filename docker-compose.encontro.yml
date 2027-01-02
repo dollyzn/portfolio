@@ -19,6 +19,8 @@ services:
       STUN_PORTA: "3478"
       STUN_URL: ${ENCONTRO_STUN_URL:-stun:nsantos.dev:3478}
       ATRAS_DO_NGINX: "1"
+      # 0 desliga só a Fogueira. Os outros experimentos seguem.
+      FOGUEIRA: ${FOGUEIRA:-1}
       NODE_OPTIONS: --max-old-space-size=96
     # Passou disso, o Docker reinicia o serviço, e o site nem percebe.
     mem_limit: 160m

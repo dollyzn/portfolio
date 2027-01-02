@@ -107,6 +107,15 @@ export function createEar(rate: number, tell: (heard: Heard) => void) {
       }
       if (!found || from - found.at < SETTLE) return;
     }
+    // Um chiado parecido com o chamado não prende o ouvido: se um chamado claro chega depois, é ele que vale.
+    if (!found.clear) {
+      const score = hearCall(from);
+      if (score > CLEAR) {
+        tell({ kind: "call", clear: true });
+        found = { at: from, score, tried: 0, clear: true };
+        return;
+      }
+    }
     // O canto não diz o tamanho: a cada fim possível, tenta ler. A conferência decide.
     while (found.tried < SIZES.length) {
       const size = SIZES[found.tried];

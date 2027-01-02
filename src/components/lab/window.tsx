@@ -8,7 +8,7 @@ import { Failed } from "@/components/lab/failed";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { createSpeaker } from "@/lab/audio/speaker";
 import { openWatcher, type Point } from "@/lab/senses/watcher";
 import { createSteady, eyeFrom, REST, within, type Eye } from "@/lab/window/eye";
@@ -64,7 +64,7 @@ export default function WindowLab() {
       }
     };
     const window = mountWindow(node, {
-      tone,
+      tone: toneNow(),
       still,
       secret: { texts: [t("secrets.first"), t("secrets.second"), t("secrets.third"), t("secrets.last")], font: serif.style.fontFamily },
       eye: () => (face.current && performance.now() - face.current.at < LOST ? face.current.eye : pointer.current),

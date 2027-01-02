@@ -58,6 +58,45 @@ async function camera(page: Page) {
 }
 const stage = (page: Page) => page.locator(".lab-shadows-stage");
 const is = (page: Page, what: RegExp) => expect(stage(page)).toHaveAttribute("data-theatre", what, LONG);
+/**
+ * A história anda no relógio da cena: cada quadro vale no máximo um vigésimo de segundo. Em
+ * máquina cheia os quadros rareiam, e esperar pelo relógio da parede cobra dela o que a cena ainda
+ * não viveu. Aqui cada quadro vale sempre o mesmo, e a espera é contada em segundos da história.
+ */
+const FRAME = 50;
+const steadyFrames = (page: Page) =>
+  page.addInitScript((each) => {
+    const real = window.requestAnimationFrame.bind(window);
+    const from = performance.now();
+    let frames = 0;
+    let shown = 0;
+    window.requestAnimationFrame = (paint) =>
+      real((now) => {
+        // Quem pinta no mesmo quadro recebe a mesma hora.
+        if (now !== shown) [shown, frames] = [now, frames + 1];
+        paint(from + frames * each);
+      });
+    Object.assign(window, { __lived: () => (frames * each) / 1000 });
+  }, FRAME);
+/** Espera dentro da página, a cada quadro: cada pergunta feita de fora fotografa a tela para o rastro do teste, e isso também custa. */
+async function lives(page: Page, what: RegExp, seconds: number) {
+  const late = await page.evaluate(
+    ({ source, seconds }) =>
+      new Promise<string | null>((done) => {
+        const lived = () => (window as unknown as { __lived(): number }).__lived();
+        const [want, from] = [new RegExp(source), lived()];
+        const look = () => {
+          const told = document.querySelector<HTMLElement>(".lab-shadows-stage")?.dataset.theatre ?? "";
+          if (want.test(told)) done(null);
+          else if (lived() - from > seconds) done(told);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+    { source: what.source, seconds },
+  );
+  expect(late, `${what} em ${seconds} s de história`).toBeNull();
+}
 const ready = (page: Page) => is(page, /"act":"play"/);
 
 test("câmera negada: a tela explica, e a mão desenhada faz tudo do mesmo jeito", async ({ page }) => {
@@ -108,11 +147,22 @@ test("duas mãos: juntas viram um bicho só, e perder uma delas o solta", async 
   await is(page, /"held":\["(turtle","ox|ox","turtle)"\]/);
 });
 
-test("a história anda sozinha e com ajuda, e o modo livre termina em desfile", async ({ page }) => {
+/** O Teatro em tela pequena e com o tempo contado em quadros. Aqui importa a história, e não o tamanho da parede: menor, ela custa menos para quem desenha no processador. */
+async function told(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 720, height: 520 });
+  await steadyFrames(page);
   await page.goto("/lab/teatro-de-sombras");
   await ready(page);
-  await is(page, /"scene":"forest".*"part":1/);
+}
+// Dois testes, e não um: cada história tem o seu tempo, e a soma das duas não cabia no limite com a máquina cheia.
+test("a história anda sozinha", async ({ page }) => {
+  await told(page);
+  await lives(page, /"scene":"forest".*"part":1/, 20);
+});
+
+test("no modo livre, todos os bichos saem da mão, terminam em desfile, e a história seguinte começa", async ({ page }) => {
+  await told(page);
   await page.getByRole("button", { name: "Com história" }).click();
   await is(page, /"act":"play".*"part":-1/);
   const said = page.getByRole("status").filter({ hasText: "Na sua mão" });
@@ -123,9 +173,9 @@ test("a história anda sozinha e com ajuda, e o modo livre termina em desfile", 
   }
   await expect(said).toContainText("9 de 9");
   await page.getByRole("button", { name: "Soltar" }).click();
-  await is(page, /"act":"parade"/);
+  await lives(page, /"act":"parade"/, 20);
   await page.getByRole("button", { name: /^Outra história/ }).click(LONG);
-  await is(page, /"act":"play","scene":"sea"/);
+  await lives(page, /"act":"play","scene":"sea"/, 30);
 });
 
 test("a imagem e o vídeo saem prontos do aparelho", async ({ page }) => {

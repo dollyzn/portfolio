@@ -31,7 +31,7 @@ ENV NODE_ENV=production
 RUN pnpm build
 
 # O serviço de encontro é um arquivo só e uma dependência. A cópia troca o atalho do pnpm pela pasta de verdade.
-RUN mkdir -p /encontro/src/lab/link /encontro/node_modules && cp -r servico /encontro/ && cp src/lab/link/protocol.ts /encontro/src/lab/link/ && cp -rL node_modules/ws /encontro/node_modules/ws
+RUN mkdir -p /encontro/src/lab/link /encontro/src/lab/fire /encontro/node_modules && cp -r servico /encontro/ && cp src/lab/link/protocol.ts /encontro/src/lab/link/ && cp src/lab/fire/protocol.ts /encontro/src/lab/fire/ && cp -rL node_modules/ws /encontro/node_modules/ws
 
 # ── Arquivos das versões anteriores ─────────────────────────────
 # Quem está com o site aberto na hora do deploy ainda pede o JS da versão que

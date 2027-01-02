@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrival, createMatch, dice, GOAL, longOf, readMail, roomOf, type Event, type Mail, type Match, type RivalId } from "./game.ts";
+import { arrival, createMatch, CUE, dice, GOAL, longOf, readMail, roomOf, windowOf, type Event, type Mail, type Match, type RivalId } from "./game.ts";
 import { createSwing } from "./swing.ts";
 
 const TICK = 1 / 60;
@@ -173,4 +173,56 @@ test("um virar de punho é uma batida só; tremer, andar e ajeitar a mão não s
   assert.equal(feed((at) => [1.4 + Math.sin(at * 12) * 1.3, 40 + Math.sin(at * 9) * 30], 10).length, 0);
   assert.equal(feed((at) => [bump(at, 1, 0.8) * 3, bump(at, 1, 0.8) * 90], 3).length, 0);
   assert.equal(feed((at) => [bump(at % 1, 0.2, 0.18) * 9, 0], 5).length, 5);
+});
+
+/** Um braço de verdade: ele se arma, bate e volta. `aim` é quando ele quer acertar, e `power` é a força do gesto. */
+function arm(steady: number, power: number, seed: number) {
+  const next = dice(seed * 31 + 3);
+  const shaky = () => (next() + next() + next() + next() - 2) * 1.73 * steady;
+  const match = createMatch({ rival: "lurdes", seed, loose: () => true, onEvent() {} });
+  let now = 0;
+  const swing = createSwing({ near: () => match.near(now), onSwing: (at) => match.swing(at) !== null });
+  const bump = (from: number, long: number) => (now > from && now < from + long ? Math.sin(((now - from) / long) * Math.PI) : 0);
+  let [seen, aim, balls, hits, loud] = [0, -9, 0, 0, -9];
+  for (; now < 400 && match.phase !== "over"; now += 1 / 60) {
+    match.step(now);
+    const { ball } = match;
+    if (ball?.from === 1 && ball.n !== seen) [seen, aim, balls] = [ball.n, arrival(ball) + shaky(), balls + 1];
+    if (match.phase === "serve" && match.server === 0 && now > loud + 1.2) [loud, aim] = [now, now + 0.5];
+    const before = match.rally;
+    const served = match.phase === "serve";
+    // Arma o braço 0,35 s antes, bate em volta da hora e volta ao lugar.
+    swing({ push: 1 + (bump(aim - 0.4, 0.22) * 4 + bump(aim - 0.06, 0.16) * 9 + bump(aim + 0.16, 0.24) * 6) * (served ? 1 : power), turn: 25 + (bump(aim - 0.4, 0.26) * 120 + bump(aim - 0.06, 0.2) * 260 + bump(aim + 0.16, 0.3) * 150) * (served ? 1 : power), at: now });
+    if (!served && match.rally > before && match.ball?.from === 0) hits++;
+  }
+  return hits / balls;
+}
+const mean = (steady: number, power: number) => Array.from({ length: 40 }, (_, at) => arm(steady, power, at + 1)).reduce((sum, one) => sum + one, 0) / 40;
+
+test("com o celular na mão, armar o braço não gasta a vez, e gesto fraco ou fora do tempo ainda devolve a bola", () => {
+  const told = { firm: mean(0.05, 1), weak: mean(0.05, 0.5), loose: mean(0.1, 1), lost: mean(0.22, 1) };
+  assert.ok(told.firm > 0.9 && told.weak > 0.8 && told.loose > 0.75 && told.lost < 0.93, JSON.stringify(told));
+  for (const rally of [0, 5, 30]) {
+    const room = roomOf(rally, 0);
+    const [early, late] = windowOf(room, true);
+    assert.ok(early > room && late > early && windowOf(room, false)[1] === room);
+  }
+  const match = createMatch({ rival: null, first: false, seed: 1, loose: () => true, onEvent() {} });
+  match.hear({ t: "hello", n: 0, score: [0, 0], server: 0, over: false }, 0);
+  for (let n = 1; n < 24; n += 2) {
+    match.hear({ t: "hit", n, at: n * 2, long: 1, lane: 0, touch: n > 1 ? "good" : "serve" }, n * 2);
+    if (n < 23) match.swing(n * 2 + 1);
+  }
+  // Na troca longa a folga é curta: a primeira mexida cedo passa em branco, a segunda já é erro.
+  const [early] = windowOf(roomOf(match.rally, 0), true);
+  assert.equal(match.swing(47 - early - 0.14), null);
+  assert.equal(match.swing(47 - early - 0.01), "whiff");
+});
+
+test("o aviso na mão vem sempre depois do quique, e a vibração não conta como batida", () => {
+  for (let rally = 0; rally < 60; rally++) for (const touch of ["soft", "good", "perfect"] as const) assert.ok(longOf(rally, touch) * 0.38 > CUE + 0.03);
+  const swing = createSwing({ near: () => true, shaken: () => 1 });
+  let hits = 0;
+  for (let at = 0; at < 1.6; at += 1 / 60) if (swing({ push: at > 1 && at < 1.06 ? 6 : 0.4, turn: 12, at })) hits++;
+  assert.equal(hits, 0);
 });

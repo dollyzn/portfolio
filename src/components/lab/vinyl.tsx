@@ -8,7 +8,7 @@ import { Controls } from "@/components/lab/experiment";
 import { Failed } from "@/components/lab/failed";
 import { useAwakeScreen } from "@/components/lab/use-awake-screen";
 import { useEngine } from "@/components/lab/use-engine";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { loadPiano } from "@/lab/audio/piano";
 import { keepCanvas } from "@/lab/keep";
 import { cellsOf, drumAt, DRUMS, INKS, notesOf, RINGS, SLEEVES, STEPS, TUNES, type Ink, type Stroke } from "@/lab/vinyl/press";
@@ -93,7 +93,7 @@ export default function VinylLab() {
     const sound = createDeck();
     deck.current = sound;
     const made = mountDeck(node, {
-      paint: PAINT[tone],
+      paint: PAINT[toneNow()],
       still,
       font: poster.style.fontFamily,
       label: [t("side"), t("speed")],

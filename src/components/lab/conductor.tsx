@@ -10,7 +10,7 @@ import { useDock } from "@/components/lab/use-dock";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { createBaton, createGuide, LESSONS, zoneOf, type Lesson } from "@/lab/conductor/baton";
 import { GROUPS } from "@/lab/conductor/score";
 import { drawScore, mountConductor, type Colours, type Trace } from "@/lab/conductor/stage";
@@ -64,7 +64,7 @@ export default function ConductorLab() {
     await document.fonts.load(`italic 500 30px ${engraved.style.fontFamily}`).catch(() => {});
     speaker.current = createSpeaker(0.72, -9, { roomy: true });
     const built = mountConductor(node, {
-      colours: COLOURS[tone],
+      colours: COLOURS[toneNow()],
       still,
       speaker: speaker.current,
       baton,

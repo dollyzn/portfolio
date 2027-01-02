@@ -14,7 +14,7 @@ import { useEngine } from "@/components/lab/use-engine";
 import { useLink } from "@/components/lab/use-link";
 import { useSense } from "@/components/lab/use-sense";
 import { useStill, useTone } from "@/components/lab/use-tone";
-import { ARMED, createMatch, GOAL, PERFECT, readMail, RIVALS, roomOf, type Event, type Mail, type Match, type RivalId, type Who } from "@/lab/pong/game";
+import { createMatch, CUE, GOAL, PERFECT, readMail, RIVALS, roomOf, windowOf, type Event, type Mail, type Match, type RivalId, type Who } from "@/lab/pong/game";
 import { createTableSound, type TableSound } from "@/lab/pong/sound";
 import { openPaddle } from "@/lab/pong/paddle";
 import { mountPong, type Look, type Night, type PongView } from "@/lab/pong/view";
@@ -35,6 +35,10 @@ const LOOKS: Record<RivalId | "person", Look> = {
 const FADING = 7;
 /** O sensor conta a batida um instante depois de ela acontecer, em segundos. */
 const LAG = 0.03;
+/** O motor da vibração demora para girar, em segundos. */
+const SPIN_UP = 0.03;
+/** Cada pessoa adianta ou atrasa do seu jeito. Com o movimento, o jogo aprende esse jeito, até aqui. */
+const HABIT = 0.07;
 /** Ninguém começa outro jogo sem querer, com o braço ainda no embalo. */
 const LOCK = 1.4;
 type Call = { text: string; loud?: boolean; id: number };
@@ -62,11 +66,11 @@ export default function PongLab() {
   const met = useRef(false);
 
   /** O sensor e o outro aparelho chamam de fora, e precisam da versão de agora. */
-  const paddle = useRef<(at: number, eager?: number) => void>(() => {});
+  const paddle = useRef<(at: number) => boolean>(() => false);
+  const loose = useRef(false);
+  const habit = useRef(0);
+  const cue = useRef<{ timer?: ReturnType<typeof setTimeout>; at: number }>({ at: -9 });
   const hooks = useRef<{ meet(first: boolean): void; part(): void; hear(mail: Mail): void } | null>(null);
-  const motion = useSense((opening) => openPaddle(opening, () => paddle.current(local() - LAG, ARMED)), {
-    onStart: () => sound.current?.wake(),
-  });
   const pair = useLink<Mail>({
     toy: "pingue",
     read: readMail,
@@ -74,10 +78,29 @@ export default function PongLab() {
     onPart: () => hooks.current?.part(),
     onHear: (mail) => hooks.current?.hear(mail),
   });
-
-  const say = (text: string, loud = false) => setCall({ text, loud, id: ++told.current });
   /** Com outro aparelho, os dois contam o tempo pelo mesmo relógio. Aqui dentro, tudo volta para o meu. */
   const ahead = () => (met.current ? pair.read()!.now() / 1000 - local() : 0);
+  const motion = useSense(
+    (opening) =>
+      openPaddle(opening, {
+        near: () => !!match.current?.near(local() - LAG - habit.current + ahead()),
+        shaken: () => cue.current.at,
+        onSwing: () => paddle.current(local() - LAG - habit.current),
+      }),
+    { onStart: () => sound.current?.wake() },
+  );
+  useEffect(() => void (loose.current = motion.state === "on"), [motion.state]);
+  /** Um toque curto na mão, sempre na mesma distância da hora de bater. */
+  const warn = (due: number) => {
+    clearTimeout(cue.current.timer);
+    if (due - local() < CUE) return;
+    if (!navigator.vibrate) return void (matchMedia("(pointer: coarse)").matches && sound.current?.cue(due - CUE));
+    cue.current.timer = setTimeout(() => {
+      cue.current.at = local();
+      navigator.vibrate(18);
+    }, (due - CUE - SPIN_UP - local()) * 1000);
+  };
+  const say = (text: string, loud = false) => setCall({ text, loud, id: ++told.current });
 
   const onEvent = (event: Event) => {
     const [scene, ears, game] = [view.current, sound.current, match.current];
@@ -95,11 +118,17 @@ export default function PongLab() {
       scene.wake(Math.max(0, event.rally - 2) * 0.8);
       ears.fly(ball, event.rally);
       setRally(event.rally);
-      if (ball.from === 0) navigator.vibrate?.(ball.touch === "perfect" ? 24 : 12);
+      if (ball.from === 0) {
+        clearTimeout(cue.current.timer);
+        navigator.vibrate?.(ball.touch === "perfect" ? 24 : 12);
+      } else warn(ball.at + ball.long);
       if (event.ball.touch === "serve") setCall(null);
       return;
     }
-    if (event.kind === "whiff") return ears.whiff(event.who);
+    if (event.kind === "whiff") {
+      if (event.who === 0) clearTimeout(cue.current.timer);
+      return ears.whiff(event.who);
+    }
     if (event.kind === "turn") {
       scene.ask(event.who === 0);
       setScore([...game.score]);
@@ -130,6 +159,7 @@ export default function PongLab() {
   useEffect(() => void (call_.current = onEvent));
 
   const begin = (against: RivalId | null, first = true) => {
+    clearTimeout(cue.current.timer);
     sound.current?.hush();
     setOver(false);
     setScore([0, 0]);
@@ -137,7 +167,7 @@ export default function PongLab() {
     setCall(null);
     view.current?.face(LOOKS[against ?? "person"]);
     view.current?.wake(0);
-    match.current = createMatch({ rival: against, first, seed: Math.floor(Math.random() * 1e6) + 1, onEvent: (event) => call_.current(event), send: (mail) => void pair.read()?.send(mail) });
+    match.current = createMatch({ rival: against, first, seed: Math.floor(Math.random() * 1e6) + 1, loose: () => loose.current, onEvent: (event) => call_.current(event), send: (mail) => void pair.read()?.send(mail) });
   };
   useEffect(() => {
     hooks.current = {
@@ -186,6 +216,7 @@ export default function PongLab() {
     made.ask(true);
     return {
       stop() {
+        clearTimeout(cue.current.timer);
         view.current = sound.current = null;
         made.stop();
         ears.stop();
@@ -197,27 +228,31 @@ export default function PongLab() {
   useDock(host, () => (view.current ? view.current.place() : false));
   useAwakeScreen(playing);
 
-  const swing = (at: number, eager?: number) => {
+  const swing = (at: number): boolean => {
     sound.current?.wake();
     const game = match.current;
-    if (!game) return;
+    if (!game) return false;
     if (!playing) {
       setPlaying(true);
       view.current?.show(false);
     }
     const { ball, phase } = game;
-    const [gap, room] = [ball ? at - (ball.at - ahead() + ball.long) : 0, roomOf(game.rally, game.ease)];
-    if (phase === "over" && at - ended.current < LOCK) return;
-    const done = game.swing(at + ahead(), eager);
+    const gap = ball ? at - (ball.at - ahead() + ball.long) : 0;
+    const room = windowOf(roomOf(game.rally, game.ease), loose.current)[gap < 0 ? 0 : 1];
+    if (phase === "over" && at - ended.current < LOCK) return false;
+    const done = game.swing(at + ahead());
     if (done === "again") {
       setOver(false);
       setScore([0, 0]);
-      return game.restart();
+      game.restart();
+      return true;
     }
-    if (done !== "hit" && done !== "whiff") return;
+    if (done !== "hit" && done !== "whiff") return done === "serve";
+    if (loose.current && done === "hit") habit.current = Math.max(-HABIT, Math.min(HABIT, habit.current + gap * 0.3));
     view.current?.mark(gap / room, done === "hit");
     const exact = Math.abs(gap) <= PERFECT;
     say(t(exact ? "exact" : gap < 0 ? "early" : "late"), exact);
+    return true;
   };
   useEffect(() => void (paddle.current = swing));
 

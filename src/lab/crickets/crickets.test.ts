@@ -124,3 +124,12 @@ test("o grilo virtual entende sempre, menos quando passa o vento", async () => {
     assert.deepEqual(calm.kind === "said" && read(calm.body), read(body), `calmo ${turn}`);
   }
 });
+test("um chiado parecido com o chamado não faz o ouvido perder o canto que vem logo depois", async () => {
+  // Acontecia do segundo canto em diante, depois de uma frase pronta: o fim dela já deixava o ouvido desconfiado.
+  const [first, second] = [write({ kind: "ready", which: "where" }, 0, 3), write({ kind: "text", text: "aqui" }, 3, 3)];
+  for (let seed = 1; seed <= 40; seed++) {
+    let dice = seed * 7919;
+    const pal = createPal(() => (dice = (dice * 16807) % 2147483647) / 2147483647);
+    for (const body of [first, second]) assert.equal((await pal.hear(body, false)).kind, "said", `barulho ${seed}`);
+  }
+});

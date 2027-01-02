@@ -9,7 +9,7 @@ import { Failed } from "@/components/lab/failed";
 import { SenseCard } from "@/components/lab/stage";
 import { useEngine } from "@/components/lab/use-engine";
 import { useSense } from "@/components/lab/use-sense";
-import { useStill, useTone } from "@/components/lab/use-tone";
+import { toneNow, useStill, useTone } from "@/components/lab/use-tone";
 import { keepCanvas } from "@/lab/keep";
 import { onScreen, openFacing } from "@/lab/senses/facing";
 import { askPlace } from "@/lab/senses/place";
@@ -109,7 +109,7 @@ export default function SkyLab() {
       });
     };
     const dome = mountDome(node, stars, {
-      inks: INKS[tone],
+      inks: INKS[toneNow()],
       font: marcellus.style.fontFamily,
       still,
       place,

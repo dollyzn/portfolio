@@ -969,4 +969,152 @@ function CricketsPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+/** O bicho se levanta da folha, e o buraco dele fica no papel. */
+function PaperPreview() {
+  const shape = "M-120 0C-152-48-168-100-144-112-128-60-96-28-20-32 48-40 64-80 60-136 88-104 120-108 148-140 152-88 172-52 160-16 124 0 104 8L108 56V124L76 128 72 64 56 56 52 124H24V60H-32L-36 124H-68V56H-88V124L-120 120Z";
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="380" fill="#178a78" />
+      <path d="M0 60H600M0 130H600M0 200H600M0 270H600M0 340H600M60 0V380M130 0V380M200 0V380M270 0V380M340 0V380M410 0V380M480 0V380M550 0V380" stroke="#fff" opacity="0.16" strokeWidth="2" />
+      <path d="M108 84 452 48 520 346 72 356Z" fill="#0d5c50" opacity="0.5" />
+      <path d="M100 72 444 40 512 336 64 344Z" fill="#fbf8f0" />
+      <g transform="translate(262 212) scale(1 .62) skewX(-8)">
+        <path d={shape} fill="#d8d0c0" stroke="#c5bba8" strokeWidth="5" strokeLinejoin="round" />
+      </g>
+      <g className="lab-paper-pop" fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <path d={shape} transform="translate(330 196) scale(1.12)" stroke="#fffdf6" strokeWidth="34" fill="#fffdf6" />
+        <g transform="translate(330 196) scale(1.12)">
+          <path d={shape} stroke="#f08a13" strokeWidth="9" />
+          <path d="M-72-26q8 32-4 60M-26-26q8 34-4 62M22-26q8 30-6 58" stroke="#e5352b" strokeWidth="9" />
+          <path d="M96-68h2M138-68h2" stroke="#1d1b22" strokeWidth="14" />
+          <path d="M98-34q14 14 24 0 12 14 24 0" stroke="#1d1b22" strokeWidth="8" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function TablePreview() {
+  const waves = (x: number, y: number, size: number, ink: string, wait: string) => (
+    <g stroke={ink} fill="none">
+      {[0, 1].map((at) => (
+        <circle key={at} className="lab-table-wave" cx={x} cy={y} r={size} strokeWidth="5" style={{ animationDelay: `calc(${wait} - ${at * 0.98}s)` }} />
+      ))}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        {[["a", "#ffb42e"], ["b", "#ff5a36"], ["c", "#6fe9ff"]].map(([id, ink]) => (
+          <radialGradient key={id} id={`table-${id}`}>
+            <stop offset=".35" stopColor={ink} stopOpacity=".75" />
+            <stop offset="1" stopColor={ink} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
+      <rect width="600" height="380" fill="#3a2417" />
+      <path d="M0 96H600M0 190H600M0 286H600" stroke="#24150c" strokeWidth="4" />
+      <path d="M0 40q150 18 300 2t300 8M0 142q180-20 330 0t270-6M0 236q120 16 320 0t280 8M0 336q200-18 380 0t220-4" stroke="#553621" strokeWidth="3" fill="none" />
+      <circle cx="236" cy="168" r="210" fill="url(#table-a)" />
+      <circle cx="96" cy="292" r="120" fill="url(#table-b)" />
+      <circle cx="468" cy="236" r="170" fill="url(#table-c)" />
+      {waves(236, 168, 120, "#ffd68a", "0s")}
+      {waves(96, 292, 60, "#ff9a80", "-.5s")}
+      {waves(468, 236, 90, "#b5f4ff", "-.25s")}
+      <path d="M322 172H352" stroke="#2f7f86" strokeWidth="34" strokeLinecap="round" />
+      <circle cx="236" cy="168" r="90" fill="#3a8a90" />
+      <circle cx="236" cy="168" r="78" fill="#a9d4d3" />
+      <circle cx="238" cy="172" r="69" fill="#4a2815" />
+      <ellipse cx="214" cy="146" rx="22" ry="10" fill="#fff" opacity=".22" transform="rotate(-34 214 146)" />
+      <circle cx="96" cy="292" r="36" fill="#c93a2b" stroke="#8d2318" strokeWidth="7" strokeDasharray="6 5" />
+      <path d="M96 270l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#f6dfb8" />
+      <g transform="rotate(-24 468 236)" fill="#d8ab47">
+        <path fillRule="evenodd" d="M414 202a34 34 0 1 0 .1 0zM402 226a10 10 0 1 1-.1 0z" />
+        <path d="M440 226H548l8 10-8 12h-8l-8-9-10 16-10-14-10 11-10-11H440z" />
+      </g>
+    </svg>
+  );
+}
+
+/** O facho varre o mar, e só existe o que ele toca. */
+function BeaconPreview() {
+  const rows = Array.from({ length: 13 }, (_, at) => 196 + at * at * 1.05 + at * 3);
+  const sea = rows.map((y, at) => `M0 ${y}${Array.from({ length: 12 }, (_, step) => `q${25} ${(step + at) % 2 ? -4 - at * 0.6 : 4 + at * 0.6} 50 0`).join("")}`).join("");
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <clipPath id="beacon-cone">
+          <path className="lab-beacon-cone" d="M432 74L90 250Q230 330 420 268z" />
+        </clipPath>
+        <clipPath id="beacon-pool">
+          <ellipse className="lab-beacon-pool" cx="250" cy="262" rx="190" ry="62" />
+        </clipPath>
+      </defs>
+      <rect width="600" height="380" fill="var(--page)" />
+      <path d={sea} stroke="#f4e8cf" strokeWidth="1.4" opacity=".28" fill="none" />
+      <g clipPath="url(#beacon-cone)">
+        <path d={Array.from({ length: 15 }, (_, at) => `M432 74L${40 + at * 30} ${330 - Math.abs(at - 7) * 3}`).join("")} stroke="#ffe7ae" strokeWidth="3.5" opacity=".7" />
+      </g>
+      <g clipPath="url(#beacon-pool)">
+        <rect y="190" width="600" height="190" fill="#3c4a4c" />
+        <path d={sea} stroke="#ffe7ae" strokeWidth="5" fill="none" />
+        <path d="M168 268l22-62 14 26 12-58 34 94z" fill="#0d1826" stroke="#ffe7ae" strokeWidth="3" />
+        <path d="M194 222l-10 40M216 190l8 72M222 206l14 56" stroke="#ffe7ae" strokeWidth="3" />
+      </g>
+      <path d="M420 78h24l9 118h-42z" fill="#0d1826" stroke="#f4e8cf" strokeWidth="3" />
+      <path d="M417 104h30M415 132h34M413 160h38" stroke="#f4e8cf" strokeWidth="3" />
+      <circle cx="432" cy="70" r="11" fill="#fff6dc" />
+      <g className="lab-beacon-boat">
+        <path d="M398 318q34 26 92 0l-12 34h-64z" fill="#0d1826" stroke="#f4e8cf" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M442 314V232q40 34 44 72z" fill="#0d1826" stroke="#f4e8cf" strokeWidth="3" strokeLinejoin="round" />
+        <circle cx="404" cy="310" r="5" fill="#ff9d5c" />
+      </g>
+    </svg>
+  );
+}
+
+function FirePreview() {
+  const sparks = [[150, 262, 13, "#8fd6ff"], [226, 306, 16, "#ff9fd0"], [386, 300, 15, "#9df0b4"], [452, 254, 12, "#ffd86b"], [196, 226, 9, "#c8a6ff"]] as const;
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="fire-glow">
+          <stop offset="0" stopColor="#ff9a45" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ff7a35" stopOpacity="0" />
+        </radialGradient>
+        <filter id="fire-chalk" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" result="grain" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale="7" result="rough" />
+          <feColorMatrix in="grain" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -5 3.6" result="tooth" />
+          <feComposite in="rough" in2="tooth" operator="in" />
+        </filter>
+      </defs>
+      <rect width="600" height="380" fill="var(--page)" />
+      <g filter="url(#fire-chalk)">
+        <path d={Array.from({ length: 13 }, (_, at) => `M${at * 50 - 24} 224l${22 + (at % 3) * 4}-${92 + ((at * 37) % 70)} ${24 + (at % 2) * 5} ${92 + ((at * 37) % 70)}z`).join("")} fill="#2f5b5c" />
+        <path d="M0 214Q300 196 600 214V380H0z" fill="#5b3c46" />
+        {[[86, 60], [150, 96], [222, 52], [380, 56], [452, 98], [520, 58]].map(([x, y]) => (
+          <path key={x} d={`M${x} ${y - 9}l2.500 6.500 6.500 2.500-6.500 2.500-2.500 6.500-2.500-6.500-6.500-2.500 6.500-2.500z`} fill="#fff3dc" />
+        ))}
+      </g>
+      <ellipse cx="300" cy="262" rx="270" ry="130" fill="url(#fire-glow)" />
+      <g filter="url(#fire-chalk)">
+        <path d="M244 290l96-34M256 256l100 32M300 292V250" stroke="#70402a" strokeWidth="15" strokeLinecap="round" />
+        <g className="lab-fire-flame">
+          <path d="M302 92Q368 168 348 236 322 284 274 272 232 246 256 178 268 196 278 190 306 150 302 92Z" fill="#e8501f" />
+          <path d="M306 150Q342 198 328 242 306 270 280 258 262 236 284 196 292 210 298 204 308 182 306 150Z" fill="#ffad33" />
+          <path d="M304 206Q322 232 312 252 300 262 290 250 288 232 304 206Z" fill="#fff0b8" />
+        </g>
+        {sparks.map(([x, y, r, hue]) => (
+          <g key={hue}>
+            <circle cx={x} cy={y} r={r * 2.1} fill={hue} opacity=".28" />
+            <path d={`M${x} ${y - r * 1.9}q${r * 1.25} ${r * 1.5} ${r} ${r * 2.1}a${r} ${r} 0 0 1-${r * 2} 0q0-${r * 0.7} ${r}-${r * 2.1}z`} fill={hue} />
+            <circle cx={x} cy={y + r * 0.3} r={r * 0.5} fill="#fffbe8" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, beacon: BeaconPreview, fire: FirePreview, table: TablePreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
