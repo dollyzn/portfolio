@@ -10,7 +10,8 @@ const LIMIT = 5;
 let clicks: number[] = [];
 
 function annoy() {
-  const now = Date.now();
+  // O relógio do sistema pode ser corrigido no meio dos cliques. Este só anda para a frente.
+  const now = performance.now();
   clicks = [...clicks.filter((time) => now - time < PATIENCE), now];
   if (clicks.length < LIMIT) return;
   clicks = [];
