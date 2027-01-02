@@ -16,7 +16,7 @@ const invited = () => {
 export type Pair<M> = { view: LinkView; /** A sala do convite que abriu esta página. */ invite: string | null; open(): void; join(to: { room: string } | { code: string }): void; leave(): void; read(): Link<M> | null };
 
 /** A ligação com outro aparelho, que se desfaz ao sair da página. */
-export function useLink<M>({ toy, read, onHear, onMeet, onPart }: { toy: string; read(value: unknown): M | null; onHear(message: M): void; onMeet?(first: boolean): void; onPart?(): void }): Pair<M> {
+export function useLink<M>({ toy, read, onHear, onMeet, onPart, onVoice }: { toy: string; read(value: unknown): M | null; onHear(message: M): void; onMeet?(first: boolean): void; onPart?(): void; /** Quem conversa de viva voz recebe aqui a do outro. */ onVoice?(voice: MediaStream | null): void }): Pair<M> {
   const link = useRef<Link<M> | null>(null);
   const [view, setView] = useState(OFF);
   const [invite, setInvite] = useState(invited);
@@ -24,8 +24,10 @@ export function useLink<M>({ toy, read, onHear, onMeet, onPart }: { toy: string;
   const hear = useEffectEvent(onHear);
   const meet = useEffectEvent((first: boolean) => onMeet?.(first));
   const part = useEffectEvent(() => onPart?.());
+  const voice = useEffectEvent((heard: MediaStream | null) => onVoice?.(heard));
+  const [voiced] = useState(!!onVoice);
   useEffect(() => {
-    const made = createLink<M>({ toy, read: (value) => parse(value), onHear: (message) => hear(message), onMeet: (first) => meet(first), onPart: () => part(), onChange: setView });
+    const made = createLink<M>({ toy, read: (value) => parse(value), onHear: (message) => hear(message), onMeet: (first) => meet(first), onPart: () => part(), onChange: setView, ...(voiced ? { onVoice: (heard) => voice(heard) } : {}) });
     link.current = made;
     const leave = () => made.leave();
     addEventListener("pagehide", leave);
@@ -34,7 +36,7 @@ export function useLink<M>({ toy, read, onHear, onMeet, onPart }: { toy: string;
       link.current = null;
       made.stop();
     };
-  }, [toy]);
+  }, [toy, voiced]);
 
   // Com os dois ligados, a tela não apaga no meio.
   useAwakeScreen(view.state === "on");

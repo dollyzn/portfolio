@@ -104,10 +104,26 @@ export function createDeck() {
   const cut = async () => {
     if (!kit) return;
     const mine = ++turn;
+    // Disco limpo não precisa de prensa: cala na hora.
+    if (!notes.length) return load((pressed = { left: new Float32Array(2), right: new Float32Array(2) }));
     const made = await press(notes, { kit, strings });
     if (mine !== turn || gone) return;
     pressed = made;
     load(made);
+  };
+  let rubbing = false;
+  /** Com a borracha andando, uma prensa por vez: cada uma chega ao disco, e a última leva o desenho como ficou. */
+  const rub = async () => {
+    if (!notes.length) return cut();
+    if (rubbing) return;
+    rubbing = true;
+    for (let done: readonly Note[] | null = null; done !== notes && !gone; ) {
+      done = notes;
+      await cut().catch(() => {});
+      // Um respiro entre uma e outra: no celular, prensar sem parar esquenta à toa.
+      await new Promise((rest) => setTimeout(rest, 120));
+    }
+    rubbing = false;
   };
   const where = () => {
     const now = speaker.now;
@@ -153,6 +169,12 @@ export function createDeck() {
       notes = next;
       clearTimeout(wait);
       wait = setTimeout(() => void cut(), hurry ? 0 : 220);
+    },
+    /** A borracha ainda está no disco: o que ela já apagou cala sem esperar o dedo sair. */
+    rub(next: readonly Note[]) {
+      notes = next;
+      clearTimeout(wait);
+      void rub();
     },
     /** A nota que o pincel acabou de encostar, na hora. */
     touch(note: Pick<Note, "ink" | "note">) {

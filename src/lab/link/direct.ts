@@ -33,22 +33,28 @@ type Options = {
   onPacket(raw: unknown): void;
   /** Abriu ou fechou. */
   onChange(): void;
+  /** Só para quem conversa: a conexão já nasce com lugar para uma voz em cada sentido. Nunca para imagem. */
+  onVoice?(voice: MediaStream | null): void;
 };
 
 /** A conexão direta entre os dois aparelhos, pelo WebRTC. */
-export function createDirect({ first, stun, sign, onPacket, onChange }: Options) {
+export function createDirect({ first, stun, sign, onPacket, onChange, onVoice }: Options) {
   let peer: RTCPeerConnection | null = null;
   let sure: RTCDataChannel | null = null;
   let fast: RTCDataChannel | null = null;
+  /** Por onde a minha voz sai, e a faixa que está lá agora. */
+  let mouth: RTCRtpSender | null = null;
+  let track: MediaStreamTrack | null = null;
   let turn = 0;
   /** Caminhos que chegaram antes da proposta. */
   let early: RTCIceCandidateInit[] = [];
   const say = (said: Sign) => sign(JSON.stringify(said));
   const drop = () => {
+    if (peer) onVoice?.(null);
     for (const channel of [sure, fast]) if (channel) channel.onmessage = channel.onopen = channel.onclose = null;
-    if (peer) peer.onicecandidate = peer.ondatachannel = peer.onconnectionstatechange = null;
+    if (peer) peer.onicecandidate = peer.ondatachannel = peer.ontrack = peer.onconnectionstatechange = null;
     peer?.close();
-    peer = sure = fast = null;
+    peer = sure = fast = mouth = null;
     early = [];
   };
   const adopt = (channel: RTCDataChannel) => {
@@ -65,12 +71,22 @@ export function createDirect({ first, stun, sign, onPacket, onChange }: Options)
     made.onicecandidate = ({ candidate }) => candidate?.candidate && say({ turn: mine, ice: candidate.toJSON() });
     made.ondatachannel = ({ channel }) => adopt(channel);
     made.onconnectionstatechange = onChange;
+    if (onVoice) made.ontrack = ({ track }) => track.kind === "audio" && onVoice(new MediaStream([track]));
     peer = made;
     return made;
+  };
+  /** O lugar da voz já vai na primeira proposta: falar ou calar depois não refaz a conexão. */
+  const voice = async (made: RTCPeerConnection) => {
+    const place = first ? made.addTransceiver("audio", { direction: "sendrecv" }) : made.getTransceivers().find(({ receiver }) => receiver.track.kind === "audio");
+    if (!place) return;
+    place.direction = "sendrecv";
+    mouth = place.sender;
+    await mouth.replaceTrack(track);
   };
   const offer = async () => {
     turn++;
     const made = build();
+    if (onVoice) await voice(made);
     adopt(made.createDataChannel(SURE, { ordered: true }));
     adopt(made.createDataChannel(FAST, { ordered: false, maxRetransmits: 0 }));
     await made.setLocalDescription(await made.createOffer());
@@ -89,6 +105,7 @@ export function createDirect({ first, stun, sign, onPacket, onChange }: Options)
       early = waiting;
       await made.setRemoteDescription({ type: "offer", sdp: said.offer });
       await settle(made);
+      if (onVoice) await voice(made);
       await made.setLocalDescription(await made.createAnswer());
       if (peer === made) say({ turn, answer: made.localDescription!.sdp });
       return;
@@ -126,6 +143,11 @@ export function createDirect({ first, stun, sign, onPacket, onChange }: Options)
       } catch {
         // O canal fechou no meio: o correio manda de novo pelo outro caminho.
       }
+    },
+    /** Troca a voz que sai daqui. Vazio, não sai nenhuma. */
+    talk(next: MediaStreamTrack | null) {
+      track = next;
+      void mouth?.replaceTrack(next).catch(() => {});
     },
     stop: drop,
   };

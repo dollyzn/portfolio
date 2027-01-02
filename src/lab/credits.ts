@@ -20,6 +20,7 @@ export const DATA: readonly Credit[] = [
   { name: "d3-celestial", by: "Olaf Frohn", licence: "BSD 3-Clause", url: "https://github.com/ofrohn/d3-celestial", use: "stars" },
   { name: "IGRF-14", by: "IAGA", licence: PUBLIC, url: "https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field", use: "north" },
   { name: "Open-Meteo", by: "Open-Meteo", licence: "CC BY 4.0", url: "https://open-meteo.com", use: "weather" },
+  { name: "Canonical Face Model", by: "Google, MediaPipe", licence: APACHE, url: "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj", use: "canonical" },
   { name: "HaGRID", by: "Alexander Kapitanov et al.", licence: "CC BY-SA 4.0", url: "https://github.com/hukenovs/hagrid", use: "hands" },
 ];
 export const MODELS: readonly Credit[] = [

@@ -203,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-five experiments with camera, sound and motion."
+      "body": "Thirty-eight experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1347,7 +1347,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-five toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Thirty-eight toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -2821,6 +2821,168 @@
           "hard": "Between two phones, a hit arrives over the network after it has happened, and both have to agree on who missed.",
           "fix": "Plays carry a time on a shared clock, and only the receiving side decides whether the ball was returned. Simulated matches showed rallies that never ended, so the margin for a good hit shrinks with every stroke."
         }
+      },
+      "call": {
+        "title": "Drawn call",
+        "line": "A video call without video: each person becomes a living line drawing.",
+        "metaDescription": "A call between two devices where each person appears as a living line drawing that looks around, blinks and smiles. The video never leaves the device: only the points of the drawing travel.",
+        "hint": "The drawing looks at the mouse, and a click makes it smile. Smile together to see the two connect. Turn on the camera and the drawing becomes you.",
+        "hintTouch": "The drawing looks at your finger. Tap it to smile: when both smile, the lines connect.",
+        "scene": "Two line portraits facing each other: yours and that of whoever is on the other side. The arrows turn the face, 1 smiles, 2 winks and 3 looks surprised. When both smile, a golden line connects the drawings.",
+        "file": "the-two-of-us",
+        "you": "You",
+        "other": "The other person",
+        "nobody": "Company",
+        "tied": "{count, plural, one {You smiled together.} other {You smiled together # times.}}",
+        "both": "Portrait of both",
+        "redraw": "Draw again",
+        "hold": "Hold and talk",
+        "left": "Release to send: {left}",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "voiceAlone": "The line trembles with your voice. Nobody else hears it.",
+        "viaDirect": "Your voice goes straight from one device to the other. Nothing is recorded.",
+        "viaServer": "Messages go through the site’s server, which only passes them on. Nothing is recorded there.",
+        "why": "The camera shows your face to the pen. It makes a one-line portrait, and then the portrait follows you.",
+        "privacy": "The video never leaves this device, and nothing is recorded. The other person gets only the drawing and the face points that move it. It is still a portrait: people who know you will recognise you.",
+        "without": "Pick a drawn face and move it with your finger or the keyboard. The conversation works the same.",
+        "whyVoice": "The microphone lets you talk, and the line trembles with your voice.",
+        "whyVoiceAlone": "The line of your drawing trembles with your voice.",
+        "privacyVoice": "The sound stays on this device. Nothing is recorded or sent.",
+        "withoutVoice": "The call works without a voice, with faces alone.",
+        "pairWhy": "Each person sees the other as a living drawing. The video is not sent.",
+        "mic": {
+          "off": "No microphone",
+          "muted": "Muted",
+          "open": "Microphone on",
+          "taping": "Recording the message"
+        },
+        "looks": {
+          "name": "Expression",
+          "smile": "Smile",
+          "wink": "Wink",
+          "wow": "Surprise"
+        },
+        "dolls": {
+          "name": "Drawn face",
+          "curls": "Curls",
+          "beanie": "Beanie",
+          "glasses": "Glasses",
+          "short": "Short hair",
+          "next": "Another face"
+        },
+        "drawing": {
+          "wait": "Looking for your face.",
+          "draw": "Drawing you.",
+          "done": "The drawing is you."
+        },
+        "shot": {
+          "asked": "The other person wants to save a portrait of you both. They will keep the image.",
+          "asking": "Waiting for the other person to accept.",
+          "no": "No portrait this time.",
+          "late": "The request expired. Nothing was saved.",
+          "yes": "Accept",
+          "not": "No",
+          "cancel": "Never mind"
+        },
+        "xray": {
+          "caption": "What travels",
+          "points": "{count} points",
+          "pace": "{bytes} characters, {pace} times a second",
+          "alone": "nothing leaves this device",
+          "images": "0 images"
+        },
+        "behind": {
+          "idea": "Talking face to face without showing your face. The good part of a video call is the expression, and one line is enough for it.",
+          "how": "A model reads the face on the device, and the pen from One-line portrait draws you just once. Each bit of line is tied to the nearest points of the face. After that only those points travel, twenty times a second.",
+          "hard": "A drawing tied straight to the points trembles all the time and crumples when the head turns.",
+          "fix": "First the whole head moves as a single piece. What is left, which is the expression, spreads smoothly along the line. The eyelids are left out of the smoothing, so a blink is never lost."
+        }
+      },
+      "pane": {
+        "title": "Same glass",
+        "line": "Two people, one on each side of the same misty glass.",
+        "metaDescription": "A misty window shared by two devices. Each person draws on one side and sees the other one’s hand and strokes coming through. Where the fingers meet, the glass warms up.",
+        "hint": "Draw on the glass. When the hand on the other side shows up, put your finger on theirs.",
+        "hintTouch": "Draw on the glass. When the hand on the other side shows up, put your finger on theirs.",
+        "scene": "A misty window seen from inside. Someone is on the other side: their hand appears as a shadow and draws on the glass. The arrows move your finger and Space touches the glass. When the two fingers meet, the spot glows and sounds.",
+        "touched": "{count, plural, one {Your fingers met.} other {Your fingers met # times.}}",
+        "mode": {
+          "name": "How to see the other side",
+          "mirror": "Mirrored",
+          "plain": "Readable"
+        },
+        "fog": "Mist over",
+        "pairWhy": "Each person stands on one side of the glass and sees the other’s hand. Only the strokes and the place of the finger travel.",
+        "behind": {
+          "idea": "A misty window with a person on each side, even when they are in different cities.",
+          "how": "Each stroke becomes a row of points that remember when they were born, and the graphics card works out how much each one has misted over. The hand on the other side gets sharper as it nears the glass.",
+          "hard": "On real glass, what one person writes looks reversed to the other. And over a network the finger arrives late, so two fingers are almost never together at the same instant.",
+          "fix": "Both choose together between truly mirrored and readable. The meeting has a little slack in place and in time: it warms up gradually and takes a bit longer to cool down."
+        }
+      },
+      "crickets": {
+        "title": "Crickets",
+        "line": "Two crickets pass messages from one phone to another just by singing.",
+        "metaDescription": "Write a very short message and your cricket sings it. The phone next to it listens and shows what it understood. The data travels only as sound, without touching the internet.",
+        "hint": "Pick a message and listen. The cricket in the grass answers. With another device nearby, the two talk through sound alone.",
+        "hintTouch": "Pick a message and listen. The cricket in the grass answers. With another phone nearby, the two talk through sound alone.",
+        "scene": "Two crickets in a field, one on each side. The one on the left is yours and sings the messages. Each note lights a blade of grass. The other one listens, shows what it understood and answers.",
+        "ready": {
+          "name": "Ready-made messages",
+          "hi": "Hi!",
+          "where": "Where are you?",
+          "come": "Come here",
+          "hungry": "I’m hungry",
+          "love": "Love you",
+          "shh": "Quiet",
+          "going": "On my way",
+          "night": "Good night"
+        },
+        "write": "Up to 14 letters",
+        "sing": "Sing",
+        "volume": "Volume",
+        "open": "Any device nearby can hear it and understand.",
+        "said": "The other cricket sang: {text}",
+        "now": {
+          "idle": "Pick a message.",
+          "ears": "Listening. Sing or wait.",
+          "singing": "Singing.",
+          "waiting": "Waiting for an answer.",
+          "hearing": "Hearing a song.",
+          "got": "The other cricket understood.",
+          "doubt": "The other cricket didn’t get it and asked again.",
+          "lost": "I didn’t quite get that. I’ll ask for a repeat.",
+          "alone": "Nobody answered. Move closer or turn up the volume."
+        },
+        "other": "Another phone",
+        "otherHow": "Open this page on the other phone, turn on the microphone on both and keep them close. There is no connection between them: the message goes through the air.",
+        "qr": "QR code for this page",
+        "why": "The microphone lets your cricket hear the other phone.",
+        "privacy": "The sound is read on this device, only to find the song. Nothing is recorded or sent.",
+        "without": "The cricket in the grass answers, and another phone can still understand your song.",
+        "pal": {
+          "here": "Over here",
+          "grass": "In the grass",
+          "wait": "Wait",
+          "hm": "Chirp"
+        },
+        "xray": {
+          "caption": "Inside the song",
+          "call": "call",
+          "body": "message",
+          "spare": "spare notes for repairs",
+          "note": "each note carries 5 bits",
+          "listen": "waiting for a song",
+          "idle": "pick a message"
+        },
+        "behind": {
+          "idea": "Two phones side by side swapping messages the way animals do: no network, no account, just singing.",
+          "how": "Each note is one of 32 pitches and carries 5 bits. The song opens with an eight-note call, brings the message and ends with some spare notes, a Reed-Solomon code, which repair whatever the noise spoils.",
+          "hard": "In a room, the echo of one note sounds together with the next. The cricket kept hearing the old note and got almost everything wrong.",
+          "fix": "The reader subtracts what was already sounding and compares each note with itself. The message carries a 24-bit check: if it does not add up, the cricket asks for a repeat and combines both attempts instead of showing something wrong."
+        },
+        "more": "Write and volume"
       }
     },
     "warming": "Getting ready",
@@ -2842,7 +3004,8 @@
         "from": "It came from {title}.",
         "count": "{count} of {total}"
       },
-      "pair": "For two"
+      "pair": "For two",
+      "talk": "Conversations"
     },
     "pair": {
       "use": "Use another device",
@@ -2916,10 +3079,11 @@
       "weather": "Time and weather in The other side and on the GitHub island.",
       "hands": "Points from real hands, used only in the tests of Shadow theatre. No photo is kept on the site.",
       "hand": "The points of the hand in Conductor and Shadow theatre.",
-      "face": "The features of the face in Don’t blink, Face synth and One-line portrait.",
+      "face": "The features of the face in Don’t blink, Face synth, One-line portrait and Drawn call.",
       "eyes": "Where the eyes are, in Window.",
       "body": "The joints of the body in Body on the floor.",
-      "parts": "Hair, skin and clothes in One-line portrait. The weights were stored in half precision."
+      "parts": "Hair, skin and clothes in One-line portrait and Drawn call. The weights were stored in half precision.",
+      "canonical": "The neutral face behind the drawings of Drawn call for people without a camera."
     }
   }
 }

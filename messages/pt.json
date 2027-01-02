@@ -203,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e cinco experimentos com câmera, som e movimento."
+      "body": "Trinta e oito experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1347,7 +1347,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e cinco brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Trinta e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -2821,6 +2821,168 @@
           "hard": "Entre dois celulares, a batida chega pela rede depois de já ter acontecido, e os dois precisam concordar sobre quem errou.",
           "fix": "As jogadas vão com a hora marcada em um relógio comum, e só quem recebe decide se a bola foi rebatida. Uma simulação de partidas mostrou trocas que nunca acabavam, então a folga para acertar aperta a cada batida."
         }
+      },
+      "call": {
+        "title": "Chamada desenhada",
+        "line": "Uma chamada de vídeo sem vídeo: cada um vira um desenho de linha vivo.",
+        "metaDescription": "Uma chamada entre dois aparelhos em que cada pessoa aparece como um desenho de linha vivo, que olha, pisca e sorri. O vídeo nunca sai do aparelho: só viajam os pontos do desenho.",
+        "hint": "O desenho olha para o mouse, e um clique faz ele sorrir. Sorriam juntos para ver os dois se ligarem. Ligue a câmera para o desenho ser você.",
+        "hintTouch": "O desenho olha para o seu dedo. Toque nele para sorrir: quando os dois sorriem, as linhas se ligam.",
+        "scene": "Dois retratos de linha, um de frente para o outro: o seu e o de quem está do outro lado. As setas viram o rosto, 1 sorri, 2 pisca e 3 se espanta. Quando os dois sorriem, uma linha dourada liga os desenhos.",
+        "file": "nos-dois",
+        "you": "Você",
+        "other": "A outra pessoa",
+        "nobody": "Companhia",
+        "tied": "{count, plural, one {Vocês sorriram juntos.} other {Vocês sorriram juntos # vezes.}}",
+        "both": "Retrato dos dois",
+        "redraw": "Desenhar de novo",
+        "hold": "Segure e fale",
+        "left": "Solte para mandar: {left}",
+        "mute": "Ficar mudo",
+        "unmute": "Voltar a falar",
+        "voiceAlone": "A linha vibra com a sua voz. Ninguém mais ouve.",
+        "viaDirect": "A voz vai direto de um aparelho para o outro. Nada fica gravado.",
+        "viaServer": "Os recados passam pelo servidor do site, que só repassa. Nada fica gravado nele.",
+        "why": "A câmera mostra seu rosto para a caneta. Ela faz um retrato de uma linha, e depois ele acompanha você.",
+        "privacy": "O vídeo nunca sai deste aparelho, e nada é gravado. Para a outra pessoa vão só o desenho e os pontos do rosto que o movem. Ainda é um retrato: quem conhece você vai reconhecer.",
+        "without": "Escolha um rosto desenhado e mexa nele com o dedo ou com o teclado. A conversa funciona igual.",
+        "whyVoice": "O microfone deixa vocês conversarem, e a linha vibra com a voz.",
+        "whyVoiceAlone": "A linha do seu desenho vibra com a sua voz.",
+        "privacyVoice": "O som fica neste aparelho. Nada é gravado nem enviado.",
+        "withoutVoice": "A chamada funciona sem voz, só com a cara.",
+        "pairWhy": "Cada pessoa vê a outra como um desenho vivo. O vídeo não é enviado.",
+        "mic": {
+          "off": "Sem microfone",
+          "muted": "Mudo",
+          "open": "Microfone aberto",
+          "taping": "Gravando o recado"
+        },
+        "looks": {
+          "name": "Cara do desenho",
+          "smile": "Sorrir",
+          "wink": "Piscar",
+          "wow": "Espanto"
+        },
+        "dolls": {
+          "name": "Rosto desenhado",
+          "curls": "Cachos",
+          "beanie": "Gorro",
+          "glasses": "Óculos",
+          "short": "Cabelo curto",
+          "next": "Outro rosto"
+        },
+        "drawing": {
+          "wait": "Procurando seu rosto.",
+          "draw": "Desenhando você.",
+          "done": "O desenho é você."
+        },
+        "shot": {
+          "asked": "A outra pessoa quer salvar um retrato de vocês dois. Ela vai ficar com a imagem.",
+          "asking": "Esperando a outra pessoa aceitar.",
+          "no": "Sem retrato desta vez.",
+          "late": "O pedido venceu. Nada foi salvo.",
+          "yes": "Aceitar",
+          "not": "Não",
+          "cancel": "Desistir"
+        },
+        "xray": {
+          "caption": "O que viaja",
+          "points": "{count} pontos",
+          "pace": "{bytes} letras, {pace} vezes por segundo",
+          "alone": "nada sai daqui",
+          "images": "0 imagens"
+        },
+        "behind": {
+          "idea": "Conversar cara a cara sem mostrar a cara. A parte boa de uma chamada de vídeo é a expressão, e uma linha basta para ela.",
+          "how": "Um modelo lê o rosto no aparelho, e a caneta do Retrato de uma linha desenha você uma vez só. Cada pedaço da linha fica preso aos pontos do rosto mais próximos. Depois só esses pontos viajam, vinte vezes por segundo.",
+          "hard": "Um desenho preso direto aos pontos treme o tempo todo e se amassa quando a cabeça vira.",
+          "fix": "Primeiro a cabeça inteira se move como uma peça só. O que sobra, que é a expressão, se espalha com suavidade pela linha. As pálpebras ficam de fora da suavização, para a piscada não se perder."
+        }
+      },
+      "pane": {
+        "title": "Mesmo vidro",
+        "line": "Duas pessoas, cada uma de um lado do mesmo vidro embaçado.",
+        "metaDescription": "Um vidro embaçado entre dois aparelhos. Cada pessoa desenha de um lado e vê a mão e o traço da outra chegando pelo lado de lá. Onde os dedos se encontram, o vidro esquenta.",
+        "hint": "Desenhe no vidro. Quando a mão do outro lado aparecer, encoste o dedo no dela.",
+        "hintTouch": "Desenhe no vidro. Quando a mão do outro lado aparecer, encoste o dedo no dela.",
+        "scene": "Uma janela embaçada vista de dentro. Do outro lado há alguém: a mão aparece como uma sombra e desenha no vidro. As setas movem o seu dedo e Espaço encosta no vidro. Quando os dois dedos se encontram, o ponto brilha e soa.",
+        "touched": "{count, plural, one {Os dedos se encontraram.} other {Os dedos se encontraram # vezes.}}",
+        "mode": {
+          "name": "Como ver o outro lado",
+          "mirror": "Espelhado",
+          "plain": "Legível"
+        },
+        "fog": "Embaçar",
+        "pairWhy": "Cada pessoa fica de um lado do vidro e vê a mão da outra. Só viajam os traços e o lugar do dedo.",
+        "behind": {
+          "idea": "O vidro embaçado com uma pessoa de cada lado, mesmo quando elas estão em cidades diferentes.",
+          "how": "Cada traço vira uma fileira de pontos com a hora em que nasceu, e a placa de vídeo calcula quanto cada um já embaçou. A mão do outro lado fica mais nítida conforme chega perto do vidro.",
+          "hard": "No vidro de verdade, o que um escreve aparece ao contrário para o outro. E pela rede o dedo chega atrasado, então dois dedos quase nunca estão juntos no mesmo instante.",
+          "fix": "Os dois escolhem juntos entre o espelhado de verdade e o legível. O encontro tem uma pequena folga de lugar e de tempo: esquenta aos poucos e demora um pouco mais para esfriar."
+        }
+      },
+      "crickets": {
+        "title": "Grilos",
+        "line": "Dois grilos passam recados de um celular para o outro só cantando.",
+        "metaDescription": "Escreva um recado bem curto, e o seu grilo canta. O celular ao lado escuta e mostra o que entendeu. Os dados viajam só pelo som, sem passar pela internet.",
+        "hint": "Escolha um recado e ouça. O grilo do mato responde. Com outro aparelho perto, os dois conversam só pelo som.",
+        "hintTouch": "Escolha um recado e ouça. O grilo do mato responde. Com outro celular perto, os dois conversam só pelo som.",
+        "scene": "Dois grilos em um campo, um de cada lado. O da esquerda é o seu e canta os recados. Cada nota acende uma folha da grama. O outro escuta, mostra o que entendeu e responde.",
+        "ready": {
+          "name": "Recados prontos",
+          "hi": "Oi!",
+          "where": "Cadê você?",
+          "come": "Vem cá",
+          "hungry": "Que fome",
+          "love": "Te amo",
+          "shh": "Silêncio",
+          "going": "Já vou",
+          "night": "Boa noite"
+        },
+        "write": "Até 14 letras",
+        "sing": "Cantar",
+        "volume": "Volume",
+        "open": "Qualquer aparelho por perto pode ouvir e entender.",
+        "said": "O outro grilo cantou: {text}",
+        "now": {
+          "idle": "Escolha um recado.",
+          "ears": "Escutando. Cante ou espere.",
+          "singing": "Cantando.",
+          "waiting": "Esperando a resposta.",
+          "hearing": "Ouvindo um canto.",
+          "got": "O outro grilo entendeu.",
+          "doubt": "O outro grilo não entendeu e pediu de novo.",
+          "lost": "Não entendi direito. Vou pedir para repetir.",
+          "alone": "Ninguém respondeu. Chegue mais perto ou aumente o volume."
+        },
+        "other": "Outro celular",
+        "otherHow": "Abra esta página no outro celular, ligue o microfone nos dois e deixe um perto do outro. Não há conexão entre eles: o recado vai pelo ar.",
+        "qr": "QR code desta página",
+        "why": "O microfone deixa o seu grilo escutar o outro celular.",
+        "privacy": "O som é lido neste aparelho, só para achar o canto. Nada é gravado nem enviado.",
+        "without": "O grilo do mato responde, e o seu canto ainda pode ser entendido por outro celular.",
+        "pal": {
+          "here": "Estou aqui",
+          "grass": "Na grama",
+          "wait": "Espera",
+          "hm": "Cri cri"
+        },
+        "xray": {
+          "caption": "O canto por dentro",
+          "call": "chamado",
+          "body": "recado",
+          "spare": "sobra para o conserto",
+          "note": "cada nota vale 5 bits",
+          "listen": "esperando um canto",
+          "idle": "escolha um recado"
+        },
+        "behind": {
+          "idea": "Dois celulares lado a lado trocando recados como bicho: sem rede, sem conta, só cantando.",
+          "how": "Cada nota é uma de 32 alturas e vale 5 bits. O canto começa com um chamado de oito notas, traz o recado e termina com uma sobra, o código Reed-Solomon, que conserta o que o barulho estragar.",
+          "hard": "Em uma sala, o eco de uma nota soa junto com a seguinte. O grilo ouvia a nota velha e errava quase tudo.",
+          "fix": "O leitor desconta o que já vinha soando e compara cada nota com ela mesma. O recado leva uma conferência de 24 bits: se a conta não fecha, o grilo pede para repetir e soma as duas tentativas, em vez de mostrar algo errado."
+        },
+        "more": "Escrever e volume"
       }
     },
     "warming": "Preparando a leitura",
@@ -2842,7 +3004,8 @@
         "from": "Veio de {title}.",
         "count": "{count} de {total}"
       },
-      "pair": "Para dois"
+      "pair": "Para dois",
+      "talk": "Conversas"
     },
     "pair": {
       "use": "Usar outro aparelho",
@@ -2916,10 +3079,11 @@
       "weather": "A hora e o clima no Outro lado do mundo e na ilha do GitHub.",
       "hands": "Pontos de mãos reais, usados só nos testes do Teatro de sombras. Nenhuma foto fica no site.",
       "hand": "Os pontos da mão no Maestro e no Teatro de sombras.",
-      "face": "Os traços do rosto em Não pisque, Caretas e Retrato de uma linha.",
+      "face": "Os traços do rosto em Não pisque, Caretas, Retrato de uma linha e Chamada desenhada.",
       "eyes": "Onde estão os olhos, na Janela.",
       "body": "As juntas do corpo em Corpo na pista.",
-      "parts": "Cabelo, pele e roupa em Retrato de uma linha. Os pesos foram guardados em meia precisão."
+      "parts": "Cabelo, pele e roupa em Retrato de uma linha e Chamada desenhada. Os pesos foram guardados em meia precisão.",
+      "canonical": "O rosto neutro de onde saem os desenhos da Chamada desenhada para quem está sem câmera."
     }
   }
 }
