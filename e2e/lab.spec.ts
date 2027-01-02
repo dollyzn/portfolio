@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 // Sem placa de vídeo, um clique pode esperar vários quadros desenhados no processador.
 test.use({ locale: "pt-BR", actionTimeout: process.env.CI ? 40_000 : 8000 });
 
-const ALL = ["Papel vivo", "Mesa de som", "Farol", "Fogueira", "Vaga-lumes", "Chamada desenhada", "Mesmo vidro", "Teatro de sombras", "Disco desenhado", "Grilos", "Coisas com vida", "Não faça nada", "Retrato de uma linha", "Pingue-pongue no escuro", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Cor do mundo", "Cofre"];
+const ALL = ["Papel vivo", "Fogueira", "Mesa de som", "Vaga-lumes", "Chamada desenhada", "Farol", "Teatro de sombras", "Mesmo vidro", "Grilos", "Disco desenhado", "Coisas com vida", "Não faça nada", "Retrato de uma linha", "Pingue-pongue no escuro", "Trem da madrugada", "Telefone de lata", "Dominó", "Sintetizador de caretas", "Kintsugi", "Não pisque", "Lanterna", "Janela", "Duas janelas", "Assobio", "Da sala à pista", "Corpo na pista", "Piano a dois", "Câmera do tempo", "Origami", "Céu de agora", "Cabine", "Banda de uma voz", "Bilhete no vidro", "Líquido", "Letras com peso", "Maestro", "Piano que responde", "Sopro", "Digital do teclado", "Outro lado do mundo", "Cor do mundo", "Cofre"];
 
 /** Anota cada pedido de permissão e entrega uma câmera ou um microfone de mentira. */
 async function fakeMedia(page: Page) {
@@ -100,16 +100,16 @@ test("o filtro mostra só o que usa aquele sensor, e continua lá na volta", asy
   await page.goto("/lab");
   const titles = page.getByRole("main").getByRole("heading", { level: 2 });
   await page.getByRole("button", { name: "Sem permissão" }).click();
-  await expect(titles).toHaveText(["Farol", "Fogueira", "Vaga-lumes", "Mesmo vidro", "Disco desenhado", "Não faça nada", "Trem da madrugada", "Dominó", "Kintsugi", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado"]);
+  await expect(titles).toHaveText(["Fogueira", "Vaga-lumes", "Farol", "Mesmo vidro", "Disco desenhado", "Não faça nada", "Trem da madrugada", "Dominó", "Kintsugi", "Lanterna", "Duas janelas", "Da sala à pista", "Piano a dois", "Origami", "Cabine", "Bilhete no vidro", "Letras com peso", "Piano que responde", "Digital do teclado"]);
   await page.getByRole("link", { name: "Letras com peso" }).click();
   await page.getByRole("link", { name: "Lab", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sem permissão" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Movimento" }).click();
   await expect(titles).toHaveText(["Teatro de sombras", "Pingue-pongue no escuro", "Lanterna", "Corpo na pista", "Céu de agora", "Líquido", "Cofre"]);
   await page.getByRole("button", { name: "Para dois" }).click();
-  await expect(titles).toHaveText(["Farol", "Vaga-lumes", "Chamada desenhada", "Mesmo vidro", "Teatro de sombras", "Grilos", "Pingue-pongue no escuro", "Telefone de lata", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
+  await expect(titles).toHaveText(["Vaga-lumes", "Chamada desenhada", "Farol", "Teatro de sombras", "Mesmo vidro", "Grilos", "Pingue-pongue no escuro", "Telefone de lata", "Lanterna", "Duas janelas", "Piano a dois", "Bilhete no vidro"]);
   await page.getByRole("button", { name: "Conversas" }).click();
-  await expect(titles).toHaveText(["Farol", "Fogueira", "Chamada desenhada", "Mesmo vidro", "Grilos", "Telefone de lata"]);
+  await expect(titles).toHaveText(["Fogueira", "Chamada desenhada", "Farol", "Mesmo vidro", "Grilos", "Telefone de lata"]);
   // Só a prévia que está na tela se mexe.
   await page.getByRole("button", { name: "Todos" }).click();
   await expect(page.locator(".lab-poster").first()).toHaveAttribute("data-live", "");
