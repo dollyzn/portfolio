@@ -78,15 +78,24 @@ const steadyFrames = (page: Page) =>
       });
     Object.assign(window, { __lived: () => (frames * each) / 1000 });
   }, FRAME);
+/** Espera dentro da página, a cada quadro: perguntar de fora fotografa a tela inteira para o rastro do teste a cada vez, e isso é que atrasava a cena. */
 async function lives(page: Page, what: RegExp, seconds: number) {
-  const now = () => page.evaluate(() => ({ lived: (window as unknown as { __lived(): number }).__lived(), told: document.querySelector<HTMLElement>(".lab-shadows-stage")?.dataset.theatre ?? "" }));
-  const from = (await now()).lived;
-  for (;;) {
-    const { lived, told } = await now();
-    if (what.test(told)) return;
-    expect(lived - from, `${what} em ${seconds} s de história; está em ${told}`).toBeLessThan(seconds);
-    await page.waitForTimeout(100);
-  }
+  const late = await page.evaluate(
+    ({ source, seconds }) =>
+      new Promise<string | null>((done) => {
+        const lived = () => (window as unknown as { __lived(): number }).__lived();
+        const [want, from] = [new RegExp(source), lived()];
+        const look = () => {
+          const told = document.querySelector<HTMLElement>(".lab-shadows-stage")?.dataset.theatre ?? "";
+          if (want.test(told)) done(null);
+          else if (lived() - from > seconds) done(told);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+    { source: what.source, seconds },
+  );
+  expect(late, `${what} em ${seconds} s de história`).toBeNull();
 }
 const ready = (page: Page) => is(page, /"act":"play"/);
 

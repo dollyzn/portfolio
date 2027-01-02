@@ -12,14 +12,17 @@ const sideways = () => {
   return Math.max(document.documentElement.scrollWidth - innerWidth, body.scrollWidth - body.clientWidth);
 };
 
-test("em 320 px, nada passa da borda", async ({ page }) => {
-  test.slow();
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of [...PAGES.pt, ...PAGES.en]) {
-    await page.goto(path);
-    expect(await page.evaluate(sideways), path).toBeLessThanOrEqual(0);
-  }
-});
+// Em grupos pequenos: cada rodada do Lab traz páginas novas, e um teste só para todas sempre acaba passando do tempo.
+const ALL = [...PAGES.pt, ...PAGES.en];
+const GROUP = 12;
+for (let from = 0; from < ALL.length; from += GROUP)
+  test(`em 320 px, nada passa da borda, de ${from + 1} a ${Math.min(from + GROUP, ALL.length)}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const path of ALL.slice(from, from + GROUP)) {
+      await page.goto(path);
+      expect(await page.evaluate(sideways), path).toBeLessThanOrEqual(0);
+    }
+  });
 
 for (const [locale, paths] of Object.entries(PAGES))
   for (const colorScheme of ["light", "dark"] as const)
