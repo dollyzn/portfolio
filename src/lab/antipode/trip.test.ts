@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import cities from "./cities.json" with { type: "json" };
-import { antipodeOf, sunHeight, type City } from "./geo.ts";
+import { antipodeOf, lightOf, sunHeight, type City } from "./geo.ts";
 import { pitchOf, placeAt, songOf, tunnelOf } from "./trip.ts";
 
 const LIST = cities as City[];
@@ -20,7 +20,9 @@ test("o nascer do sol, o pôr e a meia-noite caem onde o sol diz", () => {
         const time = Date.UTC(2026, 0, 1 + day, hour);
         for (const moment of ["rise", "set"] as const) {
           const place = placeAt(moment, time, lat)!;
-          assert.ok(Math.abs(sunHeight(place, time) + 0.8) < 0.01);
+          assert.ok(Math.abs(sunHeight(place, time) - 1) < 0.01);
+          // Quem chega ainda vê o sol, mesmo com o relógio um pouco atrás ou cinco minutos depois.
+          for (const later of [-10_000, 0, 30_000, 300_000]) assert.equal(lightOf(sunHeight(place, time + later)), "low");
           assert.equal(sunHeight(place, time + 600_000) > sunHeight(place, time), moment === "rise");
         }
         const deep = placeAt("midnight", time, lat)!;

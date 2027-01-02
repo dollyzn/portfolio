@@ -12,13 +12,14 @@ export function tunnelOf(from: Place, to: Place) {
 export const MOMENTS = ["rise", "set", "midnight"] as const;
 export type Moment = (typeof MOMENTS)[number];
 const RAD = Math.PI / 180;
+/** Graus que o sol tem acima do horizonte no destino. Ele anda durante a viagem: mirando bem na linha, quem ia ver o pôr do sol chegava com ele já posto. */
+const SHOWN = 1;
 /** Nesta latitude, o ponto em que é esse momento agora. Vazio onde o sol não nasce nem se põe hoje. */
 export function placeAt(moment: Moment, time: number, lat: number): Place | null {
   const sun = sunAt(time);
   const wrap = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180;
   if (moment === "midnight") return { lat, lon: wrap(sun.lon + 180) };
-  // O sol toca o horizonte quando o centro dele está quase um grau abaixo.
-  const cos = (Math.sin(-0.8 * RAD) - Math.sin(lat * RAD) * Math.sin(sun.lat * RAD)) / (Math.cos(lat * RAD) * Math.cos(sun.lat * RAD));
+  const cos = (Math.sin(SHOWN * RAD) - Math.sin(lat * RAD) * Math.sin(sun.lat * RAD)) / (Math.cos(lat * RAD) * Math.cos(sun.lat * RAD));
   if (Math.abs(cos) > 1) return null;
   const away = Math.acos(cos) / RAD;
   return { lat, lon: wrap(sun.lon + (moment === "rise" ? -away : away)) };

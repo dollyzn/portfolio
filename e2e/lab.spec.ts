@@ -500,7 +500,8 @@ test("do outro lado, a viagem continua por túneis retos, e o relógio leva o so
   await expect(info.locator("time")).not.toHaveText(clock);
   await info.getByRole("button", { name: "Voltar para agora" }).click();
   await expect(info).toContainText("Agora. Arraste o sol");
-  await page.getByRole("button", { name: "Nascer do sol" }).click();
+  // O pôr do sol é o caso difícil: o sol desce enquanto a pessoa viaja, e ela ainda precisa chegar a tempo.
+  await page.getByRole("button", { name: "Pôr do sol" }).click();
   await expect(stage).toHaveAttribute("data-phase", "crossing");
   await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
   await expect(info).toContainText("O sol está baixo no horizonte.");
