@@ -1598,9 +1598,9 @@
       "antipode": {
         "title": "Outro lado do mundo",
         "line": "Um túnel reto pelo centro da Terra: descubra onde você sairia.",
-        "metaDescription": "Um globo que mostra o ponto oposto ao seu, com a hora local, a luz do dia e o clima de lá.",
-        "hint": "Aponte para um lugar e clique para atravessar a Terra. Arraste, ou use as setas, para girar.",
-        "hintTouch": "Toque em um lugar para atravessar a Terra. Arraste para girar.",
+        "metaDescription": "Um globo que mostra o ponto oposto ao seu. Viaje por túneis retos, compare o céu e a hora dos dois lados e ouça uma melodia feita com as coordenadas de cada lugar.",
+        "hint": "Aponte para um lugar e clique para atravessar a Terra. Do outro lado, cada clique cava um túnel novo.",
+        "hintTouch": "Toque em um lugar para atravessar a Terra. Do outro lado, cada toque cava um túnel novo.",
         "scene": "Um globo terrestre com uma linha que entra em um ponto e sai do lado oposto. As setas giram o globo.",
         "under": "Agora, do outro lado",
         "there": "Você saiu aqui. Hora local",
@@ -1627,7 +1627,7 @@
           "snow": "neve",
           "fog": "neblina"
         },
-        "askWeather": "Ver o clima de lá",
+        "askWeather": "Consultar",
         "asking": "Consultando o clima",
         "weatherNote": "Envia ao Open-Meteo as coordenadas deste ponto, arredondadas para uns 10 km. Por elas dá para deduzir a sua região.",
         "noWeather": "O clima não respondeu. Tente de novo daqui a pouco.",
@@ -1636,10 +1636,33 @@
         "without": "Também dá para escolher qualquer ponto no globo, sem informar onde você está.",
         "behind": {
           "idea": "Se você cavasse reto para baixo, onde sairia?",
-          "how": "O ponto oposto é uma conta simples. O trabalho está no globo, desenhado em um shader como um mapa gravado: a terra é feita de traços, mais cheios no lado em que é noite.",
+          "how": "O ponto oposto é uma conta simples. O trabalho está no globo, desenhado em um shader como um mapa gravado: a terra é feita de traços, mais cheios no lado em que é noite. A melodia sai das coordenadas: lugares opostos têm o mesmo desenho de notas, um de cabeça para baixo em relação ao outro. Não é a música de nenhum país.",
           "hard": "Linhas desenhadas em uma esfera engrossam de perto e viram uma mancha nas bordas.",
           "fix": "O shader mede o quanto cada traço mudaria de um ponto da tela para o vizinho e ajusta a grossura: ela é a mesma em qualquer distância."
-        }
+        },
+        "thereAbout": "Você saiu aqui. Hora aproximada",
+        "city": "Você saiu em {city}.",
+        "skies": "Os dois céus do túnel. Deste lado: {there} De onde você veio: {here}",
+        "listen": "Ouvir a melodia de",
+        "earTo": "Aqui, {time}",
+        "earFrom": "Lá, {time}",
+        "timeNow": "Agora. Arraste o sol",
+        "shifted": "{hours, plural, =0 {} other {# h}} {minutes, plural, =0 {} other {# min}} {way, select, on {depois} other {antes}}",
+        "toNow": "Voltar para agora",
+        "shift": "Adiantar ou atrasar o relógio, em minutos",
+        "tunnel": "Túnel reto de {km} km, a até {depth} km de fundo.",
+        "dug": "Já são {count} túneis e {km} km por dentro da Terra.",
+        "next": "Próximo túnel",
+        "crossAim": "Ir até a mira",
+        "crossAgain": "Outro lado daqui",
+        "chase": {
+          "rise": "Nascer do sol",
+          "set": "Pôr do sol",
+          "midnight": "Meia-noite"
+        },
+        "wander": "Surpresa",
+        "restart": "Recomeçar",
+        "weatherThere": "Clima de lá"
       },
       "pond": {
         "title": "Duas janelas",

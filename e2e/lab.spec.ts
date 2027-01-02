@@ -453,11 +453,47 @@ test("atravessa a Terra pelo globo, e o clima só é pedido com um clique e arre
   const info = page.locator(".lab-antipode-info");
   await expect(info).toContainText("Você saiu aqui", { timeout: 20_000 });
   expect(sent).toEqual([]);
-  await expect(info).toContainText("Envia ao Open-Meteo");
-  await info.getByRole("button", { name: "Ver o clima de lá" }).click();
+  await info.getByText("Clima de lá").click();
+  await expect(info.getByText("Envia ao Open-Meteo")).toBeVisible();
+  await info.getByRole("button", { name: "Consultar" }).click();
   await expect(info).toContainText("27 °C");
   await expect(info.getByRole("link", { name: "Open-Meteo" })).toBeVisible();
   expect(sent.map((body) => JSON.parse(body))).toEqual([{ lat: 15.8, lon: 132.1 }]);
+});
+
+test("do outro lado, a viagem continua por túneis retos, e o relógio leva o sol dos dois céus", async ({ page }) => {
+  test.slow();
+  await page.goto("/lab/outro-lado-do-mundo");
+  await ready(page);
+  await page.getByRole("button", { name: "Atravessar" }).click();
+  const stage = page.locator(".lab-stage");
+  const info = page.locator(".lab-antipode-info");
+  await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
+  await expect(info).toContainText("Túnel reto de 12.740 km, a até 6.370 km de fundo.");
+  // Os dois lados se ouvem, um de cada vez.
+  const [here, there] = [info.getByRole("button", { name: /^Aqui/ }), info.getByRole("button", { name: /^Lá/ })];
+  await expect(here).toHaveAttribute("aria-pressed", "true");
+  await there.click();
+  await expect(there).toHaveAttribute("aria-pressed", "true");
+  const clock = await info.locator("time").innerText();
+  await info.getByRole("slider").fill("180");
+  await expect(info).toContainText("3 h depois");
+  await expect(info.locator("time")).not.toHaveText(clock);
+  await info.getByRole("button", { name: "Voltar para agora" }).click();
+  await expect(info).toContainText("Agora. Arraste o sol");
+  await page.getByRole("button", { name: "Nascer do sol" }).click();
+  await expect(stage).toHaveAttribute("data-phase", "crossing");
+  await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
+  await expect(info).toContainText("O sol está baixo no horizonte.");
+  await expect(info).toContainText("Já são 2 túneis");
+  // Com as setas, a mira anda e o botão vai até ela.
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Ir até a mira" }).click();
+  await expect(stage).toHaveAttribute("data-dug", "3");
+  await expect(stage).toHaveAttribute("data-phase", "arrived", { timeout: 25_000 });
+  await page.getByRole("button", { name: "Recomeçar" }).click();
+  await expect(page.getByRole("button", { name: "Atravessar" })).toBeVisible();
 });
 
 test("com a localização liberada, sai do outro lado de onde a pessoa está", async ({ page, context }) => {

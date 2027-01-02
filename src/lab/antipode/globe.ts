@@ -1,5 +1,6 @@
 import { createLoop, grain, onSize } from "../loop";
 import { placeOf, sunAt, vectorOf, type Place, type Vector } from "./geo";
+import { tunnelOf } from "./trip";
 
 export type Atlas = { space: string; sea: string; land: string; night: string; line: string; pin: string; glow: string };
 
@@ -11,11 +12,13 @@ const LENS = 0.42;
 
 const VERTEX = `#version 300 es
 in vec2 corner; out vec2 at; void main() { at = corner; gl_Position = vec4(corner, 0.0, 1.0); }`;
+/** Quantos túneis antigos continuam desenhados dentro da Terra. */
+export const KEPT = 12;
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 at; out vec4 colour;
 uniform sampler2D map; uniform vec2 screen; uniform vec2 shift; uniform float size;
-uniform mat3 view; uniform float away; uniform vec3 sun; uniform vec3 pin; uniform float journey; uniform float time;
+uniform mat3 view; uniform float away; uniform vec3 sun; uniform vec3 pin; uniform vec3 goal; uniform float low; uniform vec3 ways[${KEPT * 2}]; uniform int dug; uniform float journey; uniform float time;
 uniform vec3 space; uniform vec3 sea; uniform vec3 land; uniform vec3 night; uniform vec3 line; uniform vec3 mark; uniform vec3 glow;
 const float PI = 3.14159265;
 
@@ -41,6 +44,18 @@ vec4 ground(vec3 p, bool front) {
   return vec4(ink, front ? mix(0.8, 0.97, solid) : 0.2 + solid * 0.6);
 }
 
+/** O quanto um raio passa perto de um túnel reto, e onde, em raios da Terra a partir da boca. */
+vec2 needle(vec3 from, vec3 ray, vec3 a, vec3 b) {
+  vec3 u = b - a;
+  float size = length(u);
+  if (size < 1e-3) return vec2(9.0, 0.0);
+  u /= size;
+  vec3 w = from - a;
+  float k = dot(u, ray);
+  float along = clamp((dot(u, w) - k * dot(ray, w)) / max(1.0 - k * k, 1e-5), 0.0, size);
+  return vec2(length(cross(a + u * along - from, ray)), along);
+}
+
 vec3 planet(vec2 p) {
   vec3 from = view[2] * away;
   vec3 ray = normalize(view[0] * p.x * ${LENS} + view[1] * p.y * ${LENS} - view[2]);
@@ -59,19 +74,21 @@ vec3 planet(vec2 p) {
   vec4 behind = ground(back, false);
   vec3 result = mix(mix(base, sea, 0.4), behind.rgb, behind.a * 0.5);
   // A agulha que atravessa a Terra, de um lado ao outro.
-  vec3 side = cross(ray, pin);
-  float gap = abs(dot(from, normalize(side)));
-  float along = -dot(cross(from, ray), side) / max(dot(side, side), 1e-5);
-  float beam = (1.0 - smoothstep(0.004, 0.011, gap)) * step(abs(along), 1.0);
-  float dash = smoothstep(0.3, 0.4, abs(fract(along * 9.0 + time * 0.9) - 0.5) * 2.0);
+  float old = 0.0;
+  for (int at = 0; at < dug; at++) old = max(old, 1.0 - smoothstep(0.002, 0.008, needle(from, ray, ways[at * 2], ways[at * 2 + 1]).x));
+  result = mix(result, mix(mark, glow, 0.35), old * 0.55);
+  vec2 way = needle(from, ray, pin, goal);
+  float beam = 1.0 - smoothstep(0.004, 0.011, way.x);
+  float dash = smoothstep(0.3, 0.4, abs(fract(way.y * 9.0 - time * 0.9) - 0.5) * 2.0);
   result = mix(result, mark, beam * mix(0.35, 1.0, dash));
-  float exitSpot = acos(clamp(dot(back, -pin), -1.0, 1.0));
+  float exitSpot = acos(clamp(dot(back, goal), -1.0, 1.0));
   result = mix(result, mark, (1.0 - smoothstep(0.028, 0.034, exitSpot))  * 0.8);
   vec4 front = ground(near, true);
   result = mix(result, front.rgb, front.a);
+  result = mix(result, mix(mark, glow, 0.35), old * 0.28);
   result = mix(result, mark, beam * 0.3);
   for (int which = 0; which < 2; which++) {
-    float spot = acos(clamp(dot(near, which == 0 ? pin : -pin), -1.0, 1.0));
+    float spot = acos(clamp(dot(near, which == 0 ? pin : goal), -1.0, 1.0));
     float wave = fract(time * 0.45);
     float core = 1.0 - smoothstep(0.022, 0.028, spot);
     float ring = (1.0 - smoothstep(0.004, 0.009, abs(spot - 0.03 - wave * 0.13))) * (1.0 - wave);
@@ -100,7 +117,9 @@ vec3 tunnel(vec2 p, float part) {
   vec2 wall = p / max(r, 1e-4);
   float grain = cloud(vec2(wall.x * 2.6 + run * 0.7, wall.y * 2.6 + run * 0.4));
   float streak = noise(wall * 9.0 + vec2(run * 0.35, 20.0));
-  float deep = abs(clamp(part + min(0.3, ahead * 0.05), 0.0, 1.0) * 2.0 - 1.0);
+  // Um túnel curto não chega ao núcleo: a conta é a distância até o centro, ao longo da corda.
+  float middle = clamp(part + min(0.3, ahead * 0.05), 0.0, 1.0) * 2.0 - 1.0;
+  float deep = sqrt(mix(low * low, 1.0, middle * middle));
   vec3 rock = strata(deep + (grain - 0.5) * 0.14);
   rock *= 0.55 + grain * 0.62 + streak * 0.2;
   float bands = smoothstep(0.42, 0.5, abs(fract(run * 0.32 + grain * 0.5) - 0.5));
@@ -148,12 +167,10 @@ type Options = {
   start: Place;
   /** Onde fica o centro do globo e o tamanho dele: em alturas de meia tela, a partir do meio. */
   frame(width: number, height: number): { x: number; y: number; size: number };
-  /** O ponto marcado mudou. */
-  onPoint(place: Place): void;
   onArrive(place: Place): void;
 };
 
-export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame, onPoint, onArrive }: Options) {
+export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame, onArrive }: Options) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
   if (!gl) throw new Error("sem WebGL 2");
@@ -171,7 +188,7 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
   gl.linkProgram(program);
   gl.useProgram(program);
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const spots = Object.fromEntries(["screen", "shift", "size", "view", "away", "sun", "pin", "journey", "time", "space", "sea", "land", "night", "line", "mark", "glow"].map((name) => [name, at(name)]));
+  const spots = Object.fromEntries(["screen", "shift", "size", "view", "away", "sun", "pin", "goal", "low", "ways", "dug", "journey", "time", "space", "sea", "land", "night", "line", "mark", "glow"].map((name) => [name, at(name)]));
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -206,6 +223,10 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
   const eye = { ...start, lon: start.lon - (still ? 0 : 70) };
   let goal: Place = { lat: start.lat * 0.6, lon: start.lon + 24 };
   let pin = start;
+  let exit: Place = { lat: -start.lat, lon: start.lon + 180 };
+  let tunnel = tunnelOf(pin, exit);
+  const ways: Vector[] = [];
+  let ahead = 0;
   let time = 0;
   let journey = -1;
   let turned = false;
@@ -229,16 +250,17 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
       const passed = Math.min(0.25, (now - before) / 1000);
       before = now;
       if (journey >= 0) {
-        journey += still ? 1 : passed / CROSSING;
+        journey += still ? 1 : passed / (CROSSING * (0.55 + 0.45 * Math.sqrt(1 - tunnel.low ** 2)));
         if (journey > 0.5 && !turned) {
           // No centro da Terra, a câmera já se vira para a saída.
           turned = true;
-          const other = vectorOf(pin).map((value) => -value) as Vector;
-          goal = placeOf(other);
+          goal = placeOf(vectorOf(exit));
           Object.assign(eye, goal);
         }
         if (journey >= 1) {
           journey = -1;
+          ways.push(vectorOf(pin), vectorOf(exit));
+          if (ways.length > KEPT * 2) ways.splice(0, 2);
           onArrive(goal);
         }
       } else {
@@ -260,8 +282,12 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
       gl.uniform1f(spots.size, size);
       gl.uniformMatrix3fv(spots.view, false, [...right, ...up, ...front]);
       gl.uniform1f(spots.away, away);
-      gl.uniform3fv(spots.sun, vectorOf(sunAt(Date.now())));
+      gl.uniform3fv(spots.sun, vectorOf(sunAt(Date.now() + ahead)));
       gl.uniform3fv(spots.pin, vectorOf(pin));
+      gl.uniform3fv(spots.goal, vectorOf(exit));
+      gl.uniform1f(spots.low, tunnel.low);
+      gl.uniform1i(spots.dug, ways.length / 2);
+      if (ways.length) gl.uniform3fv(spots.ways, ways.flat());
       gl.uniform1f(spots.journey, still ? 0 : part);
       gl.uniform1f(spots.time, still ? 0.4 : time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -285,12 +311,15 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
       const far = -b - Math.sqrt(h);
       return placeOf([0, 1, 2].map((axis) => from[axis] + ray[axis] * far) as Vector);
     },
-    /** Marca um lugar: a agulha passa a sair dele. */
-    point(place: Place) {
+    /** A agulha: de onde sai e onde chega. */
+    aim(from: Place, to: Place) {
       if (journey >= 0) return;
-      pin = place;
-      onPoint(place);
+      [pin, exit, tunnel] = [from, to, tunnelOf(from, to)];
     },
+    /** O relógio da luz, em ms à frente do de agora. */
+    shift: (to: number) => void (ahead = to),
+    /** Esquece os túneis. */
+    clear: () => void (ways.length = 0),
     turn(dLat: number, dLon: number) {
       goal = { lat: Math.max(-80, Math.min(80, goal.lat + dLat)), lon: goal.lon + dLon };
     },
@@ -300,10 +329,9 @@ export function mountGlobe(host: HTMLElement, { atlas, map, still, start, frame,
     get busy() {
       return journey >= 0;
     },
-    cross(place: Place) {
+    cross(from: Place, to: Place) {
       if (journey >= 0) return;
-      pin = place;
-      onPoint(place);
+      this.aim(from, to);
       turned = false;
       journey = 0;
     },

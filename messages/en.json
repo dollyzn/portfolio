@@ -1598,9 +1598,9 @@
       "antipode": {
         "title": "The other side",
         "line": "A straight tunnel through the centre of the Earth: find out where you would come out.",
-        "metaDescription": "A globe that shows the point opposite yours, with its local time, daylight and weather.",
-        "hint": "Point at a place and click to cross the Earth. Drag, or use the arrow keys, to turn it.",
-        "hintTouch": "Tap a place to cross the Earth. Drag to turn it.",
+        "metaDescription": "A globe that shows the point opposite yours. Travel through straight tunnels, compare the sky and the time on both sides, and hear a melody made from each place's coordinates.",
+        "hint": "Point at a place and click to cross the Earth. On the other side, every click digs a new tunnel.",
+        "hintTouch": "Tap a place to cross the Earth. On the other side, every tap digs a new tunnel.",
         "scene": "A globe with a line going in at one point and coming out on the opposite side. The arrow keys turn it.",
         "under": "Right now, on the other side",
         "there": "You came out here. Local time",
@@ -1627,7 +1627,7 @@
           "snow": "snow",
           "fog": "fog"
         },
-        "askWeather": "See the weather there",
+        "askWeather": "Check it",
         "asking": "Checking the weather",
         "weatherNote": "Sends the coordinates of this point to Open-Meteo, rounded to about 10 km. Your own region can be worked out from them.",
         "noWeather": "The weather service did not answer. Try again in a moment.",
@@ -1636,10 +1636,33 @@
         "without": "You can also pick any point on the globe without saying where you are.",
         "behind": {
           "idea": "If you dug straight down, where would you come out?",
-          "how": "The opposite point is a simple calculation. The work is in the globe, drawn in a shader like an engraved map: land is made of strokes, fuller on the side where it is night.",
+          "how": "The opposite point is a simple calculation. The work is in the globe, drawn in a shader like an engraved map: land is made of strokes, fuller on the side where it is night. The melody comes from the coordinates: opposite places share the same pattern of notes, one upside down from the other. It is not the music of any country.",
           "hard": "Lines drawn on a sphere get thicker up close and turn into a blur at the edges.",
           "fix": "The shader measures how much each line would change from one point of the screen to the next and adjusts its thickness: it is the same at any distance."
-        }
+        },
+        "thereAbout": "You came out here. Approximate time",
+        "city": "You came out in {city}.",
+        "skies": "The two skies of the tunnel. This side: {there} Where you came from: {here}",
+        "listen": "Hear the melody of",
+        "earTo": "Here, {time}",
+        "earFrom": "There, {time}",
+        "timeNow": "Now. Drag the sun",
+        "shifted": "{hours, plural, =0 {} other {# h}} {minutes, plural, =0 {} other {# min}} {way, select, on {later} other {earlier}}",
+        "toNow": "Back to now",
+        "shift": "Move the clock forward or back, in minutes",
+        "tunnel": "A straight tunnel of {km} km, down to {depth} km deep.",
+        "dug": "That makes {count} tunnels and {km} km inside the Earth.",
+        "next": "Next tunnel",
+        "crossAim": "Go to the mark",
+        "crossAgain": "Opposite from here",
+        "chase": {
+          "rise": "Sunrise",
+          "set": "Sunset",
+          "midnight": "Midnight"
+        },
+        "wander": "Surprise me",
+        "restart": "Start over",
+        "weatherThere": "Weather there"
       },
       "pond": {
         "title": "Two windows",
