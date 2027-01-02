@@ -45,6 +45,9 @@ export default function VinylLab() {
   const [sleeve, setSleeve] = useState(0);
   const all = useRef<readonly Stroke[]>([]);
   const held = useRef(new Map<number, { stroke: Stroke; heard: Set<string> } | { goal: number; angle: number }>());
+  /** O que o disco toca agora, e se a borracha andou desde então. */
+  const score = useRef("");
+  const rubbed = useRef(false);
   const ring = useRef(6);
   const intro = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
@@ -52,6 +55,7 @@ export default function VinylLab() {
     all.current = next.slice(-MOST);
     setStrokes(all.current);
     const notes = notesOf(all.current);
+    score.current = JSON.stringify(notes);
     deck.current?.press(notes, hurry);
     view.current?.hear(notes);
     if (redraw) view.current?.draw(all.current);
@@ -152,6 +156,7 @@ export default function VinylLab() {
     const one = { stroke: { ink: tool, dots: [dot] } as Stroke, heard: new Set<string>() };
     held.current.set(event.pointerId, one);
     view.current.grow(one.stroke, 0);
+    if (tool === "wipe") rubbed.current = true;
     hear(one.stroke, one.heard);
   };
   const move = (event: React.PointerEvent) => {
@@ -169,11 +174,27 @@ export default function VinylLab() {
     if (Math.hypot(dot.turn - last.turn, dot.far - last.far) < NEAR) return;
     one.stroke.dots.push(dot);
     view.current.grow(one.stroke, one.stroke.dots.length - 1);
+    if (one.stroke.ink === "wipe") rubbed.current = true;
     hear(one.stroke, one.heard);
+  };
+  /** A borracha cala enquanto apaga. Só prensa de novo quando alguma nota mudou. */
+  const rub = () => {
+    if (!rubbed.current) return;
+    rubbed.current = false;
+    const wipes = [...held.current.values()].flatMap((one) => ("stroke" in one && one.stroke.ink === "wipe" ? [one.stroke] : []));
+    const notes = notesOf([...all.current, ...wipes]);
+    const next = JSON.stringify(notes);
+    if (!wipes.length || next === score.current) return;
+    score.current = next;
+    deck.current?.rub(notes);
+    view.current?.hear(notes);
   };
   // O dedo parado continua riscando: é o disco que anda debaixo dele.
   const resting = useRef(new Map<number, { clientX: number; clientY: number }>());
-  const rest = useEffectEvent(() => resting.current.forEach((point, pointerId) => move({ ...point, pointerId } as React.PointerEvent)));
+  const rest = useEffectEvent(() => {
+    resting.current.forEach((point, pointerId) => move({ ...point, pointerId } as React.PointerEvent));
+    rub();
+  });
   useEffect(() => {
     const often = setInterval(() => rest(), 30);
     return () => clearInterval(often);

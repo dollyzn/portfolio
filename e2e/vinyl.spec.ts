@@ -6,6 +6,29 @@ const PATH = "/lab/disco-desenhado";
 const stage = (page: Page) => page.locator(".lab-stage");
 const strokes = async (page: Page) => Number(await stage(page).getAttribute("data-strokes"));
 
+/** Mede o que sai da caixa: o nó da agulha também vai para um analisador. */
+async function ear(page: Page) {
+  await page.addInitScript(() => {
+    const Real = window.AudioWorkletNode;
+    window.AudioWorkletNode = class extends Real {
+      constructor(audio: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
+        super(audio, name, options);
+        const ear = audio.createAnalyser();
+        ear.fftSize = 8192;
+        this.connect(ear);
+        Object.assign(window, {
+          __loud: () => {
+            const data = new Float32Array(8192);
+            ear.getFloatTimeDomainData(data);
+            return Math.max(...data.map(Math.abs));
+          },
+        });
+      }
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { __loud(): number }).__loud());
+}
+
 test("o disco já vem desenhado, o traço novo entra na música, e desfazer volta", async ({ page }) => {
   await page.goto(PATH);
   await expect(stage(page)).toHaveAttribute("data-spinning", "sim");
@@ -33,26 +56,7 @@ test("o disco já vem desenhado, o traço novo entra na música, e desfazer volt
 });
 
 test("a agulha toca a gravação, a mão arranha e o freio cala", async ({ page }) => {
-  // Mede o que sai da caixa: o nó da agulha também vai para um analisador.
-  await page.addInitScript(() => {
-    const Real = window.AudioWorkletNode;
-    window.AudioWorkletNode = class extends Real {
-      constructor(audio: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
-        super(audio, name, options);
-        const ear = audio.createAnalyser();
-        ear.fftSize = 8192;
-        this.connect(ear);
-        Object.assign(window, {
-          __loud: () => {
-            const data = new Float32Array(8192);
-            ear.getFloatTimeDomainData(data);
-            return Math.max(...data.map(Math.abs));
-          },
-        });
-      }
-    };
-  });
-  const loud = () => page.evaluate(() => (window as unknown as { __loud(): number }).__loud());
+  const loud = await ear(page);
   await page.goto(PATH);
   await expect.poll(() => strokes(page)).toBeGreaterThan(5);
   await page.getByRole("button", { name: "Baixar a agulha" }).click();
@@ -79,6 +83,45 @@ test("a agulha toca a gravação, a mão arranha e o freio cala", async ({ page 
   expect(most).toBeGreaterThan(0.08);
   await page.getByRole("button", { name: "Girar o disco" }).click();
   await expect.poll(loud).toBeGreaterThan(0.15);
+});
+
+test("a borracha cala enquanto apaga, sem esperar o dedo sair", async ({ page }) => {
+  const loud = await ear(page);
+  await page.goto(PATH);
+  await expect.poll(() => strokes(page)).toBeGreaterThan(5);
+  // O primeiro clique tira um botão da tela e o disco cresce um pouco: antes de desenhar, já fica do tamanho final.
+  await page.getByRole("button", { name: "Baixar a agulha" }).click();
+  await expect(stage(page)).toHaveAttribute("data-running", "true");
+  await page.getByRole("button", { name: "Limpar o disco" }).click();
+  await page.getByRole("button", { name: "Baixo" }).click();
+  const [x, y] = await page.evaluate(() => {
+    const dock = document.querySelector(".lab-dock")!.getBoundingClientRect().top;
+    return [innerWidth / 2, 64 + ((dock - 78) / 2) * 1.6];
+  });
+  // O disco anda debaixo do dedo parado: segurar já desenha um arco.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+  await expect.poll(loud, { timeout: 15_000, intervals: [100] }).toBeGreaterThan(0.15);
+
+  await page.getByRole("button", { name: "Apagar" }).click();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  // Uma volta inteira leva quase quatro segundos. Na outra volta, com o dedo ainda no disco, sobra só a poeira.
+  await page.waitForTimeout(4800);
+  let most = 0;
+  for (let time = 0; time < 24; time++) {
+    most = Math.max(most, await loud());
+    await page.waitForTimeout(160);
+  }
+  expect(await strokes(page)).toBe(1);
+  expect(most).toBeLessThan(0.06);
+  await page.mouse.up();
+  await expect.poll(() => strokes(page)).toBe(2);
+  // Desfazer traz a música de volta.
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await expect.poll(loud, { timeout: 15_000, intervals: [100] }).toBeGreaterThan(0.15);
 });
 
 test("só com o teclado: escolhe a cor, a altura e carimba na agulha", async ({ page }) => {
