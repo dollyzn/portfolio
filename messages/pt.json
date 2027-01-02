@@ -203,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Trinta e oito experimentos com câmera, som e movimento."
+      "body": "Quarenta e dois experimentos com câmera, som e movimento."
     },
     "aim": {
       "title": "Treino de mira"
@@ -1347,7 +1347,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experimentos que usam a câmera, o microfone, o movimento e a posição do aparelho, direto no navegador.",
-    "lead": "Trinta e oito brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
+    "lead": "Quarenta e dois brinquedos que usam o que o navegador já tem: câmera, microfone, movimento e posição. Todos funcionam sem liberar nada.",
     "noSense": "Sem permissão",
     "next": "Próximo: {title}",
     "mute": "Desligar o som",
@@ -3418,6 +3418,7 @@
       "stars": "As estrelas e as linhas das constelações do Céu de agora.",
       "north": "A correção da bússola no Céu de agora.",
       "weather": "A hora e o clima no Outro lado do mundo e na ilha do GitHub.",
+      "doodles": "Desenhos feitos por milhares de pessoas, usados para ensinar o Papel vivo a reconhecer pernas, asas e barbatanas. Nenhum desenho fica no site, só o que a rede aprendeu.",
       "hands": "Pontos de mãos reais, usados só nos testes do Teatro de sombras. Nenhuma foto fica no site.",
       "hand": "Os pontos da mão no Maestro e no Teatro de sombras.",
       "face": "Os traços do rosto em Não pisque, Caretas, Retrato de uma linha e Chamada desenhada.",

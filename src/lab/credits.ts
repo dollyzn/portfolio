@@ -21,6 +21,7 @@ export const DATA: readonly Credit[] = [
   { name: "IGRF-14", by: "IAGA", licence: PUBLIC, url: "https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field", use: "north" },
   { name: "Open-Meteo", by: "Open-Meteo", licence: "CC BY 4.0", url: "https://open-meteo.com", use: "weather" },
   { name: "Canonical Face Model", by: "Google, MediaPipe", licence: APACHE, url: "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj", use: "canonical" },
+  { name: "Quick, Draw!", by: "Google", licence: "CC BY 4.0", url: "https://github.com/googlecreativelab/quickdraw-dataset", use: "doodles" },
   { name: "HaGRID", by: "Alexander Kapitanov et al.", licence: "CC BY-SA 4.0", url: "https://github.com/hukenovs/hagrid", use: "hands" },
 ];
 export const MODELS: readonly Credit[] = [
@@ -55,6 +56,7 @@ const font = (name: string, by: string): Credit => ({ name, by, licence: OFL, ur
 export const FONTS: readonly Credit[] = [
   { name: "Geist", by: "Vercel, basement.studio", licence: OFL, url: "https://vercel.com/font" },
   { name: "Geist Mono", by: "Vercel, basement.studio", licence: OFL, url: "https://vercel.com/font" },
+  font("Amatic SC", "Vernon Adams, Ben Nathan, Thomas Jockin"),
   font("Anton", "Vernon Adams"),
   font("Archivo", "Omnibus-Type"),
   font("Barlow Condensed", "Jeremy Tribby"),
@@ -67,6 +69,7 @@ export const FONTS: readonly Credit[] = [
   font("Cormorant", "Christian Thalmann"),
   font("Courier Prime", "Alan Dague-Greene"),
   font("Fraunces", "Undercase Type, Phaedra Charles, Flavia Zimbardi"),
+  font("Grenze", "Omnibus-Type"),
   font("IM Fell English", "Igino Marini"),
   font("Kaisei Decol", "Font-Kai"),
   font("Marcellus", "Astigmatic"),

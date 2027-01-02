@@ -203,7 +203,7 @@
     },
     "lab": {
       "title": "Lab",
-      "body": "Thirty-eight experiments with camera, sound and motion."
+      "body": "Forty-two experiments with camera, sound and motion."
     },
     "aim": {
       "title": "Aim trainer"
@@ -1347,7 +1347,7 @@
   "lab": {
     "title": "Lab",
     "metaDescription": "Experiments that use your device's camera, microphone, motion and location, right in the browser.",
-    "lead": "Thirty-eight toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
+    "lead": "Forty-two toys built on what the browser already has: camera, microphone, motion and location. All of them work without allowing anything.",
     "noSense": "No permission needed",
     "next": "Next: {title}",
     "mute": "Turn sound off",
@@ -3418,6 +3418,7 @@
       "stars": "The stars and constellation lines in The Sky Now.",
       "north": "The compass correction in The Sky Now.",
       "weather": "Time and weather in The other side and on the GitHub island.",
+      "doodles": "Drawings made by thousands of people, used to teach Living paper to recognise legs, wings and fins. No drawing is kept on the site, only what the network learned.",
       "hands": "Points from real hands, used only in the tests of Shadow theatre. No photo is kept on the site.",
       "hand": "The points of the hand in Conductor and Shadow theatre.",
       "face": "The features of the face in Don’t blink, Face synth, One-line portrait and Drawn call.",
