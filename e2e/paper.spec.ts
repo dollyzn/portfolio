@@ -107,8 +107,13 @@ test("desenhado na tela, ele ganha vida, fica guardado no aparelho e some quando
   await count(page, 1);
   await page.getByRole("button", { name: "Apagar mesmo" }).click();
   await count(page, 0);
+  // Sem nada guardado, a página volta a mostrar o exemplo. Ele dura dois segundos: olhar de vez em quando poderia perdê-lo.
+  await page.addInitScript(() => {
+    const look = () => void (document.querySelector(".lab-stage")?.getAttribute("data-mode") === "sample" ? Object.assign(window, { __sampled: true }) : requestAnimationFrame(look));
+    look();
+  });
   await page.reload();
-  await expect(stage(page)).toHaveAttribute("data-mode", "sample", LONG);
+  await page.waitForFunction(() => "__sampled" in window, null, LONG);
 });
 
 test("com a câmera: orienta sem folha, no escuro e em branco, e solta o desenho quando ele aparece", async ({ page }) => {

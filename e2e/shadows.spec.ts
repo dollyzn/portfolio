@@ -78,7 +78,7 @@ const steadyFrames = (page: Page) =>
       });
     Object.assign(window, { __lived: () => (frames * each) / 1000 });
   }, FRAME);
-/** Espera dentro da página, a cada quadro: perguntar de fora fotografa a tela inteira para o rastro do teste a cada vez, e isso é que atrasava a cena. */
+/** Espera dentro da página, a cada quadro: cada pergunta feita de fora fotografa a tela para o rastro do teste, e isso também custa. */
 async function lives(page: Page, what: RegExp, seconds: number) {
   const late = await page.evaluate(
     ({ source, seconds }) =>

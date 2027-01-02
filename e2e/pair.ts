@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from "@playwright/test";
 
 /** O site e o serviço de encontro no mesmo endereço, como na VPS. */
 export const TOGETHER = "http://localhost:3211";
@@ -10,9 +10,13 @@ declare global {
   }
 }
 
+/** As janelas que o teste abriu por conta própria. `fixtures.ts` fecha todas no fim dele: esquecidas, elas continuam desenhando e tiram o processador de todos os testes seguintes. */
+export const opened = new Set<BrowserContext>();
+
 /** Um aparelho: um navegador à parte, sem nada em comum com o outro. */
 export async function device(browser: Browser, options: BrowserContextOptions = {}, { direct = true } = {}) {
   const context = await browser.newContext({ locale: "pt-BR", viewport: { width: 640, height: 560 }, ...options });
+  opened.add(context);
   const page = await context.newPage();
   const noise: string[] = [];
   page.on("pageerror", (error) => noise.push(error.message));

@@ -1,5 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { AIRS, type Kind, type Report } from "../src/island/weather";
+import { opened } from "./pair";
 
 /** Avisos do widget da Cloudflare, dentro do iframe dela. O resto é problema nosso. */
 const theirs = (url: string) => url.includes("challenges.cloudflare.com");
@@ -30,6 +31,8 @@ export const test = base.extend<{ quiet: void }>({
       await page.routeWebSocket("**/encontro/fogueira", (line) => line.close());
       await page.route("**/api/clima", (route) => route.fulfill({ json: weather() }));
       await use();
+      await Promise.all([...opened].map((context) => context.close()));
+      opened.clear();
       expect(noise).toEqual([]);
     },
     { auto: true },
