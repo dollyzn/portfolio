@@ -26,6 +26,8 @@ export const test = base.extend<{ quiet: void }>({
       // Os testes não dependem de outros sites nem mandam nada para eles.
       await page.route("https://challenges.cloudflare.com/**", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
       await page.route("https://dollyzn.github.io/**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><html lang=pt-BR><title>Recibo Livre</title><main><h1>Recibo</h1></main></html>" }));
+      // Nem do serviço de encontro: aqui a Fogueira fica sem ligação. Com gente, quem testa é `fire.spec.ts`.
+      await page.routeWebSocket("**/encontro/fogueira", (line) => line.close());
       await page.route("**/api/clima", (route) => route.fulfill({ json: weather() }));
       await use();
       expect(noise).toEqual([]);

@@ -786,13 +786,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-beacon, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-beacon, .lab-fire, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-beacon, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-paper, .lab-table, .lab-beacon, .lab-fire, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -5862,5 +5862,153 @@
 @media (width < 23rem) {
   .lab-beacon-row svg {
     display: none;
+  }
+}
+
+/* Fogueira: pastel seco em papel escuro. No claro, ainda é fim de tarde. */
+.lab-fire {
+  --page: #3a3a6b;
+  --raised: #fbf0dd;
+  --surface: #f0dcc0;
+  --ink: #33223a;
+  --soft: #5f4a62;
+  --quiet: #745f76;
+  --line: #dcc7ae;
+  --accent: #b03c16;
+}
+
+.dark .lab-fire {
+  --page: #0b0f1f;
+  --raised: #1b1a2b;
+  --surface: #2c2a41;
+  --ink: #f6ead4;
+  --soft: #cbbfae;
+  --quiet: #a2978c;
+  --line: #3d3a54;
+  --accent: #ff9a4d;
+}
+
+.lab-fire-note {
+  display: grid;
+  max-width: 24rem;
+  gap: 0.15rem;
+  padding: 0.6rem 1rem 0.7rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.lab-fire-note p:first-child {
+  color: var(--ink);
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+
+.lab-fire-row {
+  display: flex;
+  max-width: 100%;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lab-fire-row button {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: 0 1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.lab-fire-row button:hover {
+  background: var(--surface);
+}
+
+.lab-fire-row button:active {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+/* A lenha descansa: o fundo enche enquanto ela não pode ir de novo. */
+.lab-fire-row .lab-fire-rest {
+  color: var(--quiet);
+}
+
+.lab-fire-rest::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface);
+  content: "";
+  transform-origin: left;
+  animation: lab-fire-rest 4s linear both;
+}
+
+.lab-fire-row {
+  isolation: isolate;
+}
+
+@keyframes lab-fire-rest {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .lab-fire-row {
+    width: 100%;
+  }
+
+  .lab-fire-row button {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.4rem 0.2rem;
+    border-radius: 1.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .lab-fire-row {
+    border-radius: 1.5rem;
+  }
+}
+
+/* Celular deitado: a roda vem primeiro. A explicação continua no botão de informações. */
+@media (max-height: 30rem) {
+  .lab-fire-note {
+    padding: 0.35rem 0.9rem;
+  }
+
+  .lab-fire-note p:first-child {
+    font-size: 1.375rem;
+  }
+
+  .lab-fire-note p:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-fire-flame {
+    transform-origin: 300px 280px;
+    animation: lab-fire-flame 1.1s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lab-fire-flame {
+  from {
+    transform: scale(1, 0.97) skewX(-1.5deg);
+  }
+
+  to {
+    transform: scale(0.97, 1.05) skewX(2deg);
   }
 }

@@ -58,6 +58,7 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   paper: dynamic(() => import("./paper"), { ssr: false, loading: Loading }),
   table: dynamic(() => import("./table"), { ssr: false, loading: Loading }),
   beacon: dynamic(() => import("./beacon"), { ssr: false, loading: Loading }),
+  fire: dynamic(() => import("./fire"), { ssr: false, loading: Loading }),
   call: dynamic(() => import("./call"), { ssr: false, loading: Loading }),
   pane: dynamic(() => import("./pane"), { ssr: false, loading: Loading }),
   crickets: dynamic(() => import("./crickets"), { ssr: false, loading: Loading }),

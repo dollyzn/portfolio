@@ -8,6 +8,8 @@ import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocketServer, type WebSocket } from "ws";
 import { CODE_LENGTH, CODE_LETTERS, GRACE, LARGEST, MEETING_PATH, readAsk, seatsOf, type Ask, type Tell, type Why } from "../src/lab/link/protocol.ts";
+import { FIRE_PATH } from "../src/lab/fire/protocol.ts";
+import { createFire, type FIRE_LIMITS } from "./fogueira.ts";
 import { openStun } from "./stun.ts";
 
 const MINUTE = 60_000;
@@ -44,7 +46,7 @@ type Seat = { token: string; life: string; socket: WebSocket | null; joined: num
 type Room = { id: string; toy: string; seats: Seat[]; code: string | null; codeUntil: number; born: number; aloneSince: number; pair: string | null; renews?: NodeJS.Timeout };
 type Guest = { who: string; room: Room | null; seat: Seat | null; tokens: number; flow: number; at: number; alive: boolean };
 
-export type MeetingOptions = { port?: number; origins: string[]; stun?: string | null; /** O endereço de verdade vem do nginx. Só ligar atrás dele. */ proxied?: boolean; limits?: Partial<Limits> };
+export type MeetingOptions = { port?: number; origins: string[]; stun?: string | null; /** O endereço de verdade vem do nginx. Só ligar atrás dele. */ proxied?: boolean; limits?: Partial<Limits>; /** A Fogueira, com limites só dela. `false` desliga só ela. */ fire?: Partial<typeof FIRE_LIMITS> | false };
 
 /** Conta acontecimentos por chave dentro de uma janela de tempo. */
 function createCounter(window: number) {
@@ -59,7 +61,7 @@ function createCounter(window: number) {
   };
 }
 
-export async function startMeeting({ port = 3004, origins, stun = null, proxied = false, limits }: MeetingOptions) {
+export async function startMeeting({ port = 3004, origins, stun = null, proxied = false, limits, fire: fireside = {} }: MeetingOptions) {
   const most = { ...LIMITS, ...limits };
   const rooms = new Map<string, Room>();
   const codes = new Map<string, Room>();
@@ -72,6 +74,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
     const told = proxied ? request.headers["x-real-ip"] : undefined;
     return createHmac("sha256", key).update(String(told ?? request.socket.remoteAddress)).digest("base64url");
   };
+  const fire = fireside ? createFire(fireside) : null;
   let stopped = false;
   const secret = () => randomBytes(16).toString("base64url");
   /** Um segredo de mão única a partir de outro: o mesmo de antes de reiniciar, sem ter guardado nada. */
@@ -298,9 +301,11 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
   server.on("upgrade", (request, socket, head) => {
     const refuse = (status: string) => socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
     socket.on("error", () => {});
-    if (request.url !== MEETING_PATH) return refuse("404 Not Found");
+    const warm = request.url === FIRE_PATH;
+    if (request.url !== MEETING_PATH && !warm) return refuse("404 Not Found");
     if (!origins.includes(request.headers.origin ?? "")) return refuse("403 Forbidden");
     const who = whoIs(request);
+    if (warm) return fire?.allows(who) ? fire.open(request, socket, head, who) : refuse("503 Service Unavailable");
     let same = 0;
     for (const guest of guests.values()) if (guest.who === who) same++;
     if (guests.size >= most.sockets || same >= most.socketsEach) return refuse("503 Service Unavailable");
@@ -326,6 +331,9 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
   await new Promise<void>((done, failed) => server.once("error", failed).listen(port, done));
   return {
     port: (server.address() as AddressInfo).port,
+    get fire() {
+      return fire;
+    },
     get rooms() {
       return rooms.size;
     },
@@ -338,6 +346,7 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
         for (const seat of room.seats) clearTimeout(seat.leaves);
       }
       for (const socket of guests.keys()) socket.terminate();
+      fire?.stop();
       server.closeAllConnections();
       await new Promise((done) => server.close(done));
     },
@@ -345,13 +354,16 @@ export async function startMeeting({ port = 3004, origins, stun = null, proxied 
 }
 
 if (import.meta.main) {
-  const { PORT, ORIGENS = "", STUN_PORTA = "3478", STUN_URL, ATRAS_DO_NGINX, LIMITE_POR_ENDERECO } = process.env;
-  const origins = ORIGENS.split(",").map((origin) => origin.trim()).filter(Boolean);
+  const { PORT, ORIGENS = "", STUN_PORTA = "3478", STUN_URL, ATRAS_DO_NGINX, LIMITE_POR_ENDERECO, FOGUEIRA } = process.env;
+  const told = ORIGENS.split(",").map((origin) => origin.trim()).filter(Boolean);
+  // A palavra na lista de endereços desliga só a Fogueira sem mexer em mais nada: o `.env` da VPS já chega até aqui.
+  const cold = FOGUEIRA === "0" || told.includes("sem-fogueira");
+  const origins = told.filter((origin) => origin !== "sem-fogueira");
   if (!origins.length) throw new Error("Falta ORIGENS: os endereços do site que podem usar o serviço.");
   const each = Number(LIMITE_POR_ENDERECO) || undefined;
-  const meeting = await startMeeting({ port: Number(PORT) || undefined, origins, stun: STUN_URL || null, proxied: ATRAS_DO_NGINX === "1", limits: each ? { socketsEach: each, roomsEach: each * 4 } : undefined });
+  const meeting = await startMeeting({ port: Number(PORT) || undefined, origins, stun: STUN_URL || null, proxied: ATRAS_DO_NGINX === "1", limits: each ? { socketsEach: each, roomsEach: each * 4 } : undefined, fire: cold ? false : each ? { socketsEach: each, doors: each * 8 } : {} });
   const stun = Number(STUN_PORTA) ? await openStun(Number(STUN_PORTA)) : null;
-  console.info(`Encontro na porta ${meeting.port}${stun ? `, STUN na ${STUN_PORTA}/udp` : ", sem STUN"}.`);
+  console.info(`Encontro na porta ${meeting.port}${stun ? `, STUN na ${STUN_PORTA}/udp` : ", sem STUN"}${cold ? ", sem fogueira" : ""}.`);
   const leave = async () => {
     stun?.close();
     await meeting.stop();

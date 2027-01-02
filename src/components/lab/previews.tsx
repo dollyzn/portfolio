@@ -1073,4 +1073,48 @@ function BeaconPreview() {
   );
 }
 
-export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, beacon: BeaconPreview, table: TablePreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };
+function FirePreview() {
+  const sparks = [[150, 262, 13, "#8fd6ff"], [226, 306, 16, "#ff9fd0"], [386, 300, 15, "#9df0b4"], [452, 254, 12, "#ffd86b"], [196, 226, 9, "#c8a6ff"]] as const;
+  return (
+    <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="fire-glow">
+          <stop offset="0" stopColor="#ff9a45" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ff7a35" stopOpacity="0" />
+        </radialGradient>
+        <filter id="fire-chalk" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" result="grain" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale="7" result="rough" />
+          <feColorMatrix in="grain" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -5 3.6" result="tooth" />
+          <feComposite in="rough" in2="tooth" operator="in" />
+        </filter>
+      </defs>
+      <rect width="600" height="380" fill="var(--page)" />
+      <g filter="url(#fire-chalk)">
+        <path d={Array.from({ length: 13 }, (_, at) => `M${at * 50 - 24} 224l${22 + (at % 3) * 4}-${92 + ((at * 37) % 70)} ${24 + (at % 2) * 5} ${92 + ((at * 37) % 70)}z`).join("")} fill="#2f5b5c" />
+        <path d="M0 214Q300 196 600 214V380H0z" fill="#5b3c46" />
+        {[[86, 60], [150, 96], [222, 52], [380, 56], [452, 98], [520, 58]].map(([x, y]) => (
+          <path key={x} d={`M${x} ${y - 9}l2.500 6.500 6.500 2.500-6.500 2.500-2.500 6.500-2.500-6.500-6.500-2.500 6.500-2.500z`} fill="#fff3dc" />
+        ))}
+      </g>
+      <ellipse cx="300" cy="262" rx="270" ry="130" fill="url(#fire-glow)" />
+      <g filter="url(#fire-chalk)">
+        <path d="M244 290l96-34M256 256l100 32M300 292V250" stroke="#70402a" strokeWidth="15" strokeLinecap="round" />
+        <g className="lab-fire-flame">
+          <path d="M302 92Q368 168 348 236 322 284 274 272 232 246 256 178 268 196 278 190 306 150 302 92Z" fill="#e8501f" />
+          <path d="M306 150Q342 198 328 242 306 270 280 258 262 236 284 196 292 210 298 204 308 182 306 150Z" fill="#ffad33" />
+          <path d="M304 206Q322 232 312 252 300 262 290 250 288 232 304 206Z" fill="#fff0b8" />
+        </g>
+        {sparks.map(([x, y, r, hue]) => (
+          <g key={hue}>
+            <circle cx={x} cy={y} r={r * 2.1} fill={hue} opacity=".28" />
+            <path d={`M${x} ${y - r * 1.9}q${r * 1.25} ${r * 1.5} ${r} ${r * 2.1}a${r} ${r} 0 0 1-${r * 2} 0q0-${r * 0.7} ${r}-${r * 2.1}z`} fill={hue} />
+            <circle cx={x} cy={y + r * 0.3} r={r * 0.5} fill="#fffbe8" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+export const PREVIEWS: Record<ExperimentId, ComponentType> = { paper: PaperPreview, beacon: BeaconPreview, fire: FirePreview, table: TablePreview, call: CallPreview, pane: PanePreview, crickets: CricketsPreview, pong: PongPreview, living: LivingPreview, vinyl: VinylPreview, fireflies: FirefliesPreview, window: WindowPreview, conductor: ConductorPreview, colour: ColourPreview, liquid: LiquidPreview, breath: BreathPreview, antipode: AntipodePreview, pond: PondPreview, typing: TypingPreview, blink: BlinkPreview, slit: SlitPreview, shadows: ShadowsPreview, band: BandPreview, whistle: WhistlePreview, safe: SafePreview, sky: SkyPreview, letters: LettersPreview, floor: FloorPreview, reply: ReplyPreview, booth: BoothPreview, body: BodyPreview, oneline: OnelinePreview, torch: TorchPreview, duet: DuetPreview, faces: FacesPreview, glass: GlassPreview, domino: DominoPreview, quiet: QuietPreview, kintsugi: KintsugiPreview, train: TrainPreview, cans: CansPreview, fold: FoldPreview };

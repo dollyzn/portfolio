@@ -3224,6 +3224,45 @@
           "hard": "People who cannot speak or hear needed the same chance, and a new map every night could be born with no way through.",
           "fix": "Two virtual partners, using only the light and the lantern, played hundreds of nights. Every map they tried had a way through, and they got home in about three minutes. With nobody at the light, most boats never arrive."
         }
+      },
+      "fire": {
+        "title": "Campfire",
+        "line": "Sit by the fire with whoever is in the Lab right now. Nobody has a name, only a glow.",
+        "metaDescription": "A campfire at night, shared with everyone on the page at this moment. Each person is a nameless spark, and you talk in gestures: glow, blow on the embers, add a log and play a note.",
+        "hint": "You are the spark with the chalk mark on the ground. Walk around the circle, blow on the fire and play the stars.",
+        "hintTouch": "You are the spark with the chalk mark on the ground. Tap the ground to walk, the fire to blow and the stars to play.",
+        "scene": "A campfire at night, in chalk, with one spark for each person here right now. The arrows move yours around the circle, 1 to 4 make the gestures, and the home row letters play the stars.",
+        "gestures": "Gestures",
+        "does": {
+          "glow": "Glow",
+          "blow": "Blow",
+          "log": "Log",
+          "note": "Note"
+        },
+        "did": {
+          "glow": "A spark glowed",
+          "blow": "A spark blew on the embers",
+          "log": "A spark added a log",
+          "note": "A spark played a star"
+        },
+        "came": "Another spark arrived",
+        "went": "A spark left",
+        "states": {
+          "joining": "Walking up to the fire",
+          "alone": "No connection right now. This fire is all yours.",
+          "full": "The circles are full. This fire is all yours for now.",
+          "asleep": "You dozed off and left the circle."
+        },
+        "only": "{others, plural, =0 {Just you here right now} one {Just you in this circle, and # more in another} other {Just you in this circle, and # more in others}}",
+        "here": "You and {here, plural, one {# more spark} other {# more sparks}} here right now{others, plural, =0 {} one {, and # more in another circle} other {, and # more in other circles}}",
+        "privacy": "Every spark is a real person. Gestures go through the site's server, which keeps nothing.",
+        "wake": "Back to the circle",
+        "behind": {
+          "idea": "A website tends to feel empty even when it is full of people. Here you can sense someone else on the page.",
+          "how": "Each device sends only its place and its gesture, in a few characters, and the server passes them to the circle. Each spark has a handful of piano notes and a loop of its own length, so the music changes with whoever arrives and hardly ever repeats.",
+          "hard": "Bringing strangers together with no room for insults, without saying who anyone is, and without inventing company when the page is empty.",
+          "fix": "The server understands only five gestures: there is nowhere for a text or a drawing to fit. It passes them on and forgets. Each spark's number is drawn anew on every visit, and circles hold up to ten people. If nobody is there, the fire says so."
+        }
       }
     },
     "warming": "Getting ready",

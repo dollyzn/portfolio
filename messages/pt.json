@@ -3224,6 +3224,45 @@
           "hard": "Quem não fala nem ouve precisava ter a mesma chance, e um mapa diferente a cada noite podia nascer sem saída.",
           "fix": "Dois parceiros virtuais, que usam só a luz e o lampião, jogaram centenas de noites. Todo mapa que passou por eles tinha caminho, e eles chegaram em perto de três minutos. Sem ninguém no farol, a maioria não chega."
         }
+      },
+      "fire": {
+        "title": "Fogueira",
+        "line": "Sente à roda com quem está no Lab agora. Ninguém tem nome, só brilho.",
+        "metaDescription": "Uma fogueira à noite, com todo mundo que está na página neste momento. Cada pessoa é uma faísca sem nome, e a conversa é por gestos: brilhar, soprar a brasa, jogar lenha e tocar uma nota.",
+        "hint": "Você é a faísca com o risco de giz no chão. Ande pela roda, sopre o fogo e toque as estrelas.",
+        "hintTouch": "Você é a faísca com o risco de giz no chão. Toque no chão para andar, no fogo para soprar e nas estrelas para tocar.",
+        "scene": "Uma fogueira à noite, em giz, com uma faísca para cada pessoa que está aqui agora. As setas levam a sua pela roda, 1 a 4 fazem os gestos, e as letras de A a Ç tocam as estrelas.",
+        "gestures": "Gestos",
+        "does": {
+          "glow": "Brilhar",
+          "blow": "Soprar",
+          "log": "Lenha",
+          "note": "Nota"
+        },
+        "did": {
+          "glow": "Uma faísca brilhou",
+          "blow": "Uma faísca soprou a brasa",
+          "log": "Uma faísca jogou lenha",
+          "note": "Uma faísca tocou uma estrela"
+        },
+        "came": "Chegou mais uma faísca",
+        "went": "Uma faísca foi embora",
+        "states": {
+          "joining": "Chegando perto do fogo",
+          "alone": "Sem ligação agora. Esta fogueira é só sua.",
+          "full": "As rodas estão cheias. Esta fogueira é só sua por enquanto.",
+          "asleep": "Você cochilou e saiu da roda."
+        },
+        "only": "{others, plural, =0 {Só você por aqui agora} one {Só você nesta roda, e mais # em outra} other {Só você nesta roda, e mais # em outras}}",
+        "here": "Você e mais {here, plural, one {# faísca} other {# faíscas}} aqui agora{others, plural, =0 {} one {, e mais # em outra roda} other {, e mais # em outras rodas}}",
+        "privacy": "Cada faísca é uma pessoa de verdade. Os gestos passam pelo servidor do site, que não guarda nada.",
+        "wake": "Voltar para a roda",
+        "behind": {
+          "idea": "Um site costuma ser um lugar vazio, mesmo cheio de gente. Aqui dá para sentir que há mais alguém na página.",
+          "how": "Cada aparelho manda só o lugar e o gesto, em poucas letras, e o servidor repassa para a roda. Cada faísca tem um punhado de notas e uma volta de tamanho próprio no piano, então a música muda com quem chega e quase nunca se repete.",
+          "hard": "Juntar desconhecidos sem abrir espaço para ofensa, sem dizer quem é ninguém e sem inventar companhia quando a página está vazia.",
+          "fix": "O servidor só entende cinco gestos: um texto ou um desenho nem tem onde caber. Ele repassa e esquece. O número de cada faísca é sorteado a cada visita, e as rodas têm até dez pessoas. Se não há ninguém, a fogueira diz."
+        }
       }
     },
     "warming": "Preparando a leitura",
