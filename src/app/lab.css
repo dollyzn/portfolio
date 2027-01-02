@@ -785,13 +785,13 @@
 }
 
 /* O líquido passa atrás dos textos: eles ganham uma etiqueta. */
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-fireflies, .lab-pong, .lab-quiet) .lab-dock > div:first-child {
   padding: 0.875rem 1.125rem;
   border-radius: 1.5rem;
   background: var(--raised);
 }
 
-:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
+:is(.lab-liquid, .lab-breath, .lab-antipode, .lab-pond, .lab-blink, .lab-slit, .lab-shadows, .lab-band, .lab-whistle, .lab-safe, .lab-sky, .lab-letters, .lab-floor, .lab-booth, .lab-body, .lab-oneline, .lab-fold, .lab-torch, .lab-duet, .lab-faces, .lab-glass, .lab-domino, .lab-kintsugi, .lab-train, .lab-cans, .lab-call, .lab-pane, .lab-crickets, .lab-fireflies, .lab-living-live, .lab-pong, .lab-quiet) :is([data-lab-tools], header > a) {
   border-radius: 999px;
   background: var(--raised);
 }
@@ -1800,7 +1800,7 @@
     padding: 0.625rem 1rem;
   }
 
-  :root[data-lab-busy] :is(.lab-shadows, .lab-living) .lab-dock > div:first-child {
+  :root[data-lab-busy] :is(.lab-shadows, .lab-living, .lab-call, .lab-crickets) .lab-dock > div:first-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4782,5 +4782,434 @@
 
   to {
     transform: translate(7px, 7px);
+  }
+}
+
+/* Chamada desenhada: dois papéis de cor, um de cada pessoa, e a linha de ouro quando os dois sorriem. */
+.lab-call {
+  --page: #ffd6c9;
+  --raised: #fffaf5;
+  --surface: #fbe5da;
+  --ink: #3b1220;
+  --soft: #6b3d48;
+  --quiet: #7b505a;
+  --line: #efcabd;
+  --accent: #951c33;
+  --call-mine: #ffd6c9;
+  --call-theirs: #cbe8de;
+  --call-line: #951c33;
+  --call-far: #0c4f50;
+  --call-gold: #d9730d;
+}
+
+.dark .lab-call {
+  --page: #3c1a2c;
+  --raised: #2a1220;
+  --surface: #45223a;
+  --ink: #ffe9df;
+  --soft: #e2bfc0;
+  --quiet: #c79fa6;
+  --line: #5c3149;
+  --accent: #ffb59c;
+  --call-mine: #3c1a2c;
+  --call-theirs: #0e3238;
+  --call-line: #ffc4b0;
+  --call-far: #a9eedb;
+  --call-gold: #ffc65c;
+}
+
+.lab-call-tag {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+.lab-call-tag > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lab-call-mic[data-mic="open"],
+.lab-call-mic[data-mic="taping"] {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+.lab-call-count {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  font-size: clamp(9rem, 34vmin, 20rem);
+  line-height: 1;
+  color: var(--call-gold);
+  pointer-events: none;
+}
+
+.lab-call-ask {
+  display: grid;
+  gap: 0.75rem;
+  width: 23rem;
+  max-width: 100%;
+  padding: 1rem 1.125rem;
+  border-radius: 1.5rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+  line-height: 1.375;
+}
+
+.lab-call-doll {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 100%;
+}
+
+.lab-call-chip {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 2.75rem;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  background: var(--raised);
+  font-size: 0.9375rem;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.lab-call-chip:hover {
+  background: var(--surface);
+}
+
+.lab-call-chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+@media (width < 40rem) {
+  .lab-call-doll {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .lab-call-chip {
+    padding-inline: 0.75rem;
+  }
+
+  :is(.lab-call, .lab-crickets) .lab-controls .button {
+    padding-inline: 0.875rem;
+  }
+
+  :is(.lab-call, .lab-crickets) .lab-dock {
+    gap: 0.5rem;
+  }
+}
+
+.lab-call-voice {
+  display: grid;
+  gap: 0.5rem;
+  width: 19rem;
+  max-width: 100%;
+  padding: 0.625rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+}
+
+.lab-call-voice > p {
+  padding-inline: 0.5rem;
+}
+
+/* O mudo é o botão maior da chamada, e muda inteiro de cor: dá para ver de longe se a voz está indo. */
+.lab-call-mute {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--raised);
+  font-size: 1.0625rem;
+}
+
+.lab-call-mute[data-muted] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.lab-call-tie {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-call-tie {
+    animation: lab-call-tie 5s ease-in-out infinite;
+  }
+
+  :root:not([data-motion="off"]) .lab-call-count > span {
+    animation: lab-call-count 0.9s ease-out;
+  }
+}
+
+@keyframes lab-call-tie {
+  0%,
+  12% {
+    stroke-dashoffset: 1;
+  }
+
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes lab-call-count {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Mesmo vidro: madeira em volta, névoa no meio e uma cor quente só onde os dedos se encontram. */
+.lab-pane {
+  --page: #c3d3d8;
+  --raised: #fffaf2;
+  --surface: #f1e6d6;
+  --ink: #2d2119;
+  --soft: #5f4f43;
+  --quiet: #6f5e51;
+  --line: #e0d0bb;
+  --accent: #9a3f1c;
+  --pane-mist: #dfe9ec;
+  --pane-clear: #6d97a6;
+  --pane-far: #c98a5a;
+  --pane-hand: #6c7f8a;
+  --pane-frame: #8a4f35;
+}
+
+.dark .lab-pane {
+  --page: #131a26;
+  --raised: #221a18;
+  --surface: #352925;
+  --ink: #fbeee0;
+  --soft: #d6c2b0;
+  --quiet: #b8a292;
+  --line: #4a3a34;
+  --accent: #ffb06a;
+  --pane-mist: #4a5a70;
+  --pane-clear: #101a2c;
+  --pane-far: #ffb06a;
+  --pane-hand: #131a26;
+  --pane-frame: #3a2119;
+}
+
+.lab-pane-modes {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-pane-modes > button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+}
+
+.lab-pane-modes > button:hover {
+  background: var(--surface);
+}
+
+.lab-pane-modes > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+.lab-pane-warm {
+  transform-origin: 318px 184px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-pane-warm {
+    animation: lab-pane-warm 4s ease-in-out infinite;
+  }
+}
+
+@keyframes lab-pane-warm {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0.2;
+  }
+
+  50% {
+    transform: none;
+  }
+}
+
+/* Grilos: fim de tarde no claro, noite no escuro. */
+.lab-crickets {
+  --page: #ffcf7d;
+  --raised: #fffaea;
+  --surface: #f5e7c0;
+  --ink: #2c2413;
+  --soft: #5c5030;
+  --quiet: #6a5d3a;
+  --line: #e4d39c;
+  --accent: #46611d;
+  --crickets-sky: #ffc86c;
+  --crickets-orb: #fff6d8;
+  --crickets-hill: #d98a48;
+  --crickets-field: #6f8434;
+  --crickets-blade: #3f5b22;
+  --crickets-lit: #fff7c9;
+}
+
+.dark .lab-crickets {
+  --page: #14224a;
+  --raised: #0f1b33;
+  --surface: #1e2f52;
+  --ink: #edf3e2;
+  --soft: #b9c7d6;
+  --quiet: #94a5bd;
+  --line: #2c4067;
+  --accent: #c8f07a;
+  --crickets-sky: #14224a;
+  --crickets-orb: #f3ecc8;
+  --crickets-hill: #16294c;
+  --crickets-field: #12332f;
+  --crickets-blade: #1f5241;
+  --crickets-lit: #d6ff8a;
+}
+
+.lab-crickets-leaf {
+  position: absolute;
+  z-index: 1;
+  max-width: min(18rem, 46vw);
+  padding: 0.5rem 1rem 0.625rem;
+  border-radius: 1.75rem 1.75rem 1.75rem 0.375rem;
+  background: var(--raised);
+  font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.lab-crickets-leaf[data-leaf="theirs"] {
+  border-radius: 1.75rem 1.75rem 0.375rem;
+}
+
+.lab-crickets-now {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+  line-height: 1.375;
+}
+
+.lab-crickets-now:is([data-now="doubt"], [data-now="lost"]) {
+  background: #ffd257;
+  color: #2c2413;
+}
+
+.lab-crickets-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  width: 25rem;
+  max-width: 100%;
+  padding: 0.75rem;
+  border-radius: 1.75rem;
+  background: var(--raised);
+  font-size: 0.9375rem;
+}
+
+.lab-crickets-panel > :is(label, p) {
+  padding-inline: 0.5rem;
+}
+
+.lab-crickets-ready {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.lab-crickets-ready > button {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.lab-crickets-ready > button:hover:not(:disabled),
+.lab-crickets-ready > [aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--raised);
+}
+
+.lab-crickets-ready > [data-more] {
+  display: none;
+}
+
+@media (width < 40rem) {
+  .lab-crickets-ready > button {
+    padding-inline: 0.5625rem;
+    font-size: 0.875rem;
+  }
+
+  .lab-crickets-ready > [data-more] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .lab-crickets-panel {
+    padding: 0.625rem;
+  }
+}
+
+.lab-crickets-ready > button:disabled {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .lab-crickets-blade {
+    animation: lab-crickets-blade 3.6s calc(var(--at) * 0.15s) infinite;
+  }
+}
+
+@keyframes lab-crickets-blade {
+  0%,
+  10%,
+  100% {
+    stroke: var(--crickets-blade);
+  }
+
+  3% {
+    stroke: var(--crickets-lit);
   }
 }

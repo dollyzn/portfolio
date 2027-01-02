@@ -14,6 +14,8 @@ type Experiment = {
   deep?: boolean;
   /** Para duas pessoas ou dois aparelhos: `best` é onde ele foi feito para isso, e `can`, onde é um extra. */
   pair?: "best" | "can";
+  /** Duas pessoas conversando de um jeito estranho. */
+  talk?: boolean;
   /** Tem o raio X: mostra, ao vivo, o que acontece por baixo. */
   xray?: boolean;
 };
@@ -24,14 +26,17 @@ type Experiment = {
  */
 export const EXPERIMENTS = [
   { id: "fireflies", path: "/lab/vaga-lumes", sense: "none", sound: true, pair: "best", xray: true },
+  { id: "call", path: "/lab/chamada-desenhada", sense: "camera", also: "microphone", sound: true, pair: "best", talk: true, xray: true },
+  { id: "pane", path: "/lab/mesmo-vidro", sense: "none", sound: true, deep: true, pair: "best", talk: true },
   { id: "shadows", path: "/lab/teatro-de-sombras", sense: "camera", also: "motion", sound: true, deep: true, pair: "can", xray: true },
   { id: "vinyl", path: "/lab/disco-desenhado", sense: "none", sound: true },
+  { id: "crickets", path: "/lab/grilos", sense: "microphone", sound: true, pair: "best", talk: true, xray: true },
   { id: "living", path: "/lab/coisas-com-vida", sense: "camera", also: "microphone", sound: true, xray: true },
   { id: "quiet", path: "/lab/nao-faca-nada", sense: "none", sound: true },
   { id: "oneline", path: "/lab/retrato-de-uma-linha", sense: "camera", sound: true },
   { id: "pong", path: "/lab/pingue-pongue-no-escuro", sense: "motion", sound: true, pair: "best" },
   { id: "train", path: "/lab/trem-da-madrugada", sense: "none", sound: true, deep: true, xray: true },
-  { id: "cans", path: "/lab/telefone-de-lata", sense: "microphone", sound: true, pair: "best" },
+  { id: "cans", path: "/lab/telefone-de-lata", sense: "microphone", sound: true, pair: "best", talk: true },
   { id: "domino", path: "/lab/domino", sense: "none", sound: true, deep: true },
   { id: "faces", path: "/lab/caretas", sense: "camera", sound: true, deep: true },
   { id: "kintsugi", path: "/lab/kintsugi", sense: "none", sound: true, deep: true },

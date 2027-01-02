@@ -55,6 +55,9 @@ const STAGES: Record<ExperimentId, ComponentType> = {
   vinyl: dynamic(() => import("./vinyl"), { ssr: false, loading: Loading }),
   living: dynamic(() => import("./living"), { ssr: false, loading: Loading }),
   pong: dynamic(() => import("./pong"), { ssr: false, loading: Loading }),
+  call: dynamic(() => import("./call"), { ssr: false, loading: Loading }),
+  pane: dynamic(() => import("./pane"), { ssr: false, loading: Loading }),
+  crickets: dynamic(() => import("./crickets"), { ssr: false, loading: Loading }),
   kintsugi: dynamic(() => import("./kintsugi"), { ssr: false, loading: Loading }),
 };
 
